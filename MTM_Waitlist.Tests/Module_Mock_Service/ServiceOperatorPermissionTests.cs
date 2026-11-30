@@ -46,6 +46,7 @@ public sealed class ServiceOperatorPermissionTests
         RepositoryPatternScan.FindRepositoryRoot(),
         "Database",
         "Seeds",
+        "Migrate",
         "seed_permission_role_baselines",
         "create.sql");
 
