@@ -1,4 +1,6 @@
 ---
+name: speckit.harness.init
+
 description: Initialize externalized harness state (budget, candidates, curated set, evidence, verification, observations) for the active feature
 ---
 

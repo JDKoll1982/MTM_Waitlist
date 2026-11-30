@@ -1,4 +1,6 @@
 ---
+name: speckit.loop.run
+
 description: Run maker iterations toward the loop's goal, externalizing every iteration to disk; the maker never grades itself and stops to hand off to the checker
 ---
 

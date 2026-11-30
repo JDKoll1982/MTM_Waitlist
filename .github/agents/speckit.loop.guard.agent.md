@@ -1,4 +1,6 @@
 ---
+name: speckit.loop.guard
+
 description: 'Stay-the-engineer checkpoint: surface comprehension debt and unattended-verification risk, then require explicit human sign-off before the loop may declare done'
 ---
 

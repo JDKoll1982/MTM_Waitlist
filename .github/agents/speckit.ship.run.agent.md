@@ -1,4 +1,6 @@
 ---
+name: speckit.ship.run
+
 description: Automate the release pipeline including pre-flight checks, branch sync, changelog generation, CI verification, and pull request creation.
 scripts:
   sh: .specify/extensions/ship/scripts/bash/check-prerequisites.sh --json --require-tasks --include-tasks

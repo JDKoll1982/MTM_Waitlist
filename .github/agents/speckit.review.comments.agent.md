@@ -1,4 +1,6 @@
 ---
+name: speckit.review.comments
+
 description: Code comment accuracy verification, documentation completeness assessment, comment rot detection.
 ---
 

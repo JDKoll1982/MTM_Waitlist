@@ -1,4 +1,6 @@
 ---
+name: speckit.optimize.learn
+
 description: Analyze AI session patterns to suggest constitution rules or memory entries.
 handoffs:
 - label: Amend constitution

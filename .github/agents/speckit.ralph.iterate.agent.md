@@ -1,4 +1,6 @@
 ---
+name: speckit.ralph.iterate
+
 description: Execute a single Ralph loop iteration - complete one work unit from tasks.md with proper commits and progress tracking
 ---
 

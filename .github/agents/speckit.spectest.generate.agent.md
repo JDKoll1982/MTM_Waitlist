@@ -1,4 +1,6 @@
 ---
+name: speckit.spectest.generate
+
 description: Generate test scaffolds from spec acceptance criteria and user scenarios
 ---
 

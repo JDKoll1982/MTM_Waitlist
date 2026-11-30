@@ -1,4 +1,6 @@
 ---
+name: speckit.ralph.run
+
 description: Run the ralph autonomous implementation loop
 ---
 

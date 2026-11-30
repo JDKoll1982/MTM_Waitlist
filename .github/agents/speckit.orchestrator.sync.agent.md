@@ -1,4 +1,6 @@
 ---
+name: speckit.orchestrator.sync
+
 description: Consolidate feature state into specs/status.json for external tooling
 ---
 

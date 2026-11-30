@@ -1,4 +1,6 @@
 ---
+name: speckit.loop.define
+
 description: 'Define an autonomous loop as a recursive goal: purpose, done-criteria, iteration budget, maker/checker roles, allowed tools, and guardrails — externalized to per-feature loop state files'
 ---
 

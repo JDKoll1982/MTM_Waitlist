@@ -1,4 +1,6 @@
 ---
+name: speckit.orchestrator.status
+
 description: Multi-feature lifecycle dashboard — show every feature and its SDD phase
 ---
 

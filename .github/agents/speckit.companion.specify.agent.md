@@ -1,4 +1,6 @@
 ---
+name: speckit.companion.specify
+
 description: Companion specify — a feature spec with prioritized user stories
 ---
 

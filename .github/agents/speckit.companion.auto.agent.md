@@ -1,4 +1,6 @@
 ---
+name: speckit.companion.auto
+
 description: Companion auto — run the whole pipeline hands-off (specify → plan → tasks → implement → converge), no pauses
 ---
 

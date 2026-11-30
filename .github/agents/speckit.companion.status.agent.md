@@ -1,4 +1,6 @@
 ---
+name: speckit.companion.status
+
 description: Report where the active spec stands — current step, status, recorded decisions, and the next action — from .spec-context.json
 ---
 

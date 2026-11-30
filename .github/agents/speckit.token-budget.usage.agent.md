@@ -1,4 +1,6 @@
 ---
+name: speckit.token-budget.usage
+
 description: 'Show token usage for every SDD artifact in the active feature, the projected context window for each upcoming phase, and the savings already realized by token-budget (full backups vs current files).
 
   '

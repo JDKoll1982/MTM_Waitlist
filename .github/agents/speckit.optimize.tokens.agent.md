@@ -1,4 +1,6 @@
 ---
+name: speckit.optimize.tokens
+
 description: Track and report token usage across extensions and governance files.
 handoffs:
 - label: Optimize governance

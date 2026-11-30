@@ -1,4 +1,6 @@
 ---
+name: speckit.companion.before-converge
+
 description: Record the converge start in .spec-context.json for the Companion GUI
 ---
 

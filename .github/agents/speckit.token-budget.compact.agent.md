@@ -1,4 +1,6 @@
 ---
+name: speckit.token-budget.compact
+
 description: 'Compact one or more Spec-Driven Development artifacts in place to reduce token cost on subsequent /speckit.* commands. Lossless on requirements, decisions, contracts, IDs; strips template scaffolding, examples, and prose padding. The original is preserved as <artifact>.full.md the first time an artifact is compacted.
 
   '

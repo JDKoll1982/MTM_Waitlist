@@ -1,4 +1,6 @@
 ---
+name: speckit.harness.status
+
 description: Render a compact, budget-aware slice of the harness state with a recommended next action
 ---
 

@@ -1,4 +1,6 @@
 ---
+name: speckit.review.simplify
+
 description: Code simplification suggestions — clarity, unnecessary complexity, redundant abstractions. Advisory only.
 ---
 

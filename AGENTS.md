@@ -17,29 +17,20 @@ before assuming the failure is environmental.
 
 ## Stack
 
-.NET 10, `net10.0-windows10.0.19041.0`, WinUI 3. Twenty packages are pinned centrally in
-`Directory.Packages.props`, and no `PackageReference` carries a `Version`:
-`Microsoft.WindowsAppSDK` 2.7.0, `WinUIEx` 2.9.3, `DevWinUI` 11.1.0,
-`Microsoft.Xaml.Behaviors.WinUI.Managed` 3.0.1, `CommunityToolkit.Mvvm` 8.4.2,
-`CommunityToolkit.WinUI.Animations` and `CommunityToolkit.WinUI.Controls.SettingsControls` 8.2.251219,
-`MySqlConnector` 3.0.0, `Microsoft.Data.SqlClient` 8.0.0,
-`Microsoft.Extensions.Hosting`, `.Configuration.Abstractions`, `.DependencyInjection.Abstractions`,
-`.Logging.Abstractions` and `.Options` 11.0.0, `System.Security.Cryptography.ProtectedData` 11.0.0,
-`Microsoft.Windows.SDK.BuildTools` 10.0.28000.2957, `MSTest.TestAdapter` and `MSTest.TestFramework`
-4.5.3, `Microsoft.NET.Test.Sdk` 18.12.0, `coverlet.collector` 10.1.1. 17 projects, one target framework
-each. `Directory.Build.props` pins `WindowsSdkPackageVersion` to `10.0.28000.87`, which is what supplies
-the `WinRT.Runtime` 2.3.1.0 that `DevWinUI` 11.1.0 is compiled against.
+.NET 10, `net10.0-windows10.0.19041.0`, WinUI 3. 17 projects, one target framework each. Twenty
+packages are versioned **only** in `Directory.Packages.props` — read it for exact versions; no
+`PackageReference` carries a `Version`. `Directory.Build.props` pins `WindowsSdkPackageVersion`, which
+is what supplies the `WinRT.Runtime` that `DevWinUI` is compiled against.
 
 ## Layout
 
 - `MTM_Waitlist.csproj` — app and composition root. XAML views live in `Module_*/Views/` and `.cs`
   beside them; SDK default globs include them, so **never add explicit `<Page>` items** (that is
   `NETSDK1022`).
-  A view that already lives in a class library whose screens the app hosts stays where it is. The ten
-  pages of the generic request flow (`MTM_Waitlist.GenericRequest/Views/`) and
-  `Module_Shared/Controls/DunnageCatalogueView` are correct in their library: the library that owns the
-  flow owns its screens, and the app reaches them as routes. Never move one into the app project to
-  satisfy the line above; it is about new views, not about relocating correct ones.
+  A view already living in a class library whose screens the app hosts stays there — the library that
+  owns the flow owns its screens (`MTM_Waitlist.GenericRequest/Views/`,
+  `Module_Shared/Controls/DunnageCatalogueView`). The rule above is about new views, never a reason to
+  relocate a correct one.
 - `MTM_Waitlist.Core` — `PageService`, `NavigationService`; `MTM_Waitlist.Shared`, `.Logging`,
   `.Settings`, `.Startup`, `.Setup`, `.Mock`, `.Mock.Service`, `.GenericRequest[.Data]`,
   `.Waitlist.Controls|View|NewRequest`.
@@ -66,18 +57,30 @@ Eight files exceed 1000 lines (`MTM_Waitlist.Settings/SettingsHub/ViewModels/Set
   subjects average ~80 characters and generally carry no issue reference. Some commits use an `NNN:`
   spec-task prefix. Match the surrounding history rather than importing Conventional Commits.
 - View models derive from `ObservableRecipient`, use `[ObservableProperty]`/`[RelayCommand]`, implement
-  `INavigationAware` with data loading in `OnNavigatedTo`, and resolve UI strings through
-  `"ResourceKey".GetLocalized()`. The detail lives in `.github/copilot-instructions.md` and
+  `INavigationAware` with loading in `OnNavigatedTo`, and localize through `"Key".GetLocalized()`. The
+  rules live in `.github/copilot-instructions.md` and
   `.github/instructions/winui3-api-rules.instructions.md`.
+
+## Always-on budget
+
+Instruction text that loads on every request is capped, not merely trimmed. Measured 2026-11-30 after
+the AI-tooling audit: six files, 45,802 characters (about 11,450 tokens) — down from twelve files and
+83,689 characters. Four rules keep it there:
+
+- Every new instruction file declares `applyTo`. No `applyTo` means always-on, which needs an explicit
+  decision, not a default.
+- A skill carries `disable-model-invocation: true` unless the model must find it by itself.
+- A change that adds always-on text reports the new total in the same commit or report.
+- Environment detail belongs in `.github/memories/repo/`, which the note index in
+  `.github/copilot-instructions.md` makes reachable, not in an always-on file.
 
 ## Data rules
 
 - Every data operation goes through a stored procedure, and internal stores are always read and written
   live with no demo/mock mode; `InlineSqlAuditTests` and `RetiredSymbolAuditTests` fail the build
   otherwise. The rules live in `.github/instructions/database-schema-rules.instructions.md` and
-  `.github/copilot-instructions.md`.
-- `appsettings.json` is tracked and carries connection strings. Never print, copy or commit a secret
-  value.
+  `.github/copilot-instructions.md`. Never print, copy or commit a secret value from
+  `appsettings.json`.
 
 ## Build gotchas
 
@@ -89,11 +92,10 @@ Eight files exceed 1000 lines (`MTM_Waitlist.Settings/SettingsHub/ViewModels/Set
 ## Instructions in force
 
 Always applied: `.github/copilot-instructions.md`, plus
-`.github/instructions/{mcp-doc-research,response-format,spec-kit,document-authoring}.instructions.md`.
-Scoped by glob: `test-conventions`, `database-schema-rules`, `startup-rebuild`, `winui3-adoption`,
-`winui3-api-rules`, `winui3-scaling-routing`, `winui3-ui-automation`, `csharp-xaml-naming-rules`,
-`packaging`, `diagram-authoring`. Files under `.github/instructions/records/` carry no `applyTo`, so
-they load only when something points at them.
+`.github/instructions/{mcp-doc-research,response-format,spec-kit}.instructions.md`. Every other file in
+`.github/instructions/` declares `applyTo` and loads only when a matching file is in play; the note
+index in `.github/copilot-instructions.md` reaches `.github/memories/repo/` and
+`.github/instructions/records/`, which nothing auto-loads.
 
 ## Before editing
 

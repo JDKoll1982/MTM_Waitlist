@@ -1,4 +1,6 @@
 ---
+name: speckit.companion.after-converge
+
 description: Record the converge finish in .spec-context.json for the Companion GUI
 ---
 

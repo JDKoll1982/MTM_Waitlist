@@ -1,4 +1,6 @@
 ---
+name: speckit.review.code
+
 description: General code quality review — project guideline compliance, bug detection, code quality analysis.
 ---
 
