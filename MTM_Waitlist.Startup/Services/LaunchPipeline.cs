@@ -64,6 +64,12 @@ internal sealed class LaunchPipeline : ILaunchPipeline
     /// <summary>The step whose verdict decides whether this machine is configured (FR-006).</summary>
     private const string MachineReadinessStepId = "read-machine-configuration";
 
+    /// <summary>
+    /// The step that reads this computer's own saved settings. It is the one that fails when nothing supplies a
+    /// connection, which is a first-run state rather than a fault to stop on.
+    /// </summary>
+    private const string LocalSettingsStepId = "read-local-settings";
+
     private readonly LaunchStepCatalog _catalog;
     private readonly LaunchStepRunner _runner;
     private readonly ILaunchActivityFeed _feed;
@@ -295,6 +301,16 @@ internal sealed class LaunchPipeline : ILaunchPipeline
 
                 if (stepOutcome.Status is LaunchStepStatus.Failed)
                 {
+                    // Nothing supplies a connection, so there is no store to read and nobody to check a sign-in
+                    // against. That is the state a computer is in the first time it runs, not a fault to report and
+                    // stop on, so the person is handed to the surface that asks for the details — and the step is
+                    // then retried from the same place, which is what carries the launch on to machine setup or
+                    // sign-in once the details are in (FR-001, FR-019).
+                    if (string.Equals(descriptor.Id, LocalSettingsStepId, StringComparison.Ordinal))
+                    {
+                        return HandOver(LaunchOutcome.ConnectionSetup);
+                    }
+
                     return HandOver(LaunchOutcome.Blocked);
                 }
 
@@ -403,12 +419,28 @@ internal sealed class LaunchPipeline : ILaunchPipeline
 
         cancellationToken.ThrowIfCancellationRequested();
 
-        foreach (var outcome in outcomes)
+        for (var index = 0; index < outcomes.Length; index++)
         {
-            if (outcome.Status is LaunchStepStatus.Failed)
+            if (outcomes[index].Status is not LaunchStepStatus.Failed)
             {
-                return budget.IsReached ? StopForBudget(budget) : HandOver(LaunchOutcome.Blocked);
+                continue;
             }
+
+            if (budget.IsReached)
+            {
+                return StopForBudget(budget);
+            }
+
+            // The local-settings read runs inside this group, so it is handled here as well as on the ordinary walk:
+            // a computer with no connection is the first-run state, and it is handed to the surface that asks for
+            // the details rather than stopped on. `work` and `members` are built in the same order, so the failing
+            // outcome is attributed to the step that reported it.
+            if (string.Equals(members[index].Descriptor.Id, LocalSettingsStepId, StringComparison.Ordinal))
+            {
+                return HandOver(LaunchOutcome.ConnectionSetup);
+            }
+
+            return HandOver(LaunchOutcome.Blocked);
         }
 
         return null;

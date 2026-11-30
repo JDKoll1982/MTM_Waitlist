@@ -73,6 +73,7 @@ public sealed class PageActivationAuditTests
         "SplashPage",
         "SignInPage",
         "MachineSetupPage",
+        "ConnectionSetupPage",
         "BlockedStatePage",
     ];
 

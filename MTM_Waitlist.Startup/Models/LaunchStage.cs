@@ -15,6 +15,12 @@ public enum LaunchStage
     /// <summary>The launch is running; the navigation panel is hidden and the feed is shown (FR-018).</summary>
     Splash,
 
+    /// <summary>
+    /// No connection has been supplied, so the stage that asks for the details is shown before anything else —
+    /// including sign-in, which cannot be checked without a store.
+    /// </summary>
+    ConnectionSetup,
+
     /// <summary>The launch needs a person, so the sign-in stage is shown (FR-001).</summary>
     SignIn,
 
@@ -49,6 +55,7 @@ public static class LaunchStageSelection
         LaunchOutcome.MainScreens => LaunchStage.Shell,
         LaunchOutcome.SignIn => LaunchStage.SignIn,
         LaunchOutcome.MachineSetup => LaunchStage.MachineSetup,
+        LaunchOutcome.ConnectionSetup => LaunchStage.ConnectionSetup,
         LaunchOutcome.Blocked => LaunchStage.Blocked,
         LaunchOutcome.Ended => null,
         _ => null,

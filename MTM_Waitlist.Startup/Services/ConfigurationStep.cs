@@ -29,16 +29,26 @@ public sealed class ConfigurationStep : ILaunchStep
 
     private readonly LaunchStep _descriptor;
     private readonly IOptions<WaitlistDatabaseOptions> _savedSettings;
+    private readonly IConnectionSetupRequirement _setupRequirement;
 
     /// <summary>Creates the step over this computer's own saved settings.</summary>
     /// <param name="catalog">The sequence, which is where the step takes its descriptor from rather than restating it.</param>
     /// <param name="savedSettings">The local settings that let this computer reach the store (S8.4).</param>
-    public ConfigurationStep(LaunchStepCatalog catalog, IOptions<WaitlistDatabaseOptions> savedSettings)
+    /// <param name="setupRequirement">
+    /// Whether this computer has been told everything the launch needs — a store, and an answer about Infor Visual.
+    /// It is optional only for a caller that constructs the step by hand without one, which then gets the
+    /// records-store rule alone; the composition root always supplies it.
+    /// </param>
+    public ConfigurationStep(
+        LaunchStepCatalog catalog,
+        IOptions<WaitlistDatabaseOptions> savedSettings,
+        IConnectionSetupRequirement? setupRequirement = null)
     {
         ArgumentNullException.ThrowIfNull(savedSettings);
 
         _descriptor = LaunchStepSupport.DescriptorFor(catalog, StepId);
         _savedSettings = savedSettings;
+        _setupRequirement = setupRequirement;
     }
 
     /// <inheritdoc />
@@ -65,16 +75,26 @@ public sealed class ConfigurationStep : ILaunchStep
     private LaunchStepOutcome ReadSavedSettings()
     {
         var requirement = ConfigurationRequirement.WaitlistStore(_savedSettings.Value);
+        var satisfied = _setupRequirement?.IsSatisfied() ?? requirement.IsSatisfied;
 
-        return requirement.IsSatisfied
-            ? new LaunchStepOutcome(
+        if (satisfied)
+        {
+            return new LaunchStepOutcome(
                 LaunchStepStatus.Succeeded,
                 "This computer's settings name the store it reaches.",
-                LaunchRemedySet.None)
-            : new LaunchStepOutcome(
-                LaunchStepStatus.Failed,
-                requirement.RefusalMessage,
-                LaunchRemedySet.RetryOnly);
+                LaunchRemedySet.None);
+        }
+
+        // Two states look alike from here and are worth telling apart: nothing at all supplies a connection, or a
+        // connection is there but the Infor Visual question was never answered — which used to leave the application
+        // on its cache with no page that could put it right.
+        return new LaunchStepOutcome(
+            LaunchStepStatus.Failed,
+            requirement.IsSatisfied
+                ? "This computer has a records-store connection, but nobody has said which Infor Visual login it uses, "
+                    + "or that it uses none."
+                : requirement.RefusalMessage,
+            LaunchRemedySet.RetryOnly);
     }
 }
 

@@ -92,6 +92,7 @@ Paths are relative to the repository root. *Modal* says whether the surface open
 | Page | Module_Setup | SetupWorkCenterPage.xaml | `Module_Setup/Views/SetupWorkCenterPage.xaml` | no |
 | Page | Module_Setup | SetupWorkOrderPage.xaml | `Module_Setup/Views/SetupWorkOrderPage.xaml` | no |
 | Page | Module_Startup | BlockedStatePage.xaml | `Module_Startup/Views/BlockedStatePage.xaml` | no |
+| Page | Module_Startup | ConnectionSetupPage.xaml | `Module_Startup/Views/ConnectionSetupPage.xaml` | no |
 | Page | Module_Startup | MachineSetupPage.xaml | `Module_Startup/Views/MachineSetupPage.xaml` | no |
 | Page | Module_Startup | SignInPage.xaml | `Module_Startup/Views/SignInPage.xaml` | no |
 | Page | Module_Startup | SplashPage.xaml | `Module_Startup/Views/SplashPage.xaml` | no |

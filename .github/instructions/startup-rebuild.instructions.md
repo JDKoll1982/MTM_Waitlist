@@ -23,8 +23,11 @@ pipeline.ProcessEnding += (_, reason) => /* state the reason, then exit */;
 _ = pipeline.RunAsync(CancellationToken.None);
 ```
 
-- `RunAsync` walks `LaunchStepCatalog.Steps` in order and ends at exactly one of five
-  `LaunchOutcome` values: `MainScreens`, `SignIn`, `MachineSetup`, `Blocked`, `Ended`.
+- `RunAsync` walks `LaunchStepCatalog.Steps` in order and ends at exactly one of six
+  `LaunchOutcome` values: `MainScreens`, `SignIn`, `MachineSetup`, `ConnectionSetup`, `Blocked`, `Ended`.
+  `ConnectionSetup` (added 2026-11-30) is the first-run state of a computer with no connection: the surface asks for
+  the details, keeps them encrypted under `%LOCALAPPDATA%\MTM_Waitlist\connection.json`, applies them to the process,
+  and retries `read-local-settings`, so what follows is the pipeline's answer rather than the page's guess.
 - `RetryFromAsync(stepId)` runs the named step and everything after it, and nothing before it.
 - A second entry while a run is in flight starts nothing and answers the run already going, so one machine never
   has two launches against it.

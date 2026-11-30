@@ -76,7 +76,14 @@ public partial class App : Application, IApplicationHost
             // No usable setting was supplied, so the window opens at the launch surface's own default.
         }
 
-        return new MainWindow(ApplicationHost, launchWindowOptions);
+        var window = new MainWindow(ApplicationHost, launchWindowOptions);
+
+        // The composition root is the only place that may name the window, so it hands the dialog helper its owner
+        // once, here. Asked for by the helper itself instead, that reference closed a cycle: App names the blocked
+        // stage, the stage asks AppDialogs, and AppDialogs named App.
+        AppDialogs.OwnerWindow = window;
+
+        return window;
     }
 
     /// <summary>The host seam the window and the launch surfaces take their outward routes from.</summary>
@@ -335,6 +342,17 @@ public partial class App : Application, IApplicationHost
                         GetService<MachineSetupViewModel>(),
                         GetService<ILaunchPipeline>(),
                         MainWindow));
+                break;
+
+            case LaunchStage.ConnectionSetup:
+                // No connection has been supplied, so this stage asks for it before anything else — including
+                // sign-in, which cannot be checked without a store. Once the details are kept it retries the step
+                // that was waiting, so what follows is the pipeline's answer rather than this page's guess.
+                ShowLaunchStage(
+                    LaunchStage.ConnectionSetup,
+                    new ConnectionSetupPage(
+                        GetService<ConnectionSetupViewModel>(),
+                        GetService<ILaunchPipeline>()));
                 break;
 
             case LaunchStage.Blocked:
@@ -832,6 +850,11 @@ public partial class App : Application, IApplicationHost
             // Starts the generic background thread host runtime manager engine
             await Host.StartAsync();
             AppLog.Info("Launch", "Host started.");
+
+            // A connection this computer was given once is applied here, before the launch reads anything: the
+            // launch, the store seam and the Visual provider all read the process environment, so a profile kept on
+            // an earlier run has to be in place before the sequence starts rather than when a step asks for it.
+            GetService<IConnectionProfileStore>().ApplyStoredProfile();
 
             // The launch surface is shown before the sequence starts, so a person watches the launch rather than
             // waiting on a window that has not appeared yet (US1).
