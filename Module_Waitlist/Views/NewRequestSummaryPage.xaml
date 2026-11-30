@@ -1,4 +1,4 @@
-﻿<Page
+<Page
     x:Class="MTM_Waitlist.Module_Waitlist.Views.NewRequestSummaryPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -21,14 +21,14 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Style="{StaticResource SetupPageHeaderStyle}">
-            <TextBlock Style="{StaticResource SetupPageTitleStyle}" Text="Confirm request" />
-            <TextBlock Style="{StaticResource SetupPageSubtitleStyle}" Text="Review the details and submit your request." />
+            <TextBlock Style="{StaticResource SetupPageTitleStyle}" x:Uid="NewRequest_Summary_Title" />
+            <TextBlock Style="{StaticResource SetupPageSubtitleStyle}" x:Uid="NewRequest_Summary_Subtitle" />
         </StackPanel>
 
         <StackPanel Grid.Row="1" Spacing="16">
             <Border Style="{StaticResource SetupSectionCardStyle}">
-                <StackPanel Spacing="10">
-                    <TextBlock Style="{StaticResource RequestDialogTitleStyle}" Text="Request summary" />
+                <StackPanel Spacing="8">
+                    <TextBlock Style="{StaticResource RequestDialogTitleStyle}" x:Uid="NewRequest_Summary_RequestSummaryTitle" />
                     <Grid ColumnSpacing="16" RowSpacing="8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
@@ -45,7 +45,7 @@
                             Grid.Row="0"
                             Grid.Column="0"
                             Style="{StaticResource RequestDialogFieldLabelStyle}"
-                            Text="Work Center" />
+                            x:Uid="NewRequest_Summary_WorkCenterLabel" />
                         <TextBlock
                             Grid.Row="0"
                             Grid.Column="1"
@@ -56,7 +56,7 @@
                             Grid.Row="1"
                             Grid.Column="0"
                             Style="{StaticResource RequestDialogFieldLabelStyle}"
-                            Text="Category" />
+                            x:Uid="NewRequest_Summary_CategoryLabel" />
                         <TextBlock
                             Grid.Row="1"
                             Grid.Column="1"
@@ -67,7 +67,7 @@
                             Grid.Row="2"
                             Grid.Column="0"
                             Style="{StaticResource RequestDialogFieldLabelStyle}"
-                            Text="Item"
+                            x:Uid="NewRequest_Summary_ItemLabel"
                             Visibility="{x:Bind ViewModel.HasItem, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                         <TextBlock
                             Grid.Row="2"
@@ -81,7 +81,7 @@
                             Grid.Row="3"
                             Grid.Column="0"
                             Style="{StaticResource RequestDialogFieldLabelStyle}"
-                            Text="Details"
+                            x:Uid="NewRequest_Summary_DetailsLabel"
                             Visibility="{x:Bind ViewModel.HasDetail, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                         <!--
                             One row per entry this confirmation will raise, not one row for the request: two dies
@@ -132,7 +132,7 @@
                                 Stretch="Uniform" />
                         </Border>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Style="{StaticResource RequestDialogFieldLabelStyle}" Text="Part" />
+                            <TextBlock Style="{StaticResource RequestDialogFieldLabelStyle}" x:Uid="NewRequest_Summary_PartLabel" />
                             <TextBlock Style="{StaticResource RequestDialogFieldValueStyle}" Text="{x:Bind ViewModel.PartNumber, Mode=OneWay}" />
                         </StackPanel>
                     </StackPanel>
@@ -142,8 +142,8 @@
             <Border
                 Style="{StaticResource SetupSectionCardStyle}"
                 Visibility="{x:Bind ViewModel.IsCoilVisible, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                <StackPanel Spacing="10">
-                    <TextBlock Style="{StaticResource RequestDialogTitleStyle}" Text="Coil details" />
+                <StackPanel Spacing="8">
+                    <TextBlock Style="{StaticResource RequestDialogTitleStyle}" x:Uid="NewRequest_Summary_CoilDetailsTitle" />
                     <Grid ColumnSpacing="16" RowSpacing="8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
@@ -160,7 +160,7 @@
                             Grid.Row="0"
                             Grid.Column="0"
                             Style="{StaticResource RequestDialogFieldLabelStyle}"
-                            Text="Requested coil" />
+                            x:Uid="NewRequest_Summary_RequestedCoilLabel" />
                         <TextBlock
                             Grid.Row="0"
                             Grid.Column="1"
@@ -171,7 +171,7 @@
                             Grid.Row="1"
                             Grid.Column="0"
                             Style="{StaticResource RequestDialogFieldLabelStyle}"
-                            Text="Quantity in house" />
+                            x:Uid="NewRequest_Summary_QuantityInHouseLabel" />
                         <TextBlock
                             Grid.Row="1"
                             Grid.Column="1"
@@ -182,7 +182,7 @@
                             Grid.Row="2"
                             Grid.Column="0"
                             Style="{StaticResource RequestDialogFieldLabelStyle}"
-                            Text="Coil description" />
+                            x:Uid="NewRequest_Summary_CoilDescriptionLabel" />
                         <TextBlock
                             Grid.Row="2"
                             Grid.Column="1"
@@ -194,7 +194,7 @@
                             Grid.Row="3"
                             Grid.Column="0"
                             Style="{StaticResource RequestDialogFieldLabelStyle}"
-                            Text="Average coil weight"
+                            x:Uid="NewRequest_Summary_AverageCoilWeightLabel"
                             Visibility="{x:Bind ViewModel.HasCoilAverageWeight, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                         <TextBlock
                             Grid.Row="3"
@@ -217,7 +217,7 @@
             <InfoBar
                 IsOpen="{x:Bind ViewModel.IsStatusVisible, Mode=OneWay}"
                 Severity="Error"
-                Title="Current job changed"
+                x:Uid="NewRequest_Summary_StatusBar"
                 Message="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" />
         </StackPanel>
 
@@ -226,7 +226,7 @@
         <StackPanel Grid.Row="3" Style="{StaticResource SetupActionBarStyle}">
             <Button
                 AutomationProperties.AutomationId="NewRequestSummaryPage_BackButton"
-                Content="Back"
+                x:Uid="NewRequest_Summary_BackButton"
                 ContentTemplate="{StaticResource ActionBarBackTemplate}"
                 Command="{x:Bind ViewModel.BackCommand}"
                 IsEnabled="{x:Bind ViewModel.CanSubmit, Mode=OneWay}" />
@@ -248,8 +248,8 @@
                             Height="16"
                             IsActive="{x:Bind ViewModel.IsSubmitting, Mode=OneWay}"
                             Visibility="{x:Bind ViewModel.IsSubmitting, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                        <FontIcon FontSize="16" Glyph="&#xE724;" />
-                        <TextBlock Text="Submit" VerticalAlignment="Center" />
+                        <FontIcon FontSize="{StaticResource RampBodyFontSize}" Glyph="&#xE724;" />
+                        <TextBlock x:Uid="NewRequest_Summary_SubmitButton" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button.Content>
             </Button>

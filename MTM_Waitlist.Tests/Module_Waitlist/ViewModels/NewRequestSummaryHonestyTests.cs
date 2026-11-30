@@ -79,7 +79,8 @@ public sealed class NewRequestSummaryHonestyTests
         var document = XDocument.Load(ConfirmPagePath());
         var label = document
             .Descendants(s_presentation + "TextBlock")
-            .FirstOrDefault(element => element.Attribute("Text")?.Value.Contains("Average coil weight", StringComparison.Ordinal) == true);
+            .FirstOrDefault(element => element
+                .Attribute(XName.Get("Uid", "http://schemas.microsoft.com/winfx/2006/xaml"))?.Value == "NewRequest_Summary_AverageCoilWeightLabel");
 
         Assert.IsNotNull(label, "The average-coil-weight row moved. Update this check rather than deleting it.");
         Assert.IsTrue(

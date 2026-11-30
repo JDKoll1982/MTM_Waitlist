@@ -104,6 +104,26 @@ public static class ResourceExtensions
     }
 
     /// <summary>
+    /// The localized text for <paramref name="resourceKey"/>, or <paramref name="fallback"/> when the resource
+    /// file supplies nothing for it.
+    /// </summary>
+    /// <remarks>
+    /// A key that comes back unchanged means the resource map could not answer, which is what a process with no
+    /// loaded resource index looks like. The fallback keeps the sentence readable there rather than putting the
+    /// key itself on screen.
+    /// </remarks>
+    /// <param name="resourceKey">The resw key, for example <c>NewRequest_Result_HeadingCompleted.Text</c>.</param>
+    /// <param name="fallback">The sentence to show when the key resolves to nothing.</param>
+    /// <returns>The localized text, or the fallback.</returns>
+    public static string GetLocalizedOrDefault(this string resourceKey, string fallback)
+    {
+        var localized = resourceKey.GetLocalized();
+        return string.IsNullOrWhiteSpace(localized) || string.Equals(localized, resourceKey, StringComparison.Ordinal)
+            ? fallback
+            : localized;
+    }
+
+    /// <summary>
     /// Converts a resw key to the resource path MakePri stores it under, where every dot becomes a
     /// subtree separator (the key <c>A.B</c> lives at <c>A/B</c>).
     /// </summary>
