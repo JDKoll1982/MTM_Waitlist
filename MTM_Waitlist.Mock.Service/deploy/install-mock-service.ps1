@@ -99,6 +99,11 @@
     # the normal automation case: publish fresh, deploy, install/verify secrets, start and health-check
     pwsh -NoProfile -ExecutionPolicy Bypass -File ./deploy/install-mock-service.ps1 -Publish
 
+.NOTES
+    Run it from PowerShell 7 (pwsh). The deployment itself works from Windows PowerShell 5.1, but the step that
+    proves the secrets by connecting cannot: the MySQL and SQL Server drivers are .NET 10 assemblies, and 5.1
+    runs on .NET Framework and cannot load them. There the proof is reported as a SKIP naming the shell.
+
 .EXAMPLE
     # redeploy an existing publish output without touching the service's stored state
     pwsh -NoProfile -ExecutionPolicy Bypass -File ./deploy/install-mock-service.ps1 -NonInteractive
@@ -1390,15 +1395,33 @@ else {
         (-not [string]::IsNullOrWhiteSpace($configuration.VisualUser)) -and
         (-not [string]::IsNullOrEmpty($configuration.VisualPassword))
 
+    # Windows PowerShell 5.1 runs on .NET Framework and cannot load a .NET 10 driver at all: LoadFrom succeeds,
+    # then every type in it stays unresolvable and the first use throws "Unable to find type". Proving it here,
+    # once, turns that into a plain SKIP rather than a crash halfway through the deployment (seen on the cache
+    # host, 2026-11-30). PowerShell 7 loads the same file from the same folder without trouble.
+    $driverUsable = $true
+    $driverProblem = $null
+    if ($clientBin) {
+        try {
+            [void][System.Reflection.Assembly]::LoadFrom((Join-Path $clientBin 'MySqlConnector.dll'))
+            $null = [MySqlConnector.MySqlConnectionStringBuilder]::new('Server=probe;')
+        }
+        catch {
+            $driverUsable = $false
+            $driverProblem = $_.Exception.Message.Split([Environment]::NewLine)[0]
+        }
+    }
+
     if (-not $clientBin) {
         Add-Result 'connection proofs' 'SKIP' ("the driver assemblies were not found in " + (($clientBinCandidates | Where-Object { $_ }) -join ', ') + '; publish the service, then run this again')
     }
     elseif (-not $configuration.MySqlConnectionString -and -not $visualConfigured) {
         Add-Result 'connection proofs' 'SKIP' 'nothing is configured, so there is nothing to prove'
     }
+    elseif (-not $driverUsable) {
+        Add-Result 'connection proofs' 'SKIP' ("this shell cannot load the .NET driver from $clientBin ($($PSVersionTable.PSEdition) $($PSVersionTable.PSVersion)): $driverProblem. Run the deployment from PowerShell 7 - pwsh -NoProfile -ExecutionPolicy Bypass -File .\deploy\install-mock-service.ps1 - and the credentials are then proved by connecting.")
+    }
     else {
-        [void][System.Reflection.Assembly]::LoadFrom((Join-Path $clientBin 'MySqlConnector.dll'))
-
         # The Visual proof needs the SQL client too, and a candidate folder may carry only the MySQL driver.
         $sqlClientPath = Join-Path $clientBin 'Microsoft.Data.SqlClient.dll'
         $sqlClientLoaded = Test-Path $sqlClientPath
