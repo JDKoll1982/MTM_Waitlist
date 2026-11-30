@@ -30,7 +30,7 @@ public static class DunnageImagePathResolver
     /// </remarks>
     public const string DefaultRootFolder = AppStoragePaths.DunnageRootDefault;
 
-    private static string? _configuredRootFolder;
+    private static string? s_configuredRootFolder;
 
     /// <summary>Effective Dunnage image root (env override &gt; configured &gt; default).</summary>
     public static string RootFolder
@@ -43,16 +43,16 @@ public static class DunnageImagePathResolver
                 return environment;
             }
 
-            return string.IsNullOrWhiteSpace(_configuredRootFolder)
+            return string.IsNullOrWhiteSpace(s_configuredRootFolder)
                 ? DefaultRootFolder
-                : _configuredRootFolder!;
+                : s_configuredRootFolder!;
         }
     }
 
     /// <summary>Overrides the root from configuration (appsettings <c>DunnageImageOptions:RootFolder</c>).</summary>
     public static void ConfigureRootFolder(string? rootFolder)
     {
-        _configuredRootFolder = string.IsNullOrWhiteSpace(rootFolder) ? null : rootFolder.Trim();
+        s_configuredRootFolder = string.IsNullOrWhiteSpace(rootFolder) ? null : rootFolder.Trim();
     }
 
     /// <summary>

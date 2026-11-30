@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Window
     x:Class="MTM_Database_Deployment.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -42,7 +42,7 @@
         </Grid.RowDefinitions>
 
         <!--  Header: what this app is for, in one sentence.  -->
-        <Grid Padding="28,20,28,10" ColumnSpacing="14">
+        <Grid Padding="24,16,24,8" ColumnSpacing="12">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -56,12 +56,12 @@
                 Background="{ThemeResource AccentFillColorDefaultBrush}"
                 CornerRadius="12">
                 <FontIcon
-                    FontSize="22"
+                    FontSize="{StaticResource LargeFontSize}"
                     Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
                     Glyph="&#xE74E;" />
             </Border>
 
-            <StackPanel Grid.Column="1" Spacing="2">
+            <StackPanel Grid.Column="1" Spacing="4">
                 <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Update the MTM database" />
                 <TextBlock Style="{StaticResource FriendlyHint}" Text="This keeps the database in step with the app. It only adds what is missing." />
                 <TextBlock
@@ -79,9 +79,9 @@
                 AutomationProperties.Name="Database sign-in">
                 <Button.Content>
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon FontSize="16" Glyph="&#xE77B;" />
+                        <FontIcon FontSize="{StaticResource MediumFontSize}" Glyph="&#xE77B;" />
                         <TextBlock Text="{x:Bind ViewModel.SignInSummary, Mode=OneWay}" VerticalAlignment="Center" />
-                        <FontIcon FontSize="10" Glyph="&#xE70D;" />
+                        <FontIcon FontSize="{StaticResource RampCaptionFontSize}" Glyph="&#xE70D;" />
                     </StackPanel>
                 </Button.Content>
                 <Button.Flyout>
@@ -106,7 +106,7 @@
 
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <FontIcon
-                                    FontSize="14"
+                                    FontSize="{StaticResource RampBodyFontSize}"
                                     Glyph="{x:Bind ViewModel.SignInGlyph, Mode=OneWay}"
                                     VerticalAlignment="Top" />
                                 <TextBlock Style="{StaticResource FriendlyHint}" Text="{x:Bind ViewModel.SignInMessage, Mode=OneWay}" />
@@ -121,7 +121,7 @@
         <dev:StepBar
             x:Name="Trail"
             Grid.Row="1"
-            Margin="28,0,28,6"
+            Margin="24,0,24,4"
             AutomationProperties.Name="Progress through the update"
             AutoSelectOnItemClick="False"
             DisplayMode="Index"
@@ -135,14 +135,14 @@
 
         <ScrollViewer
             Grid.Row="2"
-            Padding="28,6,28,20"
+            Padding="24,4,24,16"
             HorizontalScrollBarVisibility="Disabled"
             HorizontalScrollMode="Disabled"
             VerticalScrollBarVisibility="Auto">
 
             <StackPanel Spacing="16">
 
-                <StackPanel Spacing="2">
+                <StackPanel Spacing="4">
                     <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="{x:Bind ViewModel.StepTitle, Mode=OneWay}" />
                     <TextBlock Style="{StaticResource FriendlyHint}" Text="{x:Bind ViewModel.StepHint, Mode=OneWay}" />
                 </StackPanel>
@@ -167,7 +167,7 @@
 
                     <!--  Which database. Two clear choices beat a free-text box for an operator.  -->
                     <Border Style="{StaticResource CardStyle}">
-                        <StackPanel Spacing="10">
+                        <StackPanel Spacing="8">
                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Which database should we update?" />
                             <TextBlock Style="{StaticResource FriendlyHint}" Text="Pick the live database unless IT has asked you to work on the test copy." />
 
@@ -177,7 +177,7 @@
                                 SelectedIndex="{x:Bind ViewModel.DatabaseIndex, Mode=TwoWay}">
                                 <RadioButtons.ItemTemplate>
                                     <DataTemplate x:DataType="models:Model_DatabaseOption">
-                                        <StackPanel Margin="0,6" Spacing="2">
+                                        <StackPanel Margin="0,4" Spacing="4">
                                             <TextBlock
                                                 Style="{StaticResource BodyStrongTextBlockStyle}"
                                                 Text="{x:Bind Display}"
@@ -198,7 +198,7 @@
                             </Grid.ColumnDefinitions>
 
                             <FontIcon
-                                FontSize="26"
+                                FontSize="{StaticResource RampTitleFontSize}"
                                 Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                 Glyph="&#xE946;"
                                 VerticalAlignment="Top" />
@@ -212,7 +212,7 @@
 
                     <!--  Keep a copy. Only offered once connected, because it reads the chosen database.  -->
                     <Border Style="{StaticResource CardStyle}" Visibility="{x:Bind ui:Show.If(ViewModel.IsConnected), Mode=OneWay}">
-                        <StackPanel Spacing="10">
+                        <StackPanel Spacing="8">
                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Keep a copy of this database" />
                             <TextBlock
                                 Style="{StaticResource FriendlyHint}"
@@ -307,7 +307,7 @@
                             </Grid.ColumnDefinitions>
 
                             <FontIcon
-                                FontSize="26"
+                                FontSize="{StaticResource RampTitleFontSize}"
                                 Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                 Glyph="&#xE9D9;"
                                 VerticalAlignment="Top" />
@@ -325,10 +325,10 @@
                                 <Border
                                     Margin="0,0,0,12"
                                     Style="{StaticResource CardStyle}">
-                                    <StackPanel Spacing="6">
-                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <StackPanel Spacing="4">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
                                             <FontIcon
-                                                FontSize="18"
+                                                FontSize="{StaticResource RampSubtitleFontSize}"
                                                 Glyph="{x:Bind Glyph}"
                                                 VerticalAlignment="Center" />
                                             <TextBlock
@@ -347,7 +347,7 @@
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate x:DataType="x:String">
                                                         <TextBlock
-                                                            Margin="0,2"
+                                                            Margin="0,4"
                                                             Style="{StaticResource CaptionTextBlockStyle}"
                                                             Text="{x:Bind}"
                                                             TextWrapping="Wrap" />
@@ -374,11 +374,11 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="models:Model_ChangeGroup">
                                         <StackPanel
-                                            Margin="0,3"
+                                            Margin="0,4"
                                             Orientation="Horizontal"
-                                            Spacing="10">
+                                            Spacing="8">
                                             <FontIcon
-                                                FontSize="14"
+                                                FontSize="{StaticResource RampBodyFontSize}"
                                                 Glyph="{x:Bind Glyph}"
                                                 VerticalAlignment="Center" />
                                             <TextBlock
@@ -411,7 +411,7 @@
 
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <FontIcon
-                                    FontSize="14"
+                                    FontSize="{StaticResource RampBodyFontSize}"
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                     Glyph="&#xE72E;"
                                     VerticalAlignment="Top" />
@@ -431,10 +431,10 @@
 
                 <!--  Outcome. Persistent, not a toast, because it can carry a "send this to IT" action.  -->
                 <Border Style="{StaticResource CardStyle}" Visibility="{x:Bind ui:Show.If(ViewModel.HasResult), Mode=OneWay}">
-                    <StackPanel Spacing="10">
+                    <StackPanel Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <FontIcon
-                                FontSize="26"
+                                FontSize="{StaticResource RampTitleFontSize}"
                                 Glyph="{x:Bind ViewModel.ResultGlyph, Mode=OneWay}"
                                 VerticalAlignment="Top" />
                             <TextBlock
@@ -445,7 +445,7 @@
 
                         <TextBlock Style="{StaticResource FriendlyBody}" Text="{x:Bind ViewModel.ResultDetail, Mode=OneWay}" />
 
-                        <StackPanel Orientation="Horizontal" Spacing="10">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
                             <Button
                                 Command="{x:Bind ViewModel.OpenReportCommand}"
                                 Content="Open the details"
@@ -461,8 +461,8 @@
                     HorizontalContentAlignment="Stretch"
                     Visibility="{x:Bind ui:Show.If(ViewModel.HasTechnicalDetails), Mode=OneWay}">
                     <Expander.Header>
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            <FontIcon FontSize="14" Glyph="&#xE7C3;" VerticalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon FontSize="{StaticResource RampBodyFontSize}" Glyph="&#xE7C3;" VerticalAlignment="Center" />
                             <TextBlock Text="Technical details - for IT" VerticalAlignment="Center" />
                         </StackPanel>
                     </Expander.Header>
@@ -470,7 +470,7 @@
                         <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto">
                             <TextBlock
                                 FontFamily="Consolas"
-                                FontSize="12"
+                                Style="{ThemeResource CaptionTextBlockStyle}"
                                 IsTextSelectionEnabled="True"
                                 Text="{x:Bind ViewModel.TechnicalDetails, Mode=OneWay}"
                                 TextWrapping="Wrap" />
@@ -483,7 +483,7 @@
         <!--  Action bar  -->
         <Border
             Grid.Row="3"
-            Padding="28,14"
+            Padding="24,12"
             Background="{ThemeResource LayerFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="0,1,0,0">
@@ -497,7 +497,7 @@
 
                 <StackPanel
                     Orientation="Horizontal"
-                    Spacing="10"
+                    Spacing="8"
                     VerticalAlignment="Center">
                     <ProgressRing
                         Width="18"

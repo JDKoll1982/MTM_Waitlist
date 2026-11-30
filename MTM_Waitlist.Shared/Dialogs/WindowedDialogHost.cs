@@ -100,4 +100,38 @@ public static class WindowedDialogHost
         // Awaited directly. Deferring the continuation is forbidden by the api rules and breaks the modal lifetime.
         return await dialog.ShowAsync();
     }
+
+    /// <summary>
+    /// Shows a host that has already been built and always runs the release the caller names, so a surface that holds
+    /// something while it is open — a one-time credential, an attached editor — drops it on every path out.
+    /// </summary>
+    /// <param name="host">The host to show.</param>
+    /// <param name="release">What to run once the window has closed, whichever way it closed.</param>
+    public static Task ShowAndReleaseAsync(DevWinUI.WindowedContentDialog host, Action release) =>
+        ReleaseAfterAsync(
+            async () =>
+            {
+                await host.ShowAsync();
+                return true;
+            },
+            release);
+
+    /// <summary>
+    /// Runs <paramref name="work"/> and runs <paramref name="release"/> afterwards, whichever way the work ended.
+    /// </summary>
+    /// <typeparam name="T">What the work reports.</typeparam>
+    /// <param name="work">The work to run.</param>
+    /// <param name="release">What to run once the work has finished.</param>
+    /// <returns>What the work reported.</returns>
+    public static async Task<T> ReleaseAfterAsync<T>(Func<Task<T>> work, Action release)
+    {
+        try
+        {
+            return await work();
+        }
+        finally
+        {
+            release();
+        }
+    }
 }

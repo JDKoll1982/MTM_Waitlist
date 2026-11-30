@@ -54,7 +54,7 @@ public static class CardGridSizing
             new PropertyMetadata(0, OnSizingChanged));
 
     /// <summary>Whether this grid has already been wired to the layout events.</summary>
-    private static readonly DependencyProperty IsWiredProperty =
+    private static readonly DependencyProperty s_isWiredProperty =
         DependencyProperty.RegisterAttached(
             "IsWired",
             typeof(bool),
@@ -62,7 +62,7 @@ public static class CardGridSizing
             new PropertyMetadata(false));
 
     /// <summary>Whether a retry for an unbuilt items panel is already queued.</summary>
-    private static readonly DependencyProperty IsRetryQueuedProperty =
+    private static readonly DependencyProperty s_isRetryQueuedProperty =
         DependencyProperty.RegisterAttached(
             "IsRetryQueued",
             typeof(bool),
@@ -91,9 +91,9 @@ public static class CardGridSizing
             return;
         }
 
-        if (!(bool)grid.GetValue(IsWiredProperty))
+        if (!(bool)grid.GetValue(s_isWiredProperty))
         {
-            grid.SetValue(IsWiredProperty, true);
+            grid.SetValue(s_isWiredProperty, true);
 
             // Loaded rather than the constructor: the items panel is built during the first layout pass, and a
             // grid measured before that reports no panel at all.
@@ -144,17 +144,17 @@ public static class CardGridSizing
 
     private static void QueueRetry(ListViewBase grid)
     {
-        if ((bool)grid.GetValue(IsRetryQueuedProperty) || grid.Items.Count == 0)
+        if ((bool)grid.GetValue(s_isRetryQueuedProperty) || grid.Items.Count == 0)
         {
             return;
         }
 
-        grid.SetValue(IsRetryQueuedProperty, true);
+        grid.SetValue(s_isRetryQueuedProperty, true);
 
         var queue = grid.DispatcherQueue ?? DispatcherQueue.GetForCurrentThread();
         queue?.TryEnqueue(() =>
         {
-            grid.SetValue(IsRetryQueuedProperty, false);
+            grid.SetValue(s_isRetryQueuedProperty, false);
             Apply(grid);
         });
     }

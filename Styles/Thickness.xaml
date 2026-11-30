@@ -27,6 +27,15 @@
     <Thickness x:Key="NavigationViewHeaderMargin">56,34,0,0</Thickness>
     <Thickness x:Key="NavigationViewPageContentMargin">56,24,56,0</Thickness>
 
+    <!--
+        The waitlist list's bottom inset is the floating add button's own height plus the margin that keeps it off
+        the window edge, so the last card is never left underneath the button. It is larger than any step on the
+        spacing scale because it is a clearance rather than a gap, which is why it lives here as a token the page
+        names instead of a number in the markup.
+    -->
+    <Thickness x:Key="WaitlistListPadding">4,12,4,88</Thickness>
+    <Thickness x:Key="WaitlistListPaddingWide">4,12,4,104</Thickness>
+
     <Thickness x:Key="MenuBarContentMargin">36,24,36,0</Thickness>
 
     <Thickness x:Key="SettingsPageHyperlinkButtonMargin">-12,4,0,0</Thickness>

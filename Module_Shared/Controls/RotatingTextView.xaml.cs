@@ -1,13 +1,9 @@
-﻿using CommunityToolkit.WinUI.Animations;
-
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media.Animation;
 
 using Windows.Foundation;
-using Windows.UI.ViewManagement;
 
 namespace MTM_Waitlist.Module_Shared.Controls;
 
@@ -55,21 +51,8 @@ public sealed partial class RotatingTextView : UserControl
         typeof(RotatingTextView),
         new PropertyMetadata(TextAlignment.Left));
 
-    /// <summary>How far, in pixels, a line travels as it comes in and as it goes out.</summary>
-    private const double TravelDistance = 10;
-
-    /// <summary>How long one half of the rotation takes. The pair is short enough to read as one movement.</summary>
-    private static readonly TimeSpan HalfDuration = TimeSpan.FromMilliseconds(140);
-
-    /// <summary>Reused for the setting, which is a per-user value that costs a call to read.</summary>
-    private static readonly Lazy<UISettings> s_uiSettings = new(() => new UISettings());
-
-    /// <summary>
-    /// The rotation in flight, or <c>null</c> when the line is still. A change arriving mid-transition cancels it
-    /// and starts again from where the line actually is, so a new value is never overwritten by the ending of the
-    /// transition it interrupted.
-    /// </summary>
-    private CancellationTokenSource? _running;
+    /// <summary>The transition itself, which keeps the rotation in flight and decides whether one is played.</summary>
+    private readonly RotatingTextTransition _transition = new();
 
     /// <summary>Creates the control.</summary>
     public RotatingTextView()
@@ -110,87 +93,15 @@ public sealed partial class RotatingTextView : UserControl
     /// nothing to rotate away from and a first line that faded in would look like a fault on an otherwise still
     /// screen.
     /// </summary>
-    private static void OnTextChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
-    {
-        if (sender is RotatingTextView view)
-        {
-            var hadPrevious = !string.IsNullOrEmpty((string?)args.OldValue);
+    private static void OnTextChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
+        (sender as RotatingTextView)?.RotateFrom(args.OldValue as string, args.NewValue as string);
 
-            view.RotateTo((string?)args.NewValue ?? string.Empty, hadPrevious);
-        }
-    }
-
-    /// <summary>Replaces the line, rotating to it when that is wanted and allowed.</summary>
-    /// <param name="value">The line to show.</param>
-    /// <param name="animate">Whether to rotate to it rather than replacing it outright.</param>
-    private void RotateTo(string value, bool animate)
-    {
-        _running?.Cancel();
-        _running?.Dispose();
-        _running = null;
-
-        if (!animate || !AnimationsEnabled())
-        {
-            ShowAtRest(value);
-            return;
-        }
-
-        var rotation = new CancellationTokenSource();
-        _running = rotation;
-
-        // What is on screen slips up and goes, starting from wherever the last transition left it. The XAML
-        // framework layer is used so the values commit to the same properties the code reads back, which is what
-        // makes an interrupted rotation resume from the frame it actually reached.
-        AnimationBuilder.Create()
-            .Opacity(0, Line.Opacity, null, HalfDuration, null, EasingType.Cubic, EasingMode.EaseInOut, FrameworkLayer.Xaml)
-            .Translation(Axis.Y, -TravelDistance, Slide.Y, null, HalfDuration, null, EasingType.Cubic, EasingMode.EaseInOut, FrameworkLayer.Xaml)
-            .Start(Line, () =>
-            {
-                if (rotation.IsCancellationRequested)
-                {
-                    // A newer value has taken over, so this ending belongs to a line nobody is waiting for.
-                    return;
-                }
-
-                Line.Text = value;
-                Line.Opacity = 0;
-                Slide.Y = TravelDistance;
-
-                AnimationBuilder.Create()
-                    .Opacity(1, 0, null, HalfDuration, null, EasingType.Cubic, EasingMode.EaseInOut, FrameworkLayer.Xaml)
-                    .Translation(Axis.Y, 0, TravelDistance, null, HalfDuration, null, EasingType.Cubic, EasingMode.EaseInOut, FrameworkLayer.Xaml)
-                    .Start(Line, () =>
-                    {
-                        // The resting state is written once the movement ends, so the line is fully drawn and in
-                        // its place whether or not the animation's own value was handed back.
-                        ShowAtRest(value);
-                    });
-            });
-    }
-
-    /// <summary>Puts the line at rest showing one value: fully drawn, in its own place.</summary>
-    /// <param name="value">The line to show.</param>
-    private void ShowAtRest(string value)
-    {
-        Line.Text = value;
-        Line.Opacity = 1;
-        Slide.Y = 0;
-    }
-
-    /// <summary>Whether the system is currently animating transitions, honouring the reader's own setting.</summary>
-    private static bool AnimationsEnabled()
-    {
-        try
-        {
-            return s_uiSettings.Value.AnimationsEnabled;
-        }
-        catch (Exception)
-        {
-            // A setting that cannot be read is not a reason to fail a launch: the transition is dropped and the
-            // value is still shown.
-            return false;
-        }
-    }
+    /// <summary>
+    /// Shows a new value, rotating to it when there was a line before: a first line that faded in would look like a
+    /// fault on an otherwise still screen.
+    /// </summary>
+    private void RotateFrom(string? oldValue, string? newValue) =>
+        _transition.Rotate(Line, Slide, newValue ?? string.Empty, !string.IsNullOrEmpty(oldValue));
 
     /// <summary>
     /// Keeps the clip the size of the control, so the line travelling in and out is cut off at the field rather

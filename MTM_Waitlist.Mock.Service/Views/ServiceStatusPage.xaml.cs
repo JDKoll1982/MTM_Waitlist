@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using MTM_Waitlist.Mock.Service.Contracts;
+using MTM_Waitlist.Mock.Service.Services;
 using MTM_Waitlist.Mock.Service.ViewModels;
 
 namespace MTM_Waitlist.Mock.Service.Views;
@@ -34,12 +35,9 @@ public sealed partial class ServiceStatusPage : Page, IServiceSearchHost
     {
         base.OnNavigatedTo(e);
 
-        if (e.Parameter is not IServiceProvider services)
-        {
-            return;
-        }
+        var viewModel = ServiceNavigation.Resolve<ServiceStatusViewModel>(e.Parameter);
 
-        ViewModel = services.GetRequiredService<ServiceStatusViewModel>();
-        ViewModel.LoadStatusCommand.Execute(null);
+        ViewModel = viewModel ?? ViewModel;
+        viewModel?.LoadStatusCommand.Execute(null);
     }
 }

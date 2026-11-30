@@ -1,10 +1,9 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using MTM_Waitlist.Mock.Service.Contracts;
 using MTM_Waitlist.Mock.Service.Services;
 using MTM_Waitlist.Mock.Service.ViewModels;
-using MTM_Waitlist.Module_Shared.Dialogs;
 
 namespace MTM_Waitlist.Mock.Service.Views;
 
@@ -57,30 +56,9 @@ public sealed partial class ServiceSettingsPage : Page, IServiceSearchHost
     /// <inheritdoc />
     public IServiceSearchTarget? SearchTarget => ViewModel;
 
-    private async void OnRestoreClick(object sender, RoutedEventArgs e)
-    {
-        if (ViewModel.SelectedRestoreArtifact is null)
-        {
-            ViewModel.RestoreSelectedCommand.Execute(false);
-            return;
-        }
-
-        if (_runtime.ShellWindow is not { } owner)
-        {
-            ViewModel.RestoreSelectedCommand.Execute(false);
-            return;
-        }
-
-        // A restore replaces the mirror, so the dismissing answer is the default.
-        var outcome = await MessageDialogHost.AskAsync(owner, new MessageDialogRequest
-        {
-            Kind = MessageKind.DestructiveConfirm,
-            Title = ViewModel.RestoreConfirmTitleText,
-            Message = ViewModel.RestoreConfirmBodyText,
-            ActLabel = ViewModel.RestoreConfirmPrimaryText,
-            CancelLabel = ViewModel.RestoreConfirmCloseText,
-        });
-
-        ViewModel.RestoreSelectedCommand.Execute(outcome.IsAct);
-    }
+    /// <summary>
+    /// Asks the operator to confirm the restore, which replaces the mirror, and hands the answer to the view model.
+    /// </summary>
+    private async void OnRestoreClick(object sender, RoutedEventArgs e) =>
+        await ViewModel.RestoreFromConfirmationAsync(request => ServiceDialogs.AskForActAsync(_runtime, request));
 }

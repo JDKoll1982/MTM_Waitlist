@@ -119,7 +119,7 @@ public static class PartPictureLayout
     /// The mapping from a part number's prefix to its family, in the order the prefixes are tested. The prefix is
     /// authoritative: a part whose stored category disagrees with its number is still placed by its number.
     /// </summary>
-    private static readonly IReadOnlyList<(string Prefix, string Family, string Folder)> PrefixFamilies =
+    private static readonly IReadOnlyList<(string Prefix, string Family, string Folder)> s_prefixFamilies =
     ((string Prefix, string Family, string Folder)[])[
         ("MMC", "Coil", CoilFolder),
         ("MMF", "Flatstock", FlatstockFolder),
@@ -132,10 +132,10 @@ public static class PartPictureLayout
     /// <remarks>
     /// Exposed as the one source of truth for "does this term start with a known prefix", which is the question
     /// the fuzzy incorrect-part search asks of the number the operator types before it zero-pads it (D24, FR-082).
-    /// Derived from <see cref="PrefixFamilies"/> so a fourth family cannot be added here and forgotten there.
+    /// Derived from <see cref="s_prefixFamilies"/> so a fourth family cannot be added here and forgotten there.
     /// </remarks>
     public static IReadOnlyList<string> KnownPartNumberPrefixes { get; } =
-        PrefixFamilies.Select(family => family.Prefix).ToArray();
+        s_prefixFamilies.Select(family => family.Prefix).ToArray();
 
     /// <summary>Whether a scope is one of the two part scopes.</summary>
     /// <param name="scope">A store scope value.</param>
@@ -207,7 +207,7 @@ public static class PartPictureLayout
 
         var trimmed = partNumber.Trim();
 
-        foreach (var (prefix, family, _) in PrefixFamilies)
+        foreach (var (prefix, family, _) in s_prefixFamilies)
         {
             if (trimmed.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
             {
@@ -233,7 +233,7 @@ public static class PartPictureLayout
 
         var trimmed = partNumber.Trim();
 
-        foreach (var (prefix, _, folder) in PrefixFamilies)
+        foreach (var (prefix, _, folder) in s_prefixFamilies)
         {
             if (trimmed.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
             {

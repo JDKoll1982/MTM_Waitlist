@@ -1,10 +1,10 @@
-﻿using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml;
 
 namespace MTM_Waitlist.Module_Shared.Services;
 
 public static class TooltipBehavior
 {
-    private static readonly DependencyProperty IsApplyScheduledProperty =
+    private static readonly DependencyProperty s_isApplyScheduledProperty =
         DependencyProperty.RegisterAttached(
             "IsApplyScheduled",
             typeof(bool),
@@ -44,9 +44,9 @@ public static class TooltipBehavior
 
     public static void SetFallbackText(DependencyObject obj, string value) => obj.SetValue(FallbackTextProperty, value);
 
-    private static bool GetIsApplyScheduled(DependencyObject obj) => (bool)obj.GetValue(IsApplyScheduledProperty);
+    private static bool GetIsApplyScheduled(DependencyObject obj) => (bool)obj.GetValue(s_isApplyScheduledProperty);
 
-    private static void SetIsApplyScheduled(DependencyObject obj, bool value) => obj.SetValue(IsApplyScheduledProperty, value);
+    private static void SetIsApplyScheduled(DependencyObject obj, bool value) => obj.SetValue(s_isApplyScheduledProperty, value);
 
     private static void OnTooltipMetadataChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {

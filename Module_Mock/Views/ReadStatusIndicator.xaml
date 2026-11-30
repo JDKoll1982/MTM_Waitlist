@@ -15,14 +15,14 @@
       There is nothing here that could change the read mode, because there is no read mode to change —
       cached reads are automatic and clear themselves when the source recovers.
 
-      All text is resource-backed and supplied by the code-behind through GetLocalized() (constitution V).
+      All text is resource-backed and supplied by the view model through GetLocalized() (constitution V).
     -->
     <InfoBar
         x:Name="StatusInfoBar"
         IsClosable="False"
-        IsOpen="{x:Bind IsCachedDataInUse, Mode=OneWay}"
+        IsOpen="{x:Bind ViewModel.IsCachedDataInUse, Mode=OneWay}"
         IsTabStop="False"
-        Message="{x:Bind Message, Mode=OneWay}"
+        Message="{x:Bind ViewModel.Message, Mode=OneWay}"
         Severity="Warning"
-        Title="{x:Bind TitleText}" />
+        Title="{x:Bind ViewModel.TitleText}" />
 </UserControl>

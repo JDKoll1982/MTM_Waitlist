@@ -92,10 +92,10 @@ public sealed class Model_ColumnDefinition
         var typeName = dataType
             .Split(['(', ' '], StringSplitOptions.RemoveEmptyEntries)
             .FirstOrDefault() ?? string.Empty;
-        return NumericTypeNames.Contains(typeName);
+        return s_numericTypeNames.Contains(typeName);
     }
 
-    private static readonly HashSet<string> NumericTypeNames = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly HashSet<string> s_numericTypeNames = new(StringComparer.OrdinalIgnoreCase)
     {
         "tinyint", "smallint", "mediumint", "int", "integer", "bigint",
         "decimal", "numeric", "dec", "fixed", "float", "double", "real", "year"

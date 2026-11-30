@@ -15,6 +15,12 @@
 
     <x:Double x:Key="RampSubtitleFontSize">20</x:Double>
 
+    <!--
+        The ramp's Title step, named here for the same reason as the three above: a large decorative glyph has no
+        text style that can serve it, so it takes the step's own size (DEV-003, FR-042).
+    -->
+    <x:Double x:Key="RampTitleFontSize">28</x:Double>
+
     <x:Double x:Key="RampDisplayFontSize">68</x:Double>
 
 </ResourceDictionary>

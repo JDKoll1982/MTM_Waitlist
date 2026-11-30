@@ -14,12 +14,12 @@ namespace MTM_Waitlist.Module_Core.Services;
 
 public sealed class ReportPrintService : IReportPrintService
 {
-    private static readonly SolidColorBrush TitleBrush = new(ColorHelper.FromArgb(0xFF, 0x1F, 0x38, 0x64));
-    private static readonly SolidColorBrush SubtitleBrush = new(ColorHelper.FromArgb(0xFF, 0x59, 0x59, 0x59));
-    private static readonly SolidColorBrush MutedBrush = new(ColorHelper.FromArgb(0xFF, 0x8A, 0x8A, 0x8A));
-    private static readonly SolidColorBrush LabelBrush = new(ColorHelper.FromArgb(0xFF, 0x40, 0x40, 0x40));
-    private static readonly SolidColorBrush DividerBrush = new(ColorHelper.FromArgb(0xFF, 0xD0, 0xD0, 0xD0));
-    private static readonly SolidColorBrush ValueBrush = new(Colors.Black);
+    private static readonly SolidColorBrush s_titleBrush = new(ColorHelper.FromArgb(0xFF, 0x1F, 0x38, 0x64));
+    private static readonly SolidColorBrush s_subtitleBrush = new(ColorHelper.FromArgb(0xFF, 0x59, 0x59, 0x59));
+    private static readonly SolidColorBrush s_mutedBrush = new(ColorHelper.FromArgb(0xFF, 0x8A, 0x8A, 0x8A));
+    private static readonly SolidColorBrush s_labelBrush = new(ColorHelper.FromArgb(0xFF, 0x40, 0x40, 0x40));
+    private static readonly SolidColorBrush s_dividerBrush = new(ColorHelper.FromArgb(0xFF, 0xD0, 0xD0, 0xD0));
+    private static readonly SolidColorBrush s_valueBrush = new(Colors.Black);
 
     private PrintManager? _printManager;
     private PrintDocument? _printDocument;
@@ -200,27 +200,27 @@ public sealed class ReportPrintService : IReportPrintService
 
         if (report is null)
         {
-            AddText(elements, "Report", 24, bold: true, TitleBrush, bottom: 8);
-            AddText(elements, "No report content.", 12, bold: false, MutedBrush, bottom: 0);
+            AddText(elements, "Report", 24, bold: true, s_titleBrush, bottom: 8);
+            AddText(elements, "No report content.", 12, bold: false, s_mutedBrush, bottom: 0);
             return elements;
         }
 
         // Header
-        AddText(elements, report.Title, 24, bold: true, TitleBrush, bottom: 6);
+        AddText(elements, report.Title, 24, bold: true, s_titleBrush, bottom: 6);
 
         if (!string.IsNullOrWhiteSpace(report.Subtitle))
         {
-            AddText(elements, report.Subtitle, 14, bold: false, SubtitleBrush, bottom: 6);
+            AddText(elements, report.Subtitle, 14, bold: false, s_subtitleBrush, bottom: 6);
         }
 
-        AddText(elements, $"Generated {DateTime.Now:yyyy-MM-dd HH:mm}", 11, bold: false, MutedBrush, bottom: 12);
-        elements.Add(new Border { Height = 1, Background = DividerBrush, Margin = new Thickness(0, 0, 0, 10) });
+        AddText(elements, $"Generated {DateTime.Now:yyyy-MM-dd HH:mm}", 11, bold: false, s_mutedBrush, bottom: 12);
+        elements.Add(new Border { Height = 1, Background = s_dividerBrush, Margin = new Thickness(0, 0, 0, 10) });
 
         // Sections
         foreach (var section in report.Sections)
         {
-            AddText(elements, section.Title.ToUpperInvariant(), 12, bold: true, TitleBrush, bottom: 4);
-            elements.Add(new Border { Height = 1, Background = DividerBrush, Margin = new Thickness(0, 0, 0, 6) });
+            AddText(elements, section.Title.ToUpperInvariant(), 12, bold: true, s_titleBrush, bottom: 4);
+            elements.Add(new Border { Height = 1, Background = s_dividerBrush, Margin = new Thickness(0, 0, 0, 6) });
 
             foreach (var field in section.Fields)
             {
@@ -238,7 +238,7 @@ public sealed class ReportPrintService : IReportPrintService
         // Footer
         foreach (var footer in report.FooterLines)
         {
-            AddText(elements, footer, 11, bold: false, MutedBrush, bottom: 2);
+            AddText(elements, footer, 11, bold: false, s_mutedBrush, bottom: 2);
         }
 
         return elements;
@@ -275,13 +275,13 @@ public sealed class ReportPrintService : IReportPrintService
             Text = label,
             FontSize = 12,
             FontWeight = FontWeights.SemiBold,
-            Foreground = LabelBrush,
+            Foreground = s_labelBrush,
         });
         textBlock.Inlines.Add(new Run
         {
             Text = $": {value}",
             FontSize = 12,
-            Foreground = ValueBrush,
+            Foreground = s_valueBrush,
         });
         elements.Add(textBlock);
     }
@@ -298,14 +298,14 @@ public sealed class ReportPrintService : IReportPrintService
         {
             Text = "\u2022  ",
             FontSize = 12,
-            Foreground = TitleBrush,
+            Foreground = s_titleBrush,
         });
         textBlock.Inlines.Add(new Run
         {
             Text = text,
             FontSize = 11,
             FontFamily = new FontFamily("Consolas"),
-            Foreground = ValueBrush,
+            Foreground = s_valueBrush,
         });
         elements.Add(textBlock);
     }

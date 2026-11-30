@@ -161,6 +161,25 @@ public sealed partial class DunnageCatalogueViewModel : ObservableObject
     /// <summary>Record the chosen part, or clear the choice when nothing is passed.</summary>
     public void SelectPart(DunnageCataloguePart? part) => SelectedPart = part;
 
+    /// <summary>Chooses the part behind the card that was clicked, when the click landed on one.</summary>
+    /// <param name="item">The item the card list reported as clicked.</param>
+    public void SelectPartFromItem(object? item) => SelectPart(item as DunnageCataloguePart);
+
+    /// <summary>
+    /// Records the pictures-only switch's own state, and does nothing when the report carried no state at all.
+    /// </summary>
+    /// <param name="isOn">What the switch now reports, or null when the report did not come from the switch.</param>
+    /// <returns>A task that completes when the choice has been recorded against the person.</returns>
+    public async Task SetShowPartsFromAsync(bool? isOn)
+    {
+        if (isOn is not { } value)
+        {
+            return;
+        }
+
+        await SetShowPartsWithoutImagesAsync(value).ConfigureAwait(true);
+    }
+
     /// <summary>
     /// Choose the part with this number when the catalogue holds it, so a step can show the part already chosen.
     /// </summary>

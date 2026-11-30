@@ -44,22 +44,11 @@ public sealed partial class DunnageCatalogueView : UserControl
     }
 
     /// <summary>A card was clicked: that part is the chosen one.</summary>
-    private void OnPartClick(object sender, ItemClickEventArgs e)
-    {
-        if (e.ClickedItem is DunnageCataloguePart part)
-        {
-            ViewModel?.SelectPart(part);
-        }
-    }
+    private void OnPartClick(object sender, ItemClickEventArgs e) => ViewModel?.SelectPartFromItem(e.ClickedItem);
 
     /// <summary>The pictures-only switch moved: record the choice and remember it against the person.</summary>
-    private async void OnShowPartsWithoutImagesToggled(object sender, RoutedEventArgs e)
-    {
-        if (sender is ToggleSwitch toggleSwitch && ViewModel is { } viewModel)
-        {
-            await viewModel.SetShowPartsWithoutImagesAsync(toggleSwitch.IsOn);
-        }
-    }
+    private async void OnShowPartsWithoutImagesToggled(object sender, RoutedEventArgs e) =>
+        await (ViewModel?.SetShowPartsFromAsync((sender as ToggleSwitch)?.IsOn) ?? Task.CompletedTask);
 
     private static void OnViewModelChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
         ((DunnageCatalogueView)sender).Bindings.Update();
