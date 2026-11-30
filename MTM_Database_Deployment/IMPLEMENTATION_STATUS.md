@@ -27,8 +27,11 @@ a copyable report, and a benign-skip channel that keeps a second deploy of an al
 looking broken. Diverge-only by default: the tool adds and replaces, it does not remove, unless the operator
 explicitly confirms removing objects the database has and the scripts do not.
 
-**The picker grows with the server.** The configured databases come first, and Connect adds every `mtm_*` database
-the server holds, so a copy made with the tool is selectable on the next run without editing a settings file. An
+**The picker grows with the server, within this tool's families.** The configured databases come first, and
+Connect adds the server's waitlist stores and cache mirrors — names beginning `mtm_waitlist` or `mtm_mock` — so a
+copy made with the tool is selectable on the next run without editing a settings file. Another application's store
+and this tool's own `{database}_backup` safety copy are not added: neither is a database this tool can deploy, and
+listing them filled the picker with names that could be chosen and then refused at Check (fixed 2026-11-30). An
 older settings file is also merged with the shipped names on load, which is why the cache mirror's copy appears
 even on a machine whose `deployment.settings.json` predates it.
 

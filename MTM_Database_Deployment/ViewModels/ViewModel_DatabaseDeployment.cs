@@ -368,12 +368,19 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
         : $" A copy of every table is saved as {DatabaseBackup.BackupName(Database)} before anything changes.";
 
     /// <summary>
-    /// Adds every <c>mtm_*</c> database the server holds to the picker, keeping the configured order in front and the
+    /// Adds the server's databases that this tool belongs to, keeping the configured order in front and the
     /// current choice selected.
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Only the waitlist stores and the cache mirror are added: the plant server also holds another application's
+    /// stores and this tool's own <c>_backup</c> copies, and listing those filled the picker with databases that
+    /// could be chosen and then refused at Check.
+    /// </para>
+    /// <para>
     /// A refresh that fails leaves the configured list in place: not being able to list databases is not a reason to
     /// tell an operator they cannot connect.
+    /// </para>
     /// </remarks>
     private async Task RefreshDatabaseOptionsAsync(Service_MySqlGateway gateway, CancellationToken cancellationToken)
     {
@@ -383,9 +390,9 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
                 .QueryAsync("information_schema", "SHOW DATABASES;", cancellationToken)
                 .ConfigureAwait(true);
 
-            var discovered = rows
-                .Select(row => row[0])
-                .Where(name => name.StartsWith("mtm_", StringComparison.OrdinalIgnoreCase));
+            var discovered = DeploymentScope.OfferableOnly(
+                _settingsService.SqlRoot,
+                rows.Select(row => row[0]));
 
             var options = Model_DatabaseOption.Merge(_settings.ResolveAvailableDatabases(), discovered);
             var selected = options
