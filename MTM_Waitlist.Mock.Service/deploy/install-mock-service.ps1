@@ -76,6 +76,12 @@
     non-interactive run (-NonInteractive) asks nothing and uses only what is already configured; anything it
     cannot resolve is reported as a warning rather than invented.
 
+    An interactive run asks again for any password left blank. If a value the secrets step needs is still
+    absent, it names each one and stops BEFORE the service is stopped or the deployment is deleted, so a run
+    that cannot finish has not already taken a working service down. Answer that question Yes to install
+    anyway and let the service disable the work it cannot do, or pass -SkipSecrets on a machine that must
+    hold no credentials.
+
 .REMOTE ACCESS - WHO MAY CALL THE API
     There is no shared API secret any more. T147 retired it in 2026-09-12 and step 3b deletes the DPAPI blob
     a pre-T147 install left behind. A caller names its application user in the `X-MTM-Mock-User` header, and
@@ -402,6 +408,7 @@ $appSettingsPath = Join-Path $repoRoot 'appsettings.json'
 $serviceConfigurationPath = Join-Path $stateRoot 'service-configuration.json'
 $script:configuration = $null
 $script:configurationResolved = $false
+$script:missingConfiguration = @()
 
 function Get-JsonPropertyValue {
     param($Object, [string] $Name)
@@ -466,6 +473,32 @@ function Read-ConfigurationSecret {
     if ($null -eq $secure -or $secure.Length -eq 0) { return $Current }
 
     return [System.Net.NetworkCredential]::new('', $secure).Password
+}
+
+# The pieces the secrets step cannot invent. A connection string with no login, or a Visual login with no
+# password, is not a smaller configuration - it is the same "installed but cannot sign in" failure one step
+# later, which is why the run asks for them and, when it cannot ask, stops before it changes anything.
+function Get-MissingConfigurationParts {
+    param(
+        [string] $MySqlServer,
+        [int] $MySqlPort,
+        [string] $MySqlUser,
+        [string] $MySqlPassword,
+        [string] $VisualServer,
+        [string] $VisualUser,
+        [string] $VisualPassword
+    )
+
+    $missing = [System.Collections.Generic.List[string]]::new()
+    if ([string]::IsNullOrWhiteSpace($MySqlServer)) { $missing.Add('MySQL host') }
+    if ($MySqlPort -lt 1) { $missing.Add('MySQL port') }
+    if ([string]::IsNullOrWhiteSpace($MySqlUser)) { $missing.Add('MySQL user') }
+    if ([string]::IsNullOrEmpty($MySqlPassword)) { $missing.Add('MySQL password') }
+    if ([string]::IsNullOrWhiteSpace($VisualServer)) { $missing.Add('Infor Visual server') }
+    if ([string]::IsNullOrWhiteSpace($VisualUser)) { $missing.Add('Infor Visual user') }
+    if ([string]::IsNullOrEmpty($VisualPassword)) { $missing.Add('Infor Visual password') }
+
+    return $missing
 }
 
 function Resolve-RequiredConfiguration {
@@ -572,6 +605,33 @@ function Resolve-RequiredConfiguration {
 
         Write-Host ''
     }
+
+    # A password the operator left blank is asked for again, by name, once. The questions above offer a default
+    # for every non-secret field, so the only things that can still be absent are the two passwords - and a blank
+    # one is not a smaller configuration, it is a store the service cannot sign in to.
+    if (-not $SkipSecrets -and -not $NonInteractive -and $canPrompt) {
+        $stillMissing = Get-MissingConfigurationParts $mysqlServer $mysqlPort $mysqlUser $mysqlPassword $visualServer $visualUser $visualPassword
+        if ($stillMissing.Count -gt 0) {
+            Write-Host ''
+            Write-Host ('  Still needed for the secrets step: ' + ($stillMissing -join ', ')) -ForegroundColor Yellow
+
+            if ($stillMissing -contains 'MySQL password') {
+                $mysqlPassword = Read-ConfigurationSecret -Prompt 'MySQL password (required to sign in)' -Current $mysqlPassword
+            }
+            if ($stillMissing -contains 'Infor Visual password') {
+                $visualPassword = Read-ConfigurationSecret -Prompt 'Infor Visual password (required to sign in)' -Current $visualPassword
+            }
+
+            Write-Host ''
+        }
+    }
+
+    # What is still absent, recorded so the run can say so before it stops a service or deletes a deployment.
+    $script:missingConfiguration = @(
+        if (-not $SkipSecrets) {
+            Get-MissingConfigurationParts $mysqlServer $mysqlPort $mysqlUser $mysqlPassword $visualServer $visualUser $visualPassword
+        }
+    )
 
     $mysqlConnectionString = $null
     if (-not [string]::IsNullOrWhiteSpace($mysqlServer) -and -not [string]::IsNullOrWhiteSpace($mysqlUser) -and $mysqlPort -gt 0) {
@@ -823,6 +883,52 @@ elseif (Test-TcpEndpoint -HostName $mysqlHost -Port $mysqlPort) {
 }
 else {
     Add-Result 'mysql host' 'WARN' "$mysqlHost did not answer on port $mysqlPort; the service will disable backup and restore for every store it cannot reach"
+}
+
+# ---------------------------------------------------------------------------------------------
+# 1b. The pieces the secrets step needs - answered for, or stopped on, before anything is changed
+# ---------------------------------------------------------------------------------------------
+# This gate sits before step 2 and step 3 on purpose. A run that is going to stop for a missing password must
+# not have stopped a working service and deleted a working deployment first, which is how a validation failure
+# in step 6 once left a machine with no service at all.
+if (-not $SkipSecrets -and $script:missingConfiguration.Count -gt 0) {
+    Write-Host ''
+    Write-Host '--- 1b. configuration still missing ---' -ForegroundColor Cyan
+    Add-Result 'secrets source' 'WARN' ('still absent: ' + ($script:missingConfiguration -join ', '))
+
+    $proceedWithoutThem = $true
+    if (-not $NonInteractive -and $canPrompt) {
+        $proceedWithoutThem = Read-GuidedYesNo `
+            -Caption 'Missing configuration' `
+            -Message ("The secrets step can only set what it was given, so the service would start with the work that needs $($script:missingConfiguration -join ', ') disabled. Continue without them? Answer No to stop here - nothing has been stopped or deleted yet - set them, and run again.") `
+            -DefaultYes $false
+    }
+
+    if (-not $proceedWithoutThem) {
+        Add-Result 'secrets source' 'FAIL' 'stopped before anything was stopped, deleted or set'
+        $guidance = @(
+            'The run needs the configuration it asked for before it can set the service''s environment variables.',
+            '',
+            'Nothing has been changed: no service was stopped, no deployment was deleted, no variable was set.',
+            '',
+            'Run this script again and answer the questions it asks:',
+            '',
+            '    pwsh -NoProfile -ExecutionPolicy Bypass -File .\deploy\install-mock-service.ps1',
+            '',
+            'Or set the values for this user first, then run it non-interactively:',
+            '',
+            '    setx MTM_WAITLIST_DB_CONNECTION_STRING "Server=<host>;Port=3306;Database=mtm_waitlist;User Id=<user>;Password=<password>;"',
+            '    setx MTM_MYSQL_PASSWORD "<password>"',
+            '    setx INFOR_VISUAL_SQL_SERVER "VISUAL"',
+            '    setx INFOR_VISUAL_SQL_DATABASE "MTMFG"',
+            '    setx INFOR_VISUAL_SQL_USER "<user>"',
+            '    setx INFOR_VISUAL_SQL_PASSWORD "<password>"',
+            '',
+            'A machine that only mirrors the cache and must hold no credentials at all should be installed with',
+            '-SkipSecrets instead; it then reports what it cannot do rather than asking for it.'
+        )
+        Stop-Deployment ($guidance -join [Environment]::NewLine) 2
+    }
 }
 
 
@@ -1265,20 +1371,36 @@ else {
     }
 
     # Prove they work: the service never runs on a config it cannot connect with.
-    $clientBin = Join-Path $repoRoot 'bin\x64\Debug\net10.0-windows10.0.19041.0\win-x64'
+    #
+    # The check needs the driver assemblies, not a solution build. The publish output and the deployed folder both
+    # carry them, so a machine that has never been built here can still prove its credentials - and the message
+    # names every place that was tried instead of asking for a build that may not have been the intent.
+    $clientBinCandidates = @(
+        (Join-Path $repoRoot 'bin\x64\Debug\net10.0-windows10.0.19041.0\win-x64'),
+        $SourcePath,
+        $TargetPath
+    )
+    $clientBin = $clientBinCandidates |
+        Where-Object { $_ -and (Test-Path (Join-Path $_ 'MySqlConnector.dll')) } |
+        Select-Object -First 1
+
     $visualConfigured = (-not [string]::IsNullOrWhiteSpace($configuration.VisualServer)) -and
         (-not [string]::IsNullOrWhiteSpace($configuration.VisualUser)) -and
         (-not [string]::IsNullOrEmpty($configuration.VisualPassword))
 
-    if (-not (Test-Path (Join-Path $clientBin 'MySqlConnector.dll'))) {
-        Add-Result 'connection proofs' 'SKIP' "build the solution first: $clientBin does not exist"
+    if (-not $clientBin) {
+        Add-Result 'connection proofs' 'SKIP' ("the driver assemblies were not found in " + (($clientBinCandidates | Where-Object { $_ }) -join ', ') + '; publish the service, then run this again')
     }
     elseif (-not $configuration.MySqlConnectionString -and -not $visualConfigured) {
         Add-Result 'connection proofs' 'SKIP' 'nothing is configured, so there is nothing to prove'
     }
     else {
         [void][System.Reflection.Assembly]::LoadFrom((Join-Path $clientBin 'MySqlConnector.dll'))
-        [void][System.Reflection.Assembly]::LoadFrom((Join-Path $clientBin 'Microsoft.Data.SqlClient.dll'))
+
+        # The Visual proof needs the SQL client too, and a candidate folder may carry only the MySQL driver.
+        $sqlClientPath = Join-Path $clientBin 'Microsoft.Data.SqlClient.dll'
+        $sqlClientLoaded = Test-Path $sqlClientPath
+        if ($sqlClientLoaded) { [void][System.Reflection.Assembly]::LoadFrom($sqlClientPath) }
 
         if (-not $configuration.MySqlConnectionString) {
             Add-Result 'MySQL connections' 'WARN' 'no MySQL connection is configured, so it could not be proved from here'
@@ -1341,6 +1463,9 @@ else {
             # Infor Visual and the service will disable it on this machine (T167).
             Add-Result 'Infor Visual connection' 'WARN' 'no complete Infor Visual login is configured, so it could not be proved from here; refresh stays disabled on this machine'
         }
+        elseif (-not $sqlClientLoaded) {
+            Add-Result 'Infor Visual connection' 'WARN' "Microsoft.Data.SqlClient.dll is not in $clientBin, so the Visual login could not be proved from here"
+        }
         else {
             $visualAddresses = @(
                 try { [System.Net.Dns]::GetHostAddresses($configuration.VisualServer) | Where-Object { $_.AddressFamily -eq 'InterNetwork' } | ForEach-Object { $_.IPAddressToString } }
@@ -1399,7 +1524,14 @@ try {
     }
 
     if (-not $inboundAllowed) {
-        $portRules = @(Get-NetFirewallPortFilter -Protocol TCP -LocalPort $apiPort -ErrorAction SilentlyContinue |
+        # `LocalPort` is a property of the port filter, not a parameter of the cmdlet: filtering with -LocalPort
+        # throws "parameter cannot be found", which turned this whole report into one permanent WARN.
+        $portFilters = @(Get-NetFirewallPortFilter -Protocol TCP -ErrorAction SilentlyContinue |
+            Where-Object {
+                $ports = @($_.LocalPort)
+                ($ports -contains "$apiPort") -or ($ports -contains 'Any')
+            })
+        $portRules = @($portFilters |
             Get-NetFirewallRule -ErrorAction SilentlyContinue |
             Where-Object { $_.Direction -eq 'Inbound' -and $_.Enabled -and $_.Action -eq 'Allow' })
         if ($portRules.Count -gt 0) { $inboundAllowed = $true }
