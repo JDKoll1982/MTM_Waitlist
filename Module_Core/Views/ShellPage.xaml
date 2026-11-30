@@ -44,7 +44,7 @@
                         Grid.Column="0"
                         Width="60"
                         Height="2"
-                        Margin="0,13,0,0"
+                        Margin="0,12,0,0"
                         VerticalAlignment="Top"
                         Fill="{x:Bind LeftConnectorBrush, Mode=OneWay}"
                         Visibility="{x:Bind LeftConnectorVisibility, Mode=OneWay}" />
@@ -52,7 +52,7 @@
                         Grid.Column="1"
                         Width="60"
                         Height="2"
-                        Margin="0,13,0,0"
+                        Margin="0,12,0,0"
                         VerticalAlignment="Top"
                         Fill="{x:Bind RightConnectorBrush, Mode=OneWay}"
                         Visibility="{x:Bind RightConnectorVisibility, Mode=OneWay}" />
@@ -66,7 +66,7 @@
                         <TextBlock
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
-                            FontSize="12"
+                            Style="{ThemeResource CaptionTextBlockStyle}"
                             FontWeight="SemiBold"
                             Foreground="White"
                             Text="{x:Bind StepNumber}" />
@@ -76,7 +76,7 @@
                     Grid.Row="1"
                     Margin="0,4,0,0"
                     HorizontalAlignment="Center"
-                    FontSize="12"
+                    Style="{ThemeResource CaptionTextBlockStyle}"
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                     Text="{x:Bind Label}"
                     TextAlignment="Center"
@@ -98,7 +98,7 @@
                         Grid.Column="0"
                         Width="60"
                         Height="2"
-                        Margin="0,13,0,0"
+                        Margin="0,12,0,0"
                         VerticalAlignment="Top"
                         Fill="{x:Bind LeftConnectorBrush, Mode=OneWay}"
                         Visibility="{x:Bind LeftConnectorVisibility, Mode=OneWay}" />
@@ -106,7 +106,7 @@
                         Grid.Column="1"
                         Width="60"
                         Height="2"
-                        Margin="0,13,0,0"
+                        Margin="0,12,0,0"
                         VerticalAlignment="Top"
                         Fill="{x:Bind RightConnectorBrush, Mode=OneWay}"
                         Visibility="{x:Bind RightConnectorVisibility, Mode=OneWay}" />
@@ -120,7 +120,7 @@
                         <TextBlock
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
-                            FontSize="12"
+                            Style="{ThemeResource CaptionTextBlockStyle}"
                             FontWeight="SemiBold"
                             Foreground="White"
                             Text="{x:Bind StepNumber}" />
@@ -130,7 +130,7 @@
                     Grid.Row="1"
                     Margin="0,4,0,0"
                     HorizontalAlignment="Center"
-                    FontSize="12"
+                    Style="{ThemeResource CaptionTextBlockStyle}"
                     FontWeight="SemiBold"
                     Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                     Text="{x:Bind Label}"
@@ -153,7 +153,7 @@
                         Grid.Column="0"
                         Width="60"
                         Height="2"
-                        Margin="0,13,0,0"
+                        Margin="0,12,0,0"
                         VerticalAlignment="Top"
                         Fill="{x:Bind LeftConnectorBrush, Mode=OneWay}"
                         Visibility="{x:Bind LeftConnectorVisibility, Mode=OneWay}" />
@@ -161,7 +161,7 @@
                         Grid.Column="1"
                         Width="60"
                         Height="2"
-                        Margin="0,13,0,0"
+                        Margin="0,12,0,0"
                         VerticalAlignment="Top"
                         Fill="{x:Bind RightConnectorBrush, Mode=OneWay}"
                         Visibility="{x:Bind RightConnectorVisibility, Mode=OneWay}" />
@@ -173,7 +173,7 @@
                         Background="{ThemeResource AccentFillColorDefaultBrush}"
                         CornerRadius="14">
                         <FontIcon
-                            FontSize="14"
+                            FontSize="{StaticResource RampBodyFontSize}"
                             Foreground="White"
                             Glyph="&#xE73E;"
                             HorizontalAlignment="Center"
@@ -184,7 +184,7 @@
                     Grid.Row="1"
                     Margin="0,4,0,0"
                     HorizontalAlignment="Center"
-                    FontSize="12"
+                    Style="{ThemeResource CaptionTextBlockStyle}"
                     Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                     Text="{x:Bind Label}"
                     TextAlignment="Center"
@@ -252,7 +252,7 @@
                 shared:TooltipBehavior.FallbackText="Search active requests and related data.">
                 <AutoSuggestBox.ItemTemplate>
                     <DataTemplate x:DataType="models:SampleOrder">
-                        <StackPanel Spacing="2">
+                        <StackPanel Spacing="4">
                             <TextBlock Text="{x:Bind Title}" />
                             <TextBlock
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -325,7 +325,7 @@
             </NavigationView.MenuItems>
             <NavigationView.HeaderTemplate>
                 <DataTemplate>
-                    <Grid HorizontalAlignment="Stretch" MinHeight="64" RowSpacing="6">
+                    <Grid HorizontalAlignment="Stretch" MinHeight="64" RowSpacing="4">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
@@ -349,7 +349,7 @@
                             <StackPanel
                                 Grid.Column="1"
                                 Orientation="Horizontal"
-                                Spacing="6"
+                                Spacing="4"
                                 VerticalAlignment="Center"
                                 Visibility="{Binding IsWaitlistHeaderControlsVisible, Converter={StaticResource BoolToVisibilityConverter}}">
                                 <TextBlock
@@ -429,7 +429,7 @@
                                 shared:TooltipBehavior.FallbackText="Select the active facility.">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <TextBlock VerticalAlignment="Center" Text="{Binding SelectedBuilding}" />
-                                    <FontIcon FontSize="12" Glyph="&#xE70D;" />
+                                    <FontIcon FontSize="{StaticResource RampCaptionFontSize}" Glyph="&#xE70D;" />
                                 </StackPanel>
                                 <Button.Flyout>
                                     <!-- A flyout of cards rather than a drop-down (FR-021, FR-022): the list is
@@ -477,7 +477,7 @@
                                         Background="{Binding CurrentUserBadgeBrush}"
                                         CornerRadius="16">
                                         <FontIcon
-                                            FontSize="16"
+                                            FontSize="{StaticResource MediumFontSize}"
                                             Foreground="White"
                                             Glyph="{Binding CurrentUserIconGlyph}"
                                             HorizontalAlignment="Center"
@@ -491,7 +491,7 @@
                                         VerticalAlignment="Center"
                                         MaxWidth="220">
                                         <TextBlock
-                                            FontSize="14"
+                                            Style="{ThemeResource BodyTextBlockStyle}"
                                             Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                             Text="{Binding CurrentUserDisplayName}"
                                             TextTrimming="CharacterEllipsis" />
@@ -525,7 +525,7 @@
                 <behaviors:NavigationViewHeaderBehavior DefaultHeader="{x:Bind ViewModel}">
                     <behaviors:NavigationViewHeaderBehavior.DefaultHeaderTemplate>
                         <DataTemplate>
-                            <Grid MinHeight="64" Margin="0,0,60,0" RowSpacing="6">
+                            <Grid MinHeight="64" Margin="0,0,48,0" RowSpacing="4">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
@@ -548,7 +548,7 @@
                                     <StackPanel
                                         Grid.Column="1"
                                         Orientation="Horizontal"
-                                        Spacing="6"
+                                        Spacing="4"
                                         VerticalAlignment="Center"
                                         Visibility="{Binding IsWaitlistHeaderControlsVisible, Converter={StaticResource BoolToVisibilityConverter}}">
                                         <TextBlock
@@ -627,7 +627,7 @@
                                         shared:TooltipBehavior.FallbackText="Select the active facility.">
                                         <StackPanel Orientation="Horizontal" Spacing="8">
                                             <TextBlock VerticalAlignment="Center" Text="{Binding SelectedBuilding}" />
-                                            <FontIcon FontSize="12" Glyph="&#xE70D;" />
+                                            <FontIcon FontSize="{StaticResource RampCaptionFontSize}" Glyph="&#xE70D;" />
                                         </StackPanel>
                                         <Button.Flyout>
                                             <Flyout Opening="FacilityFlyout_Opening">
@@ -673,7 +673,7 @@
                                                 Background="{Binding CurrentUserBadgeBrush}"
                                                 CornerRadius="16">
                                                 <FontIcon
-                                                    FontSize="16"
+                                                    FontSize="{StaticResource MediumFontSize}"
                                                     Foreground="White"
                                                     Glyph="{Binding CurrentUserIconGlyph}"
                                                     HorizontalAlignment="Center"
@@ -686,7 +686,7 @@
                                                 VerticalAlignment="Center"
                                                 MaxWidth="220">
                                                 <TextBlock
-                                                    FontSize="14"
+                                                    Style="{ThemeResource BodyTextBlockStyle}"
                                                     Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                                     Text="{Binding CurrentUserDisplayName}"
                                                     TextTrimming="CharacterEllipsis" />

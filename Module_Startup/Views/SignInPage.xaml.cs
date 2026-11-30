@@ -9,6 +9,8 @@ using MTM_Waitlist.Module_Startup.Models;
 using MTM_Waitlist.Module_Startup.Services;
 using MTM_Waitlist.Module_Startup.ViewModels;
 
+using MTM_Waitlist.Services;
+
 using Windows.System;
 
 namespace MTM_Waitlist.Module_Startup.Views;
@@ -108,13 +110,7 @@ internal sealed partial class SignInPage : Page, ILaunchStageSurface
     /// Takes one of the people offered beside the form and fills in the user name only, so the PIN is still to be
     /// typed (FR-014, FR-048).
     /// </summary>
-    private void OnPreviousPersonClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is FrameworkElement { DataContext: PreviousSignIn person })
-        {
-            ViewModel.ChoosePreviousPersonCommand.Execute(person);
-        }
-    }
+    private void OnPreviousPersonClick(object sender, RoutedEventArgs e) => ViewModel.ChoosePreviousPersonFrom(sender);
 
     /// <summary>Hands the new PIN the person chose to the launch, which writes it.</summary>
     private async void OnSubmitPasswordClick(object sender, RoutedEventArgs e)
@@ -123,30 +119,12 @@ internal sealed partial class SignInPage : Page, ILaunchStageSurface
             .ConfigureAwait(true);
 
     /// <summary>Enter in the first field resolves the identifier, exactly as the continue button does (FR-014).</summary>
-    private async void OnIdentifierKeyDown(object sender, KeyRoutedEventArgs e)
-    {
-        if (e.Key is not VirtualKey.Enter)
-        {
-            return;
-        }
-
-        e.Handled = true;
-
-        await ViewModel.EnterAsync(SignInField.Identifier, IdentifierBox.Text).ConfigureAwait(true);
-    }
+    private async void OnIdentifierKeyDown(object sender, KeyRoutedEventArgs e) =>
+        e.Handled = await ViewModel.EnterIfEnterKeyAsync(SignInField.Identifier, e.Key is VirtualKey.Enter, IdentifierBox.Text);
 
     /// <summary>Enter in the PIN field submits, exactly as the button does (FR-014).</summary>
-    private async void OnCredentialKeyDown(object sender, KeyRoutedEventArgs e)
-    {
-        if (e.Key is not VirtualKey.Enter)
-        {
-            return;
-        }
-
-        e.Handled = true;
-
-        await ViewModel.EnterAsync(SignInField.Credential, CredentialBox.Password).ConfigureAwait(true);
-    }
+    private async void OnCredentialKeyDown(object sender, KeyRoutedEventArgs e) =>
+        e.Handled = await ViewModel.EnterIfEnterKeyAsync(SignInField.Credential, e.Key is VirtualKey.Enter, CredentialBox.Password);
 
     /// <summary>Opens the set-up panel for the person the plant system confirmed (FR-006, FR-007).</summary>
     private void OnSetUpRequested(object? sender, SetUpRequestedEventArgs args)
@@ -181,10 +159,9 @@ internal sealed partial class SignInPage : Page, ILaunchStageSurface
         // The PIN box is the only thing this stage asks for, so it takes the keyboard the moment it appears:
         // the person has just said who they are - by typing the user name or by picking one of the people
         // offered beside the form - and there is nothing else on the stage to do (FR-014, FR-048).
-        if (!credentialWasVisible && CredentialPanel.Visibility == Visibility.Visible)
-        {
-            CredentialBox.Focus(FocusState.Programmatic);
-        }
+        _ = !credentialWasVisible && CredentialPanel.Visibility == Visibility.Visible
+            ? CredentialBox.Focus(FocusState.Programmatic)
+            : false;
     }
 
     /// <summary>
@@ -197,17 +174,7 @@ internal sealed partial class SignInPage : Page, ILaunchStageSurface
     private void OnAccepted(object? sender, EventArgs args) => _ = ResumeLaunchAsync();
 
     /// <summary>Resumes the launch at the identity step and records a resume that could not be started.</summary>
-    private async Task ResumeLaunchAsync()
-    {
-        try
-        {
-            await _pipeline.RetryFromAsync(SignInViewModel.ResumeAtStepId, CancellationToken.None).ConfigureAwait(true);
-        }
-        catch (Exception exception)
-        {
-            AppLog.Error("SignIn", exception, "The launch could not be carried on after the sign-in was accepted.");
-        }
-    }
+    private Task ResumeLaunchAsync() => LaunchResume.FromAsync(_pipeline, SignInViewModel.ResumeAtStepId);
 
     /// <summary>
     /// States why the process is ending when the one window is closed before anybody signed in, and states it

@@ -166,7 +166,7 @@
             <Border
                 Grid.Column="1"
                 Width="1"
-                Margin="20,0"
+                Margin="16,0"
                 Background="{ThemeResource CardStrokeColorDefaultBrush}"
                 Visibility="{x:Bind ViewModel.ShowOffer, Mode=OneWay}" />
 

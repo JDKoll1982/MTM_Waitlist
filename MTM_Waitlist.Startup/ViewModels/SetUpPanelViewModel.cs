@@ -217,6 +217,32 @@ internal sealed partial class SetUpPanelViewModel : ObservableObject
     /// <param name="current">The field Enter was pressed on.</param>
     /// <param name="draft">The values the form currently holds, passed as one argument.</param>
     /// <returns>Where focus should go, and whether the panel was submitted.</returns>
+    /// <summary>
+    /// Answers Enter on a field: validates it and names where focus goes next, and does nothing at all for any other
+    /// key. The keyboard rule is here rather than on the panel, so the two reach the same state without the surface
+    /// deciding anything (FR-014, FR-015).
+    /// </summary>
+    /// <param name="current">The field the key was pressed on.</param>
+    /// <param name="isEnter">Whether the key was Enter.</param>
+    /// <param name="draft">The values the form currently holds, passed as one argument.</param>
+    /// <param name="moveFocus">Moves focus to the field this answers with, or does nothing when it names none.</param>
+    /// <returns>True when the key was Enter, so the surface marks it handled.</returns>
+    public async Task<bool> EnterIfEnterKeyAsync(
+        SetUpField current,
+        bool isEnter,
+        AccountSetupDraft draft,
+        Action<SetUpField?> moveFocus)
+    {
+        if (!isEnter)
+        {
+            return false;
+        }
+
+        var outcome = await EnterAsync(current, draft).ConfigureAwait(true);
+        moveFocus(outcome.FocusNext);
+
+        return true;
+    }
     public async Task<SetUpEnterOutcome> EnterAsync(SetUpField current, AccountSetupDraft draft)
     {
         ArgumentNullException.ThrowIfNull(draft);

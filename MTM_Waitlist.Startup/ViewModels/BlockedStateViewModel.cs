@@ -5,6 +5,7 @@ using MTM_Waitlist.Module_Core.Helpers;
 using MTM_Waitlist.Module_Core.Models;
 using MTM_Waitlist.Module_Startup.Models;
 using MTM_Waitlist.Module_Startup.Services;
+using MTM_Waitlist.Module_Shared.Dialogs;
 
 namespace MTM_Waitlist.Module_Startup.ViewModels;
 
@@ -174,8 +175,7 @@ internal sealed partial class BlockedStateViewModel : ObservableObject
     /// the same sequence, which is what carries the repaired fault on (FR-019).
     /// </remarks>
     internal async Task<bool> PrepareAsync(CancellationToken cancellationToken)
-    {
-        if (SilentRepairParts.Count == 0)
+    {        if (SilentRepairParts.Count == 0)
         {
             return true;
         }
@@ -246,6 +246,67 @@ internal sealed partial class BlockedStateViewModel : ObservableObject
     /// The reset goes through the policy, which narrows it to this computer's own configuration before the one
     /// implementation runs, so nothing outside this machine can be touched by agreeing to this popup (FR-018).
     /// </remarks>
+    /// <summary>
+    /// Offers the fault to the repair policy and reports whether the person is needed, recording a repair that could
+    /// not be carried on rather than leaving the person with no surface at all.
+    /// </summary>
+    /// <remarks>
+    /// The stage is where the cause is read, so it has to survive anything the repair path does: a repair that could
+    /// not be made, and a launch that could not be carried on after one, both leave the stop on screen (FR-019).
+    /// </remarks>
+    /// <returns>True when the stop must be shown.</returns>
+    public async Task<bool> PrepareAndReportAsync()
+    {
+        try
+        {
+            return await PrepareAsync(CancellationToken.None).ConfigureAwait(true);
+        }
+        catch (Exception exception)
+        {
+            AppLog.Error(
+                "BlockedState",
+                exception,
+                "A fault that could be repaired without asking could not be carried on, so the stop is being shown.");
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// Shows exactly what a reset will touch and resets only if the person agrees to that list (FR-018).
+    /// </summary>
+    /// <remarks>
+    /// A question that could not be asked at all leaves everything as it is, because a reset nobody agreed to is not a
+    /// reset this surface may run.
+    /// </remarks>
+    /// <param name="ask">Asks the reader one question and reports whether they took the act.</param>
+    /// <returns>A task that completes when the list has been reset or the question was declined.</returns>
+    public async Task RestoreDefaultsIfAgreedAsync(Func<MessageDialogRequest, Task<bool>> ask)
+    {
+        var agreed = false;
+
+        try
+        {
+            agreed = await ask(new MessageDialogRequest
+            {
+                Kind = MessageKind.DestructiveConfirm,
+                Title = ResetPreviewTitleText,
+                Message = string.IsNullOrWhiteSpace(RestoreDefaultsPreview)
+                    ? "Resetting returns every setting on this machine to its shipped value."
+                    : RestoreDefaultsPreview!,
+                ActLabel = ResetPreviewConfirmText,
+                CancelLabel = ResetPreviewCancelText,
+            }).ConfigureAwait(true);
+        }
+        catch (Exception exception)
+        {
+            AppLog.Error("BlockedState", exception, "What a reset would touch could not be shown, so nothing was reset.");
+        }
+
+        if (agreed)
+        {
+            await RestoreDefaultsAsync().ConfigureAwait(true);
+        }
+    }
     [RelayCommand]
     private async Task RestoreDefaultsAsync()
     {
