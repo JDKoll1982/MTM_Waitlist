@@ -81,6 +81,44 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
         }
     }
 
+    /// <summary>
+    /// Answers the search box's own change report, and returns the list the box should show.
+    /// </summary>
+    /// <remarks>
+    /// Only user input is answered: setting the box's text from a chosen suggestion also raises this event, and
+    /// re-filtering on it would replace the list the reader is looking at with a single entry. Null means the box is
+    /// to be left exactly as it is.
+    /// </remarks>
+    /// <param name="isUserInput">Whether the reader typed the change, as opposed to the control rewriting the box.</param>
+    /// <param name="query">What the box holds now.</param>
+    /// <returns>The suggestions to show, or null when the box is to be left alone.</returns>
+    public IReadOnlyList<SettingsSearchTarget>? SuggestForTyping(bool isUserInput, string query)
+    {
+        if (!isUserInput)
+        {
+            return null;
+        }
+
+        PageSearchQuery = query;
+        UpdatePageSearch(query);
+        return PageSearchSuggestions;
+    }
+
+    /// <summary>The title a chosen suggestion puts in the box, or null when the item is not a suggestion.</summary>
+    /// <param name="suggestion">The item the control reported as chosen.</param>
+    /// <returns>The suggestion's own title, or null to leave the box as it is.</returns>
+    public string? SuggestionTitleFor(object? suggestion) =>
+        suggestion is SettingsSearchTarget target ? target.Title : null;
+
+    /// <summary>
+    /// Opens the setting the reader settled on: the suggestion they picked, or the first setting that answers what
+    /// they typed.
+    /// </summary>
+    /// <param name="chosenSuggestion">The suggestion the control reported as chosen, when there was one.</param>
+    /// <param name="queryText">What the box holds.</param>
+    public void SubmitPageSearch(object? chosenSuggestion, string queryText) =>
+        OpenSearchTarget(chosenSuggestion as SettingsSearchTarget ?? FindPageSearch(queryText));
+
     /// <summary>The first setting that answers <paramref name="query"/>, or null when nothing does.</summary>
     public SettingsSearchTarget? FindPageSearch(string? query) =>
         SettingsSearchCatalog.All.FirstOrDefault(target => IsPageAvailable(target.PageRoute) && target.Matches(query));

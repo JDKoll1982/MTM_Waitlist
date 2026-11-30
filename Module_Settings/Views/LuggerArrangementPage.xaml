@@ -254,7 +254,7 @@
                                                                 Grid.Column="1"
                                                                 HorizontalAlignment="Center"
                                                                 VerticalAlignment="Center"
-                                                                Padding="8,2"
+                                                                Padding="8,4"
                                                                 Background="{x:Bind StatusBadgeBackground, Converter={StaticResource HexColorToBrushConverter}}"
                                                                 CornerRadius="4">
                                                                 <TextBlock

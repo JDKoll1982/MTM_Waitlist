@@ -365,6 +365,50 @@ public sealed partial class PartPictureManagerViewModel : ObservableObject
             : reason;
     }
 
+    /// <summary>
+    /// Stores the picture the person picked, and does nothing when they cancelled the picker.
+    /// </summary>
+    /// <param name="sourceFilePath">The chosen file's full path, or null when the reader cancelled.</param>
+    /// <returns>A task that completes when the picture has been stored.</returns>
+    public async Task ApplyPicturePickAsync(string? sourceFilePath)
+    {
+        if (!string.IsNullOrWhiteSpace(sourceFilePath))
+        {
+            await ApplyPictureAsync(sourceFilePath).ConfigureAwait(true);
+        }
+    }
+
+    /// <summary>
+    /// Writes the missing-picture list to the file the person chose, and reports what happened on this screen.
+    /// </summary>
+    /// <remarks>
+    /// A cancelled picker is not a failure: the person changed their mind about where it goes, so nothing is written
+    /// and nothing is reported. A file that cannot be written is reported in the platform's own words, because that is
+    /// the part of the failure the person can act on.
+    /// </remarks>
+    /// <param name="path">The path the person chose, or null when the picker was cancelled.</param>
+    /// <returns>True when the file was written.</returns>
+    public async Task<bool> WriteExportAsync(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return false;
+        }
+
+        try
+        {
+            await File.WriteAllTextAsync(path, ExportCsv).ConfigureAwait(true);
+            NoteExportWritten(MissingParts.Count);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            AppLog.Error("PartPictureManager", ex, "The missing-picture list could not be written.");
+            ReportExportFailure(ex.Message);
+            return false;
+        }
+    }
+
     [RelayCommand]
     private Task FindPart() => FindPartAsync();
 

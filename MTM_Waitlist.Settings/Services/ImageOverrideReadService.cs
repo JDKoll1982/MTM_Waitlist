@@ -21,7 +21,7 @@ public sealed class ImageOverrideReadService : IImageOverrideReadService
     // is the Item, its Category family, the work center, and the two part scopes this feature adds. The part
     // scopes are spelled by PartPictureLayout rather than copied here, because the same four strings decide the
     // folder a picture lives in and the two must not drift apart.
-    private static readonly HashSet<string> ValidScopes = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly HashSet<string> s_validScopes = new(StringComparer.OrdinalIgnoreCase)
     {
         "request_item",
         "request_category",
@@ -69,10 +69,10 @@ public sealed class ImageOverrideReadService : IImageOverrideReadService
             throw new ArgumentNullException(nameof(scopeItemId), "Scope item ID cannot be null or empty");
         }
 
-        if (!ValidScopes.Contains(scope))
+        if (!s_validScopes.Contains(scope))
         {
             throw new ArgumentException(
-                $"Invalid scope '{scope}'. Must be one of: {string.Join(", ", ValidScopes)}", 
+                $"Invalid scope '{scope}'. Must be one of: {string.Join(", ", s_validScopes)}", 
                 nameof(scope));
         }
 
@@ -121,10 +121,10 @@ public sealed class ImageOverrideReadService : IImageOverrideReadService
             throw new ArgumentNullException(nameof(scope), "Scope cannot be null or empty");
         }
 
-        if (!ValidScopes.Contains(scope))
+        if (!s_validScopes.Contains(scope))
         {
             throw new ArgumentException(
-                $"Invalid scope '{scope}'. Must be one of: {string.Join(", ", ValidScopes)}",
+                $"Invalid scope '{scope}'. Must be one of: {string.Join(", ", s_validScopes)}",
                 nameof(scope));
         }
 
@@ -201,10 +201,10 @@ public sealed class ImageOverrideReadService : IImageOverrideReadService
             throw new ArgumentNullException(nameof(scope), "Scope cannot be null or empty");
         }
 
-        if (!ValidScopes.Contains(scope))
+        if (!s_validScopes.Contains(scope))
         {
             throw new ArgumentException(
-                $"Invalid scope '{scope}'. Must be one of: {string.Join(", ", ValidScopes)}",
+                $"Invalid scope '{scope}'. Must be one of: {string.Join(", ", s_validScopes)}",
                 nameof(scope));
         }
 

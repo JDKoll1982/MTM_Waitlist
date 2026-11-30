@@ -483,6 +483,18 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
     } = ConfigSettingKeys.ImageStorageNoImagePathDefault;
 
     /// <summary>
+    /// Puts the picture the reader picked in the no-picture box, and leaves the box alone when they picked nothing.
+    /// </summary>
+    /// <param name="path">The chosen file's full path, or null when the reader cancelled.</param>
+    public void ApplyNoImagePick(string? path)
+    {
+        if (!string.IsNullOrWhiteSpace(path))
+        {
+            NoImagePathInput = path;
+        }
+    }
+
+    /// <summary>
     /// How many days a replaced picture is kept before it is cleaned up (FR-037).
     /// </summary>
     /// <remarks>

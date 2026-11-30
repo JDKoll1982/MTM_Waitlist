@@ -46,6 +46,57 @@ public sealed partial class ComputerManagementViewModel : ObservableRecipient
     /// person, loads the registry.
     /// </summary>
     /// <param name="canManage">Whether the signed-in person holds it.</param>
+    /// <summary>
+    /// Opens the editor for a registry entry the reader may add, and reads the registry again when one was saved.
+    /// </summary>
+    /// <remarks>
+    /// The permission gate is here rather than in the page, so a reader who may not manage computers never sees the
+    /// editor at all. Showing it is handed in because a window is something a view model must not open for itself.
+    /// </remarks>
+    /// <param name="editor">The editor's own state, configured here for a new entry.</param>
+    /// <param name="showEditor">Opens the editor window and reports whether the person saved.</param>
+    /// <returns>A task that completes when the editor has closed.</returns>
+    public async Task AddComputerAsync(ComputerEditDialogViewModel editor, Func<ComputerEditDialogViewModel, Task<bool>> showEditor)
+    {
+        ArgumentNullException.ThrowIfNull(editor);
+        ArgumentNullException.ThrowIfNull(showEditor);
+
+        if (!CanManageComputers)
+        {
+            return;
+        }
+
+        editor.ConfigureForAdd();
+
+        if (await showEditor(editor).ConfigureAwait(true))
+        {
+            await LoadAsync().ConfigureAwait(true);
+        }
+    }
+
+    /// <summary>
+    /// Opens the editor for the selected registry entry, and reads the registry again when it was saved.
+    /// </summary>
+    /// <param name="editor">The editor's own state, configured here for the selected entry.</param>
+    /// <param name="showEditor">Opens the editor window and reports whether the person saved.</param>
+    /// <returns>A task that completes when the editor has closed.</returns>
+    public async Task EditComputerAsync(ComputerEditDialogViewModel editor, Func<ComputerEditDialogViewModel, Task<bool>> showEditor)
+    {
+        ArgumentNullException.ThrowIfNull(editor);
+        ArgumentNullException.ThrowIfNull(showEditor);
+
+        if (!CanManageComputers || SelectedComputer is not { } selected)
+        {
+            return;
+        }
+
+        editor.ConfigureForEdit(selected);
+
+        if (await showEditor(editor).ConfigureAwait(true))
+        {
+            await LoadAsync().ConfigureAwait(true);
+        }
+    }
     public void ApplyPermission(bool canManage)
     {
         CanManageComputers = canManage;

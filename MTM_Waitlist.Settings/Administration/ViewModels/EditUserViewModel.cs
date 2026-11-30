@@ -10,6 +10,7 @@ using MTM_Waitlist.Module_Core.Models;
 using MTM_Waitlist.Module_Core.Models.UserManagement;
 using MTM_Waitlist.Module_Core.Permissions;
 using MTM_Waitlist.Module_Settings.Models;
+using MTM_Waitlist.Module_Shared.Dialogs;
 
 namespace MTM_Waitlist.Module_Settings.ViewModels;
 
@@ -420,6 +421,73 @@ public partial class EditUserViewModel : ObservableRecipient, INavigationAware
     [RelayCommand]
     public Task DeactivateAsync(CancellationToken cancellationToken = default) =>
         ChangeActiveStateAsync(activate: false, cancellationToken);
+
+    /// <summary>
+    /// Switches the person off after a confirmation that names both halves of what that means.
+    /// </summary>
+    /// <remarks>
+    /// The same sentence stays on the page below the actions, so it is findable after the confirmation is gone. The
+    /// asking is handed in because a question needs a window, which a view model must not open for itself.
+    /// </remarks>
+    /// <param name="ask">Asks the reader one question and reports whether they took the act.</param>
+    /// <returns>A task that completes when the person has been switched off or the question was declined.</returns>
+    public async Task DeactivateWithConfirmationAsync(Func<MessageDialogRequest, Task<bool>> ask)
+    {
+        var confirmed = await ask(new MessageDialogRequest
+        {
+            Kind = MessageKind.DestructiveConfirm,
+            Title = DeactivateLabelText,
+            Message = DeactivateExplanationText,
+            ActLabel = DeactivateLabelText,
+            CancelLabel = BackLabelText,
+        }).ConfigureAwait(true);
+
+        if (!confirmed)
+        {
+            return;
+        }
+
+        await DeactivateAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>
+    /// Issues a fresh credential behind a confirmation, then hands it to the window that reveals it.
+    /// </summary>
+    /// <remarks>
+    /// The reveal window is the only place the credential exists in readable form, and it is dropped when that window
+    /// closes. Showing it is handed in for the same reason the question is.
+    /// </remarks>
+    /// <param name="ask">Asks the reader one question and reports whether they took the act.</param>
+    /// <param name="reveal">Shows the issued credential in its own window.</param>
+    /// <returns>A task that completes when the credential has been revealed and released, or the question was declined.</returns>
+    public async Task ResetPasswordWithRevealAsync(
+        Func<MessageDialogRequest, Task<bool>> ask,
+        Func<IssuedCredential, Task> reveal)
+    {
+        var confirmed = await ask(new MessageDialogRequest
+        {
+            Kind = MessageKind.DestructiveConfirm,
+            Title = ResetPasswordLabelText,
+            Message = ResetConfirmationText,
+            ActLabel = ResetPasswordLabelText,
+            CancelLabel = BackLabelText,
+        }).ConfigureAwait(true);
+
+        if (!confirmed)
+        {
+            return;
+        }
+
+        await ResetPasswordAsync().ConfigureAwait(true);
+
+        if (IssuedCredential is not { } credential)
+        {
+            return;
+        }
+
+        await reveal(credential).ConfigureAwait(true);
+        DismissIssuedCredential();
+    }
 
     /// <summary>Switches the person back on, or reports why nothing happened (FR-102).</summary>
     [RelayCommand]

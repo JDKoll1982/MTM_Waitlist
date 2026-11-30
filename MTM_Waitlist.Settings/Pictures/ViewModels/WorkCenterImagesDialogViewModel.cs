@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using MTM_Waitlist.Module_Settings.Models;
 using MTM_Waitlist.Module_Settings.Services;
+using MTM_Waitlist.Module_Shared.Dialogs;
 
 namespace MTM_Waitlist.Module_Settings.ViewModels;
 
@@ -103,6 +104,40 @@ public sealed class WorkCenterImagesDialogViewModel : ImageOverrideDialogViewMod
         OrphanedItemIds = Array.Empty<string>();
         StatusMessage = pruned > 0 ? $"Pruned {pruned} orphaned override(s)." : string.Empty;
         return pruned;
+    }
+
+    /// <summary>
+    /// Asks whether overrides pointing at work centers the catalog no longer holds should be removed, and removes them
+    /// when the reader says so.
+    /// </summary>
+    /// <remarks>
+    /// The question is asked before the screen opens, because the windowed host reports its button press after it has
+    /// closed and cannot refuse one.
+    /// </remarks>
+    /// <param name="ask">Asks the reader one question and reports whether they took the act.</param>
+    /// <returns>How many overrides pointed at a missing work center, whether or not they were removed.</returns>
+    public async Task<int> OfferOrphanPruneAsync(Func<MessageDialogRequest, Task<bool>> ask)
+    {
+        if (!HasOrphanedOverrides)
+        {
+            return 0;
+        }
+
+        var remove = await ask(new MessageDialogRequest
+        {
+            Kind = MessageKind.DestructiveConfirm,
+            Title = "Remove orphaned overrides?",
+            Message = $"{OrphanedItemIds.Count} override(s) point at work centers that no longer exist in the catalog. Removing them keeps the list clean.",
+            ActLabel = "Remove",
+            CancelLabel = "Keep",
+        }).ConfigureAwait(true);
+
+        if (remove)
+        {
+            await PruneOrphanedOverridesAsync().ConfigureAwait(true);
+        }
+
+        return OrphanedItemIds.Count;
     }
 
     protected override Task<string> ResolveEffectivePathAsync(ImageOverrideRow row, CancellationToken cancellationToken) =>

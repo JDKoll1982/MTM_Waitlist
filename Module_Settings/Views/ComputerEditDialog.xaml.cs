@@ -46,6 +46,15 @@ public sealed partial class ComputerEditDialog : UserControl
         return result == ContentDialogResult.Primary;
     }
 
+    /// <summary>
+    /// Opens the editor over the application's own window, when there is one to own it.
+    /// </summary>
+    /// <param name="owner">The application window, or null when there is none yet.</param>
+    /// <param name="viewModel">The editor's state.</param>
+    /// <returns><see langword="true"/> when the person saved.</returns>
+    public static Task<bool> ShowOverAsync(Window? owner, ComputerEditDialogViewModel viewModel) =>
+        owner is null ? Task.FromResult(false) : new ComputerEditDialog(viewModel).ShowWindowedAsync(owner);
+
     private void Field_OnTextChanged(object sender, TextChangedEventArgs e)
     {
         _viewModel.ValidateCommand.Execute(null);

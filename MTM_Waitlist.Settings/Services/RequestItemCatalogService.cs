@@ -6,7 +6,7 @@ namespace MTM_Waitlist.Module_Settings.Services;
 public sealed class RequestItemCatalogService : IRequestItemCatalogService
 {
     /// <summary>The canonical order for the umbrella categories (CSV col 1 grouping).</summary>
-    private static readonly RequestCategory[] CategoriesInOrder =
+    private static readonly RequestCategory[] s_categoriesInOrder =
     {
         RequestCategory.Pickup,
         RequestCategory.Deliver,
@@ -25,5 +25,5 @@ public sealed class RequestItemCatalogService : IRequestItemCatalogService
     public RequestItemDefinition? FindById(string? id) => RequestItemCatalog.FindById(id);
 
     /// <inheritdoc />
-    public IReadOnlyList<RequestCategory> GetCategoriesInOrder() => CategoriesInOrder;
+    public IReadOnlyList<RequestCategory> GetCategoriesInOrder() => s_categoriesInOrder;
 }

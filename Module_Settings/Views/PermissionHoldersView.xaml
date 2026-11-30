@@ -65,7 +65,7 @@
                 <DataTemplate x:DataType="x:String">
                     <dev:AutoScrollView IsPlaying="True">
                         <TextBlock
-                            FontSize="14"
+                            Style="{ThemeResource BodyTextBlockStyle}"
                             Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                             Text="{x:Bind}"
                             TextTrimming="CharacterEllipsis" />
@@ -89,7 +89,7 @@
             Visibility="{x:Bind ViewModel.HasPeople, Mode=OneWay}">
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="models:PermissionHolderRow">
-                    <Grid ColumnSpacing="12" Padding="8" RowSpacing="2">
+                    <Grid ColumnSpacing="12" Padding="8" RowSpacing="4">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
@@ -107,7 +107,7 @@
                             Grid.Row="0"
                             Grid.Column="0">
                             <TextBlock
-                                FontSize="14"
+                                Style="{ThemeResource BodyStrongTextBlockStyle}"
                                 FontWeight="SemiBold"
                                 Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                 Text="{x:Bind DisplayName}"
@@ -117,7 +117,7 @@
                             Grid.Row="1"
                             Grid.Column="0">
                             <TextBlock
-                                FontSize="14"
+                                Style="{ThemeResource BodyTextBlockStyle}"
                                 Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                 Text="{x:Bind RoleText}"
                                 TextTrimming="CharacterEllipsis" />
@@ -126,7 +126,7 @@
                             Grid.Row="0"
                             Grid.Column="1">
                             <TextBlock
-                                FontSize="12"
+                                Style="{ThemeResource CaptionTextBlockStyle}"
                                 Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                 Text="{x:Bind MarkText}"
                                 TextTrimming="CharacterEllipsis" />
@@ -135,7 +135,7 @@
                             Grid.Row="1"
                             Grid.Column="1">
                             <TextBlock
-                                FontSize="12"
+                                Style="{ThemeResource CaptionTextBlockStyle}"
                                 Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                 Text="{x:Bind SwitchedOffText}"
                                 TextTrimming="CharacterEllipsis" />

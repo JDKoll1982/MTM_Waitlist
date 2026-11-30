@@ -108,7 +108,7 @@
                         Stretch="Uniform" />
                 </Border>
 
-                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6">
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
                     <TextBlock
                         Style="{ThemeResource SubtitleTextBlockStyle}"
                         Text="{x:Bind ViewModel.CurrentPart.PartNumber, Mode=OneWay}" />
@@ -191,14 +191,14 @@
                     SelectionMode="None">
                     <ListView.ItemTemplate>
                         <DataTemplate x:DataType="vm:PartPictureChangeDisplay">
-                            <StackPanel Margin="0,0,0,8" Spacing="2">
+                            <StackPanel Margin="0,0,0,8" Spacing="4">
                                 <!-- Both lines are drawn by the one-line scrolling control (009 B1/B2): this history
                                     row scrolls a long title or detail instead of growing the row. The sizes are set
                                     here because the control draws its own text and cannot inherit a TextBlock
                                     style. -->
                                 <dev:AutoScrollView IsPlaying="True">
                                     <TextBlock
-                                        FontSize="14"
+                                        Style="{ThemeResource BodyStrongTextBlockStyle}"
                                         FontWeight="SemiBold"
                                         Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                         Text="{x:Bind Title}"
@@ -206,7 +206,7 @@
                                 </dev:AutoScrollView>
                                 <dev:AutoScrollView IsPlaying="True">
                                     <TextBlock
-                                        FontSize="12"
+                                        Style="{ThemeResource CaptionTextBlockStyle}"
                                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                         Text="{x:Bind Detail}"
                                         TextTrimming="CharacterEllipsis" />
@@ -275,7 +275,7 @@
                     SelectionMode="None">
                     <ListView.ItemTemplate>
                         <DataTemplate x:DataType="models:PartPictureMissRow">
-                            <Grid ColumnSpacing="10">
+                            <Grid ColumnSpacing="8">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
@@ -290,7 +290,7 @@
                                 <dev:AutoScrollView IsPlaying="True"
                                     Grid.Column="1">
                                     <TextBlock
-                                        FontSize="12"
+                                        Style="{ThemeResource CaptionTextBlockStyle}"
                                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                         Text="{x:Bind RelativePath}"
                                         TextTrimming="CharacterEllipsis" />

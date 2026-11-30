@@ -1,19 +1,28 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
+
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+
 using MTM_Waitlist.Module_Settings.Models;
 using MTM_Waitlist.Module_Settings.ViewModels;
-using Windows.Storage.Pickers;
-using MTM_Waitlist.Module_Shared.Dialogs;
+
+using MTM_Waitlist.Services;
 
 namespace MTM_Waitlist.Module_Settings.Views;
 
 /// <summary>
 /// Shared body for the three image-override dialogs.
 /// </summary>
+/// <remarks>
+/// The control draws the view model's state and nothing else: every list, every count and every enabled button is the
+/// view model's answer, and the two actions that need a surface (the file picker and the reset question) hand the
+/// answer straight back to it.
+/// </remarks>
 public sealed partial class ImageOverrideEditorControl : UserControl
 {
-    private ImageOverrideDialogViewModel? _viewModel;
+    private static readonly string[] s_pickerExtensions = [".png", ".jpg", ".jpeg"];
+
+    private ImageOverrideDialogViewModel _viewModel = null!;
 
     public ImageOverrideEditorControl()
     {
@@ -22,11 +31,6 @@ public sealed partial class ImageOverrideEditorControl : UserControl
 
     public void Attach(ImageOverrideDialogViewModel viewModel)
     {
-        if (_viewModel is not null)
-        {
-            _viewModel.PropertyChanged -= ViewModel_PropertyChanged;
-        }
-
         _viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
         _viewModel.PropertyChanged += ViewModel_PropertyChanged;
 
@@ -36,24 +40,12 @@ public sealed partial class ImageOverrideEditorControl : UserControl
         RefreshState();
     }
 
-    public void Detach()
-    {
-        if (_viewModel is not null)
-        {
-            _viewModel.PropertyChanged -= ViewModel_PropertyChanged;
-            _viewModel = null;
-        }
-    }
+    public void Detach() => _viewModel.PropertyChanged -= ViewModel_PropertyChanged;
 
     private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e) => RefreshState();
 
     private void RefreshState()
     {
-        if (_viewModel is null)
-        {
-            return;
-        }
-
         LoadingRing.IsActive = _viewModel.IsLoading;
         LoadingRing.Visibility = _viewModel.IsLoading ? Visibility.Visible : Visibility.Collapsed;
         RowsScrollViewer.Visibility = _viewModel.IsLoading ? Visibility.Collapsed : Visibility.Visible;
@@ -68,84 +60,14 @@ public sealed partial class ImageOverrideEditorControl : UserControl
         ResetAllButton.IsEnabled = _viewModel.CanSave && _viewModel.HasRows;
     }
 
-    private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e)
-    {
-        if (_viewModel is not null)
-        {
-            _viewModel.SearchText = SearchTextBox.Text;
-        }
-    }
+    private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e) => _viewModel.SearchText = SearchTextBox.Text;
 
-    private void CustomOnlyToggle_Toggled(object sender, RoutedEventArgs e)
-    {
-        if (_viewModel is not null)
-        {
-            _viewModel.ShowOnlyCustomImages = CustomOnlyToggle.IsOn;
-        }
-    }
+    private void CustomOnlyToggle_Toggled(object sender, RoutedEventArgs e) => _viewModel.ShowOnlyCustomImages = CustomOnlyToggle.IsOn;
 
-    private async void ResetAllButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (_viewModel is null)
-        {
-            return;
-        }
+    private async void ResetAllButton_Click(object sender, RoutedEventArgs e) => await _viewModel.ResetAllWithConfirmationAsync(AppDialogs.AskForActAsync);
 
-        if (App.MainWindow is not { } owner)
-        {
-            return;
-        }
+    private async void BrowseButton_Click(object sender, RoutedEventArgs e) =>
+        _viewModel.ApplyRowPick((sender as Button)?.Tag, await PicturePicker.PickImageAsync(App.MainWindow, s_pickerExtensions));
 
-        var outcome = await MessageDialogHost.AskAsync(owner, new MessageDialogRequest
-        {
-            Kind = MessageKind.DestructiveConfirm,
-            Title = "Reset all overrides?",
-            Message = "Every custom image in this list will be cleared. Nothing is written until you choose Save.",
-            ActLabel = "Reset all",
-            CancelLabel = "Cancel",
-        });
-
-        if (outcome.IsAct)
-        {
-            await _viewModel.ResetAllAsync();
-        }
-    }
-
-    private async void BrowseButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (_viewModel is null || sender is not Button { Tag: ImageOverrideRow row })
-        {
-            return;
-        }
-
-        var picker = new FileOpenPicker
-        {
-            SuggestedStartLocation = PickerLocationId.PicturesLibrary,
-            ViewMode = PickerViewMode.Thumbnail
-        };
-
-        foreach (var extension in new[] { ".png", ".jpg", ".jpeg" })
-        {
-            picker.FileTypeFilter.Add(extension);
-        }
-
-        // WinUI 3 pickers are unowned until associated with the app window.
-        WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
-
-        var file = await picker.PickSingleFileAsync();
-        if (file is not null)
-        {
-            _viewModel.SetRowPath(row, file.Path);
-        }
-    }
-
-    private async void ResetButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (_viewModel is null || sender is not Button { Tag: ImageOverrideRow row })
-        {
-            return;
-        }
-
-        await _viewModel.ResetRowCommand.ExecuteAsync(row);
-    }
+    private async void ResetButton_Click(object sender, RoutedEventArgs e) => await _viewModel.ResetRowFromTagAsync((sender as Button)?.Tag);
 }

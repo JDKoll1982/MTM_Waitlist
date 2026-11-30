@@ -1,8 +1,11 @@
-﻿using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
 using MTM_Waitlist.Module_Core.Helpers;
+using MTM_Waitlist.Module_Settings.Models;
 using MTM_Waitlist.Module_Settings.ViewModels;
+
+using MTM_Waitlist.Services;
 
 namespace MTM_Waitlist.Module_Settings.Views;
 
@@ -29,25 +32,9 @@ public sealed partial class CreateUserPage : Page
     /// Creates the person, then hands the issued credential to the window that reveals it. The reveal window is
     /// the only place the credential exists in readable form, and it is dropped when that window closes.
     /// </summary>
-    private async void OnCreateClick(object sender, RoutedEventArgs e)
-    {
-        await ViewModel.CreateAsync();
-
-        if (ViewModel.IssuedCredential is not { } credential)
-        {
-            return;
-        }
-
-        if (App.MainWindow is not { } owner)
-        {
-            return;
-        }
-
-        var dialog = new PinRevealDialog(App.GetService<PinRevealDialogViewModel>());
-        await dialog.ShowWindowedAsync(owner, credential);
-
-        ViewModel.DismissIssuedCredential();
-    }
+    private async void OnCreateClick(object sender, RoutedEventArgs e) =>
+        await ViewModel.CreateWithRevealAsync(
+            credential => PinRevealDialog.ShowOverAsync(App.MainWindow, App.GetService<PinRevealDialogViewModel>(), credential));
 
     private void OnCancelClick(object sender, RoutedEventArgs e) => ViewModel.CancelCommand.Execute(null);
 }

@@ -5,9 +5,7 @@ using Microsoft.UI.Xaml.Navigation;
 using MTM_Waitlist.Module_Core.Helpers;
 using MTM_Waitlist.Module_Settings.ViewModels;
 
-using OpenFilePicker = Windows.Storage.Pickers.FileOpenPicker;
-using PickerLocationId = Windows.Storage.Pickers.PickerLocationId;
-using PickerViewMode = Windows.Storage.Pickers.PickerViewMode;
+using MTM_Waitlist.Services;
 
 namespace MTM_Waitlist.Module_Settings.Views;
 
@@ -36,27 +34,11 @@ public sealed partial class PicturesSettingsPage : Page
         SettingsSectionNavigator.BringIntoView(this, e.Parameter);
     }
 
-    private async void RequestItemImages_Click(object sender, RoutedEventArgs e)
-    {
-        if (App.MainWindow is not { } owner)
-        {
-            return;
-        }
+    private async void RequestItemImages_Click(object sender, RoutedEventArgs e) =>
+        await RequestItemImagesDialog.ShowOverAsync(App.MainWindow, App.GetService<RequestItemImagesDialogViewModel>());
 
-        await new RequestItemImagesDialog(App.GetService<RequestItemImagesDialogViewModel>())
-            .ShowWindowedAsync(owner);
-    }
-
-    private async void WorkCenterImages_Click(object sender, RoutedEventArgs e)
-    {
-        if (App.MainWindow is not { } owner)
-        {
-            return;
-        }
-
-        await new WorkCenterImagesDialog(App.GetService<WorkCenterImagesDialogViewModel>())
-            .ShowWindowedAsync(owner);
-    }
+    private async void WorkCenterImages_Click(object sender, RoutedEventArgs e) =>
+        await WorkCenterImagesDialog.ShowOverAsync(App.MainWindow, App.GetService<WorkCenterImagesDialogViewModel>());
 
     /// <summary>Stores the two storage folders and the retention period that are in the boxes.</summary>
     /// <remarks>
@@ -68,34 +50,12 @@ public sealed partial class PicturesSettingsPage : Page
 
     /// <summary>Chooses the picture the application draws where it has no picture of its own.</summary>
     /// <remarks>
-    /// The picker lives here rather than behind a service, as the part-picture screen's does: picking a file is a
-    /// platform call that needs the window, and the choice it produces goes into the box, which the Save button
-    /// beside it is what stores. Nothing is written by choosing.
+    /// Picking a file is a platform call that needs the window, so the platform part lives in <see cref="PicturePicker"/>
+    /// and the choice it produces goes into the box, which the Save button beside it is what stores. Nothing is written
+    /// by choosing.
     /// </remarks>
-    private async void PickNoImage_Click(object sender, RoutedEventArgs e)
-    {
-        var picker = new OpenFilePicker
-        {
-            SuggestedStartLocation = PickerLocationId.PicturesLibrary,
-            ViewMode = PickerViewMode.Thumbnail,
-        };
-
-        foreach (var extension in new[] { ".png", ".jpg", ".jpeg", ".bmp", ".gif" })
-        {
-            picker.FileTypeFilter.Add(extension);
-        }
-
-        // WinUI 3 pickers are unowned until associated with the app window.
-        WinRT.Interop.InitializeWithWindow.Initialize(
-            picker,
-            WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
-
-        var file = await picker.PickSingleFileAsync();
-        if (!string.IsNullOrWhiteSpace(file?.Path))
-        {
-            ViewModel.NoImagePathInput = file.Path;
-        }
-    }
+    private async void PickNoImage_Click(object sender, RoutedEventArgs e) =>
+        ViewModel.ApplyNoImagePick(await PicturePicker.PickImageAsync(App.MainWindow));
 
     /// <summary>Stores the picture cache folder that is in the box.</summary>
     /// <remarks>

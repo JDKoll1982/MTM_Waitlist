@@ -197,6 +197,10 @@ public partial class PermissionHoldersViewModel : ObservableObject
     /// <summary>
     /// Opens a differing person's own page, which is the only place a person is changed (FR-077).
     /// </summary>
+    /// <summary>Open the person behind the row that was clicked, when the click landed on one.</summary>
+    /// <param name="item">The item the list reported as clicked.</param>
+    public void OpenPersonFromItem(object? item) => OpenPerson(item as PermissionHolderRow);
+
     [RelayCommand]
     public void OpenPerson(PermissionHolderRow? person)
     {

@@ -1,4 +1,4 @@
-﻿using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 
@@ -32,50 +32,17 @@ public sealed partial class DevicesSettingsPage : Page
         SettingsSectionNavigator.BringIntoView(this, e.Parameter);
     }
 
-    private async void AddComputer_Click(object sender, RoutedEventArgs e)
-    {
-        if (!ViewModel.ComputerManagement.CanManageComputers)
-        {
-            return;
-        }
+    private async void AddComputer_Click(object sender, RoutedEventArgs e) =>
+        await ViewModel.ComputerManagement.AddComputerAsync(
+            App.GetService<ComputerEditDialogViewModel>(),
+            ShowEditorAsync);
 
-        var editViewModel = App.GetService<ComputerEditDialogViewModel>();
-        editViewModel.ConfigureForAdd();
+    private async void EditComputer_Click(object sender, RoutedEventArgs e) =>
+        await ViewModel.ComputerManagement.EditComputerAsync(
+            App.GetService<ComputerEditDialogViewModel>(),
+            ShowEditorAsync);
 
-        if (App.MainWindow is not { } owner)
-        {
-            return;
-        }
-
-        var dialog = new ComputerEditDialog(editViewModel);
-
-        if (await dialog.ShowWindowedAsync(owner))
-        {
-            await ViewModel.ComputerManagement.LoadAsync();
-        }
-    }
-
-    private async void EditComputer_Click(object sender, RoutedEventArgs e)
-    {
-        var selected = ViewModel.ComputerManagement.SelectedComputer;
-        if (!ViewModel.ComputerManagement.CanManageComputers || selected is null)
-        {
-            return;
-        }
-
-        var editViewModel = App.GetService<ComputerEditDialogViewModel>();
-        editViewModel.ConfigureForEdit(selected);
-
-        if (App.MainWindow is not { } owner)
-        {
-            return;
-        }
-
-        var dialog = new ComputerEditDialog(editViewModel);
-
-        if (await dialog.ShowWindowedAsync(owner))
-        {
-            await ViewModel.ComputerManagement.LoadAsync();
-        }
-    }
+    /// <summary>Opens one editor in its own window, over the application's window.</summary>
+    private Task<bool> ShowEditorAsync(ComputerEditDialogViewModel editor) =>
+        ComputerEditDialog.ShowOverAsync(App.MainWindow, editor);
 }

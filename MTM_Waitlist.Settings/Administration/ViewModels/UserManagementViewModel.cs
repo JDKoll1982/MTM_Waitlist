@@ -478,6 +478,10 @@ public partial class UserManagementViewModel : ObservableRecipient, INavigationA
     }
 
     /// <summary>Opens the person a row names. This is the row's whole job.</summary>
+    /// <summary>Open the person behind the row or link that was used, when it names one.</summary>
+    /// <param name="item">The item the list reported, or the row's own data context.</param>
+    public void OpenPersonFrom(object? item) => OpenPerson(item as UserSummary);
+
     [RelayCommand]
     public void OpenPerson(UserSummary? person)
     {

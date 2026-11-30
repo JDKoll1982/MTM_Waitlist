@@ -26,7 +26,7 @@ public sealed class ImageOverrideWriteService : IImageOverrideWriteService
     // Valid scope values. The request-type and subtype scopes retired with the vocabulary (FR-023); the two part
     // scopes are the ones this feature writes through, and they are spelled by PartPictureLayout so the scope a
     // row carries and the folder its picture lives in cannot disagree.
-    private static readonly HashSet<string> ValidScopes = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly HashSet<string> s_validScopes = new(StringComparer.OrdinalIgnoreCase)
     {
         "request_item",
         "request_category",
@@ -91,10 +91,10 @@ public sealed class ImageOverrideWriteService : IImageOverrideWriteService
             throw new ArgumentNullException(nameof(imagePath), "Image path cannot be null or empty");
         }
 
-        if (!ValidScopes.Contains(scope))
+        if (!s_validScopes.Contains(scope))
         {
             throw new ArgumentException(
-                $"Invalid scope '{scope}'. Must be one of: {string.Join(", ", ValidScopes)}", 
+                $"Invalid scope '{scope}'. Must be one of: {string.Join(", ", s_validScopes)}", 
                 nameof(scope));
         }
 
@@ -306,10 +306,10 @@ public sealed class ImageOverrideWriteService : IImageOverrideWriteService
             throw new ArgumentNullException(nameof(newImagePath), "Image path cannot be null or empty");
         }
 
-        if (!ValidScopes.Contains(scope))
+        if (!s_validScopes.Contains(scope))
         {
             throw new ArgumentException(
-                $"Invalid scope '{scope}'. Must be one of: {string.Join(", ", ValidScopes)}", 
+                $"Invalid scope '{scope}'. Must be one of: {string.Join(", ", s_validScopes)}", 
                 nameof(scope));
         }
 
@@ -413,10 +413,10 @@ public sealed class ImageOverrideWriteService : IImageOverrideWriteService
             throw new ArgumentNullException(nameof(scopeItemId), "Scope item ID cannot be null or empty");
         }
 
-        if (!ValidScopes.Contains(scope))
+        if (!s_validScopes.Contains(scope))
         {
             throw new ArgumentException(
-                $"Invalid scope '{scope}'. Must be one of: {string.Join(", ", ValidScopes)}", 
+                $"Invalid scope '{scope}'. Must be one of: {string.Join(", ", s_validScopes)}", 
                 nameof(scope));
         }
 
@@ -616,10 +616,10 @@ public sealed class ImageOverrideWriteService : IImageOverrideWriteService
             throw new ArgumentNullException(nameof(scope), "Scope cannot be null or empty");
         }
 
-        if (!ValidScopes.Contains(scope))
+        if (!s_validScopes.Contains(scope))
         {
             throw new ArgumentException(
-                $"Invalid scope '{scope}'. Must be one of: {string.Join(", ", ValidScopes)}", 
+                $"Invalid scope '{scope}'. Must be one of: {string.Join(", ", s_validScopes)}", 
                 nameof(scope));
         }
 

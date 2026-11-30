@@ -66,8 +66,8 @@
         <Grid
             Padding="0,0,0,48"
             HorizontalAlignment="Stretch"
-            RowSpacing="28">
-            <StackPanel x:Name="AdministrationCategoryPanel" Spacing="10">
+            RowSpacing="24">
+            <StackPanel x:Name="AdministrationCategoryPanel" Spacing="8">
                 <TextBlock Style="{ThemeResource TitleTextBlockStyle}" Text="Administration" />
                 <TextBlock Style="{StaticResource SettingsDescriptionStyle}" Text="The people who may sign in, what each of them is allowed to do, and the lugger arrangement." />
 <TextBox

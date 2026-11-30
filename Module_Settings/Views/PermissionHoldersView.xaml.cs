@@ -38,11 +38,5 @@ public sealed partial class PermissionHoldersView : UserControl
     }
 
     /// <summary>Choosing a differing person opens their own page (FR-077).</summary>
-    private void OnPersonInvoked(object sender, ItemClickEventArgs e)
-    {
-        if (e.ClickedItem is PermissionHolderRow person)
-        {
-            ViewModel.OpenPersonCommand.Execute(person);
-        }
-    }
+    private void OnPersonInvoked(object sender, ItemClickEventArgs e) => ViewModel.OpenPersonFromItem(e.ClickedItem);
 }
