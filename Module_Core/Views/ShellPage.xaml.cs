@@ -29,7 +29,10 @@ public sealed partial class ShellPage : Page
 
         ViewModel.NavigationService.Frame = NavigationFrame;
         ViewModel.NavigationViewService.Initialize(NavigationViewControl);
-        NavigationFrame.Navigated += NavigationFrame_Navigated;
+
+        // The frame no longer activates the page, so it raises no navigation event of its own: the navigation
+        // service raises one once the page it resolved from the container has finished loading.
+        ViewModel.NavigationService.Navigated += NavigationService_Navigated;
     }
 
     private void OnLoaded(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
@@ -108,11 +111,11 @@ public sealed partial class ShellPage : Page
 
     private void ShellPage_Unloaded(object sender, RoutedEventArgs e)
     {
-        NavigationFrame.Navigated -= NavigationFrame_Navigated;
+        ViewModel.NavigationService.Navigated -= NavigationService_Navigated;
         Unloaded -= ShellPage_Unloaded;
     }
 
-    private void NavigationFrame_Navigated(object sender, Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
+    private void NavigationService_Navigated(object sender, NavigationCompletedEventArgs e)
     {
         SyncWaitlistHeaderControls();
     }

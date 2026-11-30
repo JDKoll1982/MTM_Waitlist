@@ -163,7 +163,7 @@ public sealed class NewRequestDetailsViewModelTests
     {
         public List<(string PageKey, object? Parameter)> Navigations { get; } = new();
 
-        public event NavigatedEventHandler? Navigated
+        public event MTM_Waitlist.Module_Core.Contracts.Services.NavigationCompletedEventHandler? Navigated
         {
             add { }
             remove { }

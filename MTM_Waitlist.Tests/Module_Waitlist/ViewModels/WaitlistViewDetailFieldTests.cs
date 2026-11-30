@@ -155,7 +155,7 @@ public sealed class WaitlistViewDetailFieldTests
             requestService: requestService,
             itemConfigurationService: itemConfigurationService);
 
-        viewModel.OnNavigatedTo(order.Id);
+        viewModel.OnNavigatedToAsync(order.Id).GetAwaiter().GetResult();
         return viewModel;
     }
 
@@ -187,7 +187,7 @@ public sealed class WaitlistViewDetailFieldTests
 internal sealed class WaitlistTestNavigationService : INavigationService
 {
     /// <inheritdoc />
-    public event NavigatedEventHandler? Navigated
+    public event MTM_Waitlist.Module_Core.Contracts.Services.NavigationCompletedEventHandler? Navigated
     {
         add { }
         remove { }

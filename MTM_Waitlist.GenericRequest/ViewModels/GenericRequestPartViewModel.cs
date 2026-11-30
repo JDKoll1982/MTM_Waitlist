@@ -372,12 +372,57 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         OnPropertyChanged(nameof(FromJobVisibility));
     }
 
-    /// <summary>Refuse the typed number, naming both sources searched (FR-002).</summary>
+    /// <summary>
+    /// Refuse the typed number, naming both sources searched (FR-002).
+    /// </summary>
     public void RefuseTypedNumber()
     {
         HasNoMatch = true;
         Completions.Clear();
         NotifyAnswerChanged();
+    }
+
+    /// <summary>
+    /// Take what the requester submitted from the search box: the suggestion they picked, or the number they typed.
+    /// </summary>
+    /// <remarks>
+    /// This is the step's accept-or-refuse decision and it lives here, where the completions and the draft are
+    /// (FR-012). The page hands over what the box reported and does nothing else with it: a typed number is
+    /// accepted only when a source named exactly that number, which is what "one of the completions" means, and
+    /// anything else is refused rather than taken as free text. A read that failed leaves the screen showing the
+    /// attempt and a retry, and nothing is refused, because refusing a number nobody was asked about would blame
+    /// the requester for the plant system being down.
+    /// </remarks>
+    /// <param name="chosen">The suggestion the requester picked, when they picked one.</param>
+    /// <param name="typedNumber">What the box holds, when the submission was typed rather than picked.</param>
+    /// <returns>A task that completes when the answer has been taken or refused.</returns>
+    public async Task SubmitQueryAsync(GenericRequestPartOption? chosen, string? typedNumber)
+    {
+        if (chosen is not null)
+        {
+            await AcceptPartAsync(chosen);
+            return;
+        }
+
+        if (!IsPopulated)
+        {
+            return;
+        }
+
+        var typed = (typedNumber ?? string.Empty).Trim();
+        var exact = Completions.FirstOrDefault(
+            part => string.Equals(part.PartNumber, typed, StringComparison.OrdinalIgnoreCase));
+
+        if (exact is not null)
+        {
+            await AcceptPartAsync(exact);
+            return;
+        }
+
+        if (typed.Length > 0)
+        {
+            RefuseTypedNumber();
+        }
     }
 
     /// <summary>Choose the sequence the requester picked and read its quantity (FR-007).</summary>

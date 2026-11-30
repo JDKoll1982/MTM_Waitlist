@@ -140,7 +140,7 @@ public sealed class WaitlistViewDetailInventoryTests
 
     private sealed class NoOpNavigationService : INavigationService
     {
-        public event Microsoft.UI.Xaml.Navigation.NavigatedEventHandler? Navigated
+        public event MTM_Waitlist.Module_Core.Contracts.Services.NavigationCompletedEventHandler? Navigated
         {
             add { }
             remove { }

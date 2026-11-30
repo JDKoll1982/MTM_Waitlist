@@ -20,11 +20,11 @@ namespace MTM_Waitlist.Tests.Module_Waitlist.ViewModels;
 public sealed class WaitlistViewDetailBlockStateTests
 {
     [TestMethod]
-    public void ViewModel_WaitlistViewDetailBlockStateTests_FailedSectionRead_ReportsTheFailedStateInPlaceWithARetry()
+    public async Task ViewModel_WaitlistViewDetailBlockStateTests_FailedSectionRead_ReportsTheFailedStateInPlaceWithARetry()
     {
         var viewModel = BuildViewModel(new ThrowingRequestService());
 
-        viewModel.OnNavigatedTo(4242);
+        await viewModel.OnNavigatedToAsync(4242);
 
         Assert.IsTrue(viewModel.IsSectionLoadFailed, "A read that threw must report the Failed state.");
         Assert.IsFalse(
@@ -44,12 +44,12 @@ public sealed class WaitlistViewDetailBlockStateTests
     }
 
     [TestMethod]
-    public void ViewModel_WaitlistViewDetailBlockStateTests_SuccessfulReadWithNoSourcedRows_ReportsTheHiddenStateNotAFailedOrEmptyLabeledShell()
+    public async Task ViewModel_WaitlistViewDetailBlockStateTests_SuccessfulReadWithNoSourcedRows_ReportsTheHiddenStateNotAFailedOrEmptyLabeledShell()
     {
         var requestService = new SparseRequestService();
         var viewModel = BuildViewModel(requestService);
 
-        viewModel.OnNavigatedTo(requestService.Request.Id.GetHashCode());
+        await viewModel.OnNavigatedToAsync(requestService.Request.Id.GetHashCode());
 
         Assert.IsFalse(viewModel.IsSectionLoadFailed, "A read that succeeded must not report the Failed state.");
         Assert.IsTrue(
@@ -70,12 +70,12 @@ public sealed class WaitlistViewDetailBlockStateTests
     }
 
     [TestMethod]
-    public void ViewModel_WaitlistViewDetailBlockStateTests_RetryAfterAFailedRead_ReachesThePresentState()
+    public async Task ViewModel_WaitlistViewDetailBlockStateTests_RetryAfterAFailedRead_ReachesThePresentState()
     {
         var requestService = new FlakyRequestService();
         var viewModel = BuildViewModel(requestService);
 
-        viewModel.OnNavigatedTo(requestService.Request.Id.GetHashCode());
+        await viewModel.OnNavigatedToAsync(requestService.Request.Id.GetHashCode());
         Assert.IsTrue(viewModel.IsSectionLoadFailed, "The first read was meant to fail.");
 
         viewModel.RetryLoadCommand!.Execute(null);
@@ -86,11 +86,11 @@ public sealed class WaitlistViewDetailBlockStateTests
     }
 
     [TestMethod]
-    public void ViewModel_WaitlistViewDetailBlockStateTests_FailedSectionRead_DoesNotSubstituteSampleRows()
+    public async Task ViewModel_WaitlistViewDetailBlockStateTests_FailedSectionRead_DoesNotSubstituteSampleRows()
     {
         var viewModel = BuildViewModel(new ThrowingRequestService());
 
-        viewModel.OnNavigatedTo(4242);
+        await viewModel.OnNavigatedToAsync(4242);
 
         Assert.AreEqual(
             0,

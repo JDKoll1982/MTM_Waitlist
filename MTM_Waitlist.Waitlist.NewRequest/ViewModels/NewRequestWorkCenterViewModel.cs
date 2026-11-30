@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -144,7 +144,7 @@ public partial class NewRequestWorkCenterViewModel : ObservableRecipient, INavig
         _genericRequestLauncher = genericRequestLauncher;
     }
 
-    public async void OnNavigatedTo(object parameter)
+    public async Task OnNavigatedToAsync(object parameter)
     {
         if (parameter is not NewRequestFlowState state)
         {

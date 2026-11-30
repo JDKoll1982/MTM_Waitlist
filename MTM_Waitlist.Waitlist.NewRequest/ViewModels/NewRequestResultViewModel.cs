@@ -9,26 +9,6 @@ using MTM_Waitlist.Module_Waitlist.Services;
 
 namespace MTM_Waitlist.Module_Waitlist.ViewModels;
 
-public enum NewRequestResultPhase
-{
-    Success,
-    Duplicate,
-    Failure,
-}
-
-/// <summary>
-/// Navigation payload for the New Request result step. Carries the accumulated wizard
-/// state plus the phase (Success / Duplicate / Failure) and a message to display.
-/// </summary>
-public sealed class NewRequestResultNavigationData
-{
-    public NewRequestFlowState State { get; init; } = new();
-
-    public NewRequestResultPhase Phase { get; init; }
-
-    public string Message { get; init; } = string.Empty;
-}
-
 /// <summary>
 /// Terminal step of the New Request wizard. Replaces the duplicate-warning, submission
 /// complete, and submission failure <c>ContentDialog</c>s that lived in
@@ -117,15 +97,15 @@ public partial class NewRequestResultViewModel : ObservableRecipient, INavigatio
         switch (phase)
         {
             case NewRequestResultPhase.Success:
-                Heading = "Request completed";
+                Heading = "NewRequest_Result_HeadingCompleted.Text".GetLocalizedOrDefault("Request completed");
                 IconGlyph = "\uE73E";
                 break;
             case NewRequestResultPhase.Duplicate:
-                Heading = "Matching request already active";
+                Heading = "NewRequest_Result_HeadingDuplicate.Text".GetLocalizedOrDefault("Matching request already active");
                 IconGlyph = "\uE7BA";
                 break;
             default:
-                Heading = "Request not submitted";
+                Heading = "NewRequest_Result_HeadingFailed.Text".GetLocalizedOrDefault("Request not submitted");
                 IconGlyph = "\uEA39";
                 break;
         }
@@ -160,7 +140,9 @@ public partial class NewRequestResultViewModel : ObservableRecipient, INavigatio
         catch (Exception ex)
         {
             AppLog.Error("NewRequestResult", ex, "Request resubmission threw an unexpected exception.");
-            ApplyPhase(NewRequestResultPhase.Failure, "The request could not be submitted. Please try again.");
+            ApplyPhase(
+                NewRequestResultPhase.Failure,
+                "NewRequest_Result_SubmitFailed.Message".GetLocalizedOrDefault("The request could not be submitted. Please try again."));
         }
         finally
         {

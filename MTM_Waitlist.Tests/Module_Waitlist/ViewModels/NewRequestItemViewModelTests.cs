@@ -20,12 +20,12 @@ namespace MTM_Waitlist.Tests.Module_Waitlist.ViewModels;
 public sealed class NewRequestItemViewModelTests
 {
     [TestMethod]
-    public void ViewModel_NewRequestItemViewModelTests_OnNavigatedTo_BindsVisibleItemsInCatalogOrder()
+    public async Task ViewModel_NewRequestItemViewModelTests_OnNavigatedTo_BindsVisibleItemsInCatalogOrder()
     {
         var viewModel = CreateViewModel(availability: RequestJobPartAvailability.All);
         var state = CreateState(RequestCategory.Pickup, RequestJobPartAvailability.All);
 
-        viewModel.OnNavigatedTo(state);
+        await viewModel.OnNavigatedToAsync(state);
 
         var expected = new NewRequestPickerService(TestCatalog.Instance)
             .GetVisibleItems(RequestCategory.Pickup, RequestJobPartAvailability.All)
@@ -37,11 +37,11 @@ public sealed class NewRequestItemViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestItemViewModelTests_OnNavigatedTo_BindsTheCategoryItWasGiven()
+    public async Task ViewModel_NewRequestItemViewModelTests_OnNavigatedTo_BindsTheCategoryItWasGiven()
     {
         var viewModel = CreateViewModel(availability: RequestJobPartAvailability.All);
 
-        viewModel.OnNavigatedTo(CreateState(RequestCategory.Deliver, RequestJobPartAvailability.All));
+        await viewModel.OnNavigatedToAsync(CreateState(RequestCategory.Deliver, RequestJobPartAvailability.All));
 
         var expected = new NewRequestPickerService(TestCatalog.Instance)
             .GetVisibleItems(RequestCategory.Deliver, RequestJobPartAvailability.All)
@@ -52,7 +52,7 @@ public sealed class NewRequestItemViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestItemViewModelTests_SelectItem_WithNoConfigurationRowStopsTheFlowWithAPlainLanguageReport()
+    public async Task ViewModel_NewRequestItemViewModelTests_SelectItem_WithNoConfigurationRowStopsTheFlowWithAPlainLanguageReport()
     {
         var navigation = new RecordingNavigationService();
         var configuredOnly = RequestItemCatalog.Items
@@ -60,7 +60,7 @@ public sealed class NewRequestItemViewModelTests
             .Select(Configured);
         var viewModel = CreateViewModel(navigation: navigation, availability: RequestJobPartAvailability.All, configurations: configuredOnly);
         var state = CreateState(RequestCategory.Pickup, RequestJobPartAvailability.All);
-        viewModel.OnNavigatedTo(state);
+        await viewModel.OnNavigatedToAsync(state);
 
         var unconfigured = viewModel.Items.Single(option => option.Item!.Id == "pickup-dunnage");
         Assert.IsFalse(unconfigured.IsConfigured, "The Item with no configuration row must be reported as unconfigured.");
@@ -78,11 +78,11 @@ public sealed class NewRequestItemViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestItemViewModelTests_SelectItem_WithAConfigurationRowCapturesTheItemAndItsAnswerRequirement()
+    public async Task ViewModel_NewRequestItemViewModelTests_SelectItem_WithAConfigurationRowCapturesTheItemAndItsAnswerRequirement()
     {
         var viewModel = CreateViewModel(availability: RequestJobPartAvailability.All);
         var state = CreateState(RequestCategory.Other, RequestJobPartAvailability.All);
-        viewModel.OnNavigatedTo(state);
+        await viewModel.OnNavigatedToAsync(state);
 
         var other = viewModel.Items.Single(option => option.Item!.Id == "other");
         Assert.IsTrue(other.IsConfigured);
@@ -97,12 +97,12 @@ public sealed class NewRequestItemViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestItemViewModelTests_SelectItem_WithAUsableConfigurationAdvancesTheFlowImmediately()
+    public async Task ViewModel_NewRequestItemViewModelTests_SelectItem_WithAUsableConfigurationAdvancesTheFlowImmediately()
     {
         var navigation = new RecordingNavigationService();
         var viewModel = CreateViewModel(navigation: navigation, availability: RequestJobPartAvailability.All);
         var state = CreateState(RequestCategory.Other, RequestJobPartAvailability.All);
-        viewModel.OnNavigatedTo(state);
+        await viewModel.OnNavigatedToAsync(state);
 
         viewModel.SelectItemCommand.Execute(viewModel.Items.Single(option => option.Item!.Id == "other"));
 
@@ -216,7 +216,7 @@ public sealed class NewRequestItemViewModelTests
 
         public int GoBackCount { get; private set; }
 
-        public event NavigatedEventHandler? Navigated
+        public event MTM_Waitlist.Module_Core.Contracts.Services.NavigationCompletedEventHandler? Navigated
         {
             add { }
             remove { }

@@ -514,7 +514,7 @@ public partial class WaitlistViewDetailViewModel : ObservableRecipient, INavigat
         OnPropertyChanged(nameof(IsHistoryEmpty));
     }
 
-    public async void OnNavigatedTo(object parameter)
+    public async Task OnNavigatedToAsync(object parameter)
     {
         _lastOrderId = parameter switch
         {

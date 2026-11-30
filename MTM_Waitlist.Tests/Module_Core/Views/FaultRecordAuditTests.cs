@@ -49,7 +49,7 @@ public sealed class FaultRecordAuditTests
 
         StringAssert.Contains(
             host,
-            "TryFlushLogStore(",
+            "TryFlushLogStoreAsync(",
             "the store's queue dies with the process, so the record has to be forced out before the process goes");
 
         StringAssert.Contains(

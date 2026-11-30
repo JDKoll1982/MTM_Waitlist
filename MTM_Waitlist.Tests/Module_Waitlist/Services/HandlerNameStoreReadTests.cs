@@ -72,9 +72,14 @@ public sealed class HandlerNameStoreReadTests
 
         var resolved = aggregate.Split("AS assigned_material_handler_name").Length - 1;
 
+        // Three reads answer a request row and every one of them resolves the handler's name: the list read the
+        // board is built from, the single-request read, and (026 DB-001) the active-match read the submit path
+        // asks for a duplicate. The third reuses the single-request read's column list, so it must resolve the
+        // name the same way or a duplicate result would print the employee number.
         Assert.AreEqual(
-            2,
+            3,
             resolved,
-            "AllSPs.sql is what a machine applies; both request reads must carry the handler-name resolution in it, or an installed store keeps printing the employee number.");
+            "AllSPs.sql is what a machine applies; the list, single-request and active-match reads must each carry"
+            + " the handler-name resolution in it, or an installed store keeps printing the employee number.");
     }
 }

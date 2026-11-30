@@ -351,7 +351,7 @@ public sealed class NewRequestPartSearchViewModelTests
 
         public int GoBackCount { get; private set; }
 
-        public event NavigatedEventHandler? Navigated
+        public event MTM_Waitlist.Module_Core.Contracts.Services.NavigationCompletedEventHandler? Navigated
         {
             add { }
             remove { }

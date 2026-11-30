@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Microsoft.UI.Xaml;
@@ -197,11 +197,6 @@ public partial class App : Application, IApplicationHost
         AppServiceLocator.NavigationService = Host.Services.GetService<INavigationService>();
         SharedServiceLocator.TooltipService = Host.Services.GetService<ITooltipService>();
         SharedServiceLocator.ControlInspectorService = Host.Services.GetService<IControlInspectorService>();
-
-        // The generic request screens live in their own project, which may not reach the host's container. Frame
-        // navigation activates a page through its type and cannot pass a constructor argument, so each page asks this
-        // seam for its view model and the seam is pointed at the container once, here.
-        MTM_Waitlist.GenericRequest.Services.GenericRequestPageServices.Configure(Host.Services);
 
         // Replaces the retired app-lifecycle service. The sign-out path lives in a class library that cannot
         // reference this project, and only the host can marshal the exit onto the UI thread.
@@ -486,12 +481,25 @@ public partial class App : Application, IApplicationHost
     /// for.
     /// </para>
     /// </remarks>
-    private static async void OnLaunchShellReady(object? sender, LaunchOutcome outcome)
-    {
-        AppLog.Info("Launch", $"The launch ended at {outcome}.");
+    private static void OnLaunchShellReady(object? sender, LaunchOutcome outcome) =>
+        _ = HoldThenHandOverToSurfaceAsync(outcome);
 
+    /// <summary>
+    /// Holds the launch window while a failed picture refresh is read, then hands the launch to its surface.
+    /// </summary>
+    /// <param name="outcome">Where the launch ended.</param>
+    /// <remarks>
+    /// The work is a task rather than an un-awaited member, and it contains every failure it can raise, because
+    /// the caller is an event raised by the launch pipeline and there is nobody to observe what it returns. The
+    /// pipeline's own event is typed the way the platform types an event, so it cannot be awaited without making
+    /// the launch itself wait for a hold the person has to acknowledge — which is not what the hold means.
+    /// </remarks>
+    private static async Task HoldThenHandOverToSurfaceAsync(LaunchOutcome outcome)
+    {
         try
         {
+            AppLog.Info("Launch", $"The launch ended at {outcome}.");
+
             if (PictureCopyHoldPolicy.HoldsFor(outcome, LaunchWindowIsStillTheSurface))
             {
                 var hold = GetService<IPictureCopyHold>();
@@ -512,7 +520,16 @@ public partial class App : Application, IApplicationHost
             AppLog.Error("Launch", exception, "The picture-copy statement could not be held, so the launch surface is being shown.");
         }
 
-        RunOnUiThread(() => HandOverToSurface(outcome));
+        try
+        {
+            RunOnUiThread(() => HandOverToSurface(outcome));
+        }
+        catch (Exception exception)
+        {
+            // Nothing is left to report to: the surface is the last thing that stands between the launch and a
+            // window nobody can read, so a failure here is recorded rather than raised from a task nobody awaits.
+            AppLog.Error("Launch", exception, "The launch surface could not be put on screen.");
+        }
     }
 
     /// <summary>
@@ -617,7 +634,7 @@ public partial class App : Application, IApplicationHost
         // The process ends when this handler returns, so there is no caller left to await the flush: it is blocked
         // on, for the two-second bound the flush itself carries, because the record of this death is the only
         // thing that survives it (FR-037).
-        TryFlushLogStore().GetAwaiter().GetResult();
+        TryFlushLogStoreAsync().GetAwaiter().GetResult();
     }
 
     /// <summary>
@@ -642,7 +659,7 @@ public partial class App : Application, IApplicationHost
     /// a second one would hide it (FR-037).
     /// </para>
     /// </remarks>
-    private static async Task TryFlushLogStore()
+    private static async Task TryFlushLogStoreAsync()
     {
         try
         {
@@ -686,7 +703,7 @@ public partial class App : Application, IApplicationHost
 
         // Same reason as the handler above: the runtime is already on its way out, so the flush is the last thing
         // that can reach the store and it is blocked on rather than awaited (FR-037).
-        TryFlushLogStore().GetAwaiter().GetResult();
+        TryFlushLogStoreAsync().GetAwaiter().GetResult();
     }
 
     /// <summary>
@@ -781,7 +798,7 @@ public partial class App : Application, IApplicationHost
                 // thread: this hook fires on the throw's own thread, which is often the interface thread, and
                 // freezing that thread for two seconds on every first-chance exception is the wait FR-021 forbids.
                 // The flush reports nothing, so there is no unobserved failure to carry.
-                _ = TryFlushLogStore();
+                _ = TryFlushLogStoreAsync();
             }
         }
 

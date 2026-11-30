@@ -409,7 +409,7 @@ public partial class ShellViewModel : ObservableRecipient
         return new SolidColorBrush(Color.FromArgb(alpha, red, green, blue));
     }
 
-    private void OnNavigated(object sender, NavigationEventArgs e)
+    private void OnNavigated(object sender, NavigationCompletedEventArgs e)
     {
         _currentPageType = e.SourcePageType;
         IsBackEnabled = NavigationService.CanGoBack;

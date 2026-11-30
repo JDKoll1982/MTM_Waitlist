@@ -35,7 +35,7 @@ public sealed class WaitlistDetailJobFillProvenanceTests
             new StubBuildingSelectionService(),
             requestService: requestService);
 
-        viewModel.OnNavigatedTo(WaitlistSessionOrderFactory.CreateSessionOrder(request).Id);
+        await viewModel.OnNavigatedToAsync(WaitlistSessionOrderFactory.CreateSessionOrder(request).Id);
 
         var section = viewModel.TemplateSections.Single(candidate => candidate.Title == "Request");
         var provenanceLabel = "Waitlist_Detail_JobFill_Provenance.Text".GetLocalized();
@@ -57,7 +57,7 @@ public sealed class WaitlistDetailJobFillProvenanceTests
             new StubBuildingSelectionService(),
             requestService: requestService);
 
-        viewModel.OnNavigatedTo(WaitlistSessionOrderFactory.CreateSessionOrder(request).Id);
+        await viewModel.OnNavigatedToAsync(WaitlistSessionOrderFactory.CreateSessionOrder(request).Id);
 
         var section = viewModel.TemplateSections.Single(candidate => candidate.Title == "Request");
         var provenanceLabel = "Waitlist_Detail_JobFill_Provenance.Text".GetLocalized();
@@ -108,7 +108,7 @@ public sealed class WaitlistDetailJobFillProvenanceTests
 
     private sealed class RecordingNavigationService : INavigationService
     {
-        public event NavigatedEventHandler? Navigated
+        public event MTM_Waitlist.Module_Core.Contracts.Services.NavigationCompletedEventHandler? Navigated
         {
             add { }
             remove { }
