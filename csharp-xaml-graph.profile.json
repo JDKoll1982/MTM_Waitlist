@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "repository": "MTM_Waitlist",
+  "layers": {
+    "rules": [
+      {
+        "layer": "view",
+        "namespaceSegments": [
+          "Views"
+        ]
+      },
+      {
+        "layer": "view",
+        "namespaceSegments": [
+          "Controls"
+        ]
+      },
+      {
+        "layer": "view",
+        "nameSuffixes": [
+          "Page",
+          "Window",
+          "Dialog"
+        ]
+      },
+      {
+        "layer": "viewmodel",
+        "nameSuffixes": [
+          "ViewModel"
+        ]
+      },
+      {
+        "layer": "viewmodel",
+        "namePrefixes": [
+          "ViewModel_"
+        ]
+      },
+      {
+        "layer": "model",
+        "namePrefixes": [
+          "Model_",
+          "Enum_"
+        ]
+      },
+      {
+        "layer": "service",
+        "namePrefixes": [
+          "Service_"
+        ]
+      },
+      {
+        "layer": "service",
+        "nameSuffixes": [
+          "Service",
+          "Store",
+          "Provider",
+          "Reader",
+          "Resolver",
+          "Writer",
+          "Client",
+          "Executor",
+          "Engine",
+          "Host",
+          "Tracker",
+          "Probe",
+          "Presenter",
+          "Notifier",
+          "Navigator",
+          "Launcher",
+          "Submitter",
+          "Fallback",
+          "Pipeline",
+          "Gate"
+        ]
+      },
+      {
+        "layer": "service",
+        "namespaceSegments": [
+          "Services"
+        ]
+      }
+    ],
+    "default": "model"
+  },
+  "links": {
+    "genericPairCalls": [
+      "Configure"
+    ],
+    "dependencyPropertyCall": [
+      "Register",
+      "RegisterAttached"
+    ],
+    "addCallPattern": "^Add(Singleton|Transient|Scoped|Keyed)",
+    "serviceLocator": [
+      "GetService",
+      "GetRequiredService"
+    ],
+    "dataContextCasts": [
+      "is",
+      "as"
+    ]
+  },
+  "findings": {
+    "entryPoints": [
+      "App"
+    ],
+    "transparentBases": [
+      "Page",
+      "UserControl",
+      "Window",
+      "Grid",
+      "Panel",
+      "ObservableObject"
+    ],
+    "generatedMembers": [
+      {
+        "attribute": "RelayCommand",
+        "on": "method",
+        "form": "commandSuffix"
+      }
+    ]
+  },
+  "files": {
+    "include": [
+      "**/*.cs",
+      "**/*.xaml"
+    ],
+    "exclude": [
+      "**/obj/**",
+      "**/bin/**",
+      "**/MTM_Waitlist.Tests/**",
+      ".github/**"
+    ]
+  }
+}
