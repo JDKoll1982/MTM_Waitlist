@@ -80,7 +80,7 @@ public sealed class SeedLedgerLiveTests
                 .ToArray();
 
             CollectionAssert.AreEqual(
-                new[] { "Seeds/seed_two/create.sql" },
+                new[] { "Seeds/Migrate/seed_two/create.sql" },
                 seedsOffered,
                 "the plan should offer exactly the seed this store has not received");
         }
@@ -126,8 +126,79 @@ public sealed class SeedLedgerLiveTests
             var ledger = await AppliedSeedLedger.ReadAsync(gateway, Database, CancellationToken.None).ConfigureAwait(false);
             CollectionAssert.Contains(
                 ledger.ToArray(),
-                "Seeds/seed_one/create.sql",
+                "Seeds/Migrate/seed_one/create.sql",
                 "the store was not recorded as seeded, so the next run would seed it");
+        }
+        finally
+        {
+            DeleteCatalog(root);
+            await DeploymentTestServer.DropAsync(gateway).ConfigureAwait(false);
+        }
+    }
+
+    [TestMethod]
+    public async Task Service_SeedLedgerLiveTests_ApplyAsync_RunsACleanSeedIntoADatabaseItIsCreating()
+    {
+        var gateway = new Service_MySqlGateway(DeploymentTestServer.Resolve());
+        var root = CreateCleanOnlyCatalog();
+
+        try
+        {
+            await PrepareDatabaseAsync(gateway).ConfigureAwait(false);
+
+            var plan = await BuildPlanAsync(gateway, root).ConfigureAwait(false);
+            Assert.IsTrue(
+                plan.Changes.Any(change => change.Kind == Enum_ChangeKind.RunSeed
+                    && change.Target == "Seeds/Clean/seed_clean_baseline/create.sql"),
+                "a database with no tables is being created, so its clean seed must be offered");
+
+            var result = await DeployAsync(gateway, root).ConfigureAwait(false);
+            Assert.IsTrue(result.IsSuccess, result.ToReportText());
+            Assert.AreEqual(
+                "baseline",
+                await ReadValueAsync(gateway).ConfigureAwait(false),
+                "the clean seed is what shapes a database the tool creates, and it did not run");
+        }
+        finally
+        {
+            DeleteCatalog(root);
+            await DeploymentTestServer.DropAsync(gateway).ConfigureAwait(false);
+        }
+    }
+
+    [TestMethod]
+    public async Task Service_SeedLedgerLiveTests_ApplyAsync_LeavesACleanSeedAloneOnAStoreThatAlreadyHoldsTables()
+    {
+        var gateway = new Service_MySqlGateway(DeploymentTestServer.Resolve());
+        var root = CreateCleanOnlyCatalog();
+
+        try
+        {
+            await PrepareDatabaseAsync(gateway).ConfigureAwait(false);
+
+            // The state of a store that is being migrated: its tables exist and an operator's row is in one.
+            await DeploymentTestServer
+                .ExecuteAsync(
+                    gateway,
+                    Database,
+                    "CREATE TABLE zz_setting (setting_key VARCHAR(64) NOT NULL PRIMARY KEY, "
+                    + "setting_value VARCHAR(64) NOT NULL) ENGINE=InnoDB")
+                .ConfigureAwait(false);
+            await DeploymentTestServer
+                .ExecuteAsync(gateway, Database, "INSERT INTO zz_setting VALUES ('mode', 'operator')")
+                .ConfigureAwait(false);
+
+            var plan = await BuildPlanAsync(gateway, root).ConfigureAwait(false);
+            Assert.IsFalse(
+                plan.Changes.Any(change => change.Kind == Enum_ChangeKind.RunSeed),
+                "a clean seed was offered to a store that already holds tables");
+
+            var result = await DeployAsync(gateway, root).ConfigureAwait(false);
+            Assert.IsTrue(result.IsSuccess, result.ToReportText());
+            Assert.AreEqual(
+                "operator",
+                await ReadValueAsync(gateway).ConfigureAwait(false),
+                "a clean seed emptied a table on a store that was being migrated, which is the reset this split forbids");
         }
         finally
         {
@@ -197,13 +268,51 @@ public sealed class SeedLedgerLiveTests
 
     private static void WriteSeed(string root, string name, string value)
     {
-        var folder = Path.Combine(root, "Seeds", name);
+        var folder = Path.Combine(root, "Seeds", "Migrate", name);
         Directory.CreateDirectory(folder);
         File.WriteAllText(
             Path.Combine(folder, "create.sql"),
             $"-- Seed: {name}{Environment.NewLine}USE {Database};{Environment.NewLine}"
             + "INSERT INTO zz_setting (setting_key, setting_value) VALUES ('mode', '" + value + "') "
             + "ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value);");
+    }
+
+    /// <summary>
+    /// A clean seed, written the way the shipped baseline is: it empties the table it owns and then writes a known
+    /// starting state. Running that over an operator's row would destroy it, which is the whole reason the split
+    /// exists.
+    /// </summary>
+    private static void WriteCleanSeed(string root, string name, string value)
+    {
+        var folder = Path.Combine(root, "Seeds", "Clean", name);
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(
+            Path.Combine(folder, "create.sql"),
+            $"-- Seed: {name}{Environment.NewLine}USE {Database};{Environment.NewLine}"
+            + "TRUNCATE TABLE zz_setting;"
+            + Environment.NewLine
+            + "INSERT INTO zz_setting (setting_key, setting_value) VALUES ('mode', '" + value + "');");
+    }
+
+    /// <summary>
+    /// A catalog holding the one table and a single clean seed. It carries no migrate seed on purpose: a migrate
+    /// seed would write over the value the clean seed sets, and these cases are about the clean seed alone.
+    /// </summary>
+    private static string CreateCleanOnlyCatalog()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "seed-ledger-" + Guid.NewGuid().ToString("N")[..8]);
+
+        var tableFolder = Path.Combine(root, "Tables", "zz_setting");
+        Directory.CreateDirectory(tableFolder);
+        File.WriteAllText(
+            Path.Combine(tableFolder, "create.sql"),
+            $"-- Create table: zz_setting{Environment.NewLine}USE {Database};{Environment.NewLine}"
+            + "CREATE TABLE IF NOT EXISTS zz_setting (setting_key VARCHAR(64) NOT NULL PRIMARY KEY, "
+            + "setting_value VARCHAR(64) NOT NULL) ENGINE=InnoDB;");
+
+        WriteCleanSeed(root, "seed_clean_baseline", "baseline");
+
+        return root;
     }
 
     private static void DeleteCatalog(string root)

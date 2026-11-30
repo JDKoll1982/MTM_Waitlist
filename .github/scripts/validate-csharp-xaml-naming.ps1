@@ -31,7 +31,7 @@ $disallowedAbbrev = @('cfg', 'usr', 'msg', 'auth')
 #
 # The remaining entries are the declared cell labels the waitlist card resolves (specs/012-waitlist-card-layout,
 # FR-104 and data-model.md §9). A cell's label IS the resource key: the Item declaration in
-# `Database/Seeds/seed_waitlist_request_item_configs/create.sql` declares the label, and the card resolves it at
+# `Database/Seeds/Migrate/seed_waitlist_request_item_configs/create.sql` declares the label, and the card resolves it at
 # bind time through `GetLocalized()`. Renaming the key to the `Feature_Element.Property` shape would stop it
 # matching the declaration and the cell's label would draw as its own raw key, so the bare-label shape is the only
 # one that can work here. Every one of them is a label a shipped declaration actually carries - the guard is

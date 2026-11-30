@@ -44,7 +44,7 @@ public sealed class ScrapTypeCatalogTests
     {
         var seed = File.ReadAllText(Path.Combine(
             RepositoryPatternScan.FindRepositoryRoot(),
-            "Database", "Seeds", "seed_waitlist_lugger_arrangement_defaults", "create.sql"));
+            "Database", "Seeds", "Migrate", "seed_waitlist_lugger_arrangement_defaults", "create.sql"));
 
         foreach (var scrapType in ScrapTypeCatalog.All)
         {

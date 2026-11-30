@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Options;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using MTM_Waitlist.Module_Core.Contracts.Services;
@@ -21,7 +21,7 @@ namespace MTM_Waitlist.Tests.Module_Settings.Services;
 /// </para>
 /// <para>
 /// <b>The shipped scripts are what run.</b> The two passes execute
-/// <c>Database/Seeds/seed_role_admin_to_it_department/create.sql</c> and its paired <c>rollback.sql</c> from the
+/// <c>Database/Seeds/Migrate/seed_role_admin_to_it_department/create.sql</c> and its paired <c>rollback.sql</c> from the
 /// repository, not a retyped copy of them. Those files are written for the <c>mysql</c> client, which needs
 /// <c>DELIMITER</c> to know where a compound statement ends; the server needs no such directive, so the
 /// statements are read out of the file and sent one at a time.
@@ -62,10 +62,10 @@ public sealed class RoleRenameMigrationTests
     private const string FixtureSignInName = "zz.migration.fixture";
 
     private const string ApplyScriptRelativePath =
-        "Database/Seeds/seed_role_admin_to_it_department/create.sql";
+        "Database/Seeds/Migrate/seed_role_admin_to_it_department/create.sql";
 
     private const string ReversalScriptRelativePath =
-        "Database/Seeds/seed_role_admin_to_it_department/rollback.sql";
+        "Database/Seeds/Migrate/seed_role_admin_to_it_department/rollback.sql";
 
     private MySqlHelperServer? _helper;
 

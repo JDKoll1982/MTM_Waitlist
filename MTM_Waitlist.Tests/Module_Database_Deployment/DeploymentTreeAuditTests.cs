@@ -155,9 +155,11 @@ public sealed class DeploymentTreeAuditTests
     public void Audit_DeploymentTreeAuditTests_Seed_NeverEmptiesATableBeforeFillingIt()
     {
         // A seed may delete a row it owns, because that delete finds nothing on a second run. What it may never do is
-        // empty a whole table, which destroys rows an operator added.
+        // empty a whole table, which destroys rows an operator added. A clean seed is the one exception and it is not
+        // a loophole: it runs only into a database the tool is creating, so the rows it empties are only ever its own.
         var offenders = s_objects.Value
             .Where(item => item.Kind == Enum_SqlObjectKind.Seed)
+            .Where(item => item.SeedScope == Enum_SeedScope.Migrate)
             .Where(item => ContainsCommand(File.ReadAllText(item.FullPath), "TRUNCATE"))
             .Select(item => item.RelativePath)
             .ToArray();
@@ -165,7 +167,28 @@ public sealed class DeploymentTreeAuditTests
         Assert.AreEqual(
             0,
             offenders.Length,
-            "a seed inserts only what is missing, so a second run changes nothing: " + string.Join(", ", offenders));
+            "a migrate seed inserts only what is missing, so a second run changes nothing: " + string.Join(", ", offenders));
+    }
+
+    [TestMethod]
+    public void Audit_DeploymentTreeAuditTests_CleanSeed_EverySeedInTheCleanFolderResetsWhatItOwns()
+    {
+        // The exemption above is only sound while it cannot be reached by accident: a seed that truncates has to be
+        // in Seeds/Clean to be exempt, so a migrate seed cannot quietly inherit it. The other half is here — a seed
+        // sitting in Seeds/Clean because it was moved there rather than because it resets anything is a mistake in
+        // the other direction, and the folder would stop meaning what its own README says it means.
+        var misplaced = s_objects.Value
+            .Where(item => item.Kind == Enum_SqlObjectKind.Seed)
+            .Where(item => item.SeedScope == Enum_SeedScope.Clean)
+            .Where(item => !ContainsCommand(File.ReadAllText(item.FullPath), "TRUNCATE"))
+            .Select(item => item.RelativePath)
+            .ToArray();
+
+        Assert.AreEqual(
+            0,
+            misplaced.Length,
+            "a clean seed exists to reset what it owns, so one that empties nothing belongs in Seeds/Migrate: "
+            + string.Join(", ", misplaced));
     }
 
     [TestMethod]

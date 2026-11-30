@@ -86,7 +86,11 @@ public static class AppliedSeedLedger
         return (new HashSet<string>(seedPaths, StringComparer.OrdinalIgnoreCase), true);
     }
 
-    private static async Task<bool> StoreHasTablesAsync(
+    /// <summary>
+    /// Whether the database already holds tables, which is the difference between a clean install and a migration.
+    /// </summary>
+    /// <remarks>A database with no tables is one this tool is creating, so its clean seeds are the ones that shape it.</remarks>
+    public static async Task<bool> StoreHasTablesAsync(
         Service_MySqlGateway gateway,
         string database,
         CancellationToken cancellationToken)

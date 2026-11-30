@@ -85,7 +85,7 @@ public sealed class PlantWidePictureSourceTests
     [TestMethod]
     public void Service_PlantWidePictureSourceTests_ThePerComputerRows_AreWithdrawnByASeedThatShipsItsRollback()
     {
-        var seedDirectory = Path.Combine(Root, "Database", "Seeds", "seed_retire_computer_scope_picture_sources");
+        var seedDirectory = Path.Combine(Root, "Database", "Seeds", "Migrate", "seed_retire_computer_scope_picture_sources");
 
         Assert.IsTrue(
             Directory.Exists(seedDirectory),

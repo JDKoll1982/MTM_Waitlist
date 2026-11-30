@@ -301,6 +301,7 @@ public sealed class RequestItemConfigurationServiceTests
             RepositoryPatternScan.FindRepositoryRoot(),
             "Database",
             "Seeds",
+            "Migrate",
             "seed_waitlist_request_item_configs",
             "create.sql"));
 
@@ -440,6 +441,7 @@ public sealed class RequestItemConfigurationServiceTests
             RepositoryPatternScan.FindRepositoryRoot(),
             "Database",
             "Seeds",
+            "Migrate",
             "seed_waitlist_request_item_configs",
             "create.sql"));
 

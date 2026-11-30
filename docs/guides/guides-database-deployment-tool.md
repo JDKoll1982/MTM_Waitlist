@@ -68,6 +68,27 @@ per run, then reading back what they made. Every shipped script opens with `USE 
 re-pointed at the scratch schema first; without that, the expected-schema build writes into the real store — which is
 how a check once created eight empty tables in the live cache mirror.
 
+## Seeds are split by deployment: clean or migrate
+
+Every seed lives in one of two folders, and the folder decides when it runs:
+
+| Folder | Runs into | May it empty a table? |
+| --- | --- | --- |
+| `Database/Seeds/Clean/` | A database this tool is creating — one that holds no tables yet | Yes. That is what it is for. |
+| `Database/Seeds/Migrate/` | Any database, including one that already holds data | No. It only inserts what is missing. |
+
+A **clean** seed shapes the starting state of a brand-new store. `Database/Seeds/Clean/seed_dev_masked_baseline` is
+the one shipped today: it empties the role catalogue, the people, their role assignments and the settings table,
+then writes a known baseline. That is correct on a database being created and destructive on a live one, so the
+tool offers it **only** when the chosen database holds no tables. On a store that already holds data the seed is
+reported as skipped, in one line, and is never run.
+
+A **migrate** seed is brought to a store that already has data, which is why none of them may truncate: they insert
+only what is missing, so a second run changes nothing and an operator's own rows survive.
+
+**Start over** is a clean install by definition — it drops and recreates the database — so it runs the clean seeds
+first and the migrate seeds after them.
+
 ## Seeds run once per database
 
 A safe update does not re-seed a store that has already been seeded. The tool keeps a record — the table
@@ -81,9 +102,10 @@ into the empty store.
 
 A database that was set up before the tool kept a record — the live store, the cache mirror, anything an earlier
 installer built — has an empty ledger but is already seeded. On the first run against such a store the tool
-**records the shipped seeds as already applied and runs none of them**, and says so in the report. A seed added in
-a later release is only recorded this way on that first run; from the second run onward a seed the store has not
-received is offered like any other change.
+**records the shipped migrate seeds as already applied and runs none of them**, and says so in the report. A seed
+added in a later release is only recorded this way on that first run; from the second run onward a seed the store
+has not received is offered like any other change. Clean seeds are not part of that record, because a store that
+already holds tables was never given one.
 
 To deliberately apply one seed to an existing store, delete its row from `deployment_seed_ledger` and run Check
 and Save again. The table is this tool's bookkeeping: no application reads it, and the comparison never offers it
@@ -159,8 +181,9 @@ Every script's own `USE mtm_waitlist;` line is re-pointed at the database chosen
 a run meant for the practice copy would write to the live store: the scripts carry that line so they can be
 pasted into a client, and it arrives underneath the script's header comment.
 
-`Seeds/seed_dev_*` is never deployed — it empties tables on purpose, which is a developer's reset and not part of
-bringing a store up to date.
+`Database/Seeds/Clean/` is deployed only into a database this tool is creating; on a store that already holds
+tables its baseline is skipped, because emptying a live table is not part of bringing a store up to date. Every
+other seed lives in `Database/Seeds/Migrate/`, inserts only what is missing, and is safe on any store.
 
 ## The guardrail exemptions this module needed, and why they are narrow
 

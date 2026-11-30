@@ -19,14 +19,14 @@ namespace MTM_Waitlist.Tests.Module_Settings.Fixtures;
 /// exactly that reason.
 /// </para>
 /// <para>
-/// Both facts come from the shipping seed <c>Database/Seeds/seed_dev_masked_baseline/create.sql</c>. If that
+/// Both facts come from the shipping seed <c>Database/Seeds/Clean/seed_dev_masked_baseline/create.sql</c>. If that
 /// seed changes, this fixture is what fails, which is the point.
 /// </para>
 /// </remarks>
 public static class PermissionMigrationBaseline
 {
     /// <summary>The shipped seed these preconditions were read from, relative to the repository root.</summary>
-    public const string ShippedSeedRelativePath = "Database/Seeds/seed_dev_masked_baseline/create.sql";
+    public const string ShippedSeedRelativePath = "Database/Seeds/Clean/seed_dev_masked_baseline/create.sql";
 
     /// <summary>The role code the rename retires, spelled as the catalogue holds it.</summary>
     public const string RetiredRoleCode = "admin";

@@ -44,6 +44,7 @@ public sealed class RoleLadderSeedTests
         RepositoryPatternScan.FindRepositoryRoot(),
         "Database",
         "Seeds",
+        "Clean",
         "seed_dev_masked_baseline",
         "create.sql");
 

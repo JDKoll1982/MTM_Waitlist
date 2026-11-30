@@ -86,7 +86,14 @@ public sealed class Service_SchemaComparer
                     cancellationToken)
                 .ConfigureAwait(false);
 
-            BuildObjectChanges(objects, database, alreadySeeded, changes);
+            // A clean seed shapes a database that is being created and may empty the tables it owns, so it is
+            // offered only when the store holds no tables yet. A store that already holds data is a migration, and
+            // only its migrate seeds belong to that.
+            var cleanInstall = !await AppliedSeedLedger
+                .StoreHasTablesAsync(_gateway, database, cancellationToken)
+                .ConfigureAwait(false);
+
+            BuildObjectChanges(objects, database, alreadySeeded, cleanInstall, changes);
 
             return new Model_DeploymentPlan
             {
@@ -247,6 +254,7 @@ public sealed class Service_SchemaComparer
         IReadOnlyList<Model_SqlObject> objects,
         string database,
         IReadOnlySet<string> alreadySeeded,
+        bool cleanInstall,
         List<Model_SchemaChange> changes)
     {
         foreach (var view in objects.Where(item => item.Kind == Enum_SqlObjectKind.View))
@@ -284,6 +292,14 @@ public sealed class Service_SchemaComparer
 
         foreach (var seed in objects.Where(item => item.Kind == Enum_SqlObjectKind.Seed))
         {
+            // A clean seed empties the tables it owns to establish a known starting state, so it is offered only
+            // into a database that is being created. On a store that already holds data it is not a change to
+            // make, so it is neither run nor reported as missing.
+            if (seed.SeedScope == Enum_SeedScope.Clean && !cleanInstall)
+            {
+                continue;
+            }
+
             // A store that has already received this seed is not offered it again: the safe update an operator uses
             // on a live store must not put a shipped default back over their own value.
             if (alreadySeeded.Contains(seed.RelativePath))
@@ -295,7 +311,9 @@ public sealed class Service_SchemaComparer
             {
                 Kind = Enum_ChangeKind.RunSeed,
                 Target = seed.RelativePath,
-                Detail = "seed data, applied once per database",
+                Detail = seed.SeedScope == Enum_SeedScope.Clean
+                    ? "clean-install baseline, applied when the database is created"
+                    : "seed data, applied once per database",
                 SourcePath = seed.FullPath
             });
         }

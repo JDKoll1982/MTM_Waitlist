@@ -137,7 +137,11 @@ added or changed inside it.
 - Table artifacts live in `Database/Tables/<table_name>/create.sql` and `rollback.sql`.
 - Stored procedure artifacts live in `Database/StoredProcedures/<procedure_name>/create.sql` and `rollback.sql`.
 - View artifacts live in `Database/Views/<view_name>/create.sql` and `rollback.sql`.
-- Seed artifacts live in `Database/Seeds/<seed_name>/create.sql` and `rollback.sql`.
+- Seed artifacts live under `Database/Seeds/Clean/<seed_name>/` or `Database/Seeds/Migrate/<seed_name>/`, each with
+  `create.sql` and `rollback.sql`. The folder is the seed's deployment scope, not a taste: a `Clean` seed shapes a
+  database that is being created and may empty the tables it owns, and a `Migrate` seed is brought to a store that
+  already holds data and must never empty a table. The deployment tool offers a `Clean` seed only when the target
+  database holds no tables.
 - Validation artifacts live in `Database/Validation/<validation_name>/validate.sql`.
 - The reviewed SQL artifacts are the source of truth and are run as files; there is no FluentMigrator runner
   and no migration-runner layer in this repository.
@@ -214,6 +218,24 @@ installed store came up with no `image_storage.*` rows at all:
 - The seeded folder path is the plant share (`AppStoragePaths.ImagesRootDefault`), not the retired `X:` mapping: a
   drive letter means nothing on a machine that has no mapping, and the settings value overrides the shipped default
   wherever it is written.
+
+### Review note — seeds are split into clean and migrate (approved 2026-11-30)
+
+The truncating baseline was previously kept out of every deployment by a `seed_dev_` name prefix, which meant a
+store the tool built came up with no role catalogue at all and first-run account creation failed with
+`mtm_role_catalog_empty`. The exclusion is replaced by an explicit deployment scope:
+
+- `Database/Seeds/Clean/<seed>/` holds seeds that shape a database being created from nothing and **may** truncate
+  the tables they own. `seed_dev_masked_baseline` is the only one today.
+- `Database/Seeds/Migrate/<seed>/` holds every other seed. These are the ones the "a seed inserts only what is
+  missing" rule applies to, and they must never truncate.
+- The tool offers a `Clean` seed only when the chosen database holds no tables, and a rebuild — which drops and
+  recreates the database — is a clean install by definition, so it runs `Clean` first and `Migrate` after.
+- `DeploymentTreeAuditTests` enforces both halves: no `Migrate` seed may contain `TRUNCATE`, and a `Clean` seed that
+  contains none belongs in `Migrate` instead.
+- `Database/Seeds/AllSeeds.sql` is the clean-install aggregate; `Database/Seeds/Migrate/AllMigrateSeeds.sql` is the
+  subset an existing store is brought up to date with. Both are regenerated concatenations, and
+  `DatabaseAggregateRegistrationTests` fails once a seed is added without rebuilding them.
 
 ### Review note — validation never migrates a store either (2026-10-16)
 

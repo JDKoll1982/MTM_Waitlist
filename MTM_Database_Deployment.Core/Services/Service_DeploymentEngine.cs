@@ -49,6 +49,12 @@ public sealed class Service_DeploymentEngine
             .ResolveAsync(_gateway, plan.Database, seeds.Select(seed => seed.RelativePath).ToList(), cancellationToken)
             .ConfigureAwait(false);
 
+        // Read before step 1 creates a single table: a database with no tables is one this run is creating, which
+        // is the only case a clean seed belongs to. A store that already holds data is a migration.
+        var cleanInstall = !await AppliedSeedLedger
+            .StoreHasTablesAsync(_gateway, plan.Database, cancellationToken)
+            .ConfigureAwait(false);
+
         // 1. Create any missing tables first so later alterations can reference them.
         var schemaObjects = objects.Where(item => item.Kind == Enum_SqlObjectKind.Schema).ToList();
         foreach (var schemaObject in schemaObjects)
@@ -188,21 +194,32 @@ public sealed class Service_DeploymentEngine
 
         if (needsSeedRecord)
         {
-            // Nothing is run: this store was seeded before the tool kept a record, so every seed it ships is taken as
-            // already in place and the record is written now.
-            foreach (var seed in seeds)
+            // Nothing is run: this store was seeded before the tool kept a record, so every migrate seed it ships is
+            // taken as already in place and the record is written now. The store already holds tables, so it is not a
+            // clean install and its clean seeds are neither run nor recorded: they belong to a database that is
+            // created from nothing, which this one is not.
+            foreach (var seed in seeds.Where(item => item.SeedScope == Enum_SeedScope.Migrate))
             {
                 await RecordSeedAsync(plan.Database, seed.RelativePath, result, cancellationToken).ConfigureAwait(false);
             }
 
             result.AddMessage(
-                $"{seeds.Count} seed script(s) were recorded as already applied. This database was set up before the "
-                + "tool kept a record, so nothing was run over it.");
+                $"{seeds.Count(seed => seed.SeedScope == Enum_SeedScope.Migrate)} seed script(s) were recorded as "
+                + "already applied. This database was set up before the tool kept a record, so nothing was run over it.");
         }
 
         foreach (var seed in seeds)
         {
             cancellationToken.ThrowIfCancellationRequested();
+
+            if (seed.SeedScope == Enum_SeedScope.Clean && !cleanInstall)
+            {
+                progress?.Report($"Not a clean install: {seed.RelativePath}");
+                result.MarkSkipped(
+                    $"{seed.RelativePath} - a clean-install baseline, and this database already holds tables, so it "
+                    + "was left alone");
+                continue;
+            }
 
             if (alreadySeeded.Contains(seed.RelativePath))
             {
@@ -400,7 +417,8 @@ public sealed class Service_DeploymentEngine
         var seeds = objects.Where(item => item.Kind == Enum_SqlObjectKind.Seed).ToList();
 
         // A rebuild has just created the database, so nothing has been seeded into it: the ledger is read for the
-        // record only, and no seed is taken as already applied.
+        // record only, and no seed is taken as already applied. That makes a rebuild a clean install by definition,
+        // so its clean seeds run here as well as its migrate seeds, in that order.
         var alreadySeeded = seeds.Count == 0
             ? new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             : await AppliedSeedLedger.ReadAsync(_gateway, database, cancellationToken).ConfigureAwait(false);

@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 using Microsoft.Extensions.Options;
@@ -20,7 +20,7 @@ namespace MTM_Waitlist.Tests.Module_Settings.Services;
 /// <remarks>
 /// <para>
 /// <b>What is under test is the shipped data, not a copy of it.</b> Every assertion below reads the rows out of
-/// <c>Database/Seeds/seed_permission_role_baselines/create.sql</c> — the file the repository ships — so a
+/// <c>Database/Seeds/Migrate/seed_permission_role_baselines/create.sql</c> — the file the repository ships — so a
 /// baseline edited in the file fails here, and a baseline edited only in this test proves nothing. The retired
 /// lists come from <see cref="RetiredRoleListFixture"/>, which holds them verbatim as the shipping code wrote
 /// them, including the two entries that match no role.
@@ -202,6 +202,7 @@ public sealed class PermissionBaselineParityTests
         RepositoryPatternScan.FindRepositoryRoot(),
         "Database",
         "Seeds",
+        "Migrate",
         "seed_permission_role_baselines",
         "create.sql");
 

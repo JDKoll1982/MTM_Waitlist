@@ -34,6 +34,12 @@ namespace MTM_Waitlist.Tests.Module_Mock;
 public sealed class DatabaseAggregateRegistrationTests
 {
     /// <summary>Every aggregate and the folder of artifacts that is concatenated into it.</summary>
+    /// <remarks>
+    /// The waitlist seeds are split by deployment, so each split has its own aggregate: <c>Seeds/AllSeeds.sql</c> is
+    /// the whole clean-install set, and <c>Seeds/Migrate/AllMigrateSeeds.sql</c> is the subset an existing store is
+    /// brought up to date with. Both are checked, and the artifact scan is recursive so a seed nested under
+    /// <c>Clean</c> or <c>Migrate</c> cannot fall outside the gate the way a shallow scan let it.
+    /// </remarks>
     private static readonly (string Aggregate, string ArtifactFolder)[] s_aggregates =
     [
         ("Database/Tables/AllTables.sql", "Database/Tables"),
@@ -41,6 +47,7 @@ public sealed class DatabaseAggregateRegistrationTests
         ("Database/Functions/AllFunct.sql", "Database/Functions"),
         ("Database/Views/AllViews.sql", "Database/Views"),
         ("Database/Seeds/AllSeeds.sql", "Database/Seeds"),
+        ("Database/Seeds/Migrate/AllMigrateSeeds.sql", "Database/Seeds/Migrate"),
         ("Database/Mock/AllTables.sql", "Database/Mock/Tables"),
         ("Database/Mock/AllSPs.sql", "Database/Mock/StoredProcedures"),
         ("Database/Mock/AllSeeds.sql", "Database/Mock/Seeds"),
@@ -65,7 +72,7 @@ public sealed class DatabaseAggregateRegistrationTests
 
             var aggregate = File.ReadAllText(aggregatePath);
 
-            foreach (var artifact in Directory.EnumerateDirectories(artifactFolder))
+            foreach (var artifact in Directory.EnumerateDirectories(artifactFolder, "*", SearchOption.AllDirectories))
             {
                 var createScript = Path.Combine(artifact, "create.sql");
                 if (!File.Exists(createScript))
@@ -79,8 +86,9 @@ public sealed class DatabaseAggregateRegistrationTests
                 var declaration = FirstNonBlankLine(createScript);
                 if (!aggregate.Contains(declaration, StringComparison.Ordinal))
                 {
+                    var relativeArtifact = Path.GetRelativePath(Path.GetDirectoryName(aggregatePath)!, artifact);
                     violations.Add(
-                        $"{artifactFolderRelativePath}/{Path.GetFileName(artifact)} is not registered in "
+                        $"{artifactFolderRelativePath}/{relativeArtifact.Replace('\\', '/')} is not registered in "
                         + $"{aggregateRelativePath} (expected to find \"{declaration}\"). Add its create.sql to "
                         + "the aggregate, or the installer will never apply it.");
                 }

@@ -77,8 +77,10 @@ writes into the real store. That leak did happen once — a check created eight 
    the picker, so a run meant for the practice copy would write to the live store. The splitter keeps the header
    comment inside the statement it precedes, so the re-pointing steps over the comment block first; without that
    a rebuild of a scratch database reported 130 failures naming a database it had never created.
-4. **A development reset is never deployed.** `Seeds/seed_dev_*` empties tables on purpose; it is skipped by the
-   catalog rather than by a switch nobody would remember to clear.
+4. **Seeds are split by deployment scope.** `Database/Seeds/Clean/` holds seeds that shape a database being created
+   and may empty the tables they own; `Database/Seeds/Migrate/` holds the rest, which insert only what is missing.
+   The tool offers a clean seed only into a database that holds no tables, so the baseline can no longer be lost to
+   a name-prefix rule that also kept it out of every store the tool built.
 5. **Two seeds no longer truncate.** `seed_setup_work_centers_default` and `seed_waitlist_request_item_configs`
    emptied their tables before inserting. They now insert only what is missing, matching every other seed and
    the rule that a re-run changes nothing and an operator's own rows survive.
