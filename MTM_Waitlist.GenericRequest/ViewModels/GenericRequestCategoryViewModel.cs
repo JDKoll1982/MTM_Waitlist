@@ -173,6 +173,10 @@ public sealed partial class GenericRequestCategoryViewModel : GenericRequestStep
         NotifyAnswerChanged();
     }
 
+    /// <summary>Choose the category behind the card that was clicked, when the click landed on one.</summary>
+    /// <param name="item">The item the grid reported as clicked.</param>
+    public void SelectFromItem(object? item) => SelectCategory(item as GenericRequestCategoryOption);
+
     protected override async Task LoadCoreAsync()
     {
         await LoadOfferAsync();

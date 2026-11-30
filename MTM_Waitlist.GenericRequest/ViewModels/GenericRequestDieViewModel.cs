@@ -71,6 +71,12 @@ public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewM
 
     public override string EmptyKey => "GenericRequest_Die_Empty.Text";
 
+    /// <summary>
+    /// How many characters the requester has to type before Infor Visual is asked. A read per keystroke would be a
+    /// plant-system connection per letter, which is the same rule the part step's search follows.
+    /// </summary>
+    private const int MinimumSearchLength = 2;
+
     /// <summary>Run the search again with the text as typed.</summary>
     public IAsyncRelayCommand SearchCommand { get; }
 
@@ -93,6 +99,32 @@ public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewM
 
     /// <summary>The dies this search matched, each one a choice.</summary>
     public ObservableCollection<GenericRequestDieOption> Options { get; } = new();
+
+    /// <summary>
+    /// Mark or unmark the die behind the card that was clicked, when the click landed on one.
+    /// </summary>
+    /// <param name="item">The item the grid reported as clicked.</param>
+    public void ToggleFromItem(object? item) => ToggleDie(item as GenericRequestDieOption);
+
+    /// <summary>
+    /// Start the search for a term the requester is typing, once enough of it has been typed to ask for.
+    /// </summary>
+    /// <remarks>
+    /// The length rule lives here because what it protects is a plant-system read; the page reports only what the box
+    /// said, which is whether the change was typed and what the box now holds. A read is not awaited by the control,
+    /// so its own generation number is what keeps a late answer from drawing (PERF-001).
+    /// </remarks>
+    /// <param name="isUserInput">Whether the requester typed the change, as opposed to the control rewriting the box.</param>
+    /// <param name="text">What the box holds now.</param>
+    public void SearchFromTyping(bool isUserInput, string text)
+    {
+        if (!isUserInput || text.Trim().Length < MinimumSearchLength)
+        {
+            return;
+        }
+
+        _ = LoadAsync();
+    }
 
     /// <summary>What the requester typed, which a failed read keeps so the retry asks the same question.</summary>
     /// <remarks>

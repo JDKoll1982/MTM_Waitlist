@@ -129,6 +129,21 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
     [RelayCommand]
     private void OpenFinishedProductChooser() => Navigator.ShowFinishedProductChooser();
 
+    /// <summary>
+    /// Show the finished-product chooser when the card that was clicked is the one that names no item.
+    /// </summary>
+    /// <remarks>
+    /// Choosing any other card is the grid's own selection, so a click on one is not this step's to act on.
+    /// </remarks>
+    /// <param name="item">The item the grid reported as clicked.</param>
+    public void OpenFinishedProductChooserFor(object? item)
+    {
+        if (item is GenericRequestItemOption { IsFinishedProductGroup: true })
+        {
+            OpenFinishedProductChooser();
+        }
+    }
+
     protected override async Task LoadCoreAsync()
     {
         var result = await _data.ReadItemsAsync(Draft.Category);
