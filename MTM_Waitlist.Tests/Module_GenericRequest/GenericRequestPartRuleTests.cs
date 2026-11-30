@@ -108,7 +108,7 @@ public sealed class GenericRequestPartRuleTests
         GenericRequestStepResult<GenericRequestPartOption> completions)
     {
         var navigator = new StubGenericRequestNavigator();
-        return (new GenericRequestPartViewModel(new StubPartData(completions), navigator), navigator);
+        return (new GenericRequestPartViewModel(new StubPartData(completions), navigator, new StubPartClassificationProvider()), navigator);
     }
 
     /// <summary>Only the completion read matters to this rule; the other three answer as an unreachable plant would.</summary>
@@ -117,6 +117,7 @@ public sealed class GenericRequestPartRuleTests
     {
         public Task<GenericRequestStepResult<GenericRequestPartOption>> ReadCompletionsAsync(
             string term,
+            GenericRequestPartSystem system,
             CancellationToken cancellationToken = default) => Task.FromResult(completions);
 
         public Task<GenericRequestStepResult<GenericRequestSequenceOption>> ReadSequencesAsync(

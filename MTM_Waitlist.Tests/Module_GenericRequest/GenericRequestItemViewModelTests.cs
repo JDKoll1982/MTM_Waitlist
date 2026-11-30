@@ -130,7 +130,7 @@ public sealed class GenericRequestItemViewModelTests
     /// single card that opens the page asking which kind it is.
     /// </summary>
     [TestMethod]
-    public async Task Unit_GenericRequestItemViewModelTests_FinishedProductPickups_AreOfferedAsOneCard()
+    public async Task Unit_GenericRequestItemViewModelTests_FinishedProductPickups_AreOfferedAsOneCardPerSystem()
     {
         var (viewModel, _) = Create(
             FinishedProductPickup("pickup-fg"),
@@ -141,14 +141,22 @@ public sealed class GenericRequestItemViewModelTests
 
         await viewModel.LoadAsync();
 
-        Assert.AreEqual(2, viewModel.Options.Count, "the four finished-product pickups must answer as one card");
+        Assert.AreEqual(3, viewModel.Options.Count, "the four finished-product pickups answer as one card per plant system");
         Assert.IsTrue(viewModel.Options[0].IsFinishedProductGroup);
+        Assert.AreEqual(GenericRequestPartSystem.Visual, viewModel.Options[0].PartSystem);
+        Assert.IsTrue(viewModel.Options[1].IsFinishedProductGroup);
+        Assert.AreEqual(GenericRequestPartSystem.Wip, viewModel.Options[1].PartSystem);
         Assert.AreEqual(
             RequestItemCatalog.ResolveFinishedProductPickupLabel(),
             viewModel.Options[0].Name,
-            "the one card carries the label the three product pickups already share");
-        Assert.IsFalse(viewModel.Options[1].IsFinishedProductGroup);
-        Assert.AreEqual("pickup-riser-table", viewModel.Options[1].Code, "every other item keeps its own card");
+            "both cards carry the label the product pickups already share");
+        Assert.AreEqual(
+            "VISUAL",
+            viewModel.Options[0].CardDetail,
+            "the card says which system the product's part number is looked up in");
+        Assert.AreEqual("WIP App", viewModel.Options[1].CardDetail);
+        Assert.IsFalse(viewModel.Options[2].IsFinishedProductGroup);
+        Assert.AreEqual("pickup-riser-table", viewModel.Options[2].Code, "every other item keeps its own card");
     }
 
     /// <summary>
@@ -213,4 +221,116 @@ public sealed class GenericRequestItemViewModelTests
             viewModel.Answer,
             "an answer given for one item is not an answer to another item's question");
     }
+
+    [TestMethod]
+    public async Task Unit_GenericRequestItemViewModelTests_TheMaterialItemsAreOfferedAsInventoriedGoodsCards()
+    {
+        // The per-material items are replaced by one card per plant system: the requester knows the number they are
+        // collecting, and the number decides which of those items the request becomes.
+        var (viewModel, _) = Create(
+            MaterialItem("pickup-coil", "Coil or flatstock"),
+            MaterialItem("pickup-component", "Component"),
+            DieItem());
+
+        await viewModel.LoadAsync();
+
+        Assert.AreEqual(3, viewModel.Options.Count, "two material items and one die answer as two cards and a die");
+        Assert.IsTrue(viewModel.Options[0].IsInventoriedGoodsGroup);
+        Assert.AreEqual("Inventoried Goods", viewModel.Options[0].Name);
+        Assert.AreEqual("Inventoried with:", viewModel.Options[0].CardCaption);
+        Assert.AreEqual("VISUAL", viewModel.Options[0].CardDetail);
+        Assert.AreEqual(GenericRequestPartSystem.Visual, viewModel.Options[0].PartSystem);
+        Assert.IsTrue(viewModel.Options[0].NeedsPart, "the part number is what the card is about");
+
+        Assert.IsTrue(viewModel.Options[1].IsInventoriedGoodsGroup);
+        Assert.AreEqual("WIP App", viewModel.Options[1].CardDetail);
+        Assert.AreEqual(GenericRequestPartSystem.Wip, viewModel.Options[1].PartSystem);
+
+        Assert.AreEqual("pickup-die", viewModel.Options[2].Code, "the die keeps its own card");
+        Assert.IsFalse(viewModel.Options[2].IsGroup, "a die card names the die, so it is not a group");
+    }
+
+    [TestMethod]
+    public async Task Unit_GenericRequestItemViewModelTests_TheInventoriedGoodsCard_RecordsTheSystemAndNamesNoItem()
+    {
+        var (viewModel, navigator) = Create(
+            MaterialItem("pickup-coil", "Coil or flatstock"),
+            MaterialItem("pickup-component", "Component"));
+
+        await viewModel.LoadAsync();
+
+        viewModel.Selected = viewModel.Options.Single(option => option.PartSystem == GenericRequestPartSystem.Wip);
+        await viewModel.ContinueCommand.ExecuteAsync(null);
+
+        Assert.AreEqual(
+            GenericRequestPartSystem.Wip,
+            navigator.Draft.PartSystem,
+            "the card says which system the number is looked up in");
+        Assert.IsTrue(navigator.Draft.RequiresPart, "the part number is stated on the next step");
+        Assert.AreEqual(
+            string.Empty,
+            navigator.Draft.ItemCode,
+            "the card writes no code of its own: the part number decides which item the request becomes");
+        Assert.AreEqual("Inventoried Goods", navigator.Draft.ItemName);
+    }
+
+    [TestMethod]
+    public async Task Unit_GenericRequestItemViewModelTests_ChangingTheSystemForgetsAPartLookedUpInTheOther()
+    {
+        var (viewModel, navigator) = Create(
+            MaterialItem("pickup-coil", "Coil or flatstock"),
+            MaterialItem("pickup-component", "Component"));
+        navigator.Draft.ItemCode = "pickup-coil";
+        navigator.Draft.ItemName = "Coil or flatstock";
+        navigator.Draft.PartNumber = "MMC0000658";
+        navigator.Draft.PartType = RequestPartType.Coil;
+        navigator.Draft.Sequence = "10";
+        navigator.Draft.PartSystem = GenericRequestPartSystem.Visual;
+
+        await viewModel.LoadAsync();
+
+        Assert.IsNotNull(viewModel.Selected, "the draft's item reads as the card it came from");
+        Assert.AreEqual(GenericRequestPartSystem.Visual, viewModel.Selected.PartSystem);
+
+        viewModel.Selected = viewModel.Options.Single(option => option.PartSystem == GenericRequestPartSystem.Wip);
+        await viewModel.ContinueCommand.ExecuteAsync(null);
+
+        Assert.AreEqual(GenericRequestPartSystem.Wip, navigator.Draft.PartSystem);
+        Assert.AreEqual(
+            string.Empty,
+            navigator.Draft.PartNumber,
+            "a number proved in one system is not a number proved in the other");
+        Assert.AreEqual(RequestPartType.Unknown, navigator.Draft.PartType);
+        Assert.AreEqual(string.Empty, navigator.Draft.Sequence);
+    }
+
+    /// <summary>A catalogue item the inventoried-goods cards stand for.</summary>
+    private static GenericRequestItemOption MaterialItem(string code, string name) => new(
+        Code: code,
+        Name: name,
+        NeedsPart: true,
+        NeedsDunnage: false,
+        NeedsScrap: false,
+        NeedsDie: false,
+        PromptText: string.Empty,
+        AnswerKind: GenericRequestAnswerKind.None,
+        AnswerOptions: Array.Empty<string>(),
+        MinLength: 0,
+        MaxLength: 0,
+        AllottedMinutes: null);
+
+    /// <summary>The die item, which keeps its own card.</summary>
+    private static GenericRequestItemOption DieItem() => new(
+        Code: "pickup-die",
+        Name: "Die",
+        NeedsPart: false,
+        NeedsDunnage: false,
+        NeedsScrap: false,
+        NeedsDie: true,
+        PromptText: string.Empty,
+        AnswerKind: GenericRequestAnswerKind.None,
+        AnswerOptions: Array.Empty<string>(),
+        MinLength: 0,
+        MaxLength: 0,
+        AllottedMinutes: null);
 }

@@ -10,6 +10,8 @@ using MTM_Waitlist.GenericRequest.Contracts;
 using MTM_Waitlist.GenericRequest.Models;
 using MTM_Waitlist.GenericRequest.Services;
 using MTM_Waitlist.Module_Core.Helpers;
+using MTM_Waitlist.Module_Settings.Models;
+using MTM_Waitlist.Module_Settings.Services;
 
 namespace MTM_Waitlist.GenericRequest.ViewModels;
 
@@ -31,6 +33,7 @@ namespace MTM_Waitlist.GenericRequest.ViewModels;
 public sealed partial class GenericRequestPartViewModel : GenericRequestStepViewModel
 {
     private readonly IGenericRequestPartData _data;
+    private readonly IPartClassificationProvider _classifications;
 
     /// <summary>
     /// Which completion read is the newest. A read that lands after a later one must not draw: the requester is
@@ -54,12 +57,17 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
 
     private readonly PausedSearch _pausedSearch = new(s_pauseAfterTyping);
 
-    public GenericRequestPartViewModel(IGenericRequestPartData data, IGenericRequestNavigator navigator)
+    public GenericRequestPartViewModel(
+        IGenericRequestPartData data,
+        IGenericRequestNavigator navigator,
+        IPartClassificationProvider classifications)
         : base(navigator)
     {
         ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(classifications);
 
         _data = data;
+        _classifications = classifications;
         RetrySequencesCommand = new AsyncRelayCommand(LoadSequencesAsync);
         RetryQuantityCommand = new AsyncRelayCommand(RetryQuantityAsync);
     }
@@ -185,7 +193,14 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     /// attributed to a work-order sequence, so the step states the part alone: the sequence list gives way to one
     /// detail card, and no sequence is recorded.
     /// </summary>
-    public bool IsCoilOrFlatstock => GenericRequestPartKind.IsCoilOrFlatstock(AcceptedPart?.PartNumber ?? Draft.PartNumber);
+    /// <remarks>
+    /// Read from the plant's own classification of the part — <c>PRODUCT_CODE</c> and <c>COMMODITY_CODE</c> through
+    /// <c>waitlist_part_classifications</c> — and never from the number's prefix: on this install <c>MMC</c> also
+    /// holds flatstock parts and <c>MMF</c> holds coils. A part the supplying system did not classify answers
+    /// <see cref="RequestPartType.Unknown"/> and is treated as standing at a sequence.
+    /// </remarks>
+    public bool IsCoilOrFlatstock =>
+        Draft.PartType is RequestPartType.Coil or RequestPartType.Flatstock;
 
     /// <summary>Whether the sequence choices are drawn. A coil or flatstock has none.</summary>
     public Visibility SequenceSectionVisibility => IsCoilOrFlatstock ? Visibility.Collapsed : Visibility.Visible;
@@ -275,7 +290,7 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         var generation = attempt > _searchGeneration ? attempt : ++_searchGeneration;
         _searchGeneration = generation;
 
-        var result = await _data.ReadCompletionsAsync(term, cancellationToken);
+        var result = await _data.ReadCompletionsAsync(term, Draft.PartSystem ?? GenericRequestPartSystem.Visual, cancellationToken);
 
         // A read that lands after a later one describes a term the requester has already typed past. Applying it
         // would put the wrong suggestions on screen and, worse, could collapse the box while they are still typing.
@@ -287,10 +302,11 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         Completions.Clear();
         foreach (var part in result.Items)
         {
-            // The item decides which kinds of part it can be about: a coil or flatstock item offers only those two,
-            // and every other item offers neither, so a number that names the wrong kind is never suggested to the
-            // requester and can never be accepted (owner decision, 2026-11-23).
-            if (GenericRequestPartKind.AllowsPart(Draft.ItemCode, part.PartNumber))
+            // The item decides which kinds of part it can be about, where it names one: a coil-or-flatstock item
+            // offers only those two and a die or dunnage item offers neither. The inventoried-goods card names no
+            // item yet, so every proved number is offered and the number itself decides what the request becomes
+            // (owner decision, 2026-11-23).
+            if (GenericRequestPartKind.AllowsPart(Draft.ItemCode, PartTypeOf(part)))
             {
                 Completions.Add(part);
             }
@@ -378,7 +394,7 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         // The item decides which kinds of part it can be about, so a part the item cannot state is refused here as
         // well as being kept out of the completion list — the acceptance is where the draft would otherwise record it
         // (owner decision, 2026-11-23).
-        if (!GenericRequestPartKind.AllowsPart(Draft.ItemCode, part.PartNumber))
+        if (!GenericRequestPartKind.AllowsPart(Draft.ItemCode, PartTypeOf(part)))
         {
             return;
         }
@@ -387,6 +403,10 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         AcceptedPart = part;
         SearchText = part.PartNumber;
         HasNoMatch = false;
+
+        // What kind of part this is comes from the plant's classification of the number, and the step, the flow and
+        // the request all read it from here rather than each deciding for themselves.
+        Draft.PartType = PartTypeOf(part);
 
         // A part other than the one the job carried is the requester's own statement, so the step stops saying the
         // job supplied it (FR-007).
@@ -529,6 +549,8 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
 
     protected override async Task LoadCoreAsync()
     {
+        await EnsureClassificationsAsync();
+
         SeedFromTheJobFill();
 
         if (Draft.PartNumber.Length > 0)
@@ -569,6 +591,7 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
 
         AcceptedPart = restored;
         Draft.PartNumber = restored.PartNumber;
+        Draft.PartType = PartTypeOf(restored);
 
         if (_pendingJobSequence.Length > 0 && Draft.Sequence.Length == 0)
         {
@@ -586,6 +609,18 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         if (AcceptedPart is { } part)
         {
             Draft.PartNumber = part.PartNumber;
+            Draft.PartType = PartTypeOf(part);
+        }
+
+        // A card that named no item — the inventoried-goods card — takes the catalogue item the plant's own
+        // classification of the number selects, so the request the store receives is the request the old
+        // per-material cards raised.
+        if (AcceptedPart is not null
+            && string.IsNullOrWhiteSpace(Draft.ItemCode)
+            && GenericRequestPartKind.ItemCodeFor(Draft.Category, Draft.PartType) is { } itemCode)
+        {
+            Draft.ItemCode = itemCode;
+            Draft.ItemName = RequestItemCatalog.ResolveCatalogItemName(itemCode);
         }
 
         if (SelectedSequence is { } sequence)
@@ -598,6 +633,43 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         {
             Draft.PartStage = reading.Stage;
             Draft.QuantityReading = reading;
+        }
+    }
+
+    /// <summary>
+    /// What kind of part the plant says this number is, read through the classification the application keeps in
+    /// memory. A number the supplying system did not classify answers
+    /// <see cref="RequestPartType.Unknown"/> rather than a guess.
+    /// </summary>
+    private RequestPartType PartTypeOf(GenericRequestPartOption part) =>
+        _classifications.Current.Classify(part.ProductCode, part.CommodityCode, part.PartNumber, part.Description);
+
+    /// <summary>
+    /// Reads the plant's part-classification codes the first time a part is stated, so a part's kind is the plant's
+    /// answer rather than the set this build ships with.
+    /// </summary>
+    /// <remarks>
+    /// The read is one per session and its failure is not a failure of this step: the shipped rows answer the same
+    /// codes, which is why a store that cannot be asked leaves the step working instead of unavailable.
+    /// </remarks>
+    private async Task EnsureClassificationsAsync()
+    {
+        if (!ReferenceEquals(_classifications.Current, PartClassificationMap.BuiltIn))
+        {
+            return;
+        }
+
+        try
+        {
+            await _classifications.RefreshAsync();
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("GenericRequestPart", ex, "The part-classification read failed; the shipped rows answer instead.");
         }
     }
 
@@ -617,6 +689,7 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
 
         AcceptedPart = null;
         Draft.PartNumber = string.Empty;
+        Draft.PartType = RequestPartType.Unknown;
         ClearSequenceAndReading();
 
         if (Draft.JobFill is { IsPartFromJob: true })

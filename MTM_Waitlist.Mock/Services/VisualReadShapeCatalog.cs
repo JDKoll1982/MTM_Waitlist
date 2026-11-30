@@ -206,7 +206,13 @@ public static class VisualReadShapeCatalog
             OutputColumns =
             (MTM_Waitlist.Mock.Models.VisualShapeColumn[])[
                 new VisualShapeColumn("PartNumber", "nvarchar(60)"),
-                new VisualShapeColumn("Description", "nvarchar(255)")
+                new VisualShapeColumn("Description", "nvarchar(255)"),
+
+                // The plant's own classification, so the part step tells a coil from a flatstock by what the
+                // plant says it is rather than by the number's prefix. The words for each code come from
+                // mtm_waitlist.waitlist_part_classifications.
+                new VisualShapeColumn("ProductCode", "nvarchar(15)"),
+                new VisualShapeColumn("CommodityCode", "nvarchar(15)")
             ]
         },
         new VisualReadShape

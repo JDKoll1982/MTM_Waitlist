@@ -4,7 +4,7 @@ using MTM_Waitlist.Mock.Models;
 
 namespace MTM_Waitlist.Mock.Services;
 
-/// <summary>Shape 9, <c>part_matches</c>: the parts a typed term matches, with the description of each.</summary>
+/// <summary>Shape 9, <c>part_matches</c>: the parts a typed term matches, with the description and the plant's own classification of each.</summary>
 /// <remarks>
 /// Added so the generic work centre request's part page keeps answering while Infor Visual is unreachable. The
 /// term is stored on each mirror row as the part's own number, and the read procedure filters on the output
@@ -49,5 +49,7 @@ public sealed class VisualPartMatchesFallback
     {
         PartNumber = VisualRowReader.GetString(row, "PartNumber"),
         Description = VisualRowReader.GetString(row, "Description"),
+        ProductCode = VisualRowReader.GetString(row, "ProductCode"),
+        CommodityCode = VisualRowReader.GetString(row, "CommodityCode"),
     };
 }

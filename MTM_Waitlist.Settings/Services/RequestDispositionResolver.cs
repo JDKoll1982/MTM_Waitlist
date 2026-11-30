@@ -21,19 +21,24 @@ public sealed class RequestDispositionResolver
 {
     private readonly IVisualReadFallback<VisualDispositionInputRequest, VisualDispositionInputRow> _dispositionInputFallback;
     private readonly WipFloorInventoryService _wipFloorInventoryService;
+    private readonly IPartClassificationProvider _partClassifications;
 
     /// <summary>Creates the resolver.</summary>
     /// <param name="dispositionInputFallback">Shape 5, disposition input.</param>
     /// <param name="wipFloorInventoryService">The floor/WIP half, which stays always live (FR-018).</param>
+    /// <param name="partClassifications">The plant's part-classification codes, which name what kind a part is.</param>
     public RequestDispositionResolver(
         IVisualReadFallback<VisualDispositionInputRequest, VisualDispositionInputRow> dispositionInputFallback,
-        WipFloorInventoryService wipFloorInventoryService)
+        WipFloorInventoryService wipFloorInventoryService,
+        IPartClassificationProvider partClassifications)
     {
         ArgumentNullException.ThrowIfNull(dispositionInputFallback);
         ArgumentNullException.ThrowIfNull(wipFloorInventoryService);
+        ArgumentNullException.ThrowIfNull(partClassifications);
 
         _dispositionInputFallback = dispositionInputFallback;
         _wipFloorInventoryService = wipFloorInventoryService;
+        _partClassifications = partClassifications;
     }
 
     /// <summary>
@@ -83,11 +88,13 @@ public sealed class RequestDispositionResolver
 
         var input = RequestDispositionMapper.BuildDispositionInput(inforRow, floorSnapshot);
 
-        var partType = RequestPartTypeClassifier.Classify(new RequestPartTypeClassifier.PartTypeInput(
-            inforRow?.ProductCode,
-            inforRow?.CommodityCode,
-            partNumber,
-            inforRow?.PartDescription));
+        var partType = RequestPartTypeClassifier.Classify(
+            new RequestPartTypeClassifier.PartTypeInput(
+                inforRow?.ProductCode,
+                inforRow?.CommodityCode,
+                partNumber,
+                inforRow?.PartDescription),
+            _partClassifications.Current);
 
         return new RequestJobClassification(
             RequestDispositionClassifier.Classify(input),

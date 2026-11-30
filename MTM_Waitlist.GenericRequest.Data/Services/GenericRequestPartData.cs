@@ -25,10 +25,15 @@ namespace MTM_Waitlist.GenericRequest.Data.Services;
 /// </para>
 /// <para>
 /// <b>The floor is live, always.</b> <c>WipFloorInventoryService</c> reads an internal store, and internal stores
-/// are never served from the mirror (FR-027). A source that could not be asked still makes the read
-/// <see cref="GenericRequestPresentation.Unavailable"/> even when the other answered, because a part list missing
-/// everything one system knows would let the requester accept a number that is not the one they meant. "Neither
-/// system knows this number" is only sayable once both have answered (FR-002).
+/// are never served from the mirror (FR-027). A source that could not be asked makes the read
+/// <see cref="GenericRequestPresentation.Unavailable"/> rather than empty, because an empty list would claim the
+/// number is unknown to a system that was never asked (FR-002).
+/// </para>
+/// <para>
+/// <b>One system is asked, and the item step said which.</b> The requester chose to look the number up in Infor
+/// Visual or on the WIP floor, so the completion read asks that system alone. The kind of part the accepted number
+/// names then comes from the plant's own classification, carried on Visual's rows, rather than from the number's
+/// prefix.
 /// </para>
 /// <para>
 /// <b>A failed read is not a verdict about the part.</b> When a shape cannot be answered — the plant system
@@ -75,6 +80,7 @@ public sealed class GenericRequestPartData : IGenericRequestPartData
     /// <inheritdoc />
     public async Task<GenericRequestStepResult<GenericRequestPartOption>> ReadCompletionsAsync(
         string term,
+        GenericRequestPartSystem system,
         CancellationToken cancellationToken = default)
     {
         var attemptedAtUtc = DateTimeOffset.UtcNow;
@@ -84,26 +90,29 @@ public sealed class GenericRequestPartData : IGenericRequestPartData
             return GenericRequestStepResult<GenericRequestPartOption>.Empty(attemptedAtUtc);
         }
 
-        // Both reads start before either is awaited, so the step completes in about the slower read's time rather
-        // than the sum of the two (026 PERF-002, FR-009). Both are awaited below whatever the first answers, so a
-        // failure in one is never left unobserved.
-        var visualRead = TryReadAsync(
+        // One system, because the item step asked which one: the requester looks the number up where they know it,
+        // and a number from the other system that happens to read the same is not what they meant. Asking the whole
+        // plant twice per keystroke would also be twice the connection for an answer half of which is thrown away.
+        return system == GenericRequestPartSystem.Wip
+            ? await ReadFloorCompletionsAsync(normalized, attemptedAtUtc, cancellationToken).ConfigureAwait(false)
+            : await ReadVisualCompletionsAsync(normalized, attemptedAtUtc, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>The completions Infor Visual answers, carrying the plant's classification of each part.</summary>
+    private async Task<GenericRequestStepResult<GenericRequestPartOption>> ReadVisualCompletionsAsync(
+        string normalized,
+        DateTimeOffset attemptedAtUtc,
+        CancellationToken cancellationToken)
+    {
+        var visual = await TryReadAsync(
             _partMatches,
             new VisualPartMatchesRequest(normalized),
             "the completions for '" + normalized + "'",
-            cancellationToken);
+            cancellationToken).ConfigureAwait(false);
 
-        var floorRead = _floor.FindPartMatchesAsync(normalized, cancellationToken);
-
-        var visual = await visualRead.ConfigureAwait(false);
-        var floor = await floorRead.ConfigureAwait(false);
-
-        if (visual is null || !floor.Succeeded)
+        if (visual is null)
         {
-            AppLog.Info(
-                LogCategory,
-                $"The completions for '{normalized}' reported unavailable: Visual "
-                + $"{(visual is null ? "unavailable" : "answered")}, floor {(floor.Succeeded ? "answered" : "unavailable")}.");
+            AppLog.Info(LogCategory, $"The completions for '{normalized}' reported unavailable: Visual unavailable.");
             return GenericRequestStepResult<GenericRequestPartOption>.Unavailable(attemptedAtUtc);
         }
 
@@ -118,21 +127,40 @@ public sealed class GenericRequestPartData : IGenericRequestPartData
                 options.Add(new GenericRequestPartOption(
                     partNumber,
                     row.Description,
-                    SequenceSource.VisualOwnPart));
-            }
-        }
-
-        // A number both systems know is already offered, with the description only Visual holds, so the floor's
-        // duplicate adds nothing a person would read.
-        foreach (var partNumber in floor.Rows)
-        {
-            if (seen.Add(partNumber))
-            {
-                options.Add(new GenericRequestPartOption(partNumber, string.Empty, SequenceSource.WipFloor));
+                    SequenceSource.VisualOwnPart,
+                    row.ProductCode,
+                    row.CommodityCode));
             }
         }
 
         return options.Count == 0
+            ? GenericRequestStepResult<GenericRequestPartOption>.Empty(attemptedAtUtc)
+            : GenericRequestStepResult<GenericRequestPartOption>.Populated(options, attemptedAtUtc);
+    }
+
+    /// <summary>
+    /// The completions the WIP floor answers. The floor holds numbers, not the plant's part master, so these rows
+    /// carry no classification and the accepted part's kind is then unknown rather than guessed.
+    /// </summary>
+    private async Task<GenericRequestStepResult<GenericRequestPartOption>> ReadFloorCompletionsAsync(
+        string normalized,
+        DateTimeOffset attemptedAtUtc,
+        CancellationToken cancellationToken)
+    {
+        var floor = await _floor.FindPartMatchesAsync(normalized, cancellationToken).ConfigureAwait(false);
+
+        if (!floor.Succeeded)
+        {
+            AppLog.Info(LogCategory, $"The completions for '{normalized}' reported unavailable: floor unavailable.");
+            return GenericRequestStepResult<GenericRequestPartOption>.Unavailable(attemptedAtUtc);
+        }
+
+        var options = floor.Rows
+            .Where(partNumber => !string.IsNullOrWhiteSpace(partNumber))
+            .Select(partNumber => new GenericRequestPartOption(partNumber, string.Empty, SequenceSource.WipFloor))
+            .ToArray();
+
+        return options.Length == 0
             ? GenericRequestStepResult<GenericRequestPartOption>.Empty(attemptedAtUtc)
             : GenericRequestStepResult<GenericRequestPartOption>.Populated(options, attemptedAtUtc);
     }

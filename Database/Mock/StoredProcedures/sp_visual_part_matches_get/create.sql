@@ -10,7 +10,7 @@
 --
 -- Parameterized read of the LIVE mirror. Returns exactly the column shape the live Infor Visual read
 -- returns, so a caller cannot distinguish cached from live (FR-004):
---   live : PartNumber, Description
+--   live : PartNumber, Description, ProductCode, CommodityCode
 --   here : same names and order, with the same matching and ordering rules.
 --
 -- The matching is copied from GetPartMatches.sql, not re-invented: the part whose number IS the term
@@ -40,7 +40,9 @@ BEGIN
 
     SELECT
         matches.part_number AS PartNumber,
-        COALESCE(matches.description, '') AS Description
+        COALESCE(matches.description, '') AS Description,
+        COALESCE(matches.product_code, '') AS ProductCode,
+        COALESCE(matches.commodity_code, '') AS CommodityCode
     FROM visual_part_matches_result AS matches
     WHERE
         v_term <> ''

@@ -4,9 +4,14 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:MTM_Waitlist.GenericRequest.Controls"
+    xmlns:converters="using:MTM_Waitlist.Module_Settings.Converters"
     xmlns:models="using:MTM_Waitlist.GenericRequest.Models"
     HorizontalAlignment="Stretch"
     VerticalAlignment="Stretch">
+
+    <Page.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+    </Page.Resources>
 
     <controls:GenericRequestStepFrame
         AttemptedAtDisplay="{x:Bind ViewModel.AttemptedAtDisplay, Mode=OneWay}"
@@ -45,11 +50,31 @@
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="1"
                                 CornerRadius="8">
-                                <TextBlock
-                                    Text="{x:Bind Name}"
-                                    TextTrimming="CharacterEllipsis"
-                                    TextWrapping="Wrap"
-                                    Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                <StackPanel Spacing="4">
+                                    <TextBlock
+                                        Text="{x:Bind Name}"
+                                        TextTrimming="CharacterEllipsis"
+                                        TextWrapping="Wrap"
+                                        Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                    <!--
+                                        A card that stands for a family says what the family is inventoried with: the
+                                        smaller caption, then the system's name. A card that names one item draws
+                                        neither.
+                                    -->
+                                    <TextBlock
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Text="{x:Bind CardCaption}"
+                                        TextTrimming="CharacterEllipsis"
+                                        TextWrapping="Wrap"
+                                        Visibility="{x:Bind HasCardCaption, Converter={StaticResource BoolToVisibilityConverter}}"
+                                        Style="{StaticResource CaptionTextBlockStyle}" />
+                                    <TextBlock
+                                        Text="{x:Bind CardDetail}"
+                                        TextTrimming="CharacterEllipsis"
+                                        TextWrapping="Wrap"
+                                        Visibility="{x:Bind HasCardDetail, Converter={StaticResource BoolToVisibilityConverter}}"
+                                        Style="{StaticResource BodyTextBlockStyle}" />
+                                </StackPanel>
                             </Border>
                         </DataTemplate>
                     </GridView.ItemTemplate>

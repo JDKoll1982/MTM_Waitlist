@@ -404,3 +404,33 @@ loads is `sp_setup_work_centers_get_all`, which already projects `is_generic`.
 **Writing a generic request.** The only write is `sp_waitlist_request_insert`, reached through the one seam every
 request already uses (`IWaitlistRequestService.SubmitAsync`). That seam refuses a blank job id **only** when the draft
 is not generic, so the work-order path keeps its guard and the generic path is not made to invent a job.
+
+### What the inventoried-goods cards added (recorded 2026-12-01)
+
+The generic request's item step stopped asking which **material** the request is about and started asking which
+**system the number is looked up in**. Coil, flatstock and component were three cards per category; they are now two
+cards — one per plant system — and the part number the requester states decides which catalogue item the request
+becomes. **One table, one procedure and one migrate seed were added**; no existing table changed.
+
+- **`waitlist_part_classifications`** (`Database/Tables/40_waitlist_part_classifications`) — one row per plant
+  classification code, naming the code in words and the part kind it means. Its `part_type` column spells a
+  `RequestPartType` member exactly, so the read needs no second conversion, and `Unknown` is a real answer: it lets
+  the other column decide instead of one overriding the other. The empty string is a row ("No commodity code") because
+  285 of the plant's 8,895 parts carry no commodity code and 40 carry no product code at all.
+- **`sp_waitlist_part_classifications_get`** — the read, no parameters, active rows only, ordered so a screen that
+  lists the codes reads them the same way every time.
+- **`Database/Seeds/Migrate/seed_waitlist_part_classifications`** — the 19 commodity codes and 10 product codes read
+  from the live install on 2026-12-01, inserted with `ON DUPLICATE KEY UPDATE` against `(source, code_kind, code)` so
+  a re-run refreshes the wording and never makes a second row. It is a **migrate** seed, because an existing store
+  needs the conversion as much as a new one.
+
+**No part kind is guessed from a part number any more.** `MMC`/`MMF` were read as coil and flatstock; on this install
+`MMC` also holds five flatstock parts and `MMF` eight coil parts, so the guess read the plant's own master wrong. The
+kind now comes from `PRODUCT_CODE` and `COMMODITY_CODE` through the table. The one place a prefix still decides is a
+customer-supplied part's suffix (`MMCCS`, `MMFCS`, `MMRCS`), where the code says only that the customer supplied the
+material and the plant's own convention is the only signal there is.
+
+**Shape 9 (`part_matches`) carries the codes.** `GetPartMatches.sql` and its `mtm_mock` twin now select
+`ProductCode` and `CommodityCode` beside the number and description, so the part step can tell a coil from a
+component without a second read. Both mirror tables gained the two columns in the same statement set, because the
+refresh procedure swaps them by `RENAME` and two twins of different shapes would break the swap.

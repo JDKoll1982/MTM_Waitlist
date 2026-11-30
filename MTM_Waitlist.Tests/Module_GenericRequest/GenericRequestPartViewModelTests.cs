@@ -3,6 +3,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using MTM_Waitlist.GenericRequest.Contracts;
 using MTM_Waitlist.GenericRequest.Models;
 using MTM_Waitlist.GenericRequest.ViewModels;
+using MTM_Waitlist.Module_Settings.Models;
 
 namespace MTM_Waitlist.Tests.Module_GenericRequest;
 
@@ -189,7 +190,7 @@ public sealed class GenericRequestPartViewModelTests
                     DateTimeOffset.UtcNow)),
         };
 
-        var viewModel = new GenericRequestPartViewModel(data, new StubGenericRequestNavigator());
+        var viewModel = new GenericRequestPartViewModel(data, new StubGenericRequestNavigator(), new StubPartClassificationProvider());
 
         viewModel.SearchText = "A0";
         var older = viewModel.SearchAsync();
@@ -235,7 +236,7 @@ public sealed class GenericRequestPartViewModelTests
     [TestMethod]
     public async Task Audit_GenericRequestPartViewModelTests_ACoilStatesThePartAloneAndShowsWhatIsOnHand()
     {
-        var coil = new GenericRequestPartOption("MMC0000658", "Coil, 10Ga X 6.000", SequenceSource.VisualOwnPart);
+        var coil = Coil("MMC0000658") with { Description = "Coil, 10Ga X 6.000" };
         var (viewModel, navigator) = Create(
             completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[coil],
             sequences: GenericRequestStepResult<GenericRequestSequenceOption>.Populated(
@@ -252,7 +253,7 @@ public sealed class GenericRequestPartViewModelTests
         navigator.Draft.ItemCode = "pickup-coil";
         await viewModel.AcceptPartAsync(coil);
 
-        Assert.IsTrue(viewModel.IsCoilOrFlatstock, "an MMC part number is a coil");
+        Assert.IsTrue(viewModel.IsCoilOrFlatstock, "the plant classifies this commodity code as coil stock");
         Assert.AreEqual(0, viewModel.Sequences.Count, "a coil is not attributed to a work-order sequence");
         Assert.AreEqual("4999", viewModel.DetailQuantityOnHand, "the whole-part figure is rounded up");
         Assert.AreEqual("Coil, 10Ga X 6.000", viewModel.DetailDescription);
@@ -271,14 +272,14 @@ public sealed class GenericRequestPartViewModelTests
     public async Task Audit_GenericRequestPartViewModelTests_AFailedPartWideReadKeepsACoilOnTheStep()
     {
         var (viewModel, navigator) = Create(
-            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[Part("MMF0005511")],
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[Flatstock("MMF0005511")],
             partWideReading: GenericRequestQuantityReading.Unavailable(DateTimeOffset.UtcNow));
 
         await viewModel.LoadAsync();
         navigator.Draft.ItemCode = "deliver-flatstock";
-        await viewModel.AcceptPartAsync(Part("MMF0005511"));
+        await viewModel.AcceptPartAsync(Flatstock("MMF0005511"));
 
-        Assert.IsTrue(viewModel.IsCoilOrFlatstock, "an MMF part number is a flatstock");
+        Assert.IsTrue(viewModel.IsCoilOrFlatstock, "the plant classifies this commodity code as flatstock");
         Assert.IsFalse(
             viewModel.ContinueCommand.CanExecute(null),
             "the step does not advance on a quantity nobody answered");
@@ -293,8 +294,8 @@ public sealed class GenericRequestPartViewModelTests
     {
         var (viewModel, navigator) = Create(
             completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[
-                Part("MMC0000658"),
-                Part("MMF0005511"),
+                Coil("MMC0000658"),
+                Flatstock("MMF0005511"),
                 Part("100-AAA")]);
         navigator.Draft.ItemCode = itemCode;
         viewModel.SearchText = "MM";
@@ -316,8 +317,8 @@ public sealed class GenericRequestPartViewModelTests
     {
         var (viewModel, navigator) = Create(
             completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[
-                Part("MMC0000658"),
-                Part("MMF0005511"),
+                Coil("MMC0000658"),
+                Flatstock("MMF0005511"),
                 Part("100-AAA")]);
         navigator.Draft.ItemCode = itemCode;
         viewModel.SearchText = "MM";
@@ -338,14 +339,107 @@ public sealed class GenericRequestPartViewModelTests
         navigator.Draft.ItemCode = "pickup-fg";
 
         await viewModel.LoadAsync();
-        await viewModel.AcceptPartAsync(Part("MMC0000658"));
+        await viewModel.AcceptPartAsync(Coil("MMC0000658"));
 
         Assert.IsNull(viewModel.AcceptedPart, "a part the item cannot be about is never accepted");
         Assert.AreEqual(string.Empty, navigator.Draft.PartNumber);
     }
 
-    private static GenericRequestPartOption Part(string partNumber) =>
-        new(partNumber, string.Empty, SequenceSource.VisualOwnPart);
+    [TestMethod]
+    public async Task Audit_GenericRequestPartViewModelTests_TheInventoriedGoodsCardRecordsTheCoilThePlantSees()
+    {
+        // The card named no item, so the part step names it: a coil on a Pickup request is the catalogue's merged
+        // coil-or-flatstock item, which is the item the old per-material card raised.
+        var coil = Coil("MMC0000658");
+        var (viewModel, navigator) = Create(
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[coil],
+            partWideReading: GenericRequestQuantityReading.OnHand(
+                12m,
+                SequenceSource.VisualOwnPart,
+                GenericRequestPartStage.Unknown,
+                DateTimeOffset.UtcNow));
+        navigator.Draft.Category = "Pickup";
+        navigator.Draft.RequiresPart = true;
+        navigator.Draft.PartSystem = GenericRequestPartSystem.Visual;
+
+        await viewModel.LoadAsync();
+        await viewModel.AcceptPartAsync(coil);
+        await viewModel.ContinueCommand.ExecuteAsync(null);
+
+        Assert.AreEqual("pickup-coil", navigator.Draft.ItemCode);
+        Assert.AreEqual(RequestPartType.Coil, navigator.Draft.PartType);
+    }
+
+    [TestMethod]
+    public async Task Audit_GenericRequestPartViewModelTests_TheInventoriedGoodsCardRecordsTheComponentThePlantSees()
+    {
+        var stamped = StampedPart("100-AAA");
+        var (viewModel, navigator) = Create(
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[stamped],
+            sequences: GenericRequestStepResult<GenericRequestSequenceOption>.Populated(
+                (MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20")],
+                DateTimeOffset.UtcNow),
+            reading: GenericRequestQuantityReading.OnHand(
+                5m,
+                SequenceSource.VisualOwnPart,
+                GenericRequestPartStage.Wip,
+                DateTimeOffset.UtcNow));
+        navigator.Draft.Category = "Pickup";
+        navigator.Draft.RequiresPart = true;
+        navigator.Draft.PartSystem = GenericRequestPartSystem.Visual;
+
+        await viewModel.LoadAsync();
+        await viewModel.AcceptPartAsync(stamped);
+        await viewModel.ChooseSequenceAsync(Sequence("20"));
+        await viewModel.ContinueCommand.ExecuteAsync(null);
+
+        Assert.AreEqual(
+            "pickup-component",
+            navigator.Draft.ItemCode,
+            "a stamped part is not coil or flatstock, so the Pickup component item is the one it becomes");
+        Assert.AreEqual(RequestPartType.StampedPart, navigator.Draft.PartType);
+    }
+
+    [TestMethod]
+    public async Task Audit_GenericRequestPartViewModelTests_TheDeliverCardNamesTheMaterialItIs()
+    {
+        var flatstock = Flatstock("MMF0005511");
+        var (viewModel, navigator) = Create(
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[flatstock],
+            partWideReading: GenericRequestQuantityReading.OnHand(
+                40m,
+                SequenceSource.VisualOwnPart,
+                GenericRequestPartStage.Unknown,
+                DateTimeOffset.UtcNow));
+        navigator.Draft.Category = "Deliver";
+        navigator.Draft.RequiresPart = true;
+
+        await viewModel.LoadAsync();
+        await viewModel.AcceptPartAsync(flatstock);
+        await viewModel.ContinueCommand.ExecuteAsync(null);
+
+        Assert.AreEqual(
+            "deliver-flatstock",
+            navigator.Draft.ItemCode,
+            "Deliver names the two materials separately, so a flatstock becomes its own item");
+    }
+
+    /// <summary>
+    /// A part row. Its kind is the plant's classification of it, so a row that should read as a coil or a flatstock
+    /// carries the commodity code the plant gives one — never a number prefix, which the plant's own master
+    /// contradicts (<c>MMC</c> holds flatstock parts and <c>MMF</c> holds coils).
+    /// </summary>
+    private static GenericRequestPartOption Part(string partNumber, string commodityCode = "", string productCode = "RM_PRESS") =>
+        new(partNumber, string.Empty, SequenceSource.VisualOwnPart, productCode, commodityCode);
+
+    /// <summary>A row the plant classifies as coil stock.</summary>
+    private static GenericRequestPartOption Coil(string partNumber) => Part(partNumber, "M Matl Coil");
+
+    /// <summary>A row the plant classifies as flatstock.</summary>
+    private static GenericRequestPartOption Flatstock(string partNumber) => Part(partNumber, "M Matl Flat");
+
+    /// <summary>A row the plant classifies as a stamped production part.</summary>
+    private static GenericRequestPartOption StampedPart(string partNumber) => Part(partNumber, "E Stamped Item");
 
     private static GenericRequestSequenceOption Sequence(
         string sequence,
@@ -378,7 +472,7 @@ public sealed class GenericRequestPartViewModelTests
         };
 
         var navigator = new StubGenericRequestNavigator();
-        return (new GenericRequestPartViewModel(data, navigator), navigator);
+        return (new GenericRequestPartViewModel(data, navigator, new StubPartClassificationProvider()), navigator);
     }
 
     /// <summary>The part step's three answers, held in memory so a test can say what the plant would say.</summary>
@@ -411,6 +505,7 @@ public sealed class GenericRequestPartViewModelTests
 
         public Task<GenericRequestStepResult<GenericRequestPartOption>> ReadCompletionsAsync(
             string term,
+            GenericRequestPartSystem system,
             CancellationToken cancellationToken = default) =>
             CompletionsFactory is { } factory ? factory(term) : Task.FromResult(Completions);
 

@@ -66,7 +66,7 @@ public sealed class GenericRequestJobFillSeedingTests
     {
         var partData = new StubPartData { Completions = (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[Part("PART-1")], Sequences = (MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20")] };
         var navigator = Draft(GenericRequestJobFill.FromJob("WO-9001", "PART-1", "20"));
-        var viewModel = new GenericRequestPartViewModel(partData, navigator);
+        var viewModel = new GenericRequestPartViewModel(partData, navigator, new StubPartClassificationProvider());
 
         await viewModel.LoadAsync();
 
@@ -83,7 +83,7 @@ public sealed class GenericRequestJobFillSeedingTests
     {
         var partData = new StubPartData { Completions = (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[Part("PART-1"), Part("PART-2")] };
         var navigator = Draft(GenericRequestJobFill.FromJob("WO-9001", "PART-1", "20"));
-        var viewModel = new GenericRequestPartViewModel(partData, navigator);
+        var viewModel = new GenericRequestPartViewModel(partData, navigator, new StubPartClassificationProvider());
 
         await viewModel.LoadAsync();
         await viewModel.AcceptPartAsync(Part("PART-2"));
@@ -187,7 +187,7 @@ public sealed class GenericRequestJobFillSeedingTests
     {
         var partData = new StubPartData { Completions = (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[Part("PART-1")], Sequences = (MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20")] };
         var navigator = Draft(GenericRequestJobFill.FromJob("WO-9001", "PART-1", "20"));
-        var viewModel = new GenericRequestPartViewModel(partData, navigator);
+        var viewModel = new GenericRequestPartViewModel(partData, navigator, new StubPartClassificationProvider());
 
         await viewModel.LoadAsync();
 
@@ -247,7 +247,7 @@ public sealed class GenericRequestJobFillSeedingTests
     {
         var partData = new StubPartData { Completions = (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[Part("PART-2")] };
         var navigator = Draft(GenericRequestJobFill.FromJob("WO-9001", "PART-1", "20"));
-        var viewModel = new GenericRequestPartViewModel(partData, navigator);
+        var viewModel = new GenericRequestPartViewModel(partData, navigator, new StubPartClassificationProvider());
 
         await viewModel.LoadAsync();
 
@@ -263,7 +263,7 @@ public sealed class GenericRequestJobFillSeedingTests
         // The job names itself and states nothing else, so every step still asks for its own answer (FR-008).
         var partData = new StubPartData { Completions = (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[Part("PART-1")], Sequences = (MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20")] };
         var partNavigator = Draft(GenericRequestJobFill.FromJob("WO-9001"));
-        var partViewModel = new GenericRequestPartViewModel(partData, partNavigator);
+        var partViewModel = new GenericRequestPartViewModel(partData, partNavigator, new StubPartClassificationProvider());
 
         await partViewModel.LoadAsync();
 
@@ -356,6 +356,7 @@ public sealed class GenericRequestJobFillSeedingTests
 
         public Task<GenericRequestStepResult<GenericRequestPartOption>> ReadCompletionsAsync(
             string term,
+            GenericRequestPartSystem system,
             CancellationToken cancellationToken = default)
         {
             CompletionReads++;
