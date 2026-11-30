@@ -614,8 +614,8 @@ public sealed class UserManagementLiveIntegrationTests
         }
 
         await _helper!.ExecuteFixtureStatementAsync(
-            "INSERT INTO core_computers_registry (public_id, computer_name, hostname_normalized, mac_address_normalized, display_name, description, is_registered, created_utc, updated_utc) "
-                + "VALUES (UUID(), @p_name, @p_name, @p_mac, @p_display, NULL, 1, UTC_TIMESTAMP(), UTC_TIMESTAMP());",
+            "INSERT INTO core_computers_registry (public_id, computer_name, hostname_normalized, mac_address_normalized, display_name, is_registered, created_utc, updated_utc) "
+                + "VALUES (UUID(), @p_name, @p_name, @p_mac, @p_display, 1, UTC_TIMESTAMP(), UTC_TIMESTAMP());",
             new Dictionary<string, object?>
             {
                 ["p_name"] = _ownedComputerName,
