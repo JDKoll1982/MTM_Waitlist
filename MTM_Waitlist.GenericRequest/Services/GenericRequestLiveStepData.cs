@@ -171,16 +171,6 @@ public sealed class GenericRequestLiveStepData : IGenericRequestStepData
         return GenericRequestStepResult<GenericRequestItemOption>.Populated(options, DateTimeOffset.UtcNow);
     }
 
-    /// <summary>
-    /// Completing a part is a term search, not an item lookup, so the answer lives on
-    /// <see cref="IGenericRequestPartData"/> and the part step asks it directly (R7). This member stays because the
-    /// wide seam declares it, and it reports the answer as unavailable rather than inventing one.
-    /// </summary>
-    public Task<GenericRequestStepResult<GenericRequestPartOption>> ReadPartsAsync(
-        string itemCode,
-        CancellationToken cancellationToken = default) =>
-        Task.FromResult(GenericRequestStepResult<GenericRequestPartOption>.Unavailable(DateTimeOffset.UtcNow));
-
     /// <inheritdoc />
     public Task<GenericRequestStepResult<GenericRequestSequenceOption>> ReadSequencesAsync(
         string partNumber,

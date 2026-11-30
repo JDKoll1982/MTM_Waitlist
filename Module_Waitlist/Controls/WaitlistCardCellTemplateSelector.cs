@@ -92,7 +92,7 @@ public sealed class WaitlistCardCellTemplateSelector : DataTemplateSelector
             ?? PlainTemplate
             ?? ScrollingTemplate
             ?? PictureTemplate
-            ?? EmptyTemplate;
+            ?? s_emptyTemplate;
     }
 
     /// <summary>
@@ -104,7 +104,7 @@ public sealed class WaitlistCardCellTemplateSelector : DataTemplateSelector
     /// rather than built with <c>new DataTemplate()</c>, because a template built in code carries no content and a
     /// contentless template is exactly what lets the presenter fall back to rendering its content.
     /// </remarks>
-    private static readonly DataTemplate EmptyTemplate =
+    private static readonly DataTemplate s_emptyTemplate =
         (DataTemplate)XamlReader.Load(
             "<DataTemplate xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"><Grid /></DataTemplate>");
 }

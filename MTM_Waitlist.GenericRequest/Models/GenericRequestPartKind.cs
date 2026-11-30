@@ -39,7 +39,7 @@ public static class GenericRequestPartKind
     /// process, outside service — is about something else, so a coil or flatstock part number typed there is a
     /// different thing from the one being asked for.
     /// </remarks>
-    private static readonly string[] CoilOrFlatstockItemCodes =
+    private static readonly string[] s_coilOrFlatstockItemCodes =
     [
         "pickup-coil",
         "deliver-coil",
@@ -58,7 +58,7 @@ public static class GenericRequestPartKind
     public static bool IsCoilOrFlatstockItem(string? itemCode)
     {
         var code = (itemCode ?? string.Empty).Trim();
-        return CoilOrFlatstockItemCodes.Any(candidate => string.Equals(candidate, code, StringComparison.OrdinalIgnoreCase));
+        return s_coilOrFlatstockItemCodes.Any(candidate => string.Equals(candidate, code, StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>

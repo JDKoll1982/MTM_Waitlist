@@ -89,7 +89,7 @@ public sealed class WaitlistLineCardDetailTemplateSelector : DataTemplateSelecto
 
         // The fallback is a template with an empty root, never `new DataTemplate()`: a contentless template lets
         // the presenter fall back to rendering its content, which prints the row's type name where the cells go.
-        return template ?? FallbackTemplate ?? EmptyTemplate;
+        return template ?? FallbackTemplate ?? s_emptyTemplate;
     }
 
     /// <summary>
@@ -101,7 +101,7 @@ public sealed class WaitlistLineCardDetailTemplateSelector : DataTemplateSelecto
     /// built with <c>new DataTemplate()</c>, because a template built in code carries no content and a contentless
     /// template is exactly what lets the presenter fall back to rendering its content.
     /// </remarks>
-    private static readonly DataTemplate EmptyTemplate =
+    private static readonly DataTemplate s_emptyTemplate =
         (DataTemplate)XamlReader.Load(
             "<DataTemplate xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"><Grid /></DataTemplate>");
 
