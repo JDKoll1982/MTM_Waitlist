@@ -74,15 +74,49 @@ public sealed class Service_ObjectCatalogTests
     }
 
     [TestMethod]
-    public void Service_ObjectCatalogTests_LoadObjects_LeavesOutADevelopmentReset()
+    public void Service_ObjectCatalogTests_LoadObjects_ClassifiesCleanAndMigrateSeeds()
     {
-        WriteFile("Seeds/seed_plant_buildings_default/create.sql");
-        WriteFile("Seeds/seed_dev_masked_baseline/create.sql");
+        WriteFile("Seeds/Migrate/seed_plant_buildings_default/create.sql");
+        WriteFile("Seeds/Clean/seed_dev_masked_baseline/create.sql");
 
         var objects = new Service_ObjectCatalog(_root).LoadObjects();
 
-        Assert.AreEqual(1, objects.Count);
-        Assert.AreEqual("seed_plant_buildings_default", objects[0].Name);
+        Assert.AreEqual(2, objects.Count);
+        Assert.AreEqual(
+            Enum_SeedScope.Migrate,
+            objects.Single(item => item.Name == "seed_plant_buildings_default").SeedScope,
+            "a seed under Seeds/Migrate must be a migrate seed");
+        Assert.AreEqual(
+            Enum_SeedScope.Clean,
+            objects.Single(item => item.Name == "seed_dev_masked_baseline").SeedScope,
+            "a seed under Seeds/Clean must be a clean seed");
+    }
+
+    [TestMethod]
+    public void Service_ObjectCatalogTests_LoadObjects_TreatsASeedOutsideBothFoldersAsMigrate()
+    {
+        // The cache mirror ships its single seed directly under Seeds, and the safe default is the one that never
+        // runs on its own over a live store.
+        WriteFile("Seeds/seed_visual_mirror_baseline/create.sql");
+
+        Assert.AreEqual(Enum_SeedScope.Migrate, new Service_ObjectCatalog(_root).LoadObjects()[0].SeedScope);
+    }
+
+    [TestMethod]
+    public void Service_ObjectCatalogTests_LoadObjects_OrdersCleanSeedsBeforeMigrateSeeds()
+    {
+        WriteFile("Seeds/Migrate/seed_plant_buildings_default/create.sql");
+        WriteFile("Seeds/Clean/seed_dev_masked_baseline/create.sql");
+
+        var seeds = new Service_ObjectCatalog(_root).LoadObjects()
+            .Where(item => item.Kind == Enum_SqlObjectKind.Seed)
+            .Select(item => item.SeedScope)
+            .ToArray();
+
+        CollectionAssert.AreEqual(
+            new[] { Enum_SeedScope.Clean, Enum_SeedScope.Migrate },
+            seeds,
+            "a clean seed shapes the starting state the migrate seeds then build on, so it must be handed over first");
     }
 
     [TestMethod]

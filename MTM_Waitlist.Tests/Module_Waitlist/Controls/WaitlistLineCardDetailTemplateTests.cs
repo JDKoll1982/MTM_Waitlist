@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
@@ -1119,6 +1119,7 @@ public sealed class WaitlistLineCardDetailTemplateTests
             RepositoryPatternScan.FindRepositoryRoot(),
             "Database",
             "Seeds",
+            "Migrate",
             "seed_waitlist_request_item_configs",
             "create.sql"));
 
@@ -1430,6 +1431,7 @@ public sealed class WaitlistLineCardDetailTemplateTests
             RepositoryPatternScan.FindRepositoryRoot(),
             "Database",
             "Seeds",
+            "Migrate",
             "seed_waitlist_request_item_configs",
             "create.sql"));
 

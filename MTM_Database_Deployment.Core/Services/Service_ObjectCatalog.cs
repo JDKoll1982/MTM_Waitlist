@@ -78,11 +78,36 @@ public sealed class Service_ObjectCatalog
                 Name = Path.GetFileName(Path.GetDirectoryName(path)) ?? Path.GetFileNameWithoutExtension(path),
                 FullPath = path,
                 RelativePath = Path.GetRelativePath(_sqlRoot, path).Replace('\\', '/'),
-                Kind = kind
+                Kind = kind,
+                SeedScope = SeedScopeFor(folderPath, path, kind)
             })
-            // A development reset empties tables on purpose so a developer starts from a known state. It is never
-            // part of bringing a real database up to date, so it is not deployed at all.
-            .Where(item => !item.Name.StartsWith("seed_dev_", StringComparison.OrdinalIgnoreCase))
             .ToList();
+    }
+
+    /// <summary>The folder under <c>Seeds</c> whose seeds shape a database that is being created from nothing.</summary>
+    public const string CleanSeedFolder = "Clean";
+
+    /// <summary>
+    /// Which deployment a seed belongs to, read from the folder it sits in.
+    /// </summary>
+    /// <remarks>
+    /// A seed under <c>Seeds/Clean</c> shapes a fresh database and is never brought to one that already holds data.
+    /// Every other seed — including those under <c>Seeds/Migrate</c> — is a migrate seed: that is the safe default,
+    /// because a seed that quietly ran on a live store is worse than one that had to be moved into <c>Clean</c>
+    /// deliberately. The cache mirror's single seed keeps this rule honest without needing a split of its own.
+    /// </remarks>
+    private static Enum_SeedScope SeedScopeFor(string seedsFolderPath, string createScriptPath, Enum_SqlObjectKind kind)
+    {
+        if (kind != Enum_SqlObjectKind.Seed)
+        {
+            return Enum_SeedScope.Migrate;
+        }
+
+        var relative = Path.GetRelativePath(seedsFolderPath, createScriptPath);
+        var firstSegment = relative.Split(Path.DirectorySeparatorChar, '/').FirstOrDefault() ?? string.Empty;
+
+        return string.Equals(firstSegment, CleanSeedFolder, StringComparison.OrdinalIgnoreCase)
+            ? Enum_SeedScope.Clean
+            : Enum_SeedScope.Migrate;
     }
 }

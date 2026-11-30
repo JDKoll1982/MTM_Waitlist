@@ -1,5 +1,14 @@
--- Deployed from Seeds\seed_dev_masked_baseline, in the order this file runs its seeds.
+-- Clean install: the whole seed set for a database that is being created from nothing.
+--
+-- Clean seeds first, then the migrate seeds. A clean seed shapes the starting state and may empty the
+-- tables it owns; a migrate seed only inserts what is missing. That is why the baseline comes first: the
+-- migrate seed below that writes config_settings_values must run after the one that truncates it.
+--
+-- A store that already holds data takes Database/Seeds/Migrate/AllMigrateSeeds.sql and never this file.
 
+-- ===========================================================================
+-- Seed: seed_dev_masked_baseline (Clean)
+-- ===========================================================================
 -- Dev/test masked baseline seed
 -- Do not use real production identity/session data in non-production.
 --
@@ -12,6 +21,11 @@
 -- This seed does not remove the retired role, does not insert `it_department`, and does not repoint the masked
 -- `test.admin` account. Those belong entirely to `seed_role_admin_to_it_department`, so two seeds never own the
 -- same rows and the reversal stays exact for the reason it states.
+--
+-- This seed seeds no computers and no waitlist requests. A freshly built store therefore holds no configured
+-- workstation and no request cards, so the first launch runs the whole startup workflow — machine setup, then
+-- sign-in — and the waitlist board starts empty. A computer enters the registry when its own setup completes,
+-- and a request enters the queue when somebody raises one.
 
 USE mtm_waitlist;
 
@@ -168,76 +182,6 @@ ON DUPLICATE KEY UPDATE
     value_type = VALUES(value_type),
     updated_utc = VALUES(updated_utc);
 
--- Seed: Image Storage Configuration Overrides (Seeds\seed_config_image_storage_settings)
--- Description: Populates config_settings_values with default image storage settings
---              that can be overridden by admins in-app.
--- Table: config_settings_values
--- Scope: global (all_users)
---
--- It runs AFTER the settings baseline above, and on purpose: that seed TRUNCATEs
--- config_settings_values, so rows written before it are thrown away. Running the image-storage rows first is
--- how a freshly installed store ended up with none of them. It upserts rather than truncating for the same
--- reason, so re-running it never removes a setting another seed owns.
-INSERT INTO
-    config_settings_values (
-        public_id,
-        setting_key,
-        scope_type,
-        scope_key,
-        setting_value,
-        value_type,
-        updated_by_user_id,
-        updated_utc
-    )
-VALUES (
-        UUID(),
-        'image_storage.shared_folder_path',
-        'all_users',
-        'all_users',
-        '\\\\mtmanu-fs01\\Expo Drive\\MH_RESOURCE\\Material_Handler\\MTM Applications\\MTM Waitlist Application\\Images',
-        'text',
-        NULL,
-        UTC_TIMESTAMP()
-    ),
-    (
-        UUID(),
-        'image_storage.max_file_size_bytes',
-        'all_users',
-        'all_users',
-        NULL,
-        'int',
-        NULL,
-        UTC_TIMESTAMP()
-    ),
-    (
-        UUID(),
-        'image_storage.enable_archive_versioning',
-        'all_users',
-        'all_users',
-        NULL,
-        'bool',
-        NULL,
-        UTC_TIMESTAMP()
-    ),
-    (
-        UUID(),
-        'image_storage.archive_keep_days',
-        'all_users',
-        'all_users',
-        NULL,
-        'int',
-        NULL,
-        UTC_TIMESTAMP()
-    )
-ON DUPLICATE KEY UPDATE
-    scope_type = VALUES(scope_type),
-    scope_key = VALUES(scope_key),
-    setting_value = VALUES(setting_value),
-    setting_value_int = VALUES(setting_value_int),
-    setting_value_bool = VALUES(setting_value_bool),
-    value_type = VALUES(value_type),
-    updated_utc = VALUES(updated_utc);
-
 TRUNCATE TABLE core_users_profiles;
 
 INSERT INTO
@@ -367,69 +311,95 @@ ON DUPLICATE KEY UPDATE
 
 SET FOREIGN_KEY_CHECKS = 1;
 
--- Seed: seed_plant_buildings_default
--- Engine: MySQL 5.7
+-- Migrate seeds: the data an existing store is brought up to date with.
+-- Every seed here inserts only what is missing and never empties a table, so it is safe on a store that already
+-- holds an operator's own rows. The deployment tool runs each one at most once per database, recorded in
+-- deployment_seed_ledger. Order: 
+-- seed_config_image_storage_settings, seed_permission_role_baselines, seed_plant_buildings_default, seed_retire_computer_scope_picture_sources, seed_role_admin_to_it_department, seed_setup_active_jobs_eight_configurations, seed_setup_work_centers_default, seed_username_upper_normalization, seed_waitlist_lugger_arrangement_defaults, seed_waitlist_request_item_configs, seed_waitlist_request_item_configs_label_move, seed_waitlist_request_item_images, seed_work_center_image_locations
 --
--- The plant's two buildings, and the default answer for every computer that has not been set up yet.
+-- Regenerated by concatenating each seed's create.sql in the order listed. A seed file is the
+-- single source; this aggregate is only a hand-apply convenience, and DatabaseAggregateRegistrationTests
+-- fails once a seed is added without rebuilding it.
+
+-- ===========================================================================
+-- Seed: seed_config_image_storage_settings
+-- ===========================================================================
+-- Seed: Image Storage Configuration Overrides
+-- Description: Populates config_settings_values with default image storage settings
+--              that can be overridden by admins in-app.
+-- Table: config_settings_values
+-- Scope: global (all_users)
 --
--- A fresh store has no computers at all, so the assignment below writes nothing there: the machine that runs
--- setup registers itself and records its own building at the same time. This block is what gives a store whose
--- computers predate the table its default answer.
+-- It UPSERTS and never truncates, and AllSeeds.sql places it after the settings baseline on purpose: that
+-- baseline TRUNCATEs config_settings_values, so these rows written any earlier are thrown away. That is how a
+-- freshly installed store ended up with none of them (defect fixed 2026-11-15). Upserting rather than
+-- truncating keeps it re-runnable without removing a setting another seed owns.
 
 USE mtm_waitlist;
 
-SET NAMES utf8mb4;
-
 INSERT INTO
-    core_buildings_catalog (
+    config_settings_values (
         public_id,
-        building_name,
-        is_active,
-        sort_rank,
-        created_utc,
+        setting_key,
+        scope_type,
+        scope_key,
+        setting_value,
+        value_type,
+        updated_by_user_id,
         updated_utc
     )
 VALUES (
         UUID(),
-        'Expo Drive',
-        1,
-        10,
-        UTC_TIMESTAMP(),
+        'image_storage.shared_folder_path',
+        'all_users',
+        'all_users',
+        '\\\\mtmanu-fs01\\Expo Drive\\MH_RESOURCE\\Material_Handler\\MTM Applications\\MTM Waitlist Application\\Images',
+        'text',
+        NULL,
         UTC_TIMESTAMP()
     ),
     (
         UUID(),
-        'Vits Drive',
-        1,
-        20,
-        UTC_TIMESTAMP(),
+        'image_storage.max_file_size_bytes',
+        'all_users',
+        'all_users',
+        NULL,
+        'int',
+        NULL,
+        UTC_TIMESTAMP()
+    ),
+    (
+        UUID(),
+        'image_storage.enable_archive_versioning',
+        'all_users',
+        'all_users',
+        NULL,
+        'bool',
+        NULL,
+        UTC_TIMESTAMP()
+    ),
+    (
+        UUID(),
+        'image_storage.archive_keep_days',
+        'all_users',
+        'all_users',
+        NULL,
+        'int',
+        NULL,
         UTC_TIMESTAMP()
     )
 ON DUPLICATE KEY UPDATE
-    is_active = VALUES(is_active),
-    sort_rank = VALUES(sort_rank),
+    scope_type = VALUES(scope_type),
+    scope_key = VALUES(scope_key),
+    setting_value = VALUES(setting_value),
+    setting_value_int = VALUES(setting_value_int),
+    setting_value_bool = VALUES(setting_value_bool),
+    value_type = VALUES(value_type),
     updated_utc = VALUES(updated_utc);
 
-INSERT INTO
-    core_computer_buildings (
-        public_id,
-        computer_id,
-        building_name,
-        created_utc,
-        updated_utc
-    )
-SELECT UUID(),
-       r.id,
-       'Expo Drive',
-       UTC_TIMESTAMP(),
-       UTC_TIMESTAMP()
-FROM core_computers_registry r
-WHERE NOT EXISTS (
-        SELECT 1
-        FROM core_computer_buildings cb
-        WHERE cb.computer_id = r.id
-    );
-
+-- ===========================================================================
+-- Seed: seed_permission_role_baselines
+-- ===========================================================================
 -- Seed: seed_permission_role_baselines
 -- Engine: MySQL 5.7
 -- Feature: 006-user-management-and-permissions (task T036)
@@ -466,6 +436,13 @@ WHERE NOT EXISTS (
 --   lists were written: `permission.settings.machine_configuration`, `permission.settings.ignored_locations_edit`
 --   and `permission.settings.session_length` ship to IT Department and Developer, and
 --   `permission.settings.log_panel` to Developer alone. Their nine rows each are at the end of this file.
+--
+--   The same task (T053) also writes the two plant-owned *values*, which are not permissions and are not
+--   role-scoped: the list of locations to hide (`Feature.IgnoredLocations`) and the session length. Both belong
+--   to the whole plant, which this store spells `all_users` — `fn_config_settings_scope_rank` ranks it 2 and
+--   `sp_config_settings_upsert` writes it with `scope_key = 'all_users'` — so both are in this file as their own
+--   `all_users` rows at the very end. The five person-owned preferences need no row here: a person's answer is
+--   written the first time they choose one, and no row means the shipped default.
 --
 --   `material_handler_lead` appears in none of the retired lists, so its whole row is stated: the worker level,
 --   plus handling requests and the service cache refresh, and nothing else. It is deliberately NOT granted the
@@ -845,8 +822,14 @@ ON DUPLICATE KEY UPDATE
     value_type = VALUES(value_type),
     updated_utc = VALUES(updated_utc);
 
--- Buildings catalog — permission.settings.buildings. Same nine-row shape as the other stated keys: Plant
--- Manager, IT Department and Developer answer 1 and every other role answers 0.
+-- ---------------------------------------------------------------------------
+-- Buildings catalog — permission.settings.buildings
+--
+--   A building is a plant-wide fact that both a work centre and a computer name, so changing the list is kept
+--   apart from one computer's press list: Plant Manager, IT Department and Developer answer 1 and every other
+--   role answers 0. A role with no row here would be refused anyway; the nine rows exist so each role's answer
+--   is recorded in this file rather than inferred from an absence.
+-- ---------------------------------------------------------------------------
 INSERT INTO
     config_settings_values (
         public_id,
@@ -873,17 +856,10 @@ ON DUPLICATE KEY UPDATE
     value_type = VALUES(value_type),
     updated_utc = VALUES(updated_utc);
 
--- The two plant-scoped preference rows this seed owns (010-startup-rebuild T053, T054).
---
--- They are here rather than only in `seed_permission_role_baselines/create.sql` because THIS file is what the
--- installer runs: `AllSeeds.sql` is the hand-maintained aggregate, and a row that exists only in the individual
--- seed is a row a fresh store never receives. That is exactly what happened on 2026-09-27: the validator
--- reported `Feature.IgnoredLocations` and `auth.session_length_minutes` missing at scope all_users after an
--- install that had run successfully, because the aggregate had never carried them.
---
 -- The plant's list of locations to hide (FR-024). The value is the normalized, uppercase, comma-separated form
 -- `IgnoredLocationsService` returns, so the store holds the same shape the code compares against rather than a
--- second shape that has to be parsed back.
+-- second shape that has to be parsed back. `value_type` is `text`, which is the vocabulary this table already
+-- uses for a readable value; no new type is introduced.
 INSERT INTO
     config_settings_values (
         public_id,
@@ -904,7 +880,8 @@ ON DUPLICATE KEY UPDATE
 
 -- The session length (FR-029, research D17): eight hours, held against the plant and read when a session row is
 -- written. Minutes, because that is the unit the launch resolves and the settings panel writes
--- (`ScopedPreferenceKeys.SessionLengthMinutes`).
+-- (`ScopedPreferenceKeys.SessionLengthMinutes`): a row written under another name or in another unit is one the
+-- read cannot answer from even though the row exists.
 INSERT INTO
     config_settings_values (
         public_id,
@@ -923,6 +900,120 @@ ON DUPLICATE KEY UPDATE
     value_type = VALUES(value_type),
     updated_utc = VALUES(updated_utc);
 
+-- ===========================================================================
+-- Seed: seed_plant_buildings_default
+-- ===========================================================================
+-- Seed: seed_plant_buildings_default
+-- Engine: MySQL 5.7
+--
+-- Purpose: the plant's two buildings, and the default answer for every computer that has not been set up yet.
+--
+-- What the two rows are
+--   `Expo Drive` and `Vits Drive` are the two values `setup_work_centers_catalog.building` already carries, so
+--   the catalog names exactly what the work centres record and no work centre is left standing in a building the
+--   choosers cannot offer. Expo Drive ranks first because it is the plant's first building, which is why it is
+--   also the default a computer without an answer falls back to.
+--
+-- The default computer answer
+--   `core_computer_buildings.building_name` defaults to Expo Drive for the same reason, and this seed writes that
+--   answer for every computer already in the registry so a machine that was set up before this table existed
+--   opens on Expo Drive instead of on no answer at all. Machine setup replaces the row with the building chosen
+--   there, and re-running this seed does not overwrite a chosen answer because only computers with no row are
+--   touched. A freshly built store has no computers, so nothing is assigned there: the machine that runs setup
+--   registers itself and records its own building at the same time.
+--
+-- Re-running
+--   The catalog insert is `ON DUPLICATE KEY UPDATE` against `building_name`, so a re-run keeps the two names
+--   exactly once. The assignment insert is filtered by `NOT EXISTS`, so a second run has nothing to write.
+
+USE mtm_waitlist;
+
+SET NAMES utf8mb4;
+
+INSERT INTO
+    core_buildings_catalog (
+        public_id,
+        building_name,
+        is_active,
+        sort_rank,
+        created_utc,
+        updated_utc
+    )
+VALUES (
+        UUID(),
+        'Expo Drive',
+        1,
+        10,
+        UTC_TIMESTAMP(),
+        UTC_TIMESTAMP()
+    ),
+    (
+        UUID(),
+        'Vits Drive',
+        1,
+        20,
+        UTC_TIMESTAMP(),
+        UTC_TIMESTAMP()
+    )
+ON DUPLICATE KEY UPDATE
+    is_active = VALUES(is_active),
+    sort_rank = VALUES(sort_rank),
+    updated_utc = VALUES(updated_utc);
+
+INSERT INTO
+    core_computer_buildings (
+        public_id,
+        computer_id,
+        building_name,
+        created_utc,
+        updated_utc
+    )
+SELECT UUID(),
+       r.id,
+       'Expo Drive',
+       UTC_TIMESTAMP(),
+       UTC_TIMESTAMP()
+FROM core_computers_registry r
+WHERE NOT EXISTS (
+        SELECT 1
+        FROM core_computer_buildings cb
+        WHERE cb.computer_id = r.id
+    );
+
+-- ===========================================================================
+-- Seed: seed_retire_computer_scope_picture_sources
+-- ===========================================================================
+-- Seed: seed_retire_computer_scope_picture_sources
+-- Engine: MySQL 5.7
+-- Feature: 010-startup-rebuild (task T198)
+--
+-- Purpose: withdraw every `computer` scope row in `config_images_locations`, so a computer set up before this
+--          change reads its pictures from the plant-wide setting afterwards (FR-040, SC-021).
+--
+-- Why this is a seed and not a schema change: the rows are data. The three per-computer sources were written by
+-- `sp_config_images_locations_computer_sources_set`, which this task retires with this seed. What a computer set
+-- up under the old shape still holds is three rows of its own, and withdrawing them is what leaves the plant-wide
+-- answer as the only one in force.
+--
+-- It withdraws rather than deletes, deliberately. The change history and `sp_config_images_locations_history_get`
+-- keep reading what was there, and a withdrawn row is what tells a reader that a computer once had folders of its
+-- own. Nothing reads a `computer` scope row any more — that is the read the same task removed — so a withdrawn
+-- row changes no answer, and a row that is still there is recoverable by hand.
+--
+-- The withdrawal goes through the shipped procedure rather than an UPDATE of its own, so one place owns that
+-- column (constitution III) and the row's `updated_utc` is the store's clock rather than the installer's.
+--
+-- Ordering inside AllSeeds.sql: it depends on nothing but the procedures being installed, which happens before
+-- every seed, and no other seed reads or writes a `computer` scope row, so its position in the file is free. It
+-- reads and writes no setting, no user, no role and no request.
+
+USE mtm_waitlist;
+
+CALL sp_config_images_locations_deactivate_for_scope('computer', NULL);
+
+-- ===========================================================================
+-- Seed: seed_role_admin_to_it_department
+-- ===========================================================================
 -- Seed: seed_role_admin_to_it_department
 -- Engine: MySQL 5.7
 -- Feature: 006-user-management-and-permissions (task T032)
@@ -1067,6 +1158,9 @@ SELECT
           )
     ) AS accounts_with_no_role;
 
+-- ===========================================================================
+-- Seed: seed_setup_work_centers_default
+-- ===========================================================================
 -- Seed: seed_setup_work_centers_default
 -- Engine: MySQL 5.7
 -- Source: live Visual SHOP_RESOURCE work center list
@@ -1074,8 +1168,6 @@ SELECT
 USE mtm_waitlist;
 
 SET FOREIGN_KEY_CHECKS = 0;
-
-TRUNCATE TABLE setup_work_centers_catalog;
 
 INSERT IGNORE INTO
     setup_work_centers_catalog (
@@ -1367,73 +1459,9 @@ VALUES (
 
 SET FOREIGN_KEY_CHECKS = 1;
 
--- Seed: seed_work_center_image_locations
--- Engine: MySQL 5.7
---
--- Purpose: give each work centre whose photo the plant already keeps on the share its picture by default, so a
---          freshly built store draws the real photo instead of the shared "no image" placeholder.
---
--- How a work centre is matched
---   `config_images_locations.scope_item_id` holds the numeric `setup_work_centers_catalog.id`, not the name, so
---   every row is written by looking that id up from the work centre's name rather than by writing an id here.
---   The file name carries the work centre's own number, zero-padded the way the catalog spells it: `8.jpg` is
---   work centre `100-08`, `4.jpg` is `100-04`, `19.jpg` is `100-19`.
---
--- Four of the ten files map to work centres this store does not hold
---   100-04, 100-05, 100-10 and 100-11 are on the share but not in the catalog, so the join writes nothing for
---   them and nothing is left behind pointing at an id that does not exist. They stay listed: the day Visual adds
---   those work centres to the catalog, re-running this seed gives them their picture with no edit here.
---
--- A picture somebody chose is never overwritten
---   `ON DUPLICATE KEY UPDATE` re-states the item id against the row that is already there, which changes
---   nothing. These rows are defaults, not orders: a picture set on the Pictures screen survives every re-run.
---
--- The paths are absolute and are escaped for MySQL
---   Every backslash is doubled because the server treats a backslash in a string literal as an escape character;
---   a single one would be swallowed and the stored path would not be the one on the share.
-
-USE mtm_waitlist;
-
-SET NAMES utf8mb4;
-
-INSERT INTO
-    config_images_locations (
-        public_id,
-        scope,
-        scope_item_id,
-        computer_id,
-        image_path,
-        is_active,
-        created_by_user_id,
-        updated_by_user_id,
-        created_utc,
-        updated_utc
-    )
-SELECT UUID(),
-       'work_center',
-       CAST(c.id AS CHAR),
-       NULL,
-       v.image_path,
-       1,
-       NULL,
-       NULL,
-       UTC_TIMESTAMP(),
-       UTC_TIMESTAMP()
-FROM (
-    SELECT '100-04' AS work_center_name, 'X:\\MH_RESOURCE\\Material_Handler\\MTM Applications\\MTM Waitlist Application\\Images\\work_center\\4.jpg' AS image_path
-    UNION ALL SELECT '100-05', 'X:\\MH_RESOURCE\\Material_Handler\\MTM Applications\\MTM Waitlist Application\\Images\\work_center\\5.jpg'
-    UNION ALL SELECT '100-06', 'X:\\MH_RESOURCE\\Material_Handler\\MTM Applications\\MTM Waitlist Application\\Images\\work_center\\6.jpg'
-    UNION ALL SELECT '100-08', 'X:\\MH_RESOURCE\\Material_Handler\\MTM Applications\\MTM Waitlist Application\\Images\\work_center\\8.jpg'
-    UNION ALL SELECT '100-09', 'X:\\MH_RESOURCE\\Material_Handler\\MTM Applications\\MTM Waitlist Application\\Images\\work_center\\9.jpg'
-    UNION ALL SELECT '100-10', 'X:\\MH_RESOURCE\\Material_Handler\\MTM Applications\\MTM Waitlist Application\\Images\\work_center\\10.jpg'
-    UNION ALL SELECT '100-11', 'X:\\MH_RESOURCE\\Material_Handler\\MTM Applications\\MTM Waitlist Application\\Images\\work_center\\11.jpg'
-    UNION ALL SELECT '100-12', 'X:\\MH_RESOURCE\\Material_Handler\\MTM Applications\\MTM Waitlist Application\\Images\\work_center\\12.jpg'
-    UNION ALL SELECT '100-14', 'X:\\MH_RESOURCE\\Material_Handler\\MTM Applications\\MTM Waitlist Application\\Images\\work_center\\14.jpg'
-    UNION ALL SELECT '100-19', 'X:\\MH_RESOURCE\\Material_Handler\\MTM Applications\\MTM Waitlist Application\\Images\\work_center\\19.jpg'
-) AS v
-INNER JOIN setup_work_centers_catalog c ON c.work_center_name = v.work_center_name
-ON DUPLICATE KEY UPDATE scope_item_id = scope_item_id;
-
+-- ===========================================================================
+-- Seed: seed_username_upper_normalization
+-- ===========================================================================
 -- Seed: seed_username_upper_normalization
 -- Engine: MySQL 5.7
 -- Feature: 006-user-management-and-permissions (task T015)
@@ -1510,6 +1538,136 @@ INNER JOIN seed_username_case_backup b ON b.user_id = u.id
 SET u.username_normalized = UPPER(u.username_normalized),
     u.updated_utc = UTC_TIMESTAMP();
 
+-- ===========================================================================
+-- Seed: seed_waitlist_lugger_arrangement_defaults
+-- ===========================================================================
+-- Seed: seed_waitlist_lugger_arrangement_defaults
+-- Engine: MySQL 5.7
+-- Feature: 013-lugger-location-config (task T005)
+-- Purpose: a fresh installation ships the seven named luggers at display_position 1 to 7 and the seven
+--          assignments that send each scrap type to the lugger it dumps through, so no window exists in which
+--          the waitlist draws a scrap card without a location (FR-002, FR-008, FR-013).
+-- Source: specs/013-lugger-location-config/contracts/persistence-and-permission.md section 3 pins the names,
+--         the statuses and the pairings; data-model.md sections 1 and 2 define the columns.
+--
+-- Idempotent, never destructive
+--   The whole row set is written only when waitlist_lugger_locations is empty, and every statement lands in one
+--   transaction, so a second run adds nothing and a store that already holds luggers is left alone. Nothing is
+--   truncated and nothing is overwritten: a lugger the lead has renamed keeps the name the lead gave it, which
+--   is what lets this file reach an installed store without a reinstall (research D4).
+--
+-- Where the dump point sits
+--   Each primary pairing is inserted with is_dump_point = 1 at sort_position 1, and `Extra Lugger (Outside)` is
+--   seeded as the second choice for `3003 Aluminum` with is_dump_point = 0 at sort_position 2. The role lives on
+--   the pairing, not on the lugger, so a status change later moves the flag without touching this seed
+--   (FR-013, research D2).
+--
+-- Scrap type keys
+--   scrap_type_key is LOWER(TRIM(scrap_type)), the value every lookup matches on (FR-009, research D5). The key
+--   is derived in the insert rather than written as a literal, so the two columns can never disagree. The setup
+--   workflow spells one type `5052 aluminum`; the assignment is pinned here as `5052 Aluminum`, and the two
+--   resolve to the same row because matching ignores letter case.
+--
+-- The reversal
+--   rollback.sql deletes only these seven luggers, by name. Their assignments leave with them through
+--   fk_waitlist_lugger_assignments_lugger_locations_lugger_id (ON DELETE CASCADE).
+
+USE mtm_waitlist;
+
+SET NAMES utf8mb4;
+
+START TRANSACTION;
+
+SET @seed_lugger_arrangement_allowed = (
+    SELECT COUNT(*) = 0
+    FROM waitlist_lugger_locations
+);
+
+INSERT INTO
+    waitlist_lugger_locations (
+        public_id,
+        lugger_name,
+        status,
+        status_reason,
+        display_position,
+        created_utc,
+        updated_utc
+    )
+SELECT
+    UUID(),
+    d.lugger_name,
+    d.status,
+    NULL,
+    d.display_position,
+    UTC_TIMESTAMP(),
+    UTC_TIMESTAMP()
+FROM (
+    SELECT
+        1 AS display_position,
+        'Door 6 Lugger' AS lugger_name,
+        'Available' AS status
+    UNION ALL
+    SELECT 2, 'Door 7 Lugger', 'Available'
+    UNION ALL
+    SELECT 3, 'Door 8 Lugger', 'Available'
+    UNION ALL
+    SELECT 4, 'Door 9 Lugger', 'Available'
+    UNION ALL
+    SELECT 5, 'Extra Lugger (Outside)', 'Backup'
+    UNION ALL
+    SELECT 6, 'Skeleton Lugger', 'Available'
+    UNION ALL
+    SELECT 7, 'Scrap Trailer', 'Available'
+) AS d
+WHERE @seed_lugger_arrangement_allowed = 1;
+
+INSERT INTO
+    waitlist_lugger_scrap_assignments (
+        public_id,
+        lugger_id,
+        scrap_type,
+        scrap_type_key,
+        is_dump_point,
+        sort_position,
+        created_utc,
+        updated_utc
+    )
+SELECT
+    UUID(),
+    l.id,
+    d.scrap_type,
+    LOWER(TRIM(d.scrap_type)),
+    d.is_dump_point,
+    d.sort_position,
+    UTC_TIMESTAMP(),
+    UTC_TIMESTAMP()
+FROM (
+    SELECT
+        '3003 Aluminum' AS scrap_type,
+        'Door 6 Lugger' AS lugger_name,
+        1 AS is_dump_point,
+        1 AS sort_position
+    UNION ALL
+    SELECT '3003 Aluminum', 'Extra Lugger (Outside)', 0, 2
+    UNION ALL
+    SELECT 'Galvanized Steel', 'Door 7 Lugger', 1, 1
+    UNION ALL
+    SELECT '5052 Aluminum', 'Door 8 Lugger', 1, 1
+    UNION ALL
+    SELECT 'Steel', 'Door 9 Lugger', 1, 1
+    UNION ALL
+    SELECT 'Skeleton', 'Skeleton Lugger', 1, 1
+    UNION ALL
+    SELECT 'Gaylord', 'Scrap Trailer', 1, 1
+) AS d
+INNER JOIN waitlist_lugger_locations AS l ON l.lugger_name = d.lugger_name
+WHERE @seed_lugger_arrangement_allowed = 1;
+
+COMMIT;
+
+-- ===========================================================================
+-- Seed: seed_waitlist_request_item_configs
+-- ===========================================================================
 -- Seed: seed_waitlist_request_item_configs
 -- Engine: MySQL 5.7
 -- Purpose: Populate waitlist_request_item_configs with one row for every one of the twenty-four catalogued
@@ -1519,9 +1677,9 @@ SET u.username_normalized = UPPER(u.username_normalized),
 --          populated category / item_id columns map each legacy leaf onto its canonical Item. Both are read
 --          once, by a person, when this file is authored. The application never reads either document, and
 --          Database/Mock/... and the build carry no reference to them.
--- Rerunnable: TRUNCATE first, so the file is deterministic and the table matches this file exactly. A
---          reinstall therefore returns every Item to its seeded allotment, which is the intended behaviour of
---          a database reinstalled from seed.
+-- Rerunnable: the rows are inserted only when they are missing, so a second run of the deployment changes
+--          nothing and an operator's own edits to an Item's allotment survive. A fresh database still receives
+--          the full set below.
 -- Notes on individual rows:
 --   * The four out-of-scope Items (pickup-fg, pickup-ncm, pickup-wip, pickup-outside-service) are seeded like
 --     every other Item and hidden by the visibility rules, not by deletion: a hidden Item and a missing row
@@ -1559,6 +1717,15 @@ SET u.username_normalized = UPPER(u.username_normalized),
 --     WaitlistCardCellRules instead (FR-056), so the exclusion stays a card rule rather than a configuration
 --     edit. `Description` on the two dunnage Items is the live example — it is provably unfillable, and whether
 --     to remove it is an open question rather than a silent deletion (FR-095).
+--
+--     One declared field still has no source, and it is deliberate rather than an oversight: `Description` on
+--     both dunnage Items is provably unfillable, because no dunnage table in `mtm_receiving_application` holds a
+--     description. It stays declared until the clarify step decides whether to remove it; nothing draws it
+--     either way.
+--
+--     `Lugger Location` on `pickup-scrap` (source `job`, order 5, below) used to be the other one. It is not any
+--     more: 013-lugger-location-config resolves it from the lugger arrangement, so the declaration below is
+--     unchanged and needs no further edit.
 --   * Only the two wrong-part Items change a field's source: their incorrect part (`Coil number`,
 --     `Part`) moves from `job` to `answer`, because the operator types it through the fuzzy search (FR-082).
 --     Their correct part stays the job's own (FR-088).
@@ -1567,13 +1734,7 @@ USE mtm_waitlist;
 
 SET NAMES utf8mb4;
 
-SET FOREIGN_KEY_CHECKS = 0;
-
-TRUNCATE TABLE waitlist_request_item_configs;
-
-SET FOREIGN_KEY_CHECKS = 1;
-
-INSERT INTO waitlist_request_item_configs
+INSERT IGNORE INTO waitlist_request_item_configs
     (public_id, item, category, control_flow, requires_answer, answer_value_type, prompt_text,
      min_length, max_length, options_json, detail_fields_json, allotted_minutes,
      created_utc, updated_utc)
@@ -1805,6 +1966,9 @@ VALUES
    JSON_OBJECT('label','Requested work center','value_type','string','source','fixed','order',2,'is_required',FALSE)),
  15, UTC_TIMESTAMP(), UTC_TIMESTAMP());
 
+-- ===========================================================================
+-- Seed: seed_waitlist_request_item_configs_label_move
+-- ===========================================================================
 -- Seed: seed_waitlist_request_item_configs_label_move
 -- Engine: MySQL 5.7
 -- Purpose: Move the four declaration labels the card reads onto the spellings it reads them under, in place, so
@@ -1896,6 +2060,9 @@ SET detail_fields_json = JSON_REPLACE(
 WHERE item = 'pickup-wip'
   AND JSON_SEARCH(detail_fields_json, 'one', 'Part and quantity', NULL, '$[*].label') IS NOT NULL;
 
+-- ===========================================================================
+-- Seed: seed_waitlist_request_item_images
+-- ===========================================================================
 -- Seed: seed_waitlist_request_item_images
 -- Engine: MySQL 5.7
 -- Purpose: retire the item pictures this seed used to write.
@@ -1931,160 +2098,72 @@ DELETE FROM config_images_locations WHERE image_path LIKE 'Assets/RequestTypes/%
 
 SET FOREIGN_KEY_CHECKS = 1;
 
--- ---------------------------------------------------------------------------
--- Seed: seed_retire_computer_scope_picture_sources
--- ---------------------------------------------------------------------------
--- Feature: 010-startup-rebuild (task T198)
---
--- Withdraws every `computer` scope row in `config_images_locations`, so a computer set up before this change
--- reads its pictures from the plant-wide setting afterwards (FR-040, SC-021). The three per-computer sources
--- were written by `sp_config_images_locations_computer_sources_set`, which this task retires; what an existing
--- computer still holds is three rows of its own, and withdrawing them is what leaves the plant-wide answer as the
--- only one in force. It withdraws rather than deletes, so the change history keeps reading what was there and a
--- store that needs one row back can reactivate it by its public id.
---
--- It depends on nothing but the procedures being installed, which happens before every seed, and no other seed
--- reads or writes a `computer` scope row, so its position here is free.
--- ---------------------------------------------------------------------------
-
-USE mtm_waitlist;
-
-CALL sp_config_images_locations_deactivate_for_scope('computer', NULL);
-
--- ---------------------------------------------------------------------------
--- Seed: seed_waitlist_lugger_arrangement_defaults
--- ---------------------------------------------------------------------------
--- Feature: 013-lugger-location-config (task T025)
---
--- Placed last on purpose. It writes `waitlist_lugger_locations` and `waitlist_lugger_scrap_assignments`, so
--- the three lugger tables must already exist; every table in `Database/Tables/AllTables.sql` is applied
--- before the seed aggregate is read, which is the only ordering this seed needs. It reads no other seed's
--- rows and no other seed reads its rows, so no seed that follows it can be broken by its position here and
--- none that precedes it has to run after it. On a store that already holds luggers the seed writes nothing.
---
--- The artifact's own header and statements follow verbatim from
--- `Database/Seeds/seed_waitlist_lugger_arrangement_defaults/create.sql`, which stays the source of record.
--- ---------------------------------------------------------------------------
--- Seed: seed_waitlist_lugger_arrangement_defaults
+-- ===========================================================================
+-- Seed: seed_work_center_image_locations
+-- ===========================================================================
+-- Seed: seed_work_center_image_locations
 -- Engine: MySQL 5.7
--- Feature: 013-lugger-location-config (task T005)
--- Purpose: a fresh installation ships the seven named luggers at display_position 1 to 7 and the seven
---          assignments that send each scrap type to the lugger it dumps through, so no window exists in which
---          the waitlist draws a scrap card without a location (FR-002, FR-008, FR-013).
--- Source: specs/013-lugger-location-config/contracts/persistence-and-permission.md section 3 pins the names,
---         the statuses and the pairings; data-model.md sections 1 and 2 define the columns.
 --
--- Idempotent, never destructive
---   The whole row set is written only when waitlist_lugger_locations is empty, and every statement lands in one
---   transaction, so a second run adds nothing and a store that already holds luggers is left alone. Nothing is
---   truncated and nothing is overwritten: a lugger the lead has renamed keeps the name the lead gave it, which
---   is what lets this file reach an installed store without a reinstall (research D4).
+-- Purpose: give each work centre whose photo the plant already keeps on the share its picture by default, so a
+--          freshly built store draws the real photo instead of the shared "no image" placeholder.
 --
--- Where the dump point sits
---   Each primary pairing is inserted with is_dump_point = 1 at sort_position 1, and `Extra Lugger (Outside)` is
---   seeded as the second choice for `3003 Aluminum` with is_dump_point = 0 at sort_position 2. The role lives on
---   the pairing, not on the lugger, so a status change later moves the flag without touching this seed
---   (FR-013, research D2).
+-- How a work centre is matched
+--   `config_images_locations.scope_item_id` holds the numeric `setup_work_centers_catalog.id`, not the name, so
+--   every row is written by looking that id up from the work centre's name rather than by writing an id here.
+--   The file name carries the work centre's own number, zero-padded the way the catalog spells it: `8.jpg` is
+--   work centre `100-08`, `4.jpg` is `100-04`, `19.jpg` is `100-19`.
 --
--- Scrap type keys
---   scrap_type_key is LOWER(TRIM(scrap_type)), the value every lookup matches on (FR-009, research D5). The key
---   is derived in the insert rather than written as a literal, so the two columns can never disagree. The setup
---   workflow spells one type `5052 aluminum`; the assignment is pinned here as `5052 Aluminum`, and the two
---   resolve to the same row because matching ignores letter case.
+-- Four of the ten files map to work centres this store does not hold
+--   100-04, 100-05, 100-10 and 100-11 are on the share but not in the catalog, so the join writes nothing for
+--   them and nothing is left behind pointing at an id that does not exist. They stay listed: the day Visual adds
+--   those work centres to the catalog, re-running this seed gives them their picture with no edit here.
 --
--- The reversal
---   rollback.sql deletes only these seven luggers, by name. Their assignments leave with them through
---   fk_waitlist_lugger_assignments_lugger_locations_lugger_id (ON DELETE CASCADE).
+-- A picture somebody chose is never overwritten
+--   `ON DUPLICATE KEY UPDATE` re-states the item id against the row that is already there, which changes
+--   nothing. These rows are defaults, not orders: a picture set on the Pictures screen survives every re-run.
+--
+-- The paths are absolute and are escaped for MySQL
+--   Every backslash is doubled because the server treats a backslash in a string literal as an escape character;
+--   a single one would be swallowed and the stored path would not be the one on the share.
 
 USE mtm_waitlist;
 
 SET NAMES utf8mb4;
 
-START TRANSACTION;
-
-SET @seed_lugger_arrangement_allowed = (
-    SELECT COUNT(*) = 0
-    FROM waitlist_lugger_locations
-);
-
 INSERT INTO
-    waitlist_lugger_locations (
+    config_images_locations (
         public_id,
-        lugger_name,
-        status,
-        status_reason,
-        display_position,
+        scope,
+        scope_item_id,
+        computer_id,
+        image_path,
+        is_active,
+        created_by_user_id,
+        updated_by_user_id,
         created_utc,
         updated_utc
     )
-SELECT
-    UUID(),
-    d.lugger_name,
-    d.status,
-    NULL,
-    d.display_position,
-    UTC_TIMESTAMP(),
-    UTC_TIMESTAMP()
+SELECT UUID(),
+       'work_center',
+       CAST(c.id AS CHAR),
+       NULL,
+       v.image_path,
+       1,
+       NULL,
+       NULL,
+       UTC_TIMESTAMP(),
+       UTC_TIMESTAMP()
 FROM (
-    SELECT
-        1 AS display_position,
-        'Door 6 Lugger' AS lugger_name,
-        'Available' AS status
-    UNION ALL
-    SELECT 2, 'Door 7 Lugger', 'Available'
-    UNION ALL
-    SELECT 3, 'Door 8 Lugger', 'Available'
-    UNION ALL
-    SELECT 4, 'Door 9 Lugger', 'Available'
-    UNION ALL
-    SELECT 5, 'Extra Lugger (Outside)', 'Backup'
-    UNION ALL
-    SELECT 6, 'Skeleton Lugger', 'Available'
-    UNION ALL
-    SELECT 7, 'Scrap Trailer', 'Available'
-) AS d
-WHERE @seed_lugger_arrangement_allowed = 1;
-
-INSERT INTO
-    waitlist_lugger_scrap_assignments (
-        public_id,
-        lugger_id,
-        scrap_type,
-        scrap_type_key,
-        is_dump_point,
-        sort_position,
-        created_utc,
-        updated_utc
-    )
-SELECT
-    UUID(),
-    l.id,
-    d.scrap_type,
-    LOWER(TRIM(d.scrap_type)),
-    d.is_dump_point,
-    d.sort_position,
-    UTC_TIMESTAMP(),
-    UTC_TIMESTAMP()
-FROM (
-    SELECT
-        '3003 Aluminum' AS scrap_type,
-        'Door 6 Lugger' AS lugger_name,
-        1 AS is_dump_point,
-        1 AS sort_position
-    UNION ALL
-    SELECT '3003 Aluminum', 'Extra Lugger (Outside)', 0, 2
-    UNION ALL
-    SELECT 'Galvanized Steel', 'Door 7 Lugger', 1, 1
-    UNION ALL
-    SELECT '5052 Aluminum', 'Door 8 Lugger', 1, 1
-    UNION ALL
-    SELECT 'Steel', 'Door 9 Lugger', 1, 1
-    UNION ALL
-    SELECT 'Skeleton', 'Skeleton Lugger', 1, 1
-    UNION ALL
-    SELECT 'Gaylord', 'Scrap Trailer', 1, 1
-) AS d
-INNER JOIN waitlist_lugger_locations AS l ON l.lugger_name = d.lugger_name
-WHERE @seed_lugger_arrangement_allowed = 1;
-
-COMMIT;
+    SELECT '100-04' AS work_center_name, 'X:\\MH_RESOURCE\\Material_Handler\\MTM Applications\\MTM Waitlist Application\\Images\\work_center\\4.jpg' AS image_path
+    UNION ALL SELECT '100-05', 'X:\\MH_RESOURCE\\Material_Handler\\MTM Applications\\MTM Waitlist Application\\Images\\work_center\\5.jpg'
+    UNION ALL SELECT '100-06', 'X:\\MH_RESOURCE\\Material_Handler\\MTM Applications\\MTM Waitlist Application\\Images\\work_center\\6.jpg'
+    UNION ALL SELECT '100-08', 'X:\\MH_RESOURCE\\Material_Handler\\MTM Applications\\MTM Waitlist Application\\Images\\work_center\\8.jpg'
+    UNION ALL SELECT '100-09', 'X:\\MH_RESOURCE\\Material_Handler\\MTM Applications\\MTM Waitlist Application\\Images\\work_center\\9.jpg'
+    UNION ALL SELECT '100-10', 'X:\\MH_RESOURCE\\Material_Handler\\MTM Applications\\MTM Waitlist Application\\Images\\work_center\\10.jpg'
+    UNION ALL SELECT '100-11', 'X:\\MH_RESOURCE\\Material_Handler\\MTM Applications\\MTM Waitlist Application\\Images\\work_center\\11.jpg'
+    UNION ALL SELECT '100-12', 'X:\\MH_RESOURCE\\Material_Handler\\MTM Applications\\MTM Waitlist Application\\Images\\work_center\\12.jpg'
+    UNION ALL SELECT '100-14', 'X:\\MH_RESOURCE\\Material_Handler\\MTM Applications\\MTM Waitlist Application\\Images\\work_center\\14.jpg'
+    UNION ALL SELECT '100-19', 'X:\\MH_RESOURCE\\Material_Handler\\MTM Applications\\MTM Waitlist Application\\Images\\work_center\\19.jpg'
+) AS v
+INNER JOIN setup_work_centers_catalog c ON c.work_center_name = v.work_center_name
+ON DUPLICATE KEY UPDATE scope_item_id = scope_item_id;

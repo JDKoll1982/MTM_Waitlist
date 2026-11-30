@@ -177,7 +177,7 @@ public sealed class RoleBadgeCatalogTests
         var root = RepositoryPatternScan.FindRepositoryRoot();
 
         var baselineSeed = File.ReadAllText(Path.Combine(
-            root, "Database", "Seeds", "seed_dev_masked_baseline", "create.sql"));
+            root, "Database", "Seeds", "Clean", "seed_dev_masked_baseline", "create.sql"));
 
         var blockStart = Regex.Match(baselineSeed, @"INSERT\s+INTO\s+auth_roles_catalog\s*\(", RegexOptions.IgnoreCase);
         Assert.IsTrue(blockStart.Success, "The baseline seed must write the role catalogue.");
@@ -190,7 +190,7 @@ public sealed class RoleBadgeCatalogTests
             .Select(match => match.Groups[1].Value);
 
         var renameSeed = File.ReadAllText(Path.Combine(
-            root, "Database", "Seeds", "seed_role_admin_to_it_department", "create.sql"));
+            root, "Database", "Seeds", "Migrate", "seed_role_admin_to_it_department", "create.sql"));
 
         var renamed = Regex
             .Matches(renameSeed, @"'it_department',\s*\r?\n\s*'IT Department',\s*\r?\n\s*(\d+),")

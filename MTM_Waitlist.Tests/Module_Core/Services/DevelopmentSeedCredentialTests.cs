@@ -33,7 +33,7 @@ namespace MTM_Waitlist.Tests.Module_Core.Services;
 public sealed class DevelopmentSeedCredentialTests
 {
     /// <summary>The shipped seed that creates the development accounts, relative to the repository root.</summary>
-    private const string SeedRelativePath = "Database/Seeds/seed_dev_masked_baseline/create.sql";
+    private const string SeedRelativePath = "Database/Seeds/Clean/seed_dev_masked_baseline/create.sql";
 
     /// <summary>The credential the seed issues to every account it creates.</summary>
     private const string DevelopmentCredential = "4330";

@@ -169,7 +169,7 @@ public sealed class DestinationQuestionRetirementTests
 
         return
         (string[])[
-            Path.Combine(root, "Database", "Seeds", "seed_waitlist_request_item_configs", "create.sql"),
+            Path.Combine(root, "Database", "Seeds", "Migrate", "seed_waitlist_request_item_configs", "create.sql"),
             Path.Combine(root, "Database", "Seeds", "AllSeeds.sql"),
         ];
     }

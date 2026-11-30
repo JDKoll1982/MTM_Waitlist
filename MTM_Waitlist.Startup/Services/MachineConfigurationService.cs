@@ -212,7 +212,7 @@ public sealed class MachineConfigurationService : IMachineConfigurationService
                     ["p_reset_location"] = parts.Location ? 1 : 0,
                     // The procedure still takes this flag, and this machine has no picture source of its own to
                     // reset: where its pictures come from is held once for the plant (FR-040). The rows an older
-                    // store holds were withdrawn by Database/Seeds/seed_retire_computer_scope_picture_sources,
+                    // store holds were withdrawn by Database/Seeds/Migrate/seed_retire_computer_scope_picture_sources,
                     // so the parameter is permanently zero and goes with the next change to that procedure.
                     ["p_reset_picture_sources"] = 0,
                     ["p_reset_scoped_preferences"] = parts.ScopedPreference ? 1 : 0,

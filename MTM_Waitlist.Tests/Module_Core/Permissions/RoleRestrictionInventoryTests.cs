@@ -15,7 +15,7 @@ namespace MTM_Waitlist.Tests.Module_Core.Permissions;
 /// <remarks>
 /// <para>
 /// <b>The holder sets are read from the shipped seed, not written here.</b>
-/// <c>Database/Seeds/seed_permission_role_baselines/create.sql</c> is the data the store is built from, so a
+/// <c>Database/Seeds/Migrate/seed_permission_role_baselines/create.sql</c> is the data the store is built from, so a
 /// restriction changed in the file fails here, and a change made only in this test proves nothing.
 /// </para>
 /// <para>
@@ -208,7 +208,8 @@ public sealed class RoleRestrictionInventoryTests
             RepositoryPatternScan.FindRepositoryRoot(),
             "Database",
             "Seeds",
-            "seed_permission_role_baselines",
+            "Migrate",
+        "seed_permission_role_baselines",
             "create.sql");
 
         var rows = Regex.Matches(
