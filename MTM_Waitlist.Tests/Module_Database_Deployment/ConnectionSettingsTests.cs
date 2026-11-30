@@ -145,6 +145,35 @@ public sealed class Model_ConnectionSettingsTests
         StringAssert.Contains(option.Description, "duplicate of the Infor Visual cache");
     }
 
+    /// <summary>
+    /// A safety copy is never described as the database the app runs on.
+    /// </summary>
+    /// <remarks>
+    /// The picker used to call every name it did not recognise — including this tool's own <c>_backup</c> copies —
+    /// "Live database … the database the app uses every day", which is the opposite of what an undo copy is.
+    /// </remarks>
+    [TestMethod]
+    public void Model_ConnectionSettingsTests_For_CallsTheToolsOwnBackupASafetyCopy()
+    {
+        foreach (var name in new[] { "mtm_waitlist_backup", "mtm_mock_test_backup", "mtm_waitlist_test_backup" })
+        {
+            var option = Model_DatabaseOption.For(name);
+
+            Assert.AreEqual("Safety copy", option.Title, $"{name} is an undo copy, not a live database");
+            StringAssert.Contains(option.Description, "undo", $"{name} does not say what the copy is for");
+            Assert.AreNotEqual("Live database", option.Title);
+        }
+    }
+
+    [TestMethod]
+    public void Model_ConnectionSettingsTests_For_DoesNotCallACopyOfTheLiveStoreTheLiveStore()
+    {
+        var option = Model_DatabaseOption.For("mtm_waitlist_practice");
+
+        Assert.AreEqual("Database", option.Title);
+        Assert.AreNotEqual("Live database - mtm_waitlist", option.Display);
+    }
+
     [TestMethod]
     public void Model_ConnectionSettingsTests_ForMerge_KeepsTheConfiguredOrderThenAddsTheServerNames()
     {

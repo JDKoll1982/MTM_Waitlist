@@ -24,6 +24,19 @@ public sealed class Model_DatabaseOption
         var isTest = name.EndsWith("_test", StringComparison.OrdinalIgnoreCase);
         var isMirror = name.Equals("mtm_mock", StringComparison.OrdinalIgnoreCase);
 
+        // The tool's own undo copy is checked first: `mtm_mock_test_backup` ends in `_test` too, and calling a
+        // safety copy a practice database is how an operator comes to deploy into the undo of their last run.
+        if (IsBackupCopy(name))
+        {
+            return new Model_DatabaseOption
+            {
+                Name = name,
+                Title = "Safety copy",
+                Description = "The copy the tool takes before it changes a database. It is the undo for that run, "
+                    + "not a place to deploy; pick the database it was taken from instead."
+            };
+        }
+
         // A copy of the mirror is checked first: it is a test database by its ending, but what an operator needs to
         // know is that it is a copy of the cache, not a practice copy of the waitlist.
         if (isTest && name.StartsWith("mtm_mock", StringComparison.OrdinalIgnoreCase))
@@ -58,13 +71,29 @@ public sealed class Model_DatabaseOption
             };
         }
 
+        if (name.Equals(Model_ConnectionSettings.LiveDatabase, StringComparison.OrdinalIgnoreCase))
+        {
+            return new Model_DatabaseOption
+            {
+                Name = name,
+                Title = "Live database",
+                Description = "The database the app uses every day. Changes here are real."
+            };
+        }
+
+        // Any other name in this tool's families — a hand-made copy, an archive — is a database it can update, but
+        // it is not the one the app runs on, so it is not called that.
         return new Model_DatabaseOption
         {
             Name = name,
-            Title = "Live database",
-            Description = "The database the app uses every day. Changes here are real."
+            Title = "Database",
+            Description = "A database this tool can update. Changes here are real."
         };
     }
+
+    /// <summary>Whether the name is one of the safety copies the tool takes before it writes.</summary>
+    private static bool IsBackupCopy(string name) =>
+        name.EndsWith("_backup", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// The configured databases in their configured order, then any the server holds that the settings file has

@@ -56,4 +56,37 @@ public static class DeploymentScope
     public static string UnsupportedDatabaseMessage(string database) =>
         $"This tool updates the waitlist database and the Infor Visual cache mirror. It has no scripts for "
         + $"'{database}', so nothing can be checked or saved while it is selected.";
+
+    /// <summary>
+    /// Whether a name is one of the safety copies the tool itself takes before it writes.
+    /// </summary>
+    /// <remarks>
+    /// A copy is made as <c>{database}_backup</c> before a deployment's first statement, and it is the undo for that
+    /// run. It is not a place to deploy, so it is never offered as a target.
+    /// </remarks>
+    public static bool IsBackupCopy(string database) =>
+        !string.IsNullOrWhiteSpace(database)
+        && database.Trim().EndsWith("_backup", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Whether the picker should offer this database: this tool has scripts for it, and it is not one of its own
+    /// safety copies.
+    /// </summary>
+    public static bool IsOfferable(string sqlRoot, string database) =>
+        SqlRootFor(sqlRoot, database) is not null && !IsBackupCopy(database);
+
+    /// <summary>
+    /// The databases from a server's own list that this tool can actually deploy, in the order the server gave them.
+    /// </summary>
+    /// <remarks>
+    /// A plant server holds other applications' stores and this tool's own backup copies beside the four this tool
+    /// belongs to. Offering all of them filled the picker with databases that can be selected and then refused at
+    /// Check, which is what an operator read as "it is showing every database on the server".
+    /// </remarks>
+    public static IReadOnlyList<string> OfferableOnly(string sqlRoot, IEnumerable<string> names) =>
+        names
+            .Where(name => !string.IsNullOrWhiteSpace(name))
+            .Select(name => name.Trim())
+            .Where(name => IsOfferable(sqlRoot, name))
+            .ToList();
 }

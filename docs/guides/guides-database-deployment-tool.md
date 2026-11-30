@@ -151,10 +151,19 @@ Connection defaults are in `MTM_Database_Deployment\deployment.settings.json` ne
 points that file at its own server; the sign-in flyout writes the user name and password back to the same file on
 that machine only.
 
-The list of databases to choose from grows on its own: after Connect, every database the server holds whose name
-starts with `mtm_` is added to the picker, so a copy made with this tool can be selected on the next run without
-editing the file. The configured names come first, in the order the file lists them, and a name that is already
-listed is not repeated.
+The list of databases to choose from grows on its own, but only within this tool's own families: after Connect, a
+database the server holds is added to the picker when it is a waitlist store or a cache mirror — a name beginning
+`mtm_waitlist` or `mtm_mock` — so a copy made with this tool can be selected on the next run without editing the
+file. Two kinds of name are never added, because neither is a place to deploy:
+
+- **Another application's store**, such as `mtm_receiving_application` or `mtm_wip_application_winforms`. This tool
+  has no scripts for those, so selecting one only leads to a refusal at Check.
+- **This tool's own safety copy**, the `{database}_backup` it takes before a run's first statement. It is the undo
+  for that run, not a target.
+
+The configured names come first, in the order the file lists them, and a name that is already listed is not
+repeated. A site may still add any name it likes to `deployment.settings.json`; the filter applies to what the
+server offers, not to what the file names.
 
 Where the tool leaves things behind:
 
