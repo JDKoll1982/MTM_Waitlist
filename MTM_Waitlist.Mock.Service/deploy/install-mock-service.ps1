@@ -6,13 +6,16 @@
     One idempotent deployment step for the host half of the Module_Mock cached fallback. It:
 
       0. asks what you are trying to do, when it is run with no argument at all (see GUIDED MODE below);
-      1. reports what this machine can reach - whether it is the cache host, whether Infor Visual answers, and
-         whether the MySQL host answers (see ANY HOST below);
+      1. asks for the MySQL and Infor Visual details it needs, when they are not already configured, and then
+         reports what this machine can reach - whether it is the cache host, whether Infor Visual answers, and
+         whether the MySQL host answers (see CONFIGURATION and ANY HOST below);
       2. stops the running service process, if any;
       3. deletes the previous deployment folder (state under %LOCALAPPDATA% is kept unless -PurgeState);
       4. publishes (with -Publish) and/or copies the publish output to the install folder;
       5. verifies the copied deployment is complete and self-contained;
       6. installs and verifies the environment secrets the service resolves at runtime;
+      6b. reports the Windows Firewall state for the API port and, when you say yes and the run is elevated,
+         creates the inbound allow rule other machines need to call the API;
       7. starts the service and health-checks it (tray-only, port bound, API refusing unauthenticated
          calls, single-instance redirect);
       8. puts one shortcut on the operator's desktop that opens the service's control prompt - show the
@@ -31,9 +34,11 @@
     and one destructive one (delete the stored state), shows a summary with the equivalent command line, and
     waits for a yes/no before touching anything.
 
-    **Passing ANY argument skips the prompts entirely**, so the scriptable path and the hand-run path are the
-    same code with the same exit codes. `-NonInteractive` is the explicit way to say "no prompts, use the
-    defaults" when no other argument is needed.
+    **Passing ANY argument skips this guided flow**, so the scriptable path and the hand-run path are the
+    same code with the same exit codes. `-NonInteractive` is the explicit way to say "no prompts at all, use
+    what is already configured" when no other argument is needed. Without it, the configuration interview in
+    section 1 still runs even when an argument was passed, because a deployment that publishes with no MySQL
+    host or Visual login would just reproduce the old blank-appsettings failure.
 
     In guided mode the script waits for Enter after the summary, so a window that closes on exit still lets
     the result be read.
@@ -45,12 +50,40 @@
     API and the tray - which is exactly what a workstation needs.
 
     This script therefore REPORTS rather than refuses. It never fails a deployment because the machine is not
-    the cache host: the cache host is named by the MySQL `Server=` value in appsettings.json (default
-    `172.16.1.104`, verified 2026-09-11 as `V-MTMFG-5`), and a machine that is not it is installed as a
-    mirror-only host with a warning that says so.
+    the cache host: the cache host is named by the MySQL host the service resolves, and a machine that is not
+    it is installed as a mirror-only host with a warning that says so.
 
     The per-store answer is the service's own: it probes each store at startup and every minute, disables the
     work it cannot do, and reports the reason on the status surface and in `GET /api/status`.
+
+.CONFIGURATION - WHAT THIS ASKS FOR, AND WHERE IT KEEPS IT
+    appsettings.json carries no credential value any more - SEC-001 blanked every one - so this script cannot
+    read the MySQL host or the Infor Visual login out of it. It resolves what is already configured the way the
+    service itself does (environment first, then the file that still carries the shape, then the service's own
+    settings) and then asks for what is still missing, before anything is published:
+
+      - MySQL host, port and login, and the password through a hidden prompt;
+      - the Infor Visual server, database and login, and its password the same way;
+      - the API bind address and port the service listens on.
+
+    A value already supplied by the environment is shown in brackets as the default and can be accepted with
+    Enter. The answers are written to per-user environment variables - `MTM_WAITLIST_DB_CONNECTION_STRING`,
+    `MTM_MYSQL_PASSWORD`, `INFOR_VISUAL_SQL_SERVER|DATABASE|USER|PASSWORD` - never to appsettings.json. The
+    non-secret host details are also written to the service's own settings file so its Settings page agrees
+    with the deployment instead of showing `localhost`.
+
+    Passwords are never read from, written to, or echoed on a command line or into the repository. A
+    non-interactive run (-NonInteractive) asks nothing and uses only what is already configured; anything it
+    cannot resolve is reported as a warning rather than invented.
+
+.REMOTE ACCESS - WHO MAY CALL THE API
+    There is no shared API secret any more. T147 retired it in 2026-09-12 and step 3b deletes the DPAPI blob
+    a pre-T147 install left behind. A caller names its application user in the `X-MTM-Mock-User` header, and
+    the service admits it only when that user holds the `cache.refresh_api` permission in `mtm_waitlist`; an
+    unreachable store refuses every caller. What a deployment has to provide is therefore reachability, not a
+    credential: a MySQL connection that can read that store, a listener other machines can reach, and a
+    Windows Firewall inbound allow for the API port. The firewall state is always reported; a rule is created
+    only when the prompt is answered yes and only when the run is elevated.
 
 .EXAMPLE
     # the ordinary way: ask me what I am trying to do
@@ -78,8 +111,8 @@ param(
     # Publish output to deploy from. Defaults to the project's folder-publish profile output.
     [string] $SourcePath,
 
-    # Expected cache host. Defaults to the MySQL Server= value in appsettings.json. Used only to report
-    # whether this machine IS that host; it never refuses a deployment.
+    # Expected cache host. Defaults to the MySQL host the service resolves. Used only to report whether this
+    # machine IS that host; it never refuses a deployment.
     [string] $ServerHost,
 
     # Port the Infor Visual reachability report probes. Named instances resolve through the SQL Browser
@@ -95,7 +128,7 @@ param(
     # Do not start the service or run the health checks.
     [switch] $SkipServiceStart,
 
-    # Also delete %LOCALAPPDATA%\MTM_Waitlist.Mock.Service - configuration, the DPAPI credential and backups.
+    # Also delete %LOCALAPPDATA%\MTM_Waitlist.Mock.Service - configuration, backups and run records.
     [switch] $PurgeState,
 
     # The desktop that receives the restart shortcut. Hardcoded to the operator account by owner decision.
@@ -109,8 +142,8 @@ param(
     # Do not create or replace the desktop shortcut.
     [switch] $SkipDesktopShortcut,
 
-    # Skip the guided prompts even when no other argument is passed. Passing ANY argument also skips them,
-    # so this exists to say "I mean the defaults" out loud in automation.
+    # Skip every prompt, including the configuration interview, even when no other argument is passed.
+    # Use it for automation on a machine whose environment variables are already set.
     [switch] $NonInteractive,
 
     # Seconds to wait for the service to start listening.
@@ -356,6 +389,237 @@ if ($canPrompt) {
     catch { $canPrompt = $false }
 }
 
+# ---------------------------------------------------------------------------------------------
+# Required configuration
+#
+# SEC-001 blanked every credential value in appsettings.json, so the MySQL host and the Infor Visual login
+# cannot be read out of it any more. This resolves what is already configured the way the service itself
+# resolves it - environment first, then the file that still carries the shape, then the service's own saved
+# settings - and asks for anything still missing before anything is published. Passwords arrive only through a
+# hidden prompt or the environment; this file carries no credential value of its own.
+# ---------------------------------------------------------------------------------------------
+$appSettingsPath = Join-Path $repoRoot 'appsettings.json'
+$serviceConfigurationPath = Join-Path $stateRoot 'service-configuration.json'
+$script:configuration = $null
+$script:configurationResolved = $false
+
+function Get-JsonPropertyValue {
+    param($Object, [string] $Name)
+
+    if ($null -eq $Object) { return $null }
+    $property = $Object.PSObject.Properties[$Name]
+    if ($null -eq $property) { return $null }
+    return $property.Value
+}
+
+function Get-ConfigurationValue {
+    param([string] $EnvironmentName, [string] $FileValue, [string] $SettingsValue)
+
+    $environmentValue = if ($EnvironmentName) { [Environment]::GetEnvironmentVariable($EnvironmentName) } else { $null }
+    if (-not [string]::IsNullOrWhiteSpace($environmentValue)) { return $environmentValue.Trim() }
+    if (-not [string]::IsNullOrWhiteSpace($FileValue)) { return $FileValue.Trim() }
+    if (-not [string]::IsNullOrWhiteSpace($SettingsValue)) { return $SettingsValue.Trim() }
+    return $null
+}
+
+function Read-ConfigurationValue {
+    param([string] $Prompt, [string] $Default)
+
+    $shown = if ([string]::IsNullOrWhiteSpace($Default)) { '' } else { " [$Default]" }
+
+    while ($true) {
+        $answer = Read-Host "$Prompt$shown"
+        if (-not [string]::IsNullOrWhiteSpace($answer)) { return $answer.Trim() }
+        if (-not [string]::IsNullOrWhiteSpace($Default)) { return $Default }
+
+        # An empty answer with no default means "leave this unset". Saying so out loud is better than
+        # accepting a blank value that fails later with a message that does not name the field.
+        $confirm = Read-Host '  Nothing entered. Leave this unset? [y/N]'
+        if ($confirm -match '^(y|yes)$') { return $null }
+    }
+}
+
+function Read-ConfigurationPort {
+    param([string] $Prompt, [int] $Default)
+
+    while ($true) {
+        $answer = Read-Host "$Prompt [$Default]"
+        if ([string]::IsNullOrWhiteSpace($answer)) { return $Default }
+
+        $parsed = 0
+        if ([int]::TryParse($answer.Trim(), [ref] $parsed) -and $parsed -ge 1 -and $parsed -le 65535) { return $parsed }
+        Write-Host '  Enter a port between 1 and 65535.' -ForegroundColor Yellow
+    }
+}
+
+function Read-ConfigurationSecret {
+    param([string] $Prompt, [string] $Current)
+
+    $hint = if ([string]::IsNullOrWhiteSpace($Current)) {
+        ' [input is hidden; Enter leaves it unset]'
+    }
+    else {
+        ' [input is hidden; Enter keeps the current value]'
+    }
+
+    $secure = Read-Host "$Prompt$hint" -AsSecureString
+    if ($null -eq $secure -or $secure.Length -eq 0) { return $Current }
+
+    return [System.Net.NetworkCredential]::new('', $secure).Password
+}
+
+function Resolve-RequiredConfiguration {
+    $appSettings = $null
+    if (Test-Path $appSettingsPath) {
+        try { $appSettings = Get-Content $appSettingsPath -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop }
+        catch { $appSettings = $null }
+    }
+
+    $serviceSettings = $null
+    if (Test-Path $serviceConfigurationPath) {
+        try { $serviceSettings = Get-Content $serviceConfigurationPath -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop }
+        catch { $serviceSettings = $null }
+    }
+
+    $waitlistOptions = Get-JsonPropertyValue $appSettings 'WaitlistDatabaseOptions'
+    $visualOptions = Get-JsonPropertyValue $appSettings 'InforVisualDatabaseOptions'
+    $savedMySql = Get-JsonPropertyValue $serviceSettings 'MySqlConnection'
+    $savedVisual = Get-JsonPropertyValue $serviceSettings 'VisualSource'
+    $savedApi = Get-JsonPropertyValue $serviceSettings 'Api'
+
+    # MySQL: a complete connection string (environment first, then the file that still carries the shape) is
+    # parsed into its parts, and anything it does not carry falls back to the service's own saved settings.
+    $connectionString = [Environment]::GetEnvironmentVariable('MTM_WAITLIST_DB_CONNECTION_STRING')
+    if ([string]::IsNullOrWhiteSpace($connectionString)) {
+        $connectionString = Get-JsonPropertyValue $waitlistOptions 'ConnectionString'
+    }
+
+    $mysqlServer = $null
+    $mysqlPort = 0
+    $mysqlUser = $null
+    $mysqlPassword = $null
+
+    if (-not [string]::IsNullOrWhiteSpace($connectionString)) {
+        $mysqlServer = ([regex]::Match($connectionString, '(?i)Server=([^;]+)')).Groups[1].Value
+        $portMatch = [regex]::Match($connectionString, '(?i)Port=([0-9]+)')
+        if ($portMatch.Success) { $mysqlPort = [int]$portMatch.Groups[1].Value }
+        $mysqlUser = ([regex]::Match($connectionString, '(?i)User\s?Id=([^;]+)')).Groups[1].Value
+        $mysqlPassword = ([regex]::Match($connectionString, '(?i)Password=([^;]*)')).Groups[1].Value
+        if ([string]::IsNullOrWhiteSpace($mysqlPassword)) { $mysqlPassword = $null }
+    }
+
+    if ([string]::IsNullOrWhiteSpace($mysqlServer)) { $mysqlServer = Get-JsonPropertyValue $savedMySql 'Server' }
+    if ($mysqlPort -eq 0) {
+        $savedPort = Get-JsonPropertyValue $savedMySql 'Port'
+        if ($savedPort) { $mysqlPort = [int]$savedPort }
+    }
+    if ([string]::IsNullOrWhiteSpace($mysqlUser)) { $mysqlUser = Get-JsonPropertyValue $savedMySql 'UserId' }
+    if ([string]::IsNullOrWhiteSpace($mysqlPassword)) {
+        $mysqlPassword = [Environment]::GetEnvironmentVariable('MTM_MYSQL_PASSWORD')
+        if ([string]::IsNullOrWhiteSpace($mysqlPassword)) { $mysqlPassword = $null }
+    }
+    if ($mysqlPort -eq 0) { $mysqlPort = 3306 }
+
+    $visualServer = Get-ConfigurationValue 'INFOR_VISUAL_SQL_SERVER' (Get-JsonPropertyValue $visualOptions 'Server') (Get-JsonPropertyValue $savedVisual 'Server')
+    $visualDatabase = Get-ConfigurationValue 'INFOR_VISUAL_SQL_DATABASE' (Get-JsonPropertyValue $visualOptions 'Database') (Get-JsonPropertyValue $savedVisual 'Database')
+    $visualUser = Get-ConfigurationValue 'INFOR_VISUAL_SQL_USER' (Get-JsonPropertyValue $visualOptions 'User') (Get-JsonPropertyValue $savedVisual 'UserId')
+    $visualPassword = [Environment]::GetEnvironmentVariable('INFOR_VISUAL_SQL_PASSWORD')
+    if ([string]::IsNullOrWhiteSpace($visualPassword)) { $visualPassword = Get-JsonPropertyValue $visualOptions 'Password' }
+    if ([string]::IsNullOrWhiteSpace($visualPassword)) { $visualPassword = $null }
+
+    $apiBindAddress = Get-JsonPropertyValue $savedApi 'BindAddress'
+    if ([string]::IsNullOrWhiteSpace($apiBindAddress)) { $apiBindAddress = '0.0.0.0' }
+    $apiPortValue = Get-JsonPropertyValue $savedApi 'Port'
+    if (-not $apiPortValue) { $apiPortValue = 5760 }
+    $apiPortValue = [int]$apiPortValue
+
+    $allowFirewall = $false
+
+    if (-not $NonInteractive -and $canPrompt) {
+        Write-Host ''
+        Write-Host '--- configuration ---' -ForegroundColor Cyan
+        Write-Host '  Press Enter to accept the value in brackets. Nothing is published until these are answered.' -ForegroundColor Gray
+        Write-Host ''
+
+        $mysqlServer = Read-ConfigurationValue -Prompt 'MySQL host' -Default $(if ($mysqlServer) { $mysqlServer } else { '172.16.1.104' })
+        $mysqlPort = Read-ConfigurationPort -Prompt 'MySQL port' -Default $mysqlPort
+        $mysqlUser = Read-ConfigurationValue -Prompt 'MySQL user' -Default $(if ($mysqlUser) { $mysqlUser } else { 'root' })
+        if (-not $SkipSecrets) {
+            $mysqlPassword = Read-ConfigurationSecret -Prompt 'MySQL password' -Current $mysqlPassword
+        }
+
+        Write-Host ''
+        $visualServer = Read-ConfigurationValue -Prompt 'Infor Visual server' -Default $(if ($visualServer) { $visualServer } else { 'VISUAL' })
+        $visualDatabase = Read-ConfigurationValue -Prompt 'Infor Visual database' -Default $(if ($visualDatabase) { $visualDatabase } else { 'MTMFG' })
+        $visualUser = Read-ConfigurationValue -Prompt 'Infor Visual user' -Default $(if ($visualUser) { $visualUser } else { 'SHOP2' })
+        if (-not $SkipSecrets) {
+            $visualPassword = Read-ConfigurationSecret -Prompt 'Infor Visual password' -Current $visualPassword
+        }
+
+        Write-Host ''
+        $apiBindAddress = Read-ConfigurationValue -Prompt 'API bind address' -Default $apiBindAddress
+        $apiPortValue = Read-ConfigurationPort -Prompt 'API port' -Default $apiPortValue
+
+        # 0.0.0.0 or a LAN address is what lets another machine call the service, so that is the case where the
+        # firewall question is worth asking. A loopback-only listener needs no rule and gets no question.
+        $loopbackOnly = $apiBindAddress -in @('127.0.0.1', 'localhost')
+        if (-not $loopbackOnly) {
+            $allowFirewall = Read-GuidedYesNo `
+                -Caption 'Remote access' `
+                -Message "Other computers can only call the API when Windows Firewall allows inbound TCP $apiPortValue. Create that allow rule after the copy? (It needs an elevated run; an unelevated or refused attempt is reported, never fatal.)" `
+                -DefaultYes $true
+        }
+
+        Write-Host ''
+    }
+
+    $mysqlConnectionString = $null
+    if (-not [string]::IsNullOrWhiteSpace($mysqlServer) -and -not [string]::IsNullOrWhiteSpace($mysqlUser) -and $mysqlPort -gt 0) {
+        $mysqlConnectionString = "Server=$mysqlServer;Port=$mysqlPort;Database=mtm_waitlist;User Id=$mysqlUser;"
+        if (-not [string]::IsNullOrEmpty($mysqlPassword)) {
+            $mysqlConnectionString += "Password=$mysqlPassword;"
+        }
+        $mysqlConnectionString += 'AllowPublicKeyRetrieval=True;'
+    }
+
+    $script:configuration = [pscustomobject]@{
+        MySqlServer           = $mysqlServer
+        MySqlPort             = $mysqlPort
+        MySqlUser             = $mysqlUser
+        MySqlPassword         = $mysqlPassword
+        MySqlConnectionString = $mysqlConnectionString
+        VisualServer          = $visualServer
+        VisualDatabase        = $visualDatabase
+        VisualUser            = $visualUser
+        VisualPassword        = $visualPassword
+        ApiBindAddress        = $apiBindAddress
+        ApiPort               = $apiPortValue
+        AllowFirewall         = $allowFirewall
+    }
+
+    $script:configurationResolved = $true
+}
+
+function Get-MySqlSummary {
+    $configuration = $script:configuration
+    if (-not $configuration -or [string]::IsNullOrWhiteSpace($configuration.MySqlServer)) {
+        return 'not configured - the cache and every store backup stay disabled here'
+    }
+
+    $login = if ([string]::IsNullOrWhiteSpace($configuration.MySqlUser)) { ' (no login)' } else { " as $($configuration.MySqlUser)" }
+    return "$($configuration.MySqlServer):$($configuration.MySqlPort)$login"
+}
+
+function Get-VisualSummary {
+    $configuration = $script:configuration
+    if (-not $configuration -or [string]::IsNullOrWhiteSpace($configuration.VisualServer)) {
+        return 'not configured - refresh stays disabled here'
+    }
+
+    $login = if ([string]::IsNullOrWhiteSpace($configuration.VisualUser)) { ' (no login)' } else { " as $($configuration.VisualUser)" }
+    return "$($configuration.VisualServer)/$($configuration.VisualDatabase)$login"
+}
+
 if ($PSBoundParameters.Count -eq 0 -and -not $NonInteractive -and $canPrompt) {
     $script:guidedMode = $true
 
@@ -364,7 +628,7 @@ if ($PSBoundParameters.Count -eq 0 -and -not $NonInteractive -and $canPrompt) {
     Write-Host ' Guided deployment' -ForegroundColor Cyan
     Write-Host '============================================================' -ForegroundColor Cyan
     Write-Host ' No argument was passed, so this asks what you are trying to do.' -ForegroundColor Gray
-    Write-Host ' Passing any argument skips these prompts - that is what automation should do.' -ForegroundColor Gray
+    Write-Host ' Passing an argument skips this flow; the configuration questions are still asked unless -NonInteractive is passed.' -ForegroundColor Gray
     Write-Host ''
 
     $intentChoices = @(
@@ -435,12 +699,18 @@ if ($PSBoundParameters.Count -eq 0 -and -not $NonInteractive -and $canPrompt) {
         -Message "ALSO delete the service's stored state? That removes the configuration, every backup artifact and the run records." `
         -DefaultYes ($intent -eq 2)
 
+    Resolve-RequiredConfiguration
+
     Write-Host ''
     Write-Host '--- what will run ---' -ForegroundColor Cyan
     Write-Host ("  install folder : {0}" -f $TargetPath)
     Write-Host ("                   {0}" -f $targetPathSource) -ForegroundColor Gray
     Write-Host ("  publish first  : {0}" -f $(if ($Publish) { 'yes' } else { 'no - the publish output on disk is deployed as-is' }))
     Write-Host ("  secrets        : {0}" -f $(if ($SkipSecrets) { 'skipped' } else { 'set and verified' }))
+    Write-Host ("  mysql host     : {0}" -f (Get-MySqlSummary))
+    Write-Host ("  infor visual   : {0}" -f (Get-VisualSummary))
+    Write-Host ("  API listener   : {0}:{1}" -f $script:configuration.ApiBindAddress, $script:configuration.ApiPort)
+    Write-Host ("  firewall       : {0}" -f $(if (-not $script:configuration.AllowFirewall) { 'left unchanged' } else { "inbound TCP $($script:configuration.ApiPort) allow rule requested" }))
     Write-Host ("  service start  : {0}" -f $(if ($SkipServiceStart) { 'skipped' } else { 'started and health-checked' }))
     Write-Host ("  shortcut       : {0}" -f $(if ($SkipDesktopShortcut) { 'skipped' } else { 'placed on this machine' }))
     Write-Host ("  service state  : {0}" -f $(if ($PurgeState) { 'DELETED (configuration, backups, run records)' } else { 'kept' }))
@@ -471,50 +741,60 @@ Write-Host "            ($targetPathSource)" -ForegroundColor Gray
 Write-Host ''
 
 # ---------------------------------------------------------------------------------------------
-# 1. Host disposition - what this machine can reach (never fatal)
+# 1. Configuration and host disposition - what this machine can reach (never fatal)
 # ---------------------------------------------------------------------------------------------
-Write-Host '--- 1. host disposition ---' -ForegroundColor Cyan
+Write-Host '--- 1. configuration and host disposition ---' -ForegroundColor Cyan
 
-$appSettingsPath = Join-Path $repoRoot 'appsettings.json'
-$appSettings = Get-Content $appSettingsPath -Raw | ConvertFrom-Json
-$mysqlConnectionString = $appSettings.WaitlistDatabaseOptions.ConnectionString
-$mysqlHost = ([regex]::Match($mysqlConnectionString, 'Server=([^;]+)')).Groups[1].Value
-$mysqlPortMatch = [regex]::Match($mysqlConnectionString, 'Port=([0-9]+)')
-$mysqlPort = if ($mysqlPortMatch.Success) { [int]$mysqlPortMatch.Groups[1].Value } else { 3306 }
+if (-not $script:configurationResolved) { Resolve-RequiredConfiguration }
+
+$configuration = $script:configuration
+$mysqlHost = $configuration.MySqlServer
+$mysqlPort = $configuration.MySqlPort
+$visualServer = $configuration.VisualServer
+$apiPort = $configuration.ApiPort
 
 if (-not $ServerHost) { $ServerHost = $mysqlHost }
 
-$visualServer = $appSettings.InforVisualDatabaseOptions.Server
+Write-Host ("  mysql        : {0}" -f (Get-MySqlSummary))
+Write-Host ("  infor visual : {0}" -f (Get-VisualSummary))
 
 # The cache-host comparison is REPORTING, not a gate: the service installs anywhere, and what it can do there
 # is decided at runtime by what it can reach.
 $localAddresses = @(Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
     Where-Object { $_.IPAddress -ne '127.0.0.1' } | Select-Object -ExpandProperty IPAddress)
 
-$expectedAddresses = @($ServerHost)
-if ($ServerHost -and $ServerHost -notmatch '^\d+\.\d+\.\d+\.\d+$') {
-    $expectedAddresses = @(
-        try { [System.Net.Dns]::GetHostAddresses($ServerHost) | Where-Object { $_.AddressFamily -eq 'InterNetwork' } | ForEach-Object { $_.IPAddressToString } }
-        catch { @() }
-    )
-}
-
-$serverMatched = [bool](@($localAddresses | Where-Object { $expectedAddresses -contains $_ }).Count)
-Write-Host "  this machine : $([System.Net.Dns]::GetHostName())  addresses: $($localAddresses -join ', ')"
-Write-Host "  cache host   : $ServerHost  addresses: $($expectedAddresses -join ', ')"
-
-if ($serverMatched) {
-    Add-Result 'cache host' 'PASS' "this machine is the cache host ($ServerHost)"
+if (-not $ServerHost) {
+    Add-Result 'cache host' 'WARN' 'no MySQL host is known, so the cache-host comparison cannot be made - refresh and store work stay disabled until one is supplied'
 }
 else {
-    Add-Result 'cache host' 'WARN' "not the cache host ($ServerHost); installing as a mirror-only host - refresh and store work are enabled only where they can run"
+    $expectedAddresses = @($ServerHost)
+    if ($ServerHost -notmatch '^\d+\.\d+\.\d+\.\d+$') {
+        $expectedAddresses = @(
+            try { [System.Net.Dns]::GetHostAddresses($ServerHost) | Where-Object { $_.AddressFamily -eq 'InterNetwork' } | ForEach-Object { $_.IPAddressToString } }
+            catch { @() }
+        )
+    }
+
+    $serverMatched = [bool](@($localAddresses | Where-Object { $expectedAddresses -contains $_ }).Count)
+    Write-Host "  this machine : $([System.Net.Dns]::GetHostName())  addresses: $($localAddresses -join ', ')"
+    Write-Host "  cache host   : $ServerHost  addresses: $($expectedAddresses -join ', ')"
+
+    if ($serverMatched) {
+        Add-Result 'cache host' 'PASS' "this machine is the cache host ($ServerHost)"
+    }
+    else {
+        Add-Result 'cache host' 'WARN' "not the cache host ($ServerHost); installing as a mirror-only host - refresh and store work are enabled only where they can run"
+    }
 }
 
 # Infor Visual: refresh needs it. A TCP probe is the honest expectation-setter here (the service does the real
 # probe with the SQL provider); a name that does not resolve and a port that does not answer both mean the same
 # thing to an operator - refresh will be disabled on this machine.
 if (-not $visualServer) {
-    Add-Result 'infor visual' 'WARN' 'no InforVisualDatabaseOptions.Server in appsettings.json; the service will disable refresh here until it is configured'
+    Add-Result 'infor visual' 'WARN' 'no Infor Visual server is configured; the service disables refresh on this machine until one is supplied'
+}
+elseif (-not $configuration.VisualUser -or -not $configuration.VisualPassword) {
+    Add-Result 'infor visual' 'WARN' "$visualServer is configured but the login is incomplete; refresh cannot connect until INFOR_VISUAL_SQL_USER and INFOR_VISUAL_SQL_PASSWORD are supplied"
 }
 else {
     $visualAddresses = @(
@@ -535,8 +815,8 @@ else {
 
 # MySQL: the four stores' backups and restores need it. The per-store answer is the service's own - it probes
 # each database, because a reachable server with a missing database is not a store that can be backed up.
-if (-not $mysqlHost) {
-    Add-Result 'mysql host' 'WARN' 'no MySQL Server= in appsettings.json; the service will disable backup and restore for every store until it is configured'
+if (-not $configuration.MySqlConnectionString) {
+    Add-Result 'mysql host' 'WARN' 'no MySQL login is configured (no MTM_WAITLIST_DB_CONNECTION_STRING and no saved login); the service disables the cache and every store backup and restore until one is supplied'
 }
 elseif (Test-TcpEndpoint -HostName $mysqlHost -Port $mysqlPort) {
     Add-Result 'mysql host' 'PASS' "$mysqlHost answered on port $mysqlPort; the service probes each store and disables only the ones it cannot reach"
@@ -615,7 +895,7 @@ else {
 if ($PurgeState) {
     if (Test-Path $stateRoot) {
         Remove-Item $stateRoot -Recurse -Force
-        Add-Result 'purge service state' 'WARN' "deleted $stateRoot (configuration, credential, backups) - a new credential must be generated"
+        Add-Result 'purge service state' 'WARN' "deleted $stateRoot (configuration, backups, run records)"
     }
     else {
         Add-Result 'purge service state' 'PASS' 'no state folder existed'
@@ -675,6 +955,98 @@ if (-not $PurgeState) {
     }
     else {
         Add-Result 'purge retired credential' 'PASS' 'no retired credential material found'
+    }
+}
+
+# ---------------------------------------------------------------------------------------------
+# 3c. Persist the non-secret host details the operator supplied
+# ---------------------------------------------------------------------------------------------
+# The service resolves its connections from the environment first, so this file is not what makes them work.
+# It is what keeps the tray Settings page from showing `localhost` after the deployment pointed the service
+# somewhere else. The file is read-modify-written so every setting changed in the UI survives, and no password
+# is written here: it reaches the service through MTM_MYSQL_PASSWORD and reaches mysqldump through an option
+# file the engine generates (FR-026).
+function Set-ServiceSetting {
+    param([string[]] $Path, $Value)
+
+    if ($null -eq $script:serviceSettings) { $script:serviceSettings = [pscustomobject]@{} }
+
+    $current = $script:serviceSettings
+    for ($index = 0; $index -lt $Path.Length - 1; $index++) {
+        $name = $Path[$index]
+        $property = $current.PSObject.Properties[$name]
+        if ($null -eq $property -or $null -eq $property.Value) {
+            $current | Add-Member -NotePropertyName $name -NotePropertyValue ([pscustomobject]@{}) -Force
+        }
+        $current = $current.PSObject.Properties[$name].Value
+    }
+
+    $leaf = $Path[-1]
+    if ($current.PSObject.Properties[$leaf]) {
+        $current.PSObject.Properties[$leaf].Value = $Value
+    }
+    else {
+        $current | Add-Member -NotePropertyName $leaf -NotePropertyValue $Value
+    }
+}
+
+$script:serviceSettings = $null
+$settingsReadable = $true
+if (Test-Path $serviceConfigurationPath) {
+    try {
+        $script:serviceSettings = Get-Content $serviceConfigurationPath -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+    }
+    catch {
+        # Unparseable content is evidence, not a blank slate: overwriting it would destroy the clue that
+        # explains why the service fell back to its defaults. 3b treats the same file the same way.
+        $settingsReadable = $false
+    }
+}
+
+$settingsWritten = @()
+if (-not $settingsReadable) {
+    Add-Result 'service settings host details' 'SKIP' 'the existing configuration could not be parsed, so it was left untouched'
+}
+else {
+    try {
+    if (-not [string]::IsNullOrWhiteSpace($configuration.MySqlServer)) {
+        Set-ServiceSetting -Path @('MySqlConnection', 'Server') -Value $configuration.MySqlServer
+        Set-ServiceSetting -Path @('MySqlConnection', 'Port') -Value $configuration.MySqlPort
+        if (-not [string]::IsNullOrWhiteSpace($configuration.MySqlUser)) {
+            Set-ServiceSetting -Path @('MySqlConnection', 'UserId') -Value $configuration.MySqlUser
+        }
+        $settingsWritten += 'MySqlConnection'
+    }
+
+    if (-not [string]::IsNullOrWhiteSpace($configuration.VisualServer)) {
+        Set-ServiceSetting -Path @('VisualSource', 'Server') -Value $configuration.VisualServer
+        if (-not [string]::IsNullOrWhiteSpace($configuration.VisualDatabase)) {
+            Set-ServiceSetting -Path @('VisualSource', 'Database') -Value $configuration.VisualDatabase
+        }
+        if (-not [string]::IsNullOrWhiteSpace($configuration.VisualUser)) {
+            Set-ServiceSetting -Path @('VisualSource', 'UserId') -Value $configuration.VisualUser
+        }
+        $settingsWritten += 'VisualSource'
+    }
+
+    Set-ServiceSetting -Path @('Api', 'BindAddress') -Value $configuration.ApiBindAddress
+    Set-ServiceSetting -Path @('Api', 'Port') -Value $configuration.ApiPort
+    $settingsWritten += 'Api'
+
+    if ($script:serviceSettings) {
+        New-Item -ItemType Directory -Path $stateRoot -Force | Out-Null
+        $temporarySettingsPath = "$serviceConfigurationPath.tmp"
+        [System.IO.File]::WriteAllText($temporarySettingsPath, ($script:serviceSettings | ConvertTo-Json -Depth 12))
+        Move-Item -LiteralPath $temporarySettingsPath -Destination $serviceConfigurationPath -Force
+
+        Add-Result 'service settings host details' 'PASS' ("updated " + (($settingsWritten | Select-Object -Unique) -join ', ') + " (no password is written)")
+    }
+    else {
+        Add-Result 'service settings host details' 'SKIP' 'the configuration could not be read, so it was left to the service to rewrite'
+    }
+    }
+    catch {
+        Add-Result 'service settings host details' 'WARN' "the settings file could not be updated: $($_.Exception.Message)"
     }
 }
 
@@ -799,165 +1171,276 @@ if ($SkipSecrets) {
     Add-Result 'secrets' 'SKIP' '-SkipSecrets given'
 }
 else {
-    # Values are derived from appsettings.json so this script is not a second source of truth, and
-    # the Visual login falls back to the value that file already carries.
-    $config = Get-Content $appSettingsPath -Raw | ConvertFrom-Json
-    $waitlistCs = $config.WaitlistDatabaseOptions.ConnectionString.Replace('User ID', 'User Id')
-    if ($waitlistCs -notmatch 'AllowPublicKeyRetrieval') { $waitlistCs = "$waitlistCs AllowPublicKeyRetrieval=True;" }
+    $configuration = $script:configuration
+    $userEnvironmentKey = 'HKCU:\Environment'
 
-    $desired = [ordered]@{
-        'MTM_WAITLIST_DB_CONNECTION_STRING' = $waitlistCs
-        'MTM_MYSQL_PASSWORD'                = ([regex]::Match($waitlistCs, 'Password=([^;]*)')).Groups[1].Value
-        'INFOR_VISUAL_SQL_USER'             = $config.InforVisualDatabaseOptions.User
-        'INFOR_VISUAL_SQL_PASSWORD'         = $config.InforVisualDatabaseOptions.Password
+    # Only values that were resolved or answered are set. Nothing is invented here, and a variable that is
+    # already correct is left alone so a redeploy does not churn the machine's environment.
+    $desired = [ordered]@{}
+    if (-not [string]::IsNullOrWhiteSpace($configuration.MySqlConnectionString)) {
+        $desired['MTM_WAITLIST_DB_CONNECTION_STRING'] = $configuration.MySqlConnectionString
+    }
+    if (-not [string]::IsNullOrEmpty($configuration.MySqlPassword)) {
+        $desired['MTM_MYSQL_PASSWORD'] = $configuration.MySqlPassword
+    }
+    if (-not [string]::IsNullOrWhiteSpace($configuration.VisualServer)) {
+        $desired['INFOR_VISUAL_SQL_SERVER'] = $configuration.VisualServer
+    }
+    if (-not [string]::IsNullOrWhiteSpace($configuration.VisualDatabase)) {
+        $desired['INFOR_VISUAL_SQL_DATABASE'] = $configuration.VisualDatabase
+    }
+    if (-not [string]::IsNullOrWhiteSpace($configuration.VisualUser)) {
+        $desired['INFOR_VISUAL_SQL_USER'] = $configuration.VisualUser
+    }
+    if (-not [string]::IsNullOrEmpty($configuration.VisualPassword)) {
+        $desired['INFOR_VISUAL_SQL_PASSWORD'] = $configuration.VisualPassword
     }
 
-    $userEnvironmentKey = 'HKCU:\Environment'
-    $persisted = Get-ItemProperty $userEnvironmentKey -ErrorAction SilentlyContinue
-    $changed = [System.Collections.Generic.List[string]]::new()
-    foreach ($name in $desired.Keys) {
-        if (-not $desired[$name]) { Add-Result 'secrets' 'FAIL' "$name has no source value in appsettings.json"; break }
+    $unresolved = @()
+    if (-not $configuration.MySqlConnectionString) {
+        $unresolved += 'MySQL host and login (MTM_WAITLIST_DB_CONNECTION_STRING, MTM_MYSQL_PASSWORD)'
+    }
+    if (-not $configuration.VisualUser -or -not $configuration.VisualPassword) {
+        $unresolved += 'Infor Visual login (INFOR_VISUAL_SQL_USER, INFOR_VISUAL_SQL_PASSWORD)'
+    }
+    if ($unresolved.Count -gt 0) {
+        Add-Result 'unresolved configuration' 'WARN' (($unresolved -join '; ') + ' - answer the prompt or set the variable; the service disables the work it cannot do')
+    }
 
-        # Property access on a key that does not exist yields $null, and under Set-StrictMode that is an error
-        # rather than a null - which is how a first run on a machine with no secrets set used to abort here.
-        $existing = $persisted.PSObject.Properties[$name]
-        $current = if ($existing) { $existing.Value } else { $null }
+    if ($desired.Count -eq 0) {
+        Add-Result 'secrets' 'WARN' 'nothing is configured, so nothing was set - the service starts mirror-only until a host is supplied'
+    }
+    else {
+        $persisted = Get-ItemProperty $userEnvironmentKey -ErrorAction SilentlyContinue
+        $changed = [System.Collections.Generic.List[string]]::new()
+        foreach ($name in $desired.Keys) {
+            # Property access on a key that does not exist yields $null, and under Set-StrictMode that is an error
+            # rather than a null - which is how a first run on a machine with no secrets set used to abort here.
+            $existing = if ($persisted) { $persisted.PSObject.Properties[$name] } else { $null }
+            $current = if ($existing) { $existing.Value } else { $null }
 
-        if ($current -ne $desired[$name]) {
-            [Environment]::SetEnvironmentVariable($name, $desired[$name], 'User')
-            $changed.Add($name)
+            if ($current -ne $desired[$name]) {
+                [Environment]::SetEnvironmentVariable($name, $desired[$name], 'User')
+                $changed.Add($name)
+            }
+        }
+        if ($changed.Count -gt 0) {
+            Add-Result 'install secrets' 'PASS' "set at User scope: $($changed -join ', ')"
+        }
+        else {
+            Add-Result 'install secrets' 'PASS' "all $($desired.Count) were already set to the expected values"
+        }
+
+        # Read back from HKCU\Environment: what a freshly started service will actually inherit.
+        $persisted = Get-ItemProperty $userEnvironmentKey -ErrorAction SilentlyContinue
+        $bad = @()
+        foreach ($name in $desired.Keys) {
+            $existing = if ($persisted) { $persisted.PSObject.Properties[$name] } else { $null }
+            $value = if ($existing) { $existing.Value } else { $null }
+            if (-not $value -or $value -ne $desired[$name]) { $bad += $name }
+        }
+        if ($bad.Count -eq 0) {
+            Add-Result 'secrets persisted' 'PASS' "all $($desired.Count) read back from HKCU\Environment and match"
+        }
+        else {
+            Add-Result 'secrets persisted' 'FAIL' "mismatched or empty: $($bad -join ', ')"
+        }
+
+        # Applying them to THIS process is what makes the started service receive them. Writing a User-scope
+        # variable does not update any existing environment block, and Start-Process hands the child a copy of
+        # this process's block - so without this the service starts with no credentials and every read fails
+        # with "Access denied for user ''@'localhost' (using password: NO)". Learned the hard way, 2026-09-11.
+        foreach ($name in $desired.Keys) {
+            [Environment]::SetEnvironmentVariable($name, $desired[$name], 'Process')
+        }
+        $notInProcess = @($desired.Keys | Where-Object {
+                [Environment]::GetEnvironmentVariable($_, 'Process') -ne $desired[$_]
+            })
+        if ($notInProcess.Count -eq 0) {
+            Add-Result 'secrets inherited by child' 'PASS' "this process now carries all $($desired.Count), so the service it starts inherits them"
+        }
+        else {
+            Add-Result 'secrets inherited by child' 'FAIL' "not present in this process: $($notInProcess -join ', ')"
         }
     }
-    if ($changed.Count -gt 0) {
-        Add-Result 'install secrets' 'PASS' "set at User scope: $($changed -join ', ')"
-    }
-    else {
-        Add-Result 'install secrets' 'PASS' 'all four were already set to the expected values'
-    }
-
-    # Read back from HKCU\Environment: what a freshly started service will actually inherit.
-    $persisted = Get-ItemProperty $userEnvironmentKey
-    $bad = @()
-    foreach ($name in $desired.Keys) {
-        $existing = $persisted.PSObject.Properties[$name]
-        $value = if ($existing) { $existing.Value } else { $null }
-        if (-not $value -or $value -ne $desired[$name]) { $bad += $name }
-    }
-    if ($bad.Count -eq 0) {
-        Add-Result 'secrets persisted' 'PASS' 'all four read back from HKCU\Environment and match'
-    }
-    else {
-        Add-Result 'secrets persisted' 'FAIL' "mismatched or empty: $($bad -join ', ')"
-    }
-
-    # Applying them to THIS process is what makes the started service receive them. Writing a User-scope
-    # variable does not update any existing environment block, and Start-Process hands the child a copy of
-    # this process's block - so without this the service starts with no credentials and every read fails
-    # with "Access denied for user ''@'localhost' (using password: NO)". Learned the hard way, 2026-09-11.
-    foreach ($name in $desired.Keys) {
-        [Environment]::SetEnvironmentVariable($name, $desired[$name], 'Process')
-    }
-    $notInProcess = @($desired.Keys | Where-Object {
-            [Environment]::GetEnvironmentVariable($_, 'Process') -ne $desired[$_]
-        })
-    if ($notInProcess.Count -eq 0) {
-        Add-Result 'secrets inherited by child' 'PASS' 'this process now carries all four, so the service it starts inherits them'
-    }
-    else {
-        Add-Result 'secrets inherited by child' 'FAIL' "not present in this process: $($notInProcess -join ', ')"
-    }
-    $effective = $desired
 
     # Prove they work: the service never runs on a config it cannot connect with.
     $clientBin = Join-Path $repoRoot 'bin\x64\Debug\net10.0-windows10.0.19041.0\win-x64'
+    $visualConfigured = (-not [string]::IsNullOrWhiteSpace($configuration.VisualServer)) -and
+        (-not [string]::IsNullOrWhiteSpace($configuration.VisualUser)) -and
+        (-not [string]::IsNullOrEmpty($configuration.VisualPassword))
+
     if (-not (Test-Path (Join-Path $clientBin 'MySqlConnector.dll'))) {
         Add-Result 'connection proofs' 'SKIP' "build the solution first: $clientBin does not exist"
+    }
+    elseif (-not $configuration.MySqlConnectionString -and -not $visualConfigured) {
+        Add-Result 'connection proofs' 'SKIP' 'nothing is configured, so there is nothing to prove'
     }
     else {
         [void][System.Reflection.Assembly]::LoadFrom((Join-Path $clientBin 'MySqlConnector.dll'))
         [void][System.Reflection.Assembly]::LoadFrom((Join-Path $clientBin 'Microsoft.Data.SqlClient.dll'))
 
-        # Which server these credentials are proved against.
-        #
-        # The secrets are set from appsettings.json, so they name the plant host. A machine that cannot reach
-        # it has NOT been given wrong credentials, and the service falls back to this machine's own MySQL - so
-        # the proof follows the same rule: the configured host when it answers, otherwise this machine's server
-        # when that answers, otherwise the credentials cannot be proved from here and it is reported as such.
-        # Only a proof that actually ran can FAIL.
-        $waitlistBuilder = [MySqlConnector.MySqlConnectionStringBuilder]::new($effective['MTM_WAITLIST_DB_CONNECTION_STRING'])
-        $configuredHost = $waitlistBuilder.Server
-        $configuredPort = if ($waitlistBuilder.Port -gt 0) { [int]$waitlistBuilder.Port } else { 3306 }
-
-        $proofHost = $configuredHost
-        $proofSubstitution = $null
-
-        if (-not (Test-TcpEndpoint -HostName $configuredHost -Port $configuredPort)) {
-            if (Test-TcpEndpoint -HostName 'localhost' -Port $configuredPort) {
-                $proofHost = 'localhost'
-                $proofSubstitution = "$configuredHost did not answer, so the credentials were proved against this machine's MySQL, which is what the service falls back to here"
-            }
-            else {
-                $proofHost = $null
-            }
-        }
-
-        if (-not $proofHost) {
-            Add-Result 'MySQL connections' 'WARN' "neither $configuredHost nor this machine's MySQL answered, so the credentials could not be proved from here; the service disables the MySQL work it cannot do"
+        if (-not $configuration.MySqlConnectionString) {
+            Add-Result 'MySQL connections' 'WARN' 'no MySQL connection is configured, so it could not be proved from here'
         }
         else {
-            $dbFailures = @()
-            foreach ($database in @('mtm_mock', 'mtm_waitlist', 'mtm_wip_application_winforms', 'mtm_receiving_application')) {
-                $builder = [MySqlConnector.MySqlConnectionStringBuilder]::new($effective['MTM_WAITLIST_DB_CONNECTION_STRING'])
-                $builder.Database = $database
-                $builder.Server = $proofHost
-                try {
-                    $connection = [MySqlConnector.MySqlConnection]::new($builder.ConnectionString)
-                    $connection.Open(); $connection.Dispose()
+            # Which server these credentials are proved against.
+            #
+            # The resolved value names the configured host. A machine that cannot reach it has NOT been given
+            # wrong credentials, and the service falls back to this machine's own MySQL - so the proof follows
+            # the same rule: the configured host when it answers, otherwise this machine's server when that
+            # answers, otherwise the credentials cannot be proved from here and it is reported as such.
+            # Only a proof that actually ran can FAIL.
+            $waitlistBuilder = [MySqlConnector.MySqlConnectionStringBuilder]::new($configuration.MySqlConnectionString)
+            $configuredHost = $waitlistBuilder.Server
+            $configuredPort = if ($waitlistBuilder.Port -gt 0) { [int]$waitlistBuilder.Port } else { 3306 }
+
+            $proofHost = $configuredHost
+            $proofSubstitution = $null
+
+            if (-not (Test-TcpEndpoint -HostName $configuredHost -Port $configuredPort)) {
+                if (Test-TcpEndpoint -HostName 'localhost' -Port $configuredPort) {
+                    $proofHost = 'localhost'
+                    $proofSubstitution = "$configuredHost did not answer, so the credentials were proved against this machine's MySQL, which is what the service falls back to here"
                 }
-                catch { $dbFailures += "$database ($($_.Exception.Message))" }
+                else {
+                    $proofHost = $null
+                }
             }
-            if ($dbFailures.Count -eq 0) {
-                $detail = 'mtm_mock, mtm_waitlist, mtm_wip_application_winforms, mtm_receiving_application'
-                if ($proofSubstitution) { $detail = "$detail - $proofSubstitution" }
-                Add-Result 'MySQL connections' 'PASS' $detail
+
+            if (-not $proofHost) {
+                Add-Result 'MySQL connections' 'WARN' "neither $configuredHost nor this machine's MySQL answered, so the credentials could not be proved from here; the service disables the MySQL work it cannot do"
             }
             else {
-                # A reachable server that refused these credentials is a real failure: no fallback can hide a
-                # wrong password, and the service would fail the same way.
-                Add-Result 'MySQL connections' 'FAIL' ($dbFailures -join '; ')
+                $dbFailures = @()
+                foreach ($database in @('mtm_mock', 'mtm_waitlist', 'mtm_wip_application_winforms', 'mtm_receiving_application')) {
+                    $builder = [MySqlConnector.MySqlConnectionStringBuilder]::new($configuration.MySqlConnectionString)
+                    $builder.Database = $database
+                    $builder.Server = $proofHost
+                    try {
+                        $connection = [MySqlConnector.MySqlConnection]::new($builder.ConnectionString)
+                        $connection.Open(); $connection.Dispose()
+                    }
+                    catch { $dbFailures += "$database ($($_.Exception.Message))" }
+                }
+                if ($dbFailures.Count -eq 0) {
+                    $detail = 'mtm_mock, mtm_waitlist, mtm_wip_application_winforms, mtm_receiving_application'
+                    if ($proofSubstitution) { $detail = "$detail - $proofSubstitution" }
+                    Add-Result 'MySQL connections' 'PASS' $detail
+                }
+                else {
+                    # A reachable server that refused these credentials is a real failure: no fallback can hide a
+                    # wrong password, and the service would fail the same way.
+                    Add-Result 'MySQL connections' 'FAIL' ($dbFailures -join '; ')
+                }
             }
         }
 
-        $visualServer = $config.InforVisualDatabaseOptions.Server
-        $visualAddresses = @(
-            try { [System.Net.Dns]::GetHostAddresses($visualServer) | Where-Object { $_.AddressFamily -eq 'InterNetwork' } | ForEach-Object { $_.IPAddressToString } }
-            catch { @() }
-        )
-        $visualReachable = [bool](@($visualAddresses | Where-Object { Test-TcpEndpoint -HostName $_ -Port $VisualPort }).Count)
-
-        if (-not $visualReachable) {
+        if (-not $visualConfigured) {
             # Nothing to prove and no local stand-in exists, so this is reported, not failed. Refresh needs
             # Infor Visual and the service will disable it on this machine (T167).
-            Add-Result 'Infor Visual connection' 'WARN' "$visualServer did not answer on port $VisualPort, so the login could not be proved from here; the service disables refresh on this machine"
+            Add-Result 'Infor Visual connection' 'WARN' 'no complete Infor Visual login is configured, so it could not be proved from here; refresh stays disabled on this machine'
         }
         else {
-            $visualBuilder = [Microsoft.Data.SqlClient.SqlConnectionStringBuilder]::new()
-            $visualBuilder['Data Source'] = $config.InforVisualDatabaseOptions.Server
-            $visualBuilder['Initial Catalog'] = $config.InforVisualDatabaseOptions.Database
-            $visualBuilder['User ID'] = $effective['INFOR_VISUAL_SQL_USER']
-            $visualBuilder['Password'] = $effective['INFOR_VISUAL_SQL_PASSWORD']
-            $visualBuilder['TrustServerCertificate'] = $true
-            $visualBuilder['Encrypt'] = $false
-            $visualBuilder['Connect Timeout'] = 15
+            $visualAddresses = @(
+                try { [System.Net.Dns]::GetHostAddresses($configuration.VisualServer) | Where-Object { $_.AddressFamily -eq 'InterNetwork' } | ForEach-Object { $_.IPAddressToString } }
+                catch { @() }
+            )
+            $visualReachable = [bool](@($visualAddresses | Where-Object { Test-TcpEndpoint -HostName $_ -Port $VisualPort }).Count)
+
+            if (-not $visualReachable) {
+                Add-Result 'Infor Visual connection' 'WARN' "$($configuration.VisualServer) did not answer on port $VisualPort, so the login could not be proved from here; the service disables refresh on this machine"
+            }
+            else {
+                $visualBuilder = [Microsoft.Data.SqlClient.SqlConnectionStringBuilder]::new()
+                $visualBuilder['Data Source'] = $configuration.VisualServer
+                $visualBuilder['Initial Catalog'] = $configuration.VisualDatabase
+                $visualBuilder['User ID'] = $configuration.VisualUser
+                $visualBuilder['Password'] = $configuration.VisualPassword
+                $visualBuilder['TrustServerCertificate'] = $true
+                $visualBuilder['Encrypt'] = $false
+                $visualBuilder['Connect Timeout'] = 15
+                try {
+                    $connection = [Microsoft.Data.SqlClient.SqlConnection]::new($visualBuilder.ConnectionString)
+                    $connection.Open()
+                    $command = $connection.CreateCommand(); $command.CommandText = 'SELECT SUSER_SNAME();'
+                    Add-Result 'Infor Visual connection' 'PASS' "login=$($command.ExecuteScalar()) on $($configuration.VisualServer)/$($configuration.VisualDatabase)"
+                    $connection.Dispose()
+                }
+                catch {
+                    Add-Result 'Infor Visual connection' 'FAIL' $_.Exception.Message
+                }
+            }
+        }
+    }
+}
+
+# ---------------------------------------------------------------------------------------------
+# 6b. Remote access - the Windows Firewall rule the API needs
+# ---------------------------------------------------------------------------------------------
+# A caller is authorized by its application user name, not by a secret (T147), so reachability is the whole of
+# what a deployment can provide here. The state is always reported; a rule is created only when the prompt was
+# answered yes, and an unelevated run prints the command instead of pretending it succeeded.
+Write-Host ''
+Write-Host '--- 6b. remote access (firewall) ---' -ForegroundColor Cyan
+
+$serviceExePath = Join-Path $TargetPath $serviceExeName
+$inboundAllowed = $false
+$blockingRules = @()
+
+try {
+    $programRules = @(Get-NetFirewallApplicationFilter -Program $serviceExePath -ErrorAction SilentlyContinue |
+        Get-NetFirewallRule -ErrorAction SilentlyContinue)
+
+    foreach ($rule in $programRules) {
+        if ($rule.Direction -ne 'Inbound' -or -not $rule.Enabled) { continue }
+        if ($rule.Action -eq 'Allow') { $inboundAllowed = $true }
+        elseif ($rule.Action -eq 'Block') { $blockingRules += $rule.DisplayName }
+    }
+
+    if (-not $inboundAllowed) {
+        $portRules = @(Get-NetFirewallPortFilter -Protocol TCP -LocalPort $apiPort -ErrorAction SilentlyContinue |
+            Get-NetFirewallRule -ErrorAction SilentlyContinue |
+            Where-Object { $_.Direction -eq 'Inbound' -and $_.Enabled -and $_.Action -eq 'Allow' })
+        if ($portRules.Count -gt 0) { $inboundAllowed = $true }
+    }
+}
+catch {
+    Add-Result 'firewall state' 'WARN' "the firewall state could not be read: $($_.Exception.Message)"
+}
+
+if ($inboundAllowed) {
+    Add-Result 'firewall inbound' 'PASS' "an inbound allow rule covers TCP $apiPort, so other computers can call the API"
+}
+else {
+    $detail = "no inbound allow rule covers TCP $apiPort"
+    if ($blockingRules.Count -gt 0) { $detail += " (blocking rule(s): $($blockingRules -join ', '))" }
+    $ruleCommand = "New-NetFirewallRule -DisplayName 'MTM_Waitlist.Mock.Service API ($apiPort)' -Direction Inbound -Action Allow -Protocol TCP -LocalPort $apiPort -Profile Domain,Private"
+
+    if (-not $script:configuration.AllowFirewall) {
+        Add-Result 'firewall inbound' 'WARN' "$detail - the API stays reachable from this machine only; run in an elevated shell: $ruleCommand"
+    }
+    else {
+        $isElevated = $false
+        try {
+            $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+            $isElevated = ([Security.Principal.WindowsPrincipal]::new($identity)).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+        }
+        catch {
+            $isElevated = $false
+        }
+
+        if (-not $isElevated) {
+            Add-Result 'firewall inbound' 'WARN' "$detail - creating the rule needs an elevated run; run as administrator: $ruleCommand"
+        }
+        else {
             try {
-                $connection = [Microsoft.Data.SqlClient.SqlConnection]::new($visualBuilder.ConnectionString)
-                $connection.Open()
-                $command = $connection.CreateCommand(); $command.CommandText = 'SELECT SUSER_SNAME();'
-                Add-Result 'Infor Visual connection' 'PASS' "login=$($command.ExecuteScalar()) on $($config.InforVisualDatabaseOptions.Server)/$($config.InforVisualDatabaseOptions.Database)"
-                $connection.Dispose()
+                New-NetFirewallRule -DisplayName "MTM_Waitlist.Mock.Service API ($apiPort)" -Direction Inbound -Action Allow `
+                    -Protocol TCP -LocalPort $apiPort -Profile Domain, Private -ErrorAction Stop | Out-Null
+                Add-Result 'firewall inbound' 'PASS' "created an inbound allow rule for TCP $apiPort (Domain, Private)"
             }
             catch {
-                Add-Result 'Infor Visual connection' 'FAIL' $_.Exception.Message
+                Add-Result 'firewall inbound' 'WARN' "the allow rule could not be created: $($_.Exception.Message)"
             }
         }
     }

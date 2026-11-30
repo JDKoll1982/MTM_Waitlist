@@ -21,9 +21,11 @@ dotnet publish MTM_Waitlist.Mock.Service/MTM_Waitlist.Mock.Service.csproj `
 The profile is `Properties/PublishProfiles/win-x64-selfcontained.pubxml` and writes to
 `MTM_Waitlist.Mock.Service/bin/publish/win-x64/`.
 
-**Or let the deployment script do sections 1–4 for you.** `deploy/install-mock-service.ps1` publishes, redeploys,
-installs and verifies the secrets, starts the service and health-checks it — and refuses to run unless the local
-machine *is* the cache host. See `operations-mock-service-install-script.md`.
+**Or let the deployment script do sections 1–4 for you.** `deploy/install-mock-service.ps1` asks for the MySQL
+and Infor Visual details when they are not already configured, publishes, redeploys, installs and verifies the
+secrets, starts the service and health-checks it, and reports the firewall state. It installs on any host: the
+work that host cannot do is disabled and reported, never refused. See
+`operations-mock-service-install-script.md`.
 
 What the profile guarantees, and why each matters:
 
@@ -63,6 +65,11 @@ folder must be copied whole: the service reads its shape population scripts from
    and the Infor Visual password as `INFOR_VISUAL_SQL_PASSWORD`. Without the cache connection the service still
    starts and reports the condition; no refresh or backup can run. The API also needs the `mtm_waitlist`
    connection, because that is where a caller's role is resolved.
+
+   The deployment script asks for these instead, writes them as per-user environment variables and proves them
+   by connecting, so this step is only needed for a hand deployment. For another machine to *call* the API it
+   also needs the port reachable through Windows Firewall — the script reports that state and can create the
+   inbound allow rule (see `operations-mock-service-install-script.md`, "Configuration" and "Remote access").
 
 ## 4. Verify
 
