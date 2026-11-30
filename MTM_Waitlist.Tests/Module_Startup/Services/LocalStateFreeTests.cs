@@ -48,6 +48,25 @@ public sealed class LocalStateFreeTests
             + "did what the review screen said.",
     };
 
+    /// <summary>
+    /// The files this computer keeps because they are how it reaches the store, which FR-025 names as the one thing
+    /// besides the picture copy that may be kept.
+    /// </summary>
+    /// <remarks>
+    /// Added 2026-11-30 with the first-run connection stage. Every connection value ships blank, and before that
+    /// stage existed the only way to configure a computer was an environment variable set by hand or by an
+    /// installer. A machine that is given its details at the keyboard has to keep them somewhere, and the file is
+    /// encrypted with DPAPI for the account that typed them, so it is not readable by another account and not
+    /// useful on another machine. It holds no fault and no report: the prohibition this class exists for is
+    /// untouched.
+    /// </remarks>
+    private static readonly Dictionary<string, string> s_connectionAuthorityExemptions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["MTM_Waitlist.Startup/Services/ConnectionProfileStore.cs"] =
+            "keeps the connection this computer uses to reach the store, encrypted for the account that supplied "
+            + "it - the case FR-025 names beside the picture copy.",
+    };
+
     /// <summary>Ways a file gets written, which is what this check looks for.</summary>
     private static readonly Regex s_fileWriter = new(
         @"File\.(WriteAllText|WriteAllLines|AppendAllText|AppendAllLines|Create|OpenWrite)|new\s+StreamWriter|Directory\.CreateDirectory",
@@ -81,6 +100,11 @@ public sealed class LocalStateFreeTests
             }
 
             if (s_operatorToolExemptions.ContainsKey(Relative(file).Replace('\\', '/')))
+            {
+                continue;
+            }
+
+            if (s_connectionAuthorityExemptions.ContainsKey(Relative(file).Replace('\\', '/')))
             {
                 continue;
             }

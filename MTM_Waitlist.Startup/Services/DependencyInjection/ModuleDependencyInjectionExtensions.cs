@@ -58,6 +58,14 @@ public static class ModuleDependencyInjectionExtensions
         services.AddSingleton<IMachineSetupGate, MachineSetupGate>();
         services.AddSingleton<MachineSetupViewModel>();
 
+        // First-run connection details (added 2026-11-30). The store is one instance because it is the only writer
+        // of this computer's encrypted profile; the probe and the requirement hold no state. They are registered
+        // here rather than in the app because the launch is what decides the surface is needed.
+        services.AddSingleton<IConnectionProfileStore, ConnectionProfileStore>();
+        services.AddSingleton<IConnectionProbe, ConnectionProbe>();
+        services.AddSingleton<IConnectionSetupRequirement, ConnectionSetupRequirement>();
+        services.AddSingleton<ConnectionSetupViewModel>();
+
         // The launch itself, behind the one interface the host calls (S4).
         services.AddSingleton<LaunchPipeline>();
         services.AddSingleton<ILaunchPipeline>(sp => sp.GetRequiredService<LaunchPipeline>());

@@ -27,4 +27,23 @@ public interface IVisualVerdictPrimer
     /// worst case is the behaviour the application had before priming existed.
     /// </remarks>
     Task PrimeAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Probes once, now, whatever the current verdict is.
+    /// </summary>
+    /// <param name="cancellationToken">Stops the probe.</param>
+    /// <remarks>
+    /// <para>
+    /// <b>Why this is not <see cref="PrimeAsync"/>.</b> Priming exists to settle a verdict that does not exist yet,
+    /// and it stops as soon as one does. A verdict is therefore never revisited by it — which is right for startup
+    /// and wrong for a connection that has just been supplied: the process settled "cached" while there was no login
+    /// to reach with, and the login arriving does not unsettle it. The application then said "cached data in use" on a
+    /// machine whose plant system answered, until it was restarted (reported 2026-11-30).
+    /// </para>
+    /// <para>
+    /// Implemented by the probe owner for the same reason priming is: one path to the external system, and it is
+    /// serialised with the steady-state loop so two probes are never on the wire at once. Never throws.
+    /// </para>
+    /// </remarks>
+    Task RefreshAsync(CancellationToken cancellationToken = default);
 }

@@ -218,6 +218,7 @@ public enum LaunchOutcome
     MainScreens,
     SignIn,
     MachineSetup,
+    ConnectionSetup,
     Blocked,
     Ended
 }
@@ -225,7 +226,11 @@ public enum LaunchOutcome
 
 Rules:
 
-- `RunAsync` ends at exactly one of `MainScreens`, `SignIn`, `MachineSetup`, `Blocked` or `Ended` (FR-001).
+- `RunAsync` ends at exactly one of `MainScreens`, `SignIn`, `MachineSetup`, `ConnectionSetup`, `Blocked` or
+  `Ended` (FR-001). `ConnectionSetup` was added on 2026-11-30: it is the first-run state of a computer that has
+  never been given a connection, where `read-local-settings` finds nothing to read. It is not a stop — the surface
+  asks for the details, keeps them, and retries that same step, so the launch carries on to `MachineSetup` or
+  `SignIn` from where it was.
 - `RetryFromAsync` runs the named step and the steps after it, in order, and nothing before it. A database-only
   retry never re-runs step 1 (FR-020, S6).
 - A second entry into the launch surface while a sequence is running returns without starting anything, so a

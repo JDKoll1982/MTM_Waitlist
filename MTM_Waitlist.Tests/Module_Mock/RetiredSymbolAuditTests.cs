@@ -771,6 +771,7 @@ public sealed class RetiredSymbolAuditTests
             new[]
             {
                 "BlockedStatePage.xaml",
+                "ConnectionSetupPage.xaml",
                 "MachineSetupPage.xaml",
                 "SetUpPanel.xaml",
                 "SignInPage.xaml",

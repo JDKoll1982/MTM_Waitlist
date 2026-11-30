@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="MTM_Waitlist.Module_Startup.Views.ConnectionSetupPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <!--
+        The first-run connection stage. The launch reaches it when `read-local-settings` finds nothing to read, which
+        is the state every computer ships in: no stored profile, no process variable and nothing in its saved
+        settings. It is a stage of the one window, shown before sign-in, because nothing can be checked without a
+        store to check it against.
+
+        The form is two groups on one page so the person answers once, and the status line is its own row rather than
+        something laid over the fields: a refusal never covers what is being typed.
+    -->
+    <Grid
+        x:Name="RootGrid"
+        Padding="32"
+        AutomationProperties.AutomationId="ConnectionSetupWindow_Root"
+        AutomationProperties.Name="Connect this computer"
+        RowSpacing="16">
+
+        <Grid.KeyboardAccelerators>
+            <KeyboardAccelerator Key="Escape" Invoked="OnEscapeInvoked" />
+        </Grid.KeyboardAccelerators>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Spacing="4">
+            <TextBlock
+                AutomationProperties.AutomationId="ConnectionSetupWindow_Heading"
+                Style="{ThemeResource TitleTextBlockStyle}"
+                Text="Connect this computer" />
+            <TextBlock
+                AutomationProperties.AutomationId="ConnectionSetupWindow_Subtitle"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Text="This computer has not been given the connection it needs yet. Enter it once; it is kept for this account on this computer, encrypted, and it is checked by connecting before it is saved."
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="24">
+
+                <StackPanel Spacing="8">
+                    <TextBlock Style="{ThemeResource SubtitleTextBlockStyle}" Text="Records store" />
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Text="The database the application uses every day. Nothing can be read, and nobody can sign in, until this answers."
+                        TextWrapping="Wrap" />
+
+                    <Grid ColumnSpacing="12" RowSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBox
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Header="Host"
+                            AutomationProperties.AutomationId="ConnectionSetupWindow_MySqlServer"
+                            IsEnabled="{x:Bind ViewModel.CanEdit, Mode=OneWay}"
+                            PlaceholderText="For example 172.16.1.104"
+                            Text="{x:Bind ViewModel.MySqlServer, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBox
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Width="110"
+                            Header="Port"
+                            AutomationProperties.AutomationId="ConnectionSetupWindow_MySqlPort"
+                            IsEnabled="{x:Bind ViewModel.CanEdit, Mode=OneWay}"
+                            Text="{x:Bind ViewModel.MySqlPort, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBox
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Grid.ColumnSpan="2"
+                            Header="User name"
+                            AutomationProperties.AutomationId="ConnectionSetupWindow_MySqlUser"
+                            IsEnabled="{x:Bind ViewModel.CanEdit, Mode=OneWay}"
+                            Text="{x:Bind ViewModel.MySqlUser, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <PasswordBox
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            Grid.ColumnSpan="2"
+                            Header="Password"
+                            AutomationProperties.AutomationId="ConnectionSetupWindow_MySqlPassword"
+                            IsEnabled="{x:Bind ViewModel.CanEdit, Mode=OneWay}"
+                            PasswordChanged="OnMySqlPasswordChanged" />
+                    </Grid>
+                </StackPanel>
+
+                <StackPanel Spacing="8">
+                    <TextBlock Style="{ThemeResource SubtitleTextBlockStyle}" Text="Infor Visual" />
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Text="Needed for live plant data. Without it the application shows its cache and says so. Tick the box below only if this computer does not use Infor Visual at all."
+                        TextWrapping="Wrap" />
+
+                    <CheckBox
+                        AutomationProperties.AutomationId="ConnectionSetupWindow_VisualNotUsed"
+                        Content="This computer does not use Infor Visual"
+                        IsChecked="{x:Bind ViewModel.InforVisualNotUsed, Mode=TwoWay}"
+                        IsEnabled="{x:Bind ViewModel.CanEdit, Mode=OneWay}" />
+
+                    <Grid ColumnSpacing="12" RowSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBox
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Header="Host"
+                            AutomationProperties.AutomationId="ConnectionSetupWindow_VisualServer"
+                            IsEnabled="{x:Bind ViewModel.CanEditVisualFields, Mode=OneWay}"
+                            PlaceholderText="For example VISUAL"
+                            Text="{x:Bind ViewModel.VisualServer, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBox
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Header="Database"
+                            AutomationProperties.AutomationId="ConnectionSetupWindow_VisualDatabase"
+                            IsEnabled="{x:Bind ViewModel.CanEditVisualFields, Mode=OneWay}"
+                            Text="{x:Bind ViewModel.VisualDatabase, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBox
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Grid.ColumnSpan="2"
+                            Header="User name"
+                            AutomationProperties.AutomationId="ConnectionSetupWindow_VisualUser"
+                            IsEnabled="{x:Bind ViewModel.CanEditVisualFields, Mode=OneWay}"
+                            Text="{x:Bind ViewModel.VisualUser, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <PasswordBox
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            Grid.ColumnSpan="2"
+                            Header="Password"
+                            AutomationProperties.AutomationId="ConnectionSetupWindow_VisualPassword"
+                            IsEnabled="{x:Bind ViewModel.CanEditVisualFields, Mode=OneWay}"
+                            PasswordChanged="OnVisualPasswordChanged" />
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- The status is its own row, so it never covers what is being typed. -->
+        <Border
+            Grid.Row="2"
+            Padding="12"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="4"
+            Visibility="{x:Bind ViewModel.HasStatus, Mode=OneWay}">
+            <TextBlock
+                AutomationProperties.AutomationId="ConnectionSetupWindow_Status"
+                Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                TextWrapping="Wrap" />
+        </Border>
+
+        <StackPanel
+            Grid.Row="3"
+            HorizontalAlignment="Right"
+            Orientation="Horizontal"
+            Spacing="8">
+            <Button
+                AutomationProperties.AutomationId="ConnectionSetupWindow_Close"
+                Click="OnCloseClick"
+                Content="Close" />
+            <Button
+                AutomationProperties.AutomationId="ConnectionSetupWindow_Continue"
+                Click="OnContinueClick"
+                Content="Check and continue"
+                IsEnabled="{x:Bind ViewModel.CanEdit, Mode=OneWay}"
+                Style="{ThemeResource AccentButtonStyle}" />
+        </StackPanel>
+    </Grid>
+</Page>

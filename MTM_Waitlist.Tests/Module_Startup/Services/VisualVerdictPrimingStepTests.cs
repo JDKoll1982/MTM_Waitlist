@@ -184,6 +184,9 @@ public sealed class VisualVerdictPrimingStepTests
         public Exception? Throw { get; set; }
 
         /// <inheritdoc />
+        public Task RefreshAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+        /// <inheritdoc />
         public async Task PrimeAsync(CancellationToken cancellationToken = default)
         {
             Primes++;

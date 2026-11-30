@@ -202,6 +202,42 @@ public sealed class VisualReachabilityProbeHost : IVisualReachabilityProbeHost, 
             $"Startup priming settled the Infor Visual verdict as {_detector.Current}.");
     }
 
+    /// <summary>
+    /// Probes once now, so a connection that has just been supplied is reflected in this run rather than the next.
+    /// See <see cref="IVisualVerdictPrimer"/>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <b>One probe, whatever the current verdict is.</b> <see cref="PrimeAsync"/> stops as soon as a verdict exists,
+    /// which is right at startup and useless here: the process settled "cached" while there was no login it could
+    /// reach with, and supplying one does not unsettle it on its own.
+    /// </para>
+    /// <para>
+    /// It goes through the same serialised path the loop and priming use, so two probes are never on the wire at
+    /// once, and it refreshes the reported cached-data age as every probe does. Never throws: a refresh that cannot
+    /// answer leaves the verdict where it was, and the loop continues as it always did.
+    /// </para>
+    /// </remarks>
+    public async Task RefreshAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            await ProbeOnceAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (Exception)
+        {
+            // The detector records a throwing probe as a failure; a refresh must never break the caller.
+        }
+
+        AppLog.Info(
+            nameof(VisualReachabilityProbeHost),
+            $"The Infor Visual verdict was refreshed on request and now reads {_detector.Current}.");
+    }
+
     private async Task ProbeOnceAsync(CancellationToken cancellationToken)
     {
         await _probeGate.WaitAsync(cancellationToken).ConfigureAwait(false);

@@ -186,6 +186,8 @@ public sealed class LaunchStepWiringTests
     private sealed class StubVisualVerdictPrimer : IVisualVerdictPrimer
     {
         public Task PrimeAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+        public Task RefreshAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 
     /// <summary>The one writer of this computer's configuration, which this check never asks to write.</summary>

@@ -16,6 +16,7 @@ public sealed class LaunchStageSelectionTests
     [DataRow(LaunchOutcome.MainScreens, LaunchStage.Shell)]
     [DataRow(LaunchOutcome.SignIn, LaunchStage.SignIn)]
     [DataRow(LaunchOutcome.MachineSetup, LaunchStage.MachineSetup)]
+    [DataRow(LaunchOutcome.ConnectionSetup, LaunchStage.ConnectionSetup)]
     [DataRow(LaunchOutcome.Blocked, LaunchStage.Blocked)]
     public void Service_LaunchStageSelectionTests_For_EachOutcomeNamesExactlyOneStage(LaunchOutcome outcome, LaunchStage expected)
         => Assert.AreEqual(expected, LaunchStageSelection.For(outcome));

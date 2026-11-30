@@ -202,4 +202,36 @@ public sealed class ShellHostingAuditTests
 
         return File.ReadAllText(path);
     }
+
+    /// <summary>
+    /// The dialog helper is handed its window and never reaches back for it.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <b>The cycle this pins.</b> Reported against the three types on 2026-11-30: the host constructed the blocked
+    /// launch stage, the stage asked the dialog helper whether to reset, and the helper read the host's static window
+    /// property — so each of the three reached the next. Nothing blocked construction, which is why it read as a
+    /// tangle rather than a deadlock, but the edge from the helper back to the composition root is the one that has
+    /// no reason to exist: a helper that can be called by a test host should not require the application type.
+    /// </para>
+    /// <para>
+    /// <b>What replaced it.</b> The composition root owns the only window (FR-016), so it registers that window with
+    /// the helper once, where the window is built. The helper then depends on nothing but the shared dialog host.
+    /// </para>
+    /// </remarks>
+    [TestMethod]
+    public void Audit_ShellHostingAuditTests_TheDialogHelper_IsHandedItsWindowSoItCannotReachBackIntoTheHost()
+    {
+        var host = Read("App.xaml.cs");
+        var helper = Read("Services", "AppDialogs.cs");
+
+        StringAssert.Contains(
+            host,
+            "AppDialogs.OwnerWindow = window;",
+            "the composition root is what names the one window, so it is what must register that window with the helper");
+
+        Assert.IsFalse(
+            System.Text.RegularExpressions.Regex.IsMatch(helper, @"\bApp\."),
+            "the dialog helper names the host type again, which re-forms the App -> BlockedStatePage -> AppDialogs -> App cycle");
+    }
 }
