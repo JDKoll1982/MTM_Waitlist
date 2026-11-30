@@ -26,6 +26,13 @@ public partial class NewRequestSummaryViewModel : ObservableRecipient, INavigati
     private readonly ICoilAvailabilityService _coilAvailabilityService;
 
     /// <summary>
+    /// The reader that answers what job the work center is running now, so the submit guard compares two real
+    /// values instead of the work center's name with itself (026 MOD-001, FR-001). Null on a host that has no
+    /// store to ask, which leaves the guard unable to prove a change and therefore never refusing on one.
+    /// </summary>
+    private readonly IRequestJobPartAvailabilityProvider? _jobAvailabilityProvider;
+
+    /// <summary>
     /// The reader this step resolves the part being asked for through, so the confirmation names and pictures the
     /// same part the waitlist card will (FR-003, FR-018). Null on a headless host, which leaves the step on the one
     /// shared placeholder.
@@ -190,12 +197,14 @@ public partial class NewRequestSummaryViewModel : ObservableRecipient, INavigati
         INavigationService navigationService,
         IWaitlistRequestService requestService,
         ICoilAvailabilityService coilAvailabilityService,
-        IPartPictureResolver? partPictureResolver = null)
+        IPartPictureResolver? partPictureResolver = null,
+        IRequestJobPartAvailabilityProvider? jobAvailabilityProvider = null)
     {
         _navigationService = navigationService;
         _requestService = requestService;
         _coilAvailabilityService = coilAvailabilityService;
         _partPictureResolver = partPictureResolver;
+        _jobAvailabilityProvider = jobAvailabilityProvider;
     }
 
     public void OnNavigatedTo(object parameter)
@@ -338,6 +347,39 @@ public partial class NewRequestSummaryViewModel : ObservableRecipient, INavigati
     {
     }
 
+    /// <summary>
+    /// The job the work center is running now, or <see langword="null"/> when that could not be established.
+    /// </summary>
+    /// <remarks>
+    /// <b>An unreadable store is not a refusal.</b> A read that throws, times out or answers nothing returns null,
+    /// which <see cref="NewRequestFlowRules.JobHasChanged"/> treats as no proven change. The submission continues
+    /// and nothing new is reported about the failure, so a store hiccup can never stop work the floor can raise
+    /// today (FR-002). A provider that was never supplied answers null for the same reason.
+    /// </remarks>
+    private async Task<string?> ReadCurrentJobIdAsync()
+    {
+        if (_jobAvailabilityProvider is null || _state is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            var availability = await _jobAvailabilityProvider
+                .GetAvailabilityAsync(_state.WorkCenter)
+                .ConfigureAwait(true);
+            return availability.WorkOrder;
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error(
+                "NewRequestSummary",
+                ex,
+                $"Could not read the current job for work center '{_state.WorkCenter}'; the submission is allowed to continue.");
+            return null;
+        }
+    }
+
     [RelayCommand]
     private async Task SubmitAsync()
     {
@@ -346,12 +388,23 @@ public partial class NewRequestSummaryViewModel : ObservableRecipient, INavigati
             return;
         }
 
-        // Left exactly as it was on purpose. This guard is meant to ask whether the request's job is still there,
-        // but it is handed the work centre twice, so it only establishes that the work centre is a non-blank value
-        // equal to itself — `ValidateActiveJobsForWorkCenter` never consults the store. Handing it the real job id
-        // instead was tried on 2026-10-16 and reverted: it turns a job read that failed, or a work centre with no
-        // active job, into a blocked submission, which would refuse work the floor can raise today. Fixing it
-        // properly means resolving the work centre's active jobs here and comparing, which is its own change.
+        // Ask the store what job the work center is running now and refuse only on a proven difference (FR-001).
+        // `_state.Availability.WorkOrder` is the job the draft was captured against: it is exactly what every draft
+        // this state produces writes into its own `ActiveSetupJobId`. The rule below is left as it was: it is the
+        // shape check, and it is what catches a state that names no job at all. A read that fails or answers nothing
+        // compares as no change, so it cannot block a submission the floor can raise today (FR-002).
+        var currentJobId = await ReadCurrentJobIdAsync().ConfigureAwait(true);
+        if (NewRequestFlowRules.JobHasChanged(_state.Availability.WorkOrder, currentJobId))
+        {
+            StatusMessage = NewRequestFlowRules.JobChangedMessage;
+            IsStatusError = true;
+            IsStatusVisible = true;
+            AppLog.Info(
+                "NewRequestSummary",
+                $"Submission blocked because work center '{_state.WorkCenter}' now runs job '{currentJobId}' and the draft was captured against job '{_state.Availability.WorkOrder}'.");
+            return;
+        }
+
         var jobValidation = NewRequestFlowRules.ValidateCurrentJobState(_state.WorkCenter, _state.WorkCenter);
         if (!jobValidation.IsValid)
         {
@@ -385,7 +438,8 @@ public partial class NewRequestSummaryViewModel : ObservableRecipient, INavigati
 
             if (result is null)
             {
-                StatusMessage = "The request could not be submitted. Please try again.";
+                StatusMessage = "NewRequest_Summary_SubmitFailed.Message".GetLocalizedOrDefault(
+                    "The request could not be submitted. Please try again.");
                 IsStatusError = true;
                 IsStatusVisible = true;
                 return;
@@ -415,7 +469,8 @@ public partial class NewRequestSummaryViewModel : ObservableRecipient, INavigati
         catch (Exception ex)
         {
             AppLog.Error("NewRequestSummary", ex, "Request submission threw an unexpected exception.");
-            StatusMessage = "The request could not be submitted. Please try again.";
+            StatusMessage = "NewRequest_Summary_SubmitFailed.Message".GetLocalizedOrDefault(
+                "The request could not be submitted. Please try again.");
             IsStatusError = true;
             IsStatusVisible = true;
         }
@@ -455,15 +510,7 @@ public partial class NewRequestSummaryViewModel : ObservableRecipient, INavigati
     }
 
     private static string FormatRequestCount(string key, string fallback, int count) =>
-        string.Format(CultureInfo.CurrentCulture, LocalizeOrDefault(key, fallback), count);
-
-    private static string LocalizeOrDefault(string key, string fallback)
-    {
-        var localized = key.GetLocalized();
-        return string.IsNullOrWhiteSpace(localized) || string.Equals(localized, key, StringComparison.Ordinal)
-            ? fallback
-            : localized;
-    }
+        string.Format(CultureInfo.CurrentCulture, key.GetLocalizedOrDefault(fallback), count);
 
     [RelayCommand]
     private void Back()
