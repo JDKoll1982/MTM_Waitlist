@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Page
     x:Class="MTM_Waitlist.Module_Waitlist.Views.NewRequestPartSearchPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -25,7 +25,7 @@
             <TextBlock Style="{StaticResource SetupPageSubtitleStyle}" Text="{x:Bind ViewModel.WorkCenterText, Mode=OneWay}" />
             <TextBlock Style="{StaticResource SetupPageSubtitleStyle}" Text="{x:Bind ViewModel.PromptText, Mode=OneWay}" />
             <TextBlock
-                Margin="0,6,0,0"
+                Margin="0,4,0,0"
                 Style="{StaticResource RequestDialogCaptionStyle}"
                 Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
                 TextWrapping="WrapWholeWords"
@@ -54,7 +54,7 @@
             <TextBlock
                 Grid.Row="1"
                 Margin="0,8,0,0"
-                FontSize="14"
+                Style="{ThemeResource BodyTextBlockStyle}"
                 Text="{x:Bind ViewModel.SelectedPart, Mode=OneWay}"
                 TextWrapping="WrapWholeWords"
                 Visibility="{x:Bind ViewModel.HasMatches, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}" />
@@ -80,14 +80,14 @@
                         <Grid Margin="4" AutomationProperties.AutomationId="{x:Bind AutomationId}">
                             <Border
                                 MinWidth="180"
-                                Padding="10"
+                                Padding="8"
                                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="1"
                                 CornerRadius="8">
                                 <dev:AutoScrollView IsPlaying="True">
                                     <TextBlock
-                                        FontSize="14"
+                                        Style="{ThemeResource BodyTextBlockStyle}"
                                         Text="{x:Bind Title}"
                                         TextTrimming="CharacterEllipsis" />
                                 </dev:AutoScrollView>

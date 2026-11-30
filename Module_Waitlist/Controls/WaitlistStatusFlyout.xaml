@@ -17,7 +17,7 @@
         MinWidth="220"
         AutomationProperties.Name="{Binding FlyoutAccessibleName, ElementName=Root}"
         KeyDown="OnConditionChoiceKeyDown"
-        Spacing="6">
+        Spacing="4">
         <TextBlock
             Style="{ThemeResource BodyStrongTextBlockStyle}"
             Text="{Binding FlyoutAccessibleName, ElementName=Root}"

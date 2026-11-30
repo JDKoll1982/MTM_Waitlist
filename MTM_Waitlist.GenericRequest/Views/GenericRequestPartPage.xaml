@@ -66,7 +66,7 @@
                         TextMemberPath="PartNumber">
                         <AutoSuggestBox.ItemTemplate>
                             <DataTemplate x:DataType="models:GenericRequestPartOption">
-                                <StackPanel Padding="0,6" Spacing="2">
+                                <StackPanel Padding="0,4" Spacing="4">
                                     <TextBlock
                                         Text="{x:Bind PartNumber}"
                                         TextTrimming="CharacterEllipsis"
@@ -163,15 +163,14 @@
                                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                             BorderThickness="1"
                                             CornerRadius="12">
-                                            <StackPanel Padding="16" Spacing="10">
+                                            <StackPanel Padding="16" Spacing="8">
                                                 <Grid ColumnSpacing="8">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*" />
                                                         <ColumnDefinition Width="Auto" />
                                                     </Grid.ColumnDefinitions>
                                                     <TextBlock
-                                                        FontSize="18"
-                                                        FontWeight="SemiBold"
+                                                        Style="{ThemeResource SubtitleTextBlockStyle}"
                                                         Text="{x:Bind Sequence}" />
                                                     <SymbolIcon
                                                         Grid.Column="1"
@@ -223,10 +222,9 @@
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                             BorderThickness="1"
                             CornerRadius="12">
-                            <StackPanel Padding="16" Spacing="10">
+                            <StackPanel Padding="16" Spacing="8">
                                 <TextBlock
-                                    FontSize="18"
-                                    FontWeight="SemiBold"
+                                    Style="{ThemeResource SubtitleTextBlockStyle}"
                                     Text="{x:Bind ViewModel.DetailPartNumber, Mode=OneWay}"
                                     TextTrimming="CharacterEllipsis" />
                                 <Border Height="1" Background="{ThemeResource CardStrokeColorDefaultBrush}" />

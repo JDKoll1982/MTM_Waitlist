@@ -24,7 +24,7 @@
         </StackPanel>
 
         <Grid Grid.Row="1">
-            <StackPanel Spacing="10">
+            <StackPanel Spacing="8">
                 <!-- The weight is the required answer this step exists for, and it is deliberately not the job's
                      average coil weight: only the operator knows the weight of the coil being turned (FR-054,
                      FR-086). -->

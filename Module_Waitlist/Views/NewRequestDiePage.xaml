@@ -1,4 +1,4 @@
-﻿<Page
+<Page
     x:Class="MTM_Waitlist.Module_Waitlist.Views.NewRequestDiePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -24,7 +24,7 @@
             <TextBlock Style="{StaticResource SetupPageSubtitleStyle}" Text="{x:Bind ViewModel.WorkCenterText, Mode=OneWay}" />
             <TextBlock Style="{StaticResource SetupPageSubtitleStyle}" Text="{x:Bind ViewModel.PromptText, Mode=OneWay}" />
             <TextBlock
-                Margin="0,6,0,0"
+                Margin="0,4,0,0"
                 Style="{StaticResource RequestDialogCaptionStyle}"
                 Text="{x:Bind ViewModel.UnavailableMessage, Mode=OneWay}"
                 TextWrapping="WrapWholeWords"
@@ -66,7 +66,7 @@
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     BorderThickness="1"
                                     CornerRadius="10">
-                                    <Grid ColumnSpacing="10">
+                                    <Grid ColumnSpacing="8">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
@@ -100,8 +100,7 @@
                                             <dev:AutoScrollView IsPlaying="True"
                                                 HorizontalAlignment="Stretch">
                                                 <TextBlock
-                                                    FontSize="14"
-                                                    FontWeight="SemiBold"
+                                                    Style="{ThemeResource BodyStrongTextBlockStyle}"
                                                     Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                                     TextAlignment="Center"
                                                     Text="{x:Bind Title}"
@@ -110,7 +109,7 @@
                                             <dev:AutoScrollView IsPlaying="True"
                                                 HorizontalAlignment="Stretch">
                                                 <TextBlock
-                                                    FontSize="13"
+                                                    Style="{ThemeResource CaptionTextBlockStyle}"
                                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                     TextAlignment="Center"
                                                     Text="{x:Bind Summary}"

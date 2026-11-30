@@ -23,7 +23,7 @@
             <TextBlock Style="{StaticResource SetupPageSubtitleStyle}" Text="{x:Bind ViewModel.WorkCenterText, Mode=OneWay}" />
             <TextBlock Style="{StaticResource SetupPageSubtitleStyle}" Text="{x:Bind ViewModel.PromptText, Mode=OneWay}" />
             <TextBlock
-                Margin="0,6,0,0"
+                Margin="0,4,0,0"
                 Style="{StaticResource RequestDialogCaptionStyle}"
                 Text="{x:Bind ViewModel.UnavailableMessage, Mode=OneWay}"
                 TextWrapping="WrapWholeWords"

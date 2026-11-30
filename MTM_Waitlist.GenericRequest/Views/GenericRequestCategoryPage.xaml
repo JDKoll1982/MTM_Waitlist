@@ -156,10 +156,9 @@
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     BorderThickness="1"
                                     CornerRadius="12">
-                                    <StackPanel Padding="16" Spacing="10">
+                                    <StackPanel Padding="16" Spacing="8">
                                         <TextBlock
-                                            FontSize="20"
-                                            FontWeight="SemiBold"
+                                            Style="{ThemeResource SubtitleTextBlockStyle}"
                                             Text="{x:Bind Name}"
                                             TextTrimming="CharacterEllipsis"
                                             TextWrapping="Wrap" />

@@ -55,7 +55,6 @@
             Grid.Row="1"
             IsBackButtonVisible="Collapsed"
             IsSettingsVisible="True"
-            PaneDisplayMode="Left"
             OpenPaneLength="200"
             SelectionChanged="OnNavigationSelectionChanged">
 

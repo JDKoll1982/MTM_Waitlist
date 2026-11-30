@@ -87,7 +87,7 @@ public sealed class WaitlistLineCardMarkupTests
             value,
             "The requesting work centre is not drawn in the identity zone, so nothing stands beneath the picture (FR-004).");
 
-        var fontSize = double.Parse((string?)value!.Attribute("FontSize") ?? "0", System.Globalization.CultureInfo.InvariantCulture);
+        var fontSize = TypeRampSizes.Resolve(value!);
         Assert.IsTrue(fontSize >= 18d, $"The work centre reads as body text ({fontSize}pt) rather than a large value (FR-004).");
 
         // Nothing labels it: the value is the whole element, which is what makes it unlabelled (FR-004).
@@ -231,9 +231,12 @@ public sealed class WaitlistLineCardMarkupTests
             .Descendants(s_presentation + "TextBlock")
             .Single(text => ((string?)text.Attribute("Text"))?.Contains("Order.RingText", StringComparison.Ordinal) == true);
 
+        // The ramp's body step is the size it takes, and what this guards is the platform default (12) rather than
+        // a size of its own: DEV-003 moved every numeric so the ring's text is a step of the type ramp now.
+        var ringTextSize = TypeRampSizes.Resolve(overlay);
         Assert.IsTrue(
-            double.TryParse((string?)overlay.Attribute("FontSize"), out var size) && size >= 15,
-            "The time text inside the ring is too small to read at the ring's own size (FR-013, D44).");
+            ringTextSize >= 14d,
+            $"The time text inside the ring is too small to read at the ring's own size ({ringTextSize}pt, FR-013, D44).");
     }
 
     // ── What the card never shows (FR-005, FR-029, D19) ───────────────────────────────────────────────
@@ -1116,7 +1119,7 @@ public sealed class WaitlistLineCardMarkupTests
                 data => (string?)data.Element("value") ?? string.Empty,
                 StringComparer.Ordinal);
 
-        var codeBehind = LoadCardCodeBehind();
+        var codeBehind = LoadCardCode();
 
         string[] keys =
         [
@@ -1146,6 +1149,20 @@ public sealed class WaitlistLineCardMarkupTests
     private static XDocument LoadCard() => XDocument.Load(Path.Combine(CardDirectory(), "WaitlistLineCardView.xaml"));
 
     private static string LoadCardCodeBehind() => File.ReadAllText(Path.Combine(CardDirectory(), "WaitlistLineCardView.xaml.cs"));
+
+    /// <summary>
+    /// The card's code-behind together with the view model that now holds the decisions it used to make.
+    /// </summary>
+    /// <remarks>
+    /// DEV-004 moved the card's timer wording into <c>WaitlistLineCardViewModel</c>. A resource key that moved with
+    /// it still shows on the card, so the "every key is referenced" check has to read both files (FR-014).
+    /// </remarks>
+    private static string LoadCardCode() =>
+        LoadCardCodeBehind() + "\n" + File.ReadAllText(Path.Combine(
+            RepositoryPatternScan.FindRepositoryRoot(),
+            "Module_Waitlist",
+            "ViewModels",
+            "WaitlistLineCardViewModel.cs"));
 
     private static string LoadSelectorSource() => File.ReadAllText(Path.Combine(CardDirectory(), "WaitlistLineCardDetailTemplateSelector.cs"));
 

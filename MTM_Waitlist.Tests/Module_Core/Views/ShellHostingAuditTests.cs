@@ -1,4 +1,4 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using MTM_Waitlist.Tests.Module_Mock;
 
@@ -143,29 +143,28 @@ public sealed class ShellHostingAuditTests
     /// 1519-px window to 1119 px at 1520.
     /// </para>
     /// <para>
-    /// Both times the cause was the same, so this asserts the cause is gone rather than working out whether the
-    /// threshold happens to be far enough along: the pane has one display mode and one width, so the content area
-    /// changes only when the window does. The window's own minimum keeps the pane from squeezing the page out of
-    /// existence.
+    /// <b>The owner reversed the fix, deliberately.</b> UX-002 in 026 takes the adaptive pane: the shell pins no display
+    /// mode, so the pane collapses to a rail at compact width and expands when the window allows it. That is the
+    /// behaviour the measurements above describe, chosen now for the width it returns to the window. What this test
+    /// still holds is the part of the old fix that is not a design choice: the pane declares one width, the shell tunes
+    /// no threshold, and the window's own minimum keeps the page readable even at the widest the pane can be.
     /// </para>
     /// </remarks>
     [TestMethod]
-    public void Audit_ShellHostingAuditTests_WideningTheWindowNeverNarrowsThePage()
+    public void Audit_ShellHostingAuditTests_ThePageStaysReadableAtTheWindowsMinimum()
     {
         var shell = Read("Module_Core", "Views", "ShellPage.xaml");
 
         var pane = AttributeValue(shell, "OpenPaneLength");
         Assert.IsTrue(pane > 0, "the pane declares no width, so this audit cannot tell what the page has left.");
 
-        StringAssert.Contains(
-            shell,
-            "PaneDisplayMode=\"Left\"",
-            "the pane picks its display mode from the window's width, so crossing that width grows the pane and shrinks "
-                + "the page: widening the window would narrow the page");
+        Assert.IsFalse(
+            shell.Contains("PaneDisplayMode", StringComparison.Ordinal),
+            "the pane pins its display mode, so it cannot follow the window's width (026 FR-045, UX-002)");
 
         Assert.IsFalse(
             shell.Contains("ExpandedModeThresholdWidth", StringComparison.Ordinal),
-            "a width threshold is still declared, so the pane still switches mode and still takes its growth out of the page");
+            "a width threshold is declared, so the shell tunes when the pane switches mode instead of leaving the platform's own");
 
         var minimumWindow = AttributeValue(Read("MainWindow.xaml"), "MinWidth");
 

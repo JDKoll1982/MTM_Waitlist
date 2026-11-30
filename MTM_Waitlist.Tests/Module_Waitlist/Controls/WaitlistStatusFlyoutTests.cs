@@ -217,7 +217,7 @@ public sealed class WaitlistStatusFlyoutTests
             "The chosen condition must be handed on with the row it belongs to (FR-070, FR-071).");
 
         StringAssert.Contains(
-            FlyoutCodeBehind(),
+            FlyoutCode(),
             "HandlerStatusCatalog.IsCondition",
             "Only one of the four conditions may be reported, so the vocabulary stays closed all the way out (FR-071, FR-102).");
     }
@@ -262,6 +262,20 @@ public sealed class WaitlistStatusFlyoutTests
     private static string FlyoutMarkup() => File.ReadAllText(Path.Combine(ControlsDirectory(), "WaitlistStatusFlyout.xaml"));
 
     private static string FlyoutCodeBehind() => File.ReadAllText(Path.Combine(ControlsDirectory(), "WaitlistStatusFlyout.xaml.cs"));
+
+    /// <summary>
+    /// The flyout's code-behind together with the view model that now holds the closed-vocabulary check.
+    /// </summary>
+    /// <remarks>
+    /// DEV-004 moved the "is this one of the four" decision into <c>WaitlistStatusFlyoutViewModel</c>, where a test
+    /// can reach it. The vocabulary is still closed at the control's edge, so the check reads both files (FR-014).
+    /// </remarks>
+    private static string FlyoutCode() =>
+        FlyoutCodeBehind() + "\n" + File.ReadAllText(Path.Combine(
+            RepositoryPatternScan.FindRepositoryRoot(),
+            "Module_Waitlist",
+            "ViewModels",
+            "WaitlistStatusFlyoutViewModel.cs"));
 
     private static string CardMarkup() => File.ReadAllText(Path.Combine(ControlsDirectory(), "WaitlistLineCardView.xaml"));
 
