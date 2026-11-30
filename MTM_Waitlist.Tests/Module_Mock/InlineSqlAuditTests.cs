@@ -84,6 +84,113 @@ public sealed class InlineSqlAuditTests
     };
 
     /// <summary>
+    /// The per-statement account of every statement the schema tool still carries, keyed by file and the
+    /// statement's own ordinal in that file.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The file allowlist above is the outer gate: it decides which files may carry statement text at all. This
+    /// register is the inner one, and it is deliberately finer: a file that is allowed to carry statements is not
+    /// thereby allowed to carry <i>any</i> statement. Each row names the statement by the words it opens with, says
+    /// in one line what it is for, and records whether it lives in code because no artifact can carry it
+    /// (<c>justified-in-code</c>) or because it has since moved behind a reviewed artifact (<c>artifact</c>).
+    /// </para>
+    /// <para>
+    /// <b>The criterion is that every statement is accounted for, never that the count in code reaches zero.</b> The
+    /// tool's job is to discover and copy a schema whose contents it does not know in advance, so most of these can
+    /// never be procedures; what the build holds is that none of them is unaccounted for. A statement added to one of
+    /// these files without a row fails the audit, and a row whose statement has gone fails it too.
+    /// </para>
+    /// </remarks>
+    private static readonly StatementAccount[] s_statementRegister =
+    [
+        // AppliedSeedLedger — the tool's record of which seeds a store has received.
+        new("MTM_Database_Deployment.Core/Services/AppliedSeedLedger.cs", 1, "SELECT seed_name FROM",
+            "Lists the seeds the chosen store has already received.", "justified-in-code", s_seedLedgerReason),
+        new("MTM_Database_Deployment.Core/Services/AppliedSeedLedger.cs", 2, "SELECT COUNT(*) FROM TABLES",
+            "Decides whether the ledger table exists in the chosen database yet.", "justified-in-code", s_seedLedgerReason),
+        new("MTM_Database_Deployment.Core/Services/AppliedSeedLedger.cs", 3, "CREATE TABLE IF NOT EXISTS",
+            "Creates the ledger table on first use in a store that has never run a seed.", "justified-in-code", s_seedLedgerReason),
+        new("MTM_Database_Deployment.Core/Services/AppliedSeedLedger.cs", 4, "INSERT INTO",
+            "Records a seed as applied, moving the timestamp when the same seed is run again.", "justified-in-code", s_seedLedgerReason),
+
+        // DatabaseBackup — the copy that is the only undo this tool has on a host with binary logging off.
+        new("MTM_Database_Deployment.Core/Services/DatabaseBackup.cs", 1, "DROP DATABASE IF EXISTS",
+            "Empties the rebuild target before it is created again.", "justified-in-code", s_backupReason),
+        new("MTM_Database_Deployment.Core/Services/DatabaseBackup.cs", 2, "CREATE DATABASE",
+            "Creates the empty target a rebuild fills.", "justified-in-code", s_backupReason),
+        new("MTM_Database_Deployment.Core/Services/DatabaseBackup.cs", 3, "INSERT INTO",
+            "Copies one discovered table's rows into the rebuilt target.", "justified-in-code", s_backupReason),
+        new("MTM_Database_Deployment.Core/Services/DatabaseBackup.cs", 4, "SELECT DEFAULT_CHARACTER_SET_NAME, DEFAULT_COLLATION_NAME FROM SCHEMATA",
+            "Reads the source's character set and collation so the copy matches it.", "justified-in-code", s_backupReason),
+        new("MTM_Database_Deployment.Core/Services/DatabaseBackup.cs", 5, "SELECT ROUTINE_NAME FROM ROUTINES",
+            "Lists the source's stored procedures so the copy carries them.", "justified-in-code", s_backupReason),
+        new("MTM_Database_Deployment.Core/Services/DatabaseBackup.cs", 6, "SELECT ROUTINE_NAME FROM ROUTINES",
+            "Lists the source's stored functions so the copy carries them.", "justified-in-code", s_backupReason),
+        new("MTM_Database_Deployment.Core/Services/DatabaseBackup.cs", 7, "SELECT TABLE_NAME FROM VIEWS",
+            "Lists the source's views so the copy carries them.", "justified-in-code", s_backupReason),
+        new("MTM_Database_Deployment.Core/Services/DatabaseBackup.cs", 8, "SELECT TRIGGER_NAME FROM TRIGGERS",
+            "Lists the source's triggers so the copy carries them.", "justified-in-code", s_backupReason),
+        new("MTM_Database_Deployment.Core/Services/DatabaseBackup.cs", 9, "DROP DATABASE IF EXISTS",
+            "Empties the backup copy before it is written, so a partial copy cannot be read as a whole one.",
+            "justified-in-code", s_backupReason),
+        new("MTM_Database_Deployment.Core/Services/DatabaseBackup.cs", 10, "CREATE DATABASE",
+            "Creates the backup copy's own database.", "justified-in-code", s_backupReason),
+        new("MTM_Database_Deployment.Core/Services/DatabaseBackup.cs", 11, "CREATE TABLE",
+            "Makes each backup table match the live one's columns and indexes.", "justified-in-code", s_backupReason),
+        new("MTM_Database_Deployment.Core/Services/DatabaseBackup.cs", 12, "INSERT INTO",
+            "Copies each live table's rows into the backup.", "justified-in-code", s_backupReason),
+        new("MTM_Database_Deployment.Core/Services/DatabaseBackup.cs", 13, "SELECT SCHEMA_NAME FROM SCHEMATA",
+            "Answers whether the database the operator named exists, before anything is read from it.",
+            "justified-in-code", s_backupReason),
+        new("MTM_Database_Deployment.Core/Services/DatabaseBackup.cs", 14, "SELECT TABLE_NAME FROM TABLES",
+            "Lists the tables a backup has to copy.", "justified-in-code", s_backupReason),
+        new("MTM_Database_Deployment.Core/Services/DatabaseBackup.cs", 15, "SELECT COUNT(*) FROM",
+            "Compares each table's row count in the backup with the live one after the copy.",
+            "justified-in-code", s_backupReason),
+
+        // Service_MySqlGateway — what the target already holds, read from the server's own catalogue.
+        new("MTM_Database_Deployment.Core/Services/Service_MySqlGateway.cs", 1, "SELECT TABLE_NAME FROM TABLES",
+            "Reads the target's base tables so a plan can be built without knowing them in advance.",
+            "justified-in-code", s_gatewayReason),
+        new("MTM_Database_Deployment.Core/Services/Service_MySqlGateway.cs", 2, "SELECT TABLE_NAME, COLUMN_NAME, COLUMN_TYPE",
+            "Reads every column's type, nullability, default, comment and character set.",
+            "justified-in-code", s_gatewayReason),
+        new("MTM_Database_Deployment.Core/Services/Service_MySqlGateway.cs", 3, "SELECT TABLE_NAME, INDEX_NAME",
+            "Reads every index so a difference in one is reported rather than discovered at deploy time.",
+            "justified-in-code", s_gatewayReason),
+        new("MTM_Database_Deployment.Core/Services/Service_MySqlGateway.cs", 4, "SELECT k.TABLE_NAME",
+            "Reads every foreign key and its update and delete rules.",
+            "justified-in-code", s_gatewayReason),
+    ];
+
+    /// <summary>
+    /// Why the seed ledger stays in code: the ledger is created in whichever database the tool is pointed at, which
+    /// may be the one it is about to recreate, so the record has to be readable before any procedure could be
+    /// installed there — and it has to survive the rebuild that deletes everything.
+    /// </summary>
+    private const string s_seedLedgerReason =
+        "the ledger lives in the database being deployed into, which may be mid-rebuild or may not exist yet, so no "
+        + "procedure can be installed in it first and none would survive the rebuild that empties it.";
+
+    /// <summary>
+    /// Why the backup's statements stay in code: a backup copies a set of tables the tool discovers at run time, one
+    /// table at a time, into a database it creates. No procedure can be parameterised by a table name without dynamic
+    /// SQL, and none can exist in a database that is being created or emptied by the same run.
+    /// </summary>
+    private const string s_backupReason =
+        "the statement is issued against a database this run creates or empties, across a table list discovered at run "
+        + "time, so no procedure can be installed there first and none could take a table name without dynamic SQL.";
+
+    /// <summary>
+    /// Why the gateway's statements stay in code: they read the server's own catalogue for a target whose contents are
+    /// unknown, which is exactly what a procedure installed into that target could not be asked to do.
+    /// </summary>
+    private const string s_gatewayReason =
+        "it reads the server's own catalogue about a target whose contents are unknown, and the catalogue cannot be "
+        + "wrapped by a procedure installed into a database that may not exist.";
+
+    /// <summary>
     /// The schema deployment tool's reviewed statement-text exemptions: the files that carry
     /// <c>information_schema</c> reads and the DDL the tool exists to issue.
     /// </summary>
@@ -192,6 +299,145 @@ public sealed class InlineSqlAuditTests
             stale.Count,
             "Stale schema-tool statement-text exemptions:" + Environment.NewLine + string.Join(Environment.NewLine, stale));
     }
+
+    /// <summary>
+    /// Every statement in the register must still be the statement the file actually carries: the register is the
+    /// account, so it fails both ways — a row whose statement has gone, and a statement that arrived with no row.
+    /// </summary>
+    /// <remarks>
+    /// The statement's own ordinal is the key, and the words it opens with are what the row is checked against, so a
+    /// row cannot silently start describing whichever statement moved into its place.
+    /// </remarks>
+    [TestMethod]
+    public void Audit_InlineSqlAuditTests_EveryRegisteredStatementStillExistsInItsFile()
+    {
+        var repositoryRoot = FindRepositoryRoot();
+        var problems = new List<string>();
+
+        foreach (var file in s_statementRegister.Select(row => row.File).Distinct(StringComparer.Ordinal).OrderBy(f => f, StringComparer.Ordinal))
+        {
+            var path = Path.Combine([repositoryRoot, .. file.Split('/')]);
+            if (!File.Exists(path))
+            {
+                problems.Add($"{file}: the registered file no longer exists.");
+                continue;
+            }
+
+            var statements = ExtractStatements(StripComments(File.ReadAllText(path)));
+            var rows = s_statementRegister.Where(row => string.Equals(row.File, file, StringComparison.Ordinal)).ToArray();
+
+            if (statements.Count != rows.Length)
+            {
+                problems.Add(
+                    $"{file}: the file carries {statements.Count} statement(s) but {rows.Length} row(s) are registered —"
+                    + " register the new statement, or remove the row whose statement has gone.");
+            }
+
+            foreach (var row in rows)
+            {
+                if (row.Ordinal > statements.Count)
+                {
+                    problems.Add($"{file}: ordinal {row.Ordinal} is registered but the file carries {statements.Count} statement(s).");
+                    continue;
+                }
+
+                var statement = statements[row.Ordinal - 1];
+                if (!statement.StartsWith(row.OpensWith, StringComparison.Ordinal))
+                {
+                    problems.Add(
+                        $"{file} statement {row.Ordinal}: registered as '{row.OpensWith}', but the statement there is"
+                        + $" '{Truncate(statement)}'.");
+                }
+            }
+        }
+
+        foreach (var row in s_statementRegister)
+        {
+            if (row.Disposition is not ("artifact" or "justified-in-code"))
+            {
+                problems.Add($"{row.File} statement {row.Ordinal}: disposition '{row.Disposition}' is not `artifact` or `justified-in-code`.");
+            }
+
+            if (string.IsNullOrWhiteSpace(row.Purpose) || string.IsNullOrWhiteSpace(row.Reason))
+            {
+                problems.Add($"{row.File} statement {row.Ordinal}: every row carries a purpose and a reason.");
+            }
+        }
+
+        Assert.AreEqual(
+            0,
+            problems.Count,
+            "The per-statement account of the schema tool's SQL no longer matches the code:"
+                + Environment.NewLine
+                + string.Join(Environment.NewLine, problems));
+    }
+
+    /// <summary>
+    /// One statement in the schema tool's per-statement account.
+    /// </summary>
+    /// <param name="File">The repository-relative file the statement is in, with forward slashes.</param>
+    /// <param name="Ordinal">The statement's one-based position in that file's own statement order.</param>
+    /// <param name="OpensWith">The words the statement opens with, which is how the row is matched to the code.</param>
+    /// <param name="Purpose">What the statement is for, in one line.</param>
+    /// <param name="Disposition">`artifact` once it lives behind a reviewed artifact, else `justified-in-code`.</param>
+    /// <param name="Reason">Why the disposition is true of this statement.</param>
+    private sealed record StatementAccount(
+        string File,
+        int Ordinal,
+        string OpensWith,
+        string Purpose,
+        string Disposition,
+        string Reason);
+
+    /// <summary>
+    /// Every statement the code carries, in the order it carries them, from comment-free source.
+    /// </summary>
+    /// <remarks>
+    /// A statement starts at one of the audit's own markers and ends at the next semicolon, so a marker inside a doc
+    /// comment is gone before this sees it and an <c>INSERT … SELECT</c> written as one command counts once.
+    /// </remarks>
+    private static List<string> ExtractStatements(string code)
+    {
+        var statements = new List<string>();
+        var position = 0;
+
+        while (true)
+        {
+            var start = FindStatementStart(code, position);
+            if (start < 0)
+            {
+                return statements;
+            }
+
+            var end = code.IndexOf(';', start);
+            if (end < 0)
+            {
+                end = Math.Min(start + 160, code.Length) - 1;
+            }
+
+            statements.Add(Regex.Replace(code[start..(end + 1)], @"\s+", " ").Trim());
+            position = end + 1;
+        }
+    }
+
+    private static int FindStatementStart(string code, int from)
+    {
+        var earliest = -1;
+
+        foreach (var (_, pattern) in s_statementMarkers)
+        {
+            var match = pattern.Match(code, from);
+            if (match.Success && (earliest < 0 || match.Index < earliest))
+            {
+                earliest = match.Index;
+            }
+        }
+
+        return earliest;
+    }
+
+    private static string Truncate(string statement) =>
+        statement.Length <= 80 ? statement : statement[..80] + "…";
 
     /// <summary>
     /// Fails when a raw-SQL seam is referenced by application code that is not on the reviewed allowlist,

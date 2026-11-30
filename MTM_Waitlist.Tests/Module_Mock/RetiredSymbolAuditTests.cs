@@ -30,6 +30,12 @@ namespace MTM_Waitlist.Tests.Module_Mock;
 /// a retirement therefore names symbols that no longer exist in source — a fact about the snapshot's age,
 /// not about the code — so it is excluded here for the same reason <c>.codegraphy/</c> is.
 /// </para>
+/// <para>
+/// <b>One generated report.</b> The rename tool's report
+/// (<c>scripts/database/rename-report.json</c>) is rebuilt from the artifact tree and quotes the line each reference
+/// was found on, including lines from the <c>specs/</c> documents this audit skips. A retired name inside it is a
+/// quotation, not a live reference, so that one file is skipped while the script that writes it is still scanned.
+/// </para>
 /// </remarks>
 [TestClass]
 public sealed class RetiredSymbolAuditTests
@@ -180,6 +186,18 @@ public sealed class RetiredSymbolAuditTests
 
     /// <summary>File extensions this audit treats as code or database artifacts.</summary>
     private static readonly string[] s_scannedExtensions = [".cs", ".xaml", ".resw", ".sql", ".csproj", ".json"];
+
+    /// <summary>
+    /// The rename tool's generated report, which quotes the repository rather than describing it.
+    /// </summary>
+    /// <remarks>
+    /// `scripts/database/rename-tables.py` rebuilds this file from the artifact tree, and every reference it records
+    /// carries the line it was found on as its `context`. Some of those lines come from the historical design
+    /// documents under `specs/`, which this audit already skips: a retired name inside the report is a quotation of
+    /// what a document says, not a live reference to a retired object. The hand-written script beside it is still
+    /// scanned, so this exemption covers exactly one generated file.
+    /// </remarks>
+    private static readonly string[] s_generatedReportFiles = ["scripts/database/rename-report.json"];
 
     /// <summary>Directories whose files are documentation or build output, not live code.</summary>
     private static readonly string[] s_excludedDirectories =
@@ -350,6 +368,14 @@ public sealed class RetiredSymbolAuditTests
 
             // This audit necessarily names every retired symbol it forbids.
             if (string.Equals(Path.GetFileName(file), "RetiredSymbolAuditTests.cs", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            // The rename tool's report quotes repository lines, including the design documents this audit skips.
+            if (s_generatedReportFiles.Contains(
+                    Path.GetRelativePath(repositoryRoot, file).Replace('\\', '/'),
+                    StringComparer.OrdinalIgnoreCase))
             {
                 continue;
             }
