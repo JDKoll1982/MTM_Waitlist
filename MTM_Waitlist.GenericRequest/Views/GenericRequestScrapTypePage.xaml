@@ -50,8 +50,7 @@
                                 <TextBlock
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
-                                    FontSize="14"
-                                    FontWeight="SemiBold"
+                                    Style="{ThemeResource BodyStrongTextBlockStyle}"
                                     Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                     Text="{x:Bind ScrapType}"
                                     TextAlignment="Center"

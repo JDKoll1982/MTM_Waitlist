@@ -1,4 +1,4 @@
-﻿<UserControl
+<UserControl
     x:Class="MTM_Waitlist.Module_Waitlist.Controls.WaitlistLineCardView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -39,7 +39,7 @@
 
     <Border
         MinHeight="136"
-        Padding="10"
+        Padding="8"
         Background="{ThemeResource LayerFillColorDefaultBrush}"
         BorderBrush="{ThemeResource SurfaceStrokeColorDefaultBrush}"
         BorderThickness="1"
@@ -81,14 +81,14 @@
                 x:Name="IdentityZone"
                 Grid.Column="1"
                 Width="96"
-                Margin="10,0,0,0"
+                Margin="8,0,0,0"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
-                Spacing="6">
+                Spacing="4">
                 <Border
                     Width="96"
                     Height="96"
-                    Padding="7"
+                    Padding="8"
                     Background="{Binding AccentSurfaceBrush, ElementName=Root}"
                     CornerRadius="10">
                     <Grid>
@@ -102,16 +102,16 @@
                         <Border
                             Width="26"
                             Height="26"
-                            Margin="0,0,-6,-6"
+                            Margin="0,0,-4,-4"
                             HorizontalAlignment="Right"
                             VerticalAlignment="Bottom"
-                            Background="#FF000000"
+                            Background="{ThemeResource AccentFillColorDefaultBrush}"
                             CornerRadius="999"
                             shared:TooltipBehavior.FallbackText="{Binding Order.NewMessageTooltip, ElementName=Root}"
                             Visibility="{Binding Order.HasNewMessages, ElementName=Root, Converter={StaticResource BoolToVisibilityConverter}}">
                             <FontIcon
-                                FontSize="14"
-                                Foreground="White"
+                                FontSize="{StaticResource RampBodyFontSize}"
+                                Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
                                 Glyph="&#xE8BD;" />
                         </Border>
                     </Grid>
@@ -125,8 +125,7 @@
                 -->
                 <TextBlock
                     x:Name="RequestingWorkCenterText"
-                    FontSize="20"
-                    FontWeight="SemiBold"
+                    Style="{ThemeResource SubtitleTextBlockStyle}"
                     Text="{Binding Order.RequestedPressName, ElementName=Root}"
                     TextAlignment="Center"
                     TextWrapping="Wrap"
@@ -155,7 +154,7 @@
                 Grid.Column="3"
                 Width="128"
                 Margin="8,0"
-                Padding="8,6"
+                Padding="8,4"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 CornerRadius="8">
@@ -241,8 +240,7 @@
                         </Button.Resources>
                         <TextBlock
                             x:Name="StatusWordText"
-                            FontSize="16"
-                            FontWeight="SemiBold"
+                            Style="{ThemeResource BodyStrongTextBlockStyle}"
                             Foreground="{Binding StatusColumnBrush, ElementName=Root}"
                             Text="{Binding Order.StatusWord, ElementName=Root}"
                             TextAlignment="Center"
@@ -282,8 +280,7 @@
                             x:Name="TimeRingText"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
-                            FontSize="15"
-                            FontWeight="SemiBold"
+                            Style="{ThemeResource BodyStrongTextBlockStyle}"
                             Text="{Binding Order.RingText, ElementName=Root}"
                             TextAlignment="Center" />
                     </Grid>
@@ -363,7 +360,7 @@
                     Grid.Column="0"
                     Grid.ColumnSpan="2"
                     HorizontalAlignment="Center"
-                    ColumnSpacing="6">
+                    ColumnSpacing="4">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
@@ -372,16 +369,14 @@
                     <TextBlock
                         x:Name="DetailCategoryWord"
                         VerticalAlignment="Center"
-                        FontSize="22"
-                        FontWeight="SemiBold"
+                        Style="{ThemeResource SubtitleTextBlockStyle}"
                         Text="{Binding Order.Title, ElementName=Root}"
                         TextTrimming="CharacterEllipsis" />
                     <TextBlock
                         x:Name="DetailIdentifier"
                         Grid.Column="1"
                         VerticalAlignment="Center"
-                        FontSize="22"
-                        FontWeight="SemiBold"
+                        Style="{ThemeResource SubtitleTextBlockStyle}"
                         Text="{Binding Order.Subtitle, ElementName=Root}"
                         TextTrimming="CharacterEllipsis"
                         Visibility="{Binding HasIdentifier, ElementName=Root, Converter={StaticResource BoolToVisibilityConverter}}" />
@@ -401,8 +396,7 @@
                         shared:TooltipBehavior.ResourceKey="Waitlist_Card_PartStockLink.Tooltip"
                         Visibility="{Binding HasStockLink, ElementName=Root, Converter={StaticResource BoolToVisibilityConverter}}">
                         <TextBlock
-                            FontSize="22"
-                            FontWeight="SemiBold"
+                            Style="{ThemeResource SubtitleTextBlockStyle}"
                             Text="{Binding Order.Subtitle, ElementName=Root}"
                             TextTrimming="CharacterEllipsis" />
                     </HyperlinkButton>
@@ -448,7 +442,7 @@
             <cardControls:WaitlistActionReflowPanel
                 x:Name="ActionZone"
                 Grid.Column="7"
-                Margin="10,0,0,0"
+                Margin="8,0,0,0"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center">
 
@@ -467,7 +461,7 @@
                     shared:TooltipBehavior.FallbackText="{Binding Order.AcceptActionText, ElementName=Root}"
                     Visibility="{Binding Order.CanAccept, ElementName=Root, Converter={StaticResource BoolToVisibilityConverter}}">
                     <FontIcon
-                        FontSize="18"
+                        FontSize="{StaticResource RampSubtitleFontSize}"
                         Foreground="White"
                         Glyph="&#xE8FB;" />
                 </Button>
@@ -487,7 +481,7 @@
                     shared:TooltipBehavior.FallbackText="{Binding Order.CancelActionText, ElementName=Root}"
                     Visibility="{Binding Order.CanCancelRequest, ElementName=Root, Converter={StaticResource BoolToVisibilityConverter}}">
                     <FontIcon
-                        FontSize="18"
+                        FontSize="{StaticResource RampSubtitleFontSize}"
                         Foreground="White"
                         Glyph="&#xE10A;" />
                 </Button>
@@ -507,7 +501,7 @@
                     shared:TooltipBehavior.FallbackText="{Binding Order.ReleaseActionText, ElementName=Root}"
                     Visibility="{Binding Order.CanCompleteOrRelease, ElementName=Root, Converter={StaticResource BoolToVisibilityConverter}}">
                     <FontIcon
-                        FontSize="18"
+                        FontSize="{StaticResource RampSubtitleFontSize}"
                         Foreground="White"
                         Glyph="&#xE7A7;" />
                 </Button>
@@ -527,7 +521,7 @@
                     shared:TooltipBehavior.FallbackText="{Binding Order.CompleteActionText, ElementName=Root}"
                     Visibility="{Binding Order.CanCompleteOrRelease, ElementName=Root, Converter={StaticResource BoolToVisibilityConverter}}">
                     <FontIcon
-                        FontSize="18"
+                        FontSize="{StaticResource RampSubtitleFontSize}"
                         Foreground="White"
                         Glyph="&#xE930;" />
                 </Button>
@@ -551,7 +545,7 @@
                     shared:TooltipBehavior.FallbackText="{Binding OpenDetailsText, ElementName=Root}"
                     Visibility="{Binding Order.CanOpenDetails, ElementName=Root, Converter={StaticResource BoolToVisibilityConverter}}">
                     <FontIcon
-                        FontSize="18"
+                        FontSize="{StaticResource RampSubtitleFontSize}"
                         Foreground="White"
                         Glyph="&#xE721;" />
                 </Button>

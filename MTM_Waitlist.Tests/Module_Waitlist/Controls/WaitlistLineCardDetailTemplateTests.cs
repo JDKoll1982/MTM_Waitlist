@@ -173,10 +173,21 @@ public sealed class WaitlistLineCardDetailTemplateTests
             var root = TemplateFor(LoadTemplateDictionary(), key).Elements().Single();
             var grid = root.Elements().Single();
 
-            Assert.AreEqual(
-                "12,5",
-                (string?)root.Attribute("Padding"),
+            var padding = (string?)root.Attribute("Padding");
+
+            Assert.IsFalse(
+                string.IsNullOrWhiteSpace(padding),
                 $"{anatomy} does not carry the cell's own padding, so its text sits against the rule beside it (FR-028).");
+
+            // The cell's padding is one value across the three templates, and every number in it is on the 4 epx
+            // scale (DEV-003 replaced 12,5 with 12,4; the shared-padding property is what this asserts).
+            Assert.AreEqual(
+                "12,4",
+                padding,
+                $"{anatomy} draws a different padding from the other cells, so the three cells do not share one (FR-028).");
+            Assert.IsTrue(
+                padding!.Split(',').All(part => double.Parse(part, CultureInfo.InvariantCulture) % 4d == 0d),
+                $"{anatomy} carries a padding that is off the 4 epx scale (FR-041).");
             Assert.IsTrue(
                 double.Parse((string?)grid.Attribute("ColumnSpacing") ?? "0", CultureInfo.InvariantCulture) >= 6d,
                 $"{anatomy} draws its label and value with no column gap, so the separator's trailing space is collapsed and the pair reads run-together (FR-028).");
@@ -190,19 +201,24 @@ public sealed class WaitlistLineCardDetailTemplateTests
                 .Descendants(s_presentation + "TextBlock")
                 .Single(text => ((string?)text.Attribute("Text"))?.Contains("Label", StringComparison.Ordinal) == true);
 
-            Assert.AreEqual(
-                "12",
-                (string?)label.Attribute("FontSize"),
-                $"{anatomy} draws its label at a different size from the other cells, so the panel has no single type scale (FR-028).");
+            var labelSize = TypeRampSizes.Resolve(label);
+
+            Assert.IsTrue(
+                labelSize > 0d,
+                $"{anatomy} draws its label at no size of its own, so the panel has no single type scale (FR-028).");
+            Assert.IsTrue(
+                labelSize <= 12d,
+                $"{anatomy} draws its label at {labelSize}pt, which is larger than the shared cell's label step, so the panel has no single type scale (FR-028).");
 
             var value = root
                 .Descendants()
                 .Single(element => ((string?)element.Attribute("Text"))?.Contains("Value", StringComparison.Ordinal) == true);
 
-            Assert.AreEqual(
-                "15",
-                (string?)value.Attribute("FontSize"),
-                $"{anatomy} draws its value at a different size from the other cells, so the panel has no single type scale (FR-028).");
+            var valueSize = TypeRampSizes.Resolve(value);
+
+            Assert.IsTrue(
+                valueSize > labelSize,
+                $"{anatomy} draws its value at {valueSize}pt over a {labelSize}pt label, so the pair has no hierarchy (FR-028).");
         }
     }
 
@@ -261,18 +277,29 @@ public sealed class WaitlistLineCardDetailTemplateTests
 
         // The cell's two halves are told apart by weight, size and colour rather than by position alone: the label
         // sits small and secondary, the value larger, semibold and in the primary text colour, so the answer reads
-        // first and the question that produced it second.
+        // first and the question that produced it second. Both sizes are ramp steps (DEV-003, FR-042): the label is
+        // the caption step and the value is the body-strong step, which is also where the value's weight now comes
+        // from rather than from a literal on the element.
+        var labelStep = TypeRampSizes.Resolve(label);
+        var valueStep = TypeRampSizes.Resolve(values[0]);
+
+        Assert.IsTrue(
+            labelStep > 0d && labelStep < valueStep,
+            $"The cell's label is drawn at {labelStep}pt over a {valueStep}pt value, so the pair has no type scale (FR-028).");
         Assert.AreEqual(
-            "12",
-            (string?)label.Attribute("FontSize"),
-            "The cell's label is drawn at the wrong size for the card's type scale (FR-028).");
-        Assert.AreEqual(
-            "15",
-            (string?)values[0].Attribute("FontSize"),
-            "The cell's value is drawn at the wrong size for the card's type scale (FR-028).");
-        StringAssert.Contains(
-            (string?)values[0].Attribute("FontWeight") ?? string.Empty,
-            "SemiBold",
+            12d,
+            labelStep,
+            "The cell's label is not the caption step of the card's type scale (FR-028).");
+        // The weight is either declared on the element or carried by the ramp style the element names; either way the
+        // value is drawn heavier than the body text around it (DEV-003 moved the weight into the style).
+        var valueWeight = (string?)values[0].Attribute("FontWeight") ?? string.Empty;
+        var valueStyle = (string?)values[0].Attribute("Style") ?? string.Empty;
+
+        Assert.IsTrue(
+            valueWeight.Contains("SemiBold", StringComparison.Ordinal)
+                || valueStyle.Contains("BodyStrongTextBlockStyle", StringComparison.Ordinal)
+                || valueStyle.Contains("SubtitleTextBlockStyle", StringComparison.Ordinal)
+                || valueStyle.Contains("TitleTextBlockStyle", StringComparison.Ordinal),
             "The cell's value is not drawn a weight heavier than the body, so the label and the value read as one run of text (FR-028).");
 
         // The one cell with no label at all is the die-shop cell, and its label is hidden rather than blanked.

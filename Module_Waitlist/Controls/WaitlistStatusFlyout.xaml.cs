@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Media;
 
 using MTM_Waitlist.Module_Core.Helpers;
 using MTM_Waitlist.Module_Waitlist.Helpers;
+using MTM_Waitlist.Module_Waitlist.ViewModels;
 
 using Windows.System;
 
@@ -21,6 +22,12 @@ namespace MTM_Waitlist.Module_Waitlist.Controls;
 /// </remarks>
 public sealed partial class WaitlistStatusFlyout : UserControl
 {
+    /// <summary>
+    /// What the flyout shows and whether a reported choice may be handed on. The control keeps the flyout, the
+    /// focus path and the event (DEV-004, FR-014).
+    /// </summary>
+    public WaitlistStatusFlyoutViewModel ViewModel { get; } = new();
+
     public static readonly DependencyProperty ConditionsProperty = DependencyProperty.Register(
         nameof(Conditions),
         typeof(IReadOnlyList<string>),
@@ -33,17 +40,18 @@ public sealed partial class WaitlistStatusFlyout : UserControl
     /// The conditions the flyout offers, in their settled order (FR-071).
     /// </summary>
     /// <remarks>
-    /// Defaulted to the shared vocabulary and handed in by the card from the same value, so the picker and the
-    /// card that reads a condition back cannot disagree about the four (FR-102).
+    /// Defaulted to the shared vocabulary — through the view model, which reads the one catalog — and handed in by
+    /// the card from the same value, so the picker and the card that reads a condition back cannot disagree about
+    /// the four (FR-102).
     /// </remarks>
     public IReadOnlyList<string> Conditions
     {
-        get => (IReadOnlyList<string>?)GetValue(ConditionsProperty) ?? HandlerStatusCatalog.Conditions;
+        get => (IReadOnlyList<string>?)GetValue(ConditionsProperty) ?? ViewModel.Conditions;
         set => SetValue(ConditionsProperty, value);
     }
 
     /// <summary>The flyout's own heading and accessible name, from a resource key rather than a literal (FR-075, FR-104).</summary>
-    public string FlyoutAccessibleName => "Waitlist_Card_StatusFlyout.Heading".GetLocalized();
+    public string FlyoutAccessibleName => ViewModel.AccessibleName;
 
     /// <summary>
     /// The one of the four conditions the handler chose, reported rather than written: whether the choice may be
@@ -61,7 +69,7 @@ public sealed partial class WaitlistStatusFlyout : UserControl
     {
         // Only the four conditions are ever reported: the vocabulary is closed at both ends, so a host cannot be
         // handed a value the store would refuse (FR-071, FR-102).
-        if (sender is Button { Content: string condition } && HandlerStatusCatalog.IsCondition(condition))
+        if (sender is Button { Content: string condition } && ViewModel.IsOneOfTheFour(condition))
         {
             ConditionChosen?.Invoke(this, condition);
         }

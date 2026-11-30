@@ -157,7 +157,7 @@ public sealed class PageContentWidthAuditTests
     }
 
     [TestMethod]
-    public void Audit_PageContentWidthAuditTests_TheNavigationPaneNeverChangesWidth()
+    public void Audit_PageContentWidthAuditTests_TheNavigationPaneFollowsTheWindowWidth()
     {
         var shell = XDocument.Parse(Read("Module_Core", "Views", "ShellPage.xaml"));
 
@@ -165,18 +165,15 @@ public sealed class PageContentWidthAuditTests
 
         Assert.IsNotNull(navigation, "the shell no longer holds a navigation view");
 
-        Assert.AreEqual(
-            "Left",
-            (string?)navigation.Attribute("PaneDisplayMode"),
-            "the pane switches mode with the window's width, so crossing that width takes the pane's growth out of the "
-                + "page and the window gets wider while the page gets narrower");
+        Assert.IsNull(
+            navigation.Attribute("PaneDisplayMode"),
+            "the pane pins its display mode, so it cannot follow the window's width (026 FR-045, UX-002)");
 
         foreach (var threshold in new[] { "ExpandedModeThresholdWidth", "CompactModeThresholdWidth" })
         {
             Assert.IsNull(
                 navigation.Attribute(threshold),
-                $"{threshold} switches the pane's display mode. With the page filling the window, that switch is what makes "
-                    + "widening the window narrow the page.");
+                $"{threshold} tunes when the pane's display mode switches; the shell leaves that to the platform.");
         }
     }
 

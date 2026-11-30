@@ -24,7 +24,7 @@
         </StackPanel>
 
         <Grid Grid.Row="1">
-            <StackPanel Spacing="10">
+            <StackPanel Spacing="8">
                 <!-- How many skids must be picked up. One is the answer the step already carries, so accepting
                      the step unchanged is a real answer (FR-087). -->
                 <TextBox

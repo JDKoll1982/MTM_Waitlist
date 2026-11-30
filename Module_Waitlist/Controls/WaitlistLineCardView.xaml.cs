@@ -28,14 +28,10 @@ namespace MTM_Waitlist.Module_Waitlist.Controls;
 public partial class WaitlistLineCardView : UserControl
 {
     /// <summary>
-    /// The one status palette converter; it holds no state, so one instance serves every card.
+    /// What the card works out about the row it is showing. The control keeps the bindings and the wiring; the
+    /// decisions are the view model's (DEV-004, FR-014).
     /// </summary>
-    /// <remarks>
-    /// The parameters that say which of the palette's readings is wanted — the status column's own brush rather
-    /// than the badge's text brush, and which surface the card is drawn on — live on the converter, so the card
-    /// and the converter cannot drift apart.
-    /// </remarks>
-    private static readonly RequestStatusToBrushConverter s_statusToBrushConverter = new();
+    public WaitlistLineCardViewModel ViewModel { get; } = new();
 
     public static readonly DependencyProperty OrderProperty = DependencyProperty.Register(
         nameof(Order),
@@ -207,12 +203,13 @@ public partial class WaitlistLineCardView : UserControl
     /// </summary>
     private void OnStatusConditionChosen(object? sender, string condition)
     {
-        StatusConditionFlyout.Hide();
-
-        if (Order is { } order && HandlerStatusCatalog.IsCondition(condition))
+        if (ViewModel.TryAcceptCondition(condition, out var chosen) is false)
         {
-            StatusConditionChosen?.Invoke(this, (order, condition));
+            return;
         }
+
+        StatusConditionFlyout.Hide();
+        StatusConditionChosen?.Invoke(this, chosen);
     }
 
     private async void OnPartLinkClick(object sender, RoutedEventArgs e)
@@ -306,13 +303,12 @@ public partial class WaitlistLineCardView : UserControl
     /// </summary>
     private void ApplyOrderState()
     {
-        var order = Order;
+        ViewModel.Attach(Order);
 
-        HasStatusWord = !string.IsNullOrWhiteSpace(order?.StatusWord);
-        HasRequestingWorkCenter = !string.IsNullOrWhiteSpace(order?.RequestedPressName);
-        HasStockLink = !string.IsNullOrWhiteSpace(order?.StockLookupPartNumber)
-            && !string.IsNullOrWhiteSpace(order?.Subtitle);
-        HasIdentifier = !string.IsNullOrWhiteSpace(order?.Subtitle) && !HasStockLink;
+        HasStatusWord = ViewModel.HasStatusWord;
+        HasRequestingWorkCenter = ViewModel.HasRequestingWorkCenter;
+        HasStockLink = ViewModel.HasStockLink;
+        HasIdentifier = ViewModel.HasIdentifier;
 
         UpdateRingAccessibleName();
         UpdateStatusColumnBrush();
@@ -323,10 +319,7 @@ public partial class WaitlistLineCardView : UserControl
     /// drawing: the time the request has left while it is live, the time it took once it has closed (FR-015,
     /// FR-016).
     /// </summary>
-    private void UpdateRingAccessibleName() =>
-        RingAccessibleName = (Order?.RingMeasure ?? TimeRingMeasure.TimeLeft) == TimeRingMeasure.TimeTaken
-            ? "Waitlist_Card_Ring.TimeTaken".GetLocalized()
-            : "Waitlist_Card_Ring.TimeLeft".GetLocalized();
+    private void UpdateRingAccessibleName() => RingAccessibleName = ViewModel.RingAccessibleName;
 
     /// <summary>
     /// Repaints the status column when the surface under the card changes.
@@ -334,22 +327,9 @@ public partial class WaitlistLineCardView : UserControl
     private void OnActualThemeChanged(FrameworkElement sender, object args) => UpdateStatusColumnBrush();
 
     /// <summary>
-    /// Paints the status column from the row's own theme and the surface the card is actually on, through the one
-    /// status palette (FR-019).
+    /// Paints the status column from the view model's palette reading, asked for the surface the card is actually
+    /// on (FR-019).
     /// </summary>
-    /// <remarks>
-    /// The surface comes from the card's own <see cref="FrameworkElement.ActualTheme"/> rather than from the
-    /// application, because the background theme is chosen per person and applied to the shell's element, so the
-    /// two can differ. The palette answers a pair of colours for each of the three themes — one for a light card
-    /// and one for a dark one — so the word and the ring stay legible on either.
-    /// </remarks>
     private void UpdateStatusColumnBrush() =>
-        StatusColumnBrush = s_statusToBrushConverter.Convert(
-            Order?.StatusTheme ?? StatusColumnTheme.Normal,
-            typeof(Brush),
-            ActualTheme == ElementTheme.Dark
-                ? RequestStatusToBrushConverter.StatusColumnThemeOnDarkParameter
-                : RequestStatusToBrushConverter.StatusColumnThemeParameter,
-            string.Empty) as Brush
-            ?? RequestStatusPalette.BackgroundBrushFor(Order?.Status);
+        StatusColumnBrush = ViewModel.StatusColumnBrushFor(ActualTheme == ElementTheme.Dark);
 }

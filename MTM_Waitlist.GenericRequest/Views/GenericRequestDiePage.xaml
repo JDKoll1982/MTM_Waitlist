@@ -120,15 +120,14 @@
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     BorderThickness="1"
                                     CornerRadius="12">
-                                    <StackPanel Padding="16" Spacing="10">
+                                    <StackPanel Padding="16" Spacing="8">
                                         <Grid ColumnSpacing="8">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <TextBlock
-                                                FontSize="18"
-                                                FontWeight="SemiBold"
+                                                Style="{ThemeResource SubtitleTextBlockStyle}"
                                                 Text="{x:Bind DieNumber}"
                                                 TextTrimming="CharacterEllipsis" />
                                             <SymbolIcon
@@ -146,7 +145,7 @@
                                             TextTrimming="CharacterEllipsis"
                                             TextWrapping="Wrap"
                                             Style="{StaticResource BodyTextBlockStyle}" />
-                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
                                             <SymbolIcon
                                                 VerticalAlignment="Center"
                                                 Foreground="{ThemeResource TextFillColorTertiaryBrush}"

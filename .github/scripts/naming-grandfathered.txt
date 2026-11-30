@@ -122,7 +122,6 @@ MTM_Waitlist.Tests\Module_Settings\TestPngWriter.cs|Private static readonly fiel
 MTM_Waitlist.Tests\Module_Settings\ViewModels\PartPictureManagerViewModelTests.cs|Async Task method '_Find' must end with Async
 MTM_Waitlist.Tests\Module_Setup\ActiveJobReadBackSpIntegrationTests.cs|Async Task method 'TestCleanup' must end with Async
 MTM_Waitlist.Tests\Module_Startup\Services\DiagnosticContextTests.cs|Private static readonly field 'ProcessStarted' must be s_camelCase
-MTM_Waitlist.Waitlist.NewRequest\ViewModels\NewRequestResultViewModel.cs|Public type 'NewRequestResultPhase' must match file name 'NewRequestResultViewModel'
 MTM_Waitlist.Waitlist.View\Models\WaitlistRequestCancelResult.cs|Public type 'WaitlistRequestCancelStatus' must match file name 'WaitlistRequestCancelResult'
 MTM_Waitlist.Waitlist.View\Models\WaitlistRequestSubmitResult.cs|Public type 'WaitlistRequestSubmitStatus' must match file name 'WaitlistRequestSubmitResult'
 MTM_Waitlist.Waitlist.View\Models\WaitlistRequestTitles.cs|Private static readonly field 'Resolver' must be s_camelCase
@@ -282,3 +281,14 @@ Strings\en-us\TooltipResources.resw|RESW key 'Waitlist_Accept_Tooltip' must matc
 Strings\en-us\TooltipResources.resw|RESW key 'Waitlist_Cancel_Tooltip' must match Feature_Element.Property
 Strings\en-us\TooltipResources.resw|RESW key 'Waitlist_JobTypeGridView_Tooltip' must match Feature_Element.Property
 Strings\en-us\TooltipResources.resw|RESW key 'Waitlist_WaitlistFab_Tooltip' must match Feature_Element.Property
+
+# --- Recorded accepted exception (026 FR-016, DEV-006) -----------------------------------------
+# `GenericRequestStepResult.cs` declares both the non-generic `GenericRequestStepResult` and its generic
+# sibling `GenericRequestStepResult<T>`. DEV-006 asks every file in the two workflows for one public type,
+# and FR-016 permits this one pair to be recorded as an accepted exception instead of split, because
+# splitting would rename a public type that is part of the step-data contract (`IGenericRequestStepData`
+# returns both forms). The file-name rule below passes today, because the first public type already carries
+# the file's own name; this line exists so that a duplicate-type check added later inherits the exception
+# rather than reporting it. It is an exception, not a suppressed defect: remove it only if the contract
+# itself is renamed deliberately.
+MTM_Waitlist.GenericRequest\Models\GenericRequestStepResult.cs|Public type 'GenericRequestStepResult<T>' shares its file with 'GenericRequestStepResult' (accepted exception, 026 FR-016)

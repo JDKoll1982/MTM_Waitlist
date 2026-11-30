@@ -4,4 +4,17 @@
 
     <x:Double x:Key="MediumFontSize">16</x:Double>
 
+    <!--
+        The type ramp's own steps, under names that cannot collide with a platform resource, for the one element
+        kind that cannot take a TextBlock style: a FontIcon has no Style that a TextBlock style can serve, so its
+        glyph takes its size from the same ramp the text beside it uses (DEV-003, FR-042).
+    -->
+    <x:Double x:Key="RampCaptionFontSize">12</x:Double>
+
+    <x:Double x:Key="RampBodyFontSize">14</x:Double>
+
+    <x:Double x:Key="RampSubtitleFontSize">20</x:Double>
+
+    <x:Double x:Key="RampDisplayFontSize">68</x:Double>
+
 </ResourceDictionary>
