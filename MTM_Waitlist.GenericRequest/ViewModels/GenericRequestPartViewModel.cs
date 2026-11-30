@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml;
 
 using MTM_Waitlist.GenericRequest.Contracts;
 using MTM_Waitlist.GenericRequest.Models;
+using MTM_Waitlist.GenericRequest.Services;
 using MTM_Waitlist.Module_Core.Helpers;
 
 namespace MTM_Waitlist.GenericRequest.ViewModels;
@@ -38,6 +39,20 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     /// answers happen to come back in (PERF-001).
     /// </summary>
     private long _searchGeneration;
+
+    /// <summary>
+    /// How many characters the requester has to type before both plant systems are asked. A read per keystroke would
+    /// be a plant-system connection per letter.
+    /// </summary>
+    private const int MinimumSearchLength = 2;
+
+    /// <summary>
+    /// How long typing has to stop before the term is read. Short enough that a pause reads as the requester
+    /// finishing a word, long enough that ten characters typed at speed are one read rather than ten (PERF-001).
+    /// </summary>
+    private static readonly TimeSpan s_pauseAfterTyping = TimeSpan.FromMilliseconds(300);
+
+    private readonly PausedSearch _pausedSearch = new(s_pauseAfterTyping);
 
     public GenericRequestPartViewModel(IGenericRequestPartData data, IGenericRequestNavigator navigator)
         : base(navigator)
@@ -287,6 +302,67 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
 
         NotifyAnswerChanged();
     }
+
+    /// <summary>
+    /// Restart the typing pause from what the search box reported: a change the requester typed, or one the control
+    /// made itself.
+    /// </summary>
+    /// <remarks>
+    /// The pacing lives here rather than in the page because what it protects is a plant-system read, and the pause's
+    /// own attempt number is what <see cref="SearchAsync"/> judges an answer by (PERF-001).
+    /// </remarks>
+    /// <param name="isUserInput">Whether the requester typed the change, as opposed to the control rewriting the box.</param>
+    /// <param name="text">What the box holds now.</param>
+    /// <returns>A task that completes when the read the pause released has finished, when one was asked for.</returns>
+    public async Task RestartSearchAsync(bool isUserInput, string text)
+    {
+        if (!isUserInput)
+        {
+            return;
+        }
+
+        if (text.Length < MinimumSearchLength)
+        {
+            // Nothing to read yet, and anything already in flight is about a term the requester has just erased.
+            _pausedSearch.Cancel();
+            return;
+        }
+
+        await _pausedSearch.RestartAsync((attempt, token) => SearchAsync(attempt, token));
+    }
+
+    /// <summary>The part number a chosen suggestion puts in the box, or null when the item is not a part.</summary>
+    /// <param name="suggestion">The item the control reported as chosen.</param>
+    /// <returns>The part number to show, or null to leave the box as it is.</returns>
+    public string? SuggestionTextFor(object? suggestion) =>
+        suggestion is GenericRequestPartOption part ? part.PartNumber : null;
+
+    /// <summary>
+    /// Take what the requester submitted from the search box, reading the typed term first when the submission was
+    /// typed rather than picked.
+    /// </summary>
+    /// <param name="chosenSuggestion">The suggestion the control reported as chosen, when there was one.</param>
+    /// <param name="text">What the box holds.</param>
+    /// <returns>A task that completes when the answer has been taken or refused.</returns>
+    public async Task SubmitSearchAsync(object? chosenSuggestion, string text)
+    {
+        if (chosenSuggestion is GenericRequestPartOption chosen)
+        {
+            await SubmitQueryAsync(chosen, text);
+            return;
+        }
+
+        // A submitted term is one the requester is done typing, so its read is asked for now rather than after a pause.
+        await _pausedSearch.RunNowAsync((attempt, token) => SearchAsync(attempt, token));
+
+        await SubmitQueryAsync(null, text);
+    }
+
+    /// <summary>Choose the sequence behind the item that was clicked, when it is one.</summary>
+    /// <param name="item">The item the list reported as clicked.</param>
+    /// <returns>A task that completes when the choice has been taken.</returns>
+    public Task ChooseSequenceFromItemAsync(object? item) =>
+        ChooseSequenceAsync(item as GenericRequestSequenceOption);
 
     /// <summary>
     /// Accept the part the requester picked. A different part clears the sequence and the reading it produced
