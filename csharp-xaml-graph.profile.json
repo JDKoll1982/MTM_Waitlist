@@ -4,6 +4,31 @@
   "layers": {
     "rules": [
       {
+        "layer": "model",
+        "kinds": [
+          "class"
+        ],
+        "namespaceSegments": [
+          "Dialogs"
+        ],
+        "nameSuffixes": [
+          "Sizing",
+          "Spec"
+        ]
+      },
+      {
+        "layer": "service",
+        "kinds": [
+          "class"
+        ],
+        "namespaceSegments": [
+          "Views"
+        ],
+        "nameSuffixes": [
+          "Navigator"
+        ]
+      },
+      {
         "layer": "view",
         "kinds": [
           "class"
@@ -175,6 +200,12 @@
         ]
       },
       {
+        "layer": "service",
+        "namespaceSegments": [
+          "Converters"
+        ]
+      },
+      {
         "layer": "viewmodel",
         "kinds": [
           "class"
@@ -267,6 +298,12 @@
         "layer": "view",
         "namespaceSegments": [
           "Behaviors"
+        ]
+      },
+      {
+        "layer": "service",
+        "namespaceSegments": [
+          "Module_Logging"
         ]
       },
       {

@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dependency Update and Modernization Report — MTM_Waitlist (Generic Work Center and New Request workflows)</title>
+<style>
+  @page { size: 8.5in 11in; margin: 0.85in 0.8in 0.9in 0.8in; }
+  html { font-size: 10.2pt; }
+  body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #1d2530; line-height: 1.45; margin: 0;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  h1, h2, h3, h4 { font-family: "Segoe UI Semibold", "Segoe UI", Arial, sans-serif; color: #12304d; }
+  h1 { font-size: 21pt; margin: 0 0 .2em; letter-spacing: -.2px; }
+  h2 { font-size: 14.5pt; margin: 1.5em 0 .45em; padding-bottom: .18em; border-bottom: 1.5px solid #c9d6e2; break-after: avoid; }
+  h3 { font-size: 11.4pt; margin: 1.15em 0 .3em; color: #1b4b73; break-after: avoid; }
+  h4 { font-size: 10.4pt; margin: .9em 0 .2em; color: #2b5f88; break-after: avoid; }
+  p { margin: 0 0 .55em; }
+  ul, ol { margin: .2em 0 .7em; padding-left: 1.25em; }
+  li { margin-bottom: .18em; }
+  a { color: #0f5d8c; text-decoration: none; border-bottom: .5px solid #a8c4d8; word-break: break-word; }
+  code, .mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: .88em; background: #f1f4f8; padding: .05em .25em; border-radius: 2px; }
+  table { width: 100%; border-collapse: collapse; margin: .5em 0 .95em; font-size: 8.9pt; }
+  th { background: #e8eef5; color: #12304d; text-align: left; font-weight: 600; padding: .38em .45em; border-bottom: 1.2px solid #b8c9da; }
+  td { padding: .34em .45em; border-bottom: .6px solid #dde5ee; vertical-align: top; }
+  tbody tr:nth-child(even) td { background: #f7f9fc; }
+  tr, .row { break-inside: avoid; page-break-inside: avoid; }
+  thead { display: table-header-group; }
+  .cover { page-break-after: always; display: flex; flex-direction: column; justify-content: center; min-height: 8.4in; }
+  .cover .kicker { font-size: 10pt; letter-spacing: 2.4px; text-transform: uppercase; color: #4a6b87; margin-bottom: 1.1em; }
+  .cover .rule { height: 5px; width: 92px; background: #1b6ea8; margin: 1.4em 0 1.6em; }
+  .cover h1 { font-size: 27pt; line-height: 1.16; margin-bottom: .35em; }
+  .cover .subtitle { font-size: 12.6pt; color: #3d5a72; margin-bottom: 2.2em; line-height: 1.4; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: .42em 1.6em; font-size: 9.4pt; margin-top: .4em; }
+  .facts div { border-top: .6px solid #d5dfe9; padding-top: .3em; }
+  .facts .k { display: block; color: #5c7a92; font-size: 8.2pt; text-transform: uppercase; letter-spacing: .7px; }
+  .facts .v { font-weight: 600; color: #17364f; }
+  .badge { display: inline-block; padding: .08em .5em; border-radius: 9px; font-size: 7.8pt; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; white-space: nowrap; }
+  .p-critical { background: #f8d2d2; color: #7d1414; }
+  .p-high { background: #fde3d6; color: #8a3b0d; }
+  .p-medium { background: #fdf0cd; color: #7a5a06; }
+  .p-low { background: #e3ecf4; color: #33566f; }
+  .ok { background: #d9efe0; color: #176b39; }
+  .callout { border-left: 3.5px solid #1b6ea8; background: #f2f7fb; padding: .6em .85em; margin: .75em 0 1em; font-size: 9.4pt; break-inside: avoid; }
+  .callout.warn { border-left-color: #b9761a; background: #fdf7ec; }
+  .toc { font-size: 9.6pt; }
+  .toc ol { list-style: none; padding-left: 0; }
+  .toc > ol > li { margin-bottom: .42em; border-bottom: .5px dotted #ccd8e4; padding-bottom: .3em; }
+  .toc .num { display: inline-block; width: 1.9em; color: #6b8aa4; font-weight: 600; }
+  .lead { font-size: 10.6pt; color: #294a63; }
+  .metric-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6em; margin: .6em 0 1.1em; }
+  .metric { border: .8px solid #ccd9e5; border-radius: 4px; padding: .55em .65em; background: #fafcfe; }
+  .metric .n { display: block; font-size: 17pt; font-weight: 700; color: #14568a; line-height: 1.1; }
+  .metric .l { display: block; font-size: 8.3pt; color: #52708a; margin-top: .2em; }
+  .avoid { break-inside: avoid; }
+  .pagebreak { page-break-before: always; }
+  footer, header { display: none; }
+  .nowrap { white-space: nowrap; }
+  .keep { break-inside: avoid; page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="cover">
+  <div class="kicker">Workspace modernization audit</div>
+  <h1>Dependency Update and Modernization Report</h1>
+  <div class="rule"></div>
+  <div class="subtitle">
+    MTM_Waitlist — the Generic Work Center and New Request workflows:<br>
+    dependency health, performance, correctness, conventions, localization and the AI development environment
+  </div>
+  <div class="facts">
+    <div><span class="k">Workspace</span><span class="v">MTM_Waitlist</span></div>
+    <div><span class="k">Repository</span><span class="v">JDKoll1982/MTM_Waitlist</span></div>
+    <div><span class="k">Research date</span><span class="v">29 November 2026</span></div>
+    <div><span class="k">Report version</span><span class="v">1.0</span></div>
+    <div><span class="k">Projects reviewed</span><span class="v">17 (2 workflows in depth)</span></div>
+    <div><span class="k">Dependencies reviewed</span><span class="v">20 pinned packages, 17 projects</span></div>
+    <div><span class="k">Available updates</span><span class="v">1 — DevWinUI 11.2.0</span></div>
+    <div><span class="k">Vulnerable or deprecated</span><span class="v">None</span></div>
+    <div><span class="k">Proposals</span><span class="v">24, all approved</span></div>
+    <div><span class="k">Convention export read</span><span class="v">576 rows, 11 rules, 89 in scope</span></div>
+    <div><span class="k">Files, packages or settings changed</span><span class="v">None — read-only audit</span></div>
+  </div>
+</section>
+
+<!-- ============ TOC ============ -->
+<section>
+  <h2 style="margin-top:0">Contents</h2>
+  <div class="toc">
+    <ol>
+      <li><span class="num">1</span>Executive summary</li>
+      <li><span class="num">2</span>Update overview</li>
+      <li><span class="num">3</span>Per-package assessment</li>
+      <li><span class="num">4</span>Custom functionality and modernization</li>
+      <li><span class="num">5</span>Development tools and AI optimization</li>
+      <li><span class="num">6</span>Workspace-wide changes</li>
+      <li><span class="num">7</span>Implementation roadmap</li>
+      <li><span class="num">8</span>Testing and risk</li>
+      <li><span class="num">9</span>Approval summary</li>
+      <li><span class="num">10</span>Final recommendations</li>
+      <li><span class="num">11</span>Sources</li>
+    </ol>
+  </div>
+  <div class="callout" style="margin-top:1.4em">
+    <strong>What this report is.</strong> A read-only assessment of the two request workflows. It records what
+    was found, what the owner approved, and what the work would involve. No package, project, database,
+    instruction or setting was changed. The companion specification,
+    <span class="mono">DEPENDENCY_AND_MODERNIZATION_SPECIFICATION.md</span>, is the implementation input and
+    carries the authoritative approval register.
+  </div>
+</section>
+
+<!-- ============ 1. EXECUTIVE SUMMARY ============ -->
+<h2 class="pagebreak">1. Executive summary</h2>
+
+<p class="lead">
+  The dependencies are in good order — one package has a newer release, and nothing is vulnerable or
+  deprecated. The findings that matter are in behaviour: two of the four screens last touched on the
+  New Request wizard are not translated like the rest, the first New Request screen asks the database
+  the same question once per work center before it can draw, and a submit-time safety check cannot
+  fail because it compares the work center with itself. A second pass read the convention export and
+  found the same two workflows drifting from the design system the rest of the application follows.
+  All twenty-four proposals were approved.
+</p>
+
+<div class="metric-row">
+  <div class="metric"><span class="n">2,915</span><span class="l">tests passing, 0 failing, 66 skipped (51 s) — the baseline before any change</span></div>
+  <div class="metric"><span class="n">1 of 20</span><span class="l">packages has a newer release; none is vulnerable or deprecated</span></div>
+  <div class="metric"><span class="n">24</span><span class="l">proposals, every one approved, none rejected or deferred</span></div>
+</div>
+
+<h3>Overall health</h3>
+<p>
+  Seventeen projects on one framework, central package management with a single version per package, and
+  2,981 tests of which 2,915 pass on this workstation. Eighteen of those tests are guardrails that fail the
+  build when the architecture drifts. That is a stronger baseline than most projects of this size carry, and
+  it is why every proposal below is a small, contained change rather than a rescue.
+</p>
+
+<h3>Update status</h3>
+<p>
+  Nineteen of the twenty pinned packages are at their latest stable release. DevWinUI, used only for its
+  dialog host, has 11.2.0 available — released on the day of this audit, with the same dependencies as the
+  version in use. The recommendation is to take it after a build and a quick check of the three dialogs,
+  not to chase it immediately.
+</p>
+
+<h3>Security</h3>
+<p>
+  No package in any project has a known vulnerability or a deprecation notice, checked against the public
+  package feed. The settings file that carries connection strings holds no value: every credential is
+  supplied from the user's own environment, and this audit read the file's structure without printing a
+  single value. One supply-chain check could not be run because a build tool on this machine is broken; that
+  limitation is stated rather than papered over.
+</p>
+
+<h3>Performance</h3>
+<p>
+  Two avoidable costs were found, both on paths the operator waits for. The first New Request screen asks
+  the database for each work center's picture separately, one after another, before the screen can draw. The
+  generic part step asks Infor Visual and then the floor, one after the other, although neither answer
+  depends on the other. Neither claim is a stopwatch number — this audit did not benchmark; it says where
+  the work is and how to prove the change.
+</p>
+
+<h3>Correctness</h3>
+<p>
+  Two real gaps. Submitting a New Request calls a check that compares the work center with itself, so it can
+  never fail — and its comment admits it. Duplicate detection compares against the list of requests this
+  workstation has loaded, so two operators on different machines can raise the same request, and the
+  database has no guard either.
+</p>
+
+<h3>User experience</h3>
+<p>
+  Nine of the thirteen New Request pages are fully translated through the application's resource files. Four
+  — the details, result, summary and work-center pages — carry 31 strings written straight into the markup
+  in English. The generic request screens are fully translated by contrast. The fix is mechanical and small,
+  and a guardrail test makes it stick.
+</p>
+
+<h3>AI development environment</h3>
+<p>
+  The repository is well served by two documentation servers and nine installed Spec Kit extensions. Two
+  inaccuracies cost real time: one installed extension (wireframes) contributes seven agents and four hooks
+  that nothing has ever used, and the always-loaded instruction file states that all views live in the app
+  when ten pages and a control deliberately live in a library.
+</p>
+
+<h3>Conventions</h3>
+<p>
+  A second pass read the convention export — 576 findings across 11 rules — and eighty-nine of them sit inside
+  these two workflows. The two that matter most are a design system the workflows never joined (31 off-scale
+  spacing values and 30 hard-coded font sizes across 24 files) and a business rule living in a page's
+  code-behind, where no test can reach it. The same read produced two deeper findings: 37 tables whose names
+  are not plural, and 17 SQL statements written in C# inside the deployment tool. Six rules were taken, three
+  were recommended to be left alone and taken anyway, and one turned out to be reporting false positives.
+</p>
+
+<h3>Highest-value recommendations</h3>
+<ol>
+  <li>Fix the two correctness gaps — the guard that cannot fail and the duplicate check that cannot see other workstations.</li>
+  <li>Make the first New Request screen ask for pictures once, not once per work center.</li>
+  <li>Bring the two workflows onto the design system and move the part page's rule where it can be tested.</li>
+  <li>Finish the localization of the four remaining pages and guard it with a test.</li>
+  <li>Remove the duplicate service-locator path and make navigation awaitable, as one deliberate piece of work each.</li>
+  <li>Treat the table rename as a project with its own tool, not a find-and-replace; do it last.</li>
+</ol>
+
+<!-- ============ 2. UPDATE OVERVIEW ============ -->
+<h2>2. Update overview</h2>
+
+<table>
+  <thead>
+    <tr><th>Package</th><th>Current</th><th>Latest stable</th><th>Recommended</th><th>Projects</th><th>Priority</th><th>Decision</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>DevWinUI</td><td>11.1.0</td><td>11.2.0</td><td>11.2.0</td>
+      <td>MTM_Waitlist, MTM_Waitlist.Shared, MTM_Database_Deployment</td>
+      <td><span class="badge p-low">Low</span></td><td><span class="badge ok">Approved</span></td>
+    </tr>
+    <tr>
+      <td>Microsoft.WindowsAppSDK</td><td>2.7.0</td><td>2.7.0</td><td>none</td><td>app and libraries</td>
+      <td><span class="badge p-low">—</span></td><td><span class="badge ok">Current</span></td>
+    </tr>
+    <tr>
+      <td>CommunityToolkit.Mvvm</td><td>8.4.2</td><td>8.4.2</td><td>none</td><td>both workflows</td>
+      <td><span class="badge p-low">—</span></td><td><span class="badge ok">Current</span></td>
+    </tr>
+    <tr>
+      <td>Microsoft.Extensions.* (5 packages)</td><td>11.0.0</td><td>11.0.0</td><td>none</td><td>app and libraries</td>
+      <td><span class="badge p-low">—</span></td><td><span class="badge ok">Current</span></td>
+    </tr>
+    <tr>
+      <td>MySqlConnector</td><td>3.0.0</td><td>3.0.0</td><td>none</td><td>via Core and Mock</td>
+      <td><span class="badge p-low">—</span></td><td><span class="badge ok">Current</span></td>
+    </tr>
+    <tr>
+      <td>Microsoft.Data.SqlClient</td><td>8.0.0</td><td>8.0.0</td><td>none</td><td>via Mock (Infor Visual reads)</td>
+      <td><span class="badge p-low">—</span></td><td><span class="badge ok">Current</span></td>
+    </tr>
+    <tr>
+      <td>Remaining 11 packages (UI toolkit, WinUIEx, behaviours, Win2D-free animation, data protection, test stack)</td>
+      <td>as pinned</td><td>same</td><td>none</td><td>app, libraries, tests</td>
+      <td><span class="badge p-low">—</span></td><td><span class="badge ok">Current</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <strong>How this was checked.</strong> The package feed was asked three questions for all seventeen
+  projects: is anything vulnerable, is anything deprecated, and is anything out of date. The answers were
+  "nothing", "nothing" and "DevWinUI 11.1.0 → 11.2.0". The usual NuGet analysis tools could not run on this
+  machine because a build component is mismatched; the command-line equivalents were used instead and are
+  listed in the specification.
+</div>
+
+<!-- ============ 3. PER-PACKAGE ASSESSMENT ============ -->
+<h2>3. Per-package assessment</h2>
+
+<h3>DevWinUI 11.1.0 → 11.2.0 <span class="badge p-low">Low</span> <span class="badge ok">Approved</span></h3>
+<table>
+  <tbody>
+    <tr><th style="width:26%">Version and projects</th><td>11.1.0 declared once in the central package file and used by the application, the shared library and the database deployment tool.</td></tr>
+    <tr><th>Why it matters</th><td>This repository uses exactly one DevWinUI feature — the windowed content dialog that hosts every modal in the app. 11.2.0 changes how dialogs are parented to their window and fixes message-box and notification behaviour.</td></tr>
+    <tr><th>Security effect</th><td>None known in either direction; no advisory affects 11.1.0.</td></tr>
+    <tr><th>Compatibility</th><td>11.2.0 declares the same three dependencies as 11.1.0, so the repository's careful pin that keeps the WinRT runtime new enough for DevWinUI still holds.</td></tr>
+    <tr><th>Breaking changes</th><td>The release renames one public type that this repository does not use.</td></tr>
+    <tr><th>Required work</th><td>One version edit, a restore, a clean build, and opening each of the three dialogs once.</td></tr>
+    <tr><th>Risks</th><td>The release is hours old. The dialog path it touches is the one in use, so the smoke test matters more than usual.</td></tr>
+    <tr><th>Effort</th><td>Small.</td></tr>
+    <tr><th>Decision</th><td><span class="badge ok">Approved</span></td></tr>
+  </tbody>
+</table>
+
+<h3>Everything else</h3>
+<p>
+  The other nineteen packages are at their latest stable release and are not assessed further. Two are worth
+  naming because they carry the workflows' real behaviour: <span class="mono">CommunityToolkit.Mvvm</span>
+  drives every view model in both flows, and <span class="mono">Microsoft.Data.SqlClient</span> is what the
+  Infor Visual read executor uses. Both are current and neither has an advisory.
+</p>
+
+<!-- ============ 4. CUSTOM FUNCTIONALITY AND MODERNIZATION ============ -->
+<h2>4. Custom functionality and modernization</h2>
+
+<p class="lead">
+  Each entry is one independently reversible change. "Current" is what the code does today; "recommended" is
+  what it should do; the rest is why, what it touches and what it costs.
+</p>
+
+<h3>MOD-001 — the submit-time job check cannot fail <span class="badge p-medium">Medium</span> <span class="badge ok">Approved</span></h3>
+<table>
+  <tbody>
+    <tr><th style="width:26%">Current behaviour</th><td>The confirm step calls a validation rule with the work center in both of its two arguments. It therefore proves only that the work center is not blank, never that the job the request was filled from is still the job on the machine. The code comment says so, and records that a real fix was tried and reverted on 16 October.</td></tr>
+    <tr><th>Recommended</th><td>Read the work center's current job at submit time and compare it with the job the request was built from. Block only on a proven difference.</td></tr>
+    <tr><th>Why</th><td>A guard that cannot fail is worse than no guard: its message claims a check that never happened. The rule and the data source needed already exist.</td></tr>
+    <tr><th>Behaviour kept</th><td>When the read fails or reports no job, submission is allowed — exactly what happens today, and the reason the earlier fix was reverted. The floor can still raise work when the store is unreadable.</td></tr>
+    <tr><th>Files</th><td>New Request summary view model and its flow rules.</td></tr>
+    <tr><th>Risk and effort</th><td>Low risk with three tests (job changed, job unchanged, read failed). Medium effort.</td></tr>
+    <tr><th>Decision</th><td><span class="badge ok">Approved</span></td></tr>
+  </tbody>
+</table>
+
+<h3>MOD-002 — two ways to build a screen, one of them hidden <span class="badge p-medium">Medium</span> <span class="badge ok">Approved</span></h3>
+<table>
+  <tbody>
+    <tr><th>Current behaviour</th><td>Every generic request page has an extra constructor that reaches into a static object to obtain its view model. That static object is filled in once at start-up. The same pages are also registered with the application's dependency container, and every other screen in the app uses the container.</td></tr>
+    <tr><th>Recommended</th><td>Let navigation ask the container for the page, and delete the static object and the eleven extra constructors.</td></tr>
+    <tr><th>Why</th><td>Two paths to the same object graph means a change can be made in one and not the other; a hidden dependency cannot be seen from a constructor, and it cannot be tested without the whole application.</td></tr>
+    <tr><th>Files</th><td>The navigation service, the application start-up file, the page locator, and eleven page code-behind files.</td></tr>
+    <tr><th>Risk and effort</th><td>Every screen in the app uses navigation, so this lands alone and is driven end to end before the next change. Medium-large effort.</td></tr>
+    <tr><th>Decision</th><td><span class="badge ok">Approved</span></td></tr>
+  </tbody>
+</table>
+
+<h3>MOD-003 — the screen finishes navigating before its data arrives <span class="badge p-medium">Medium</span> <span class="badge ok">Approved</span></h3>
+<table>
+  <tbody>
+    <tr><th>Current behaviour</th><td>The navigation contract returns nothing, so six New Request view models load their data in a method that returns to the caller immediately. The screen is already on display while its data is still being fetched, and an error thrown outside the inner guard would end the process.</td></tr>
+    <tr><th>Recommended</th><td>Add an awaitable navigation step with a default implementation, and have navigation await it. Convert the six New Request view models first.</td></tr>
+    <tr><th>Why</th><td>Deterministic screen state, and a crash surface removed instead of suppressed.</td></tr>
+    <tr><th>Risk and effort</th><td>The contract is implemented by ten view models across the app; the additive default keeps the other four compiling unchanged. Medium-large effort.</td></tr>
+    <tr><th>Decision</th><td><span class="badge ok">Approved</span></td></tr>
+  </tbody>
+</table>
+
+<h3>MOD-004 — a member that always says "not available" <span class="badge p-low">Low</span> <span class="badge ok">Approved</span></h3>
+<p>
+  The generic request read seam still declares a part lookup that no screen calls and whose implementation
+  always answers "unavailable", because the real part answer moved to its own service. It is dead surface with
+  a contract that promises something it never gives. Removing it touches three files and one test double.
+  <span class="badge ok">Approved</span>
+</p>
+
+<h3>PERF-001 — one question per work center, before the screen can draw <span class="badge p-high">High</span> <span class="badge ok">Approved</span></h3>
+<table>
+  <tbody>
+    <tr><th style="width:26%">Current behaviour</th><td>The first New Request screen builds its picture map by asking the database for each active work center's picture override, one call after another, and only then shows the work centers.</td></tr>
+    <tr><th>Recommended</th><td>Ask once for all work-center overrides, using the batch read the settings service already exposes, then resolve each picture from that answer.</td></tr>
+    <tr><th>Why</th><td>The page's own cost grows with the number of work centers on the plant floor, and the operator waits for all of it. The batch call exists and is documented as the batch form.</td></tr>
+    <tr><th>Behaviour kept</th><td>Exactly the same pictures, including the shared placeholder for anything unconfigured.</td></tr>
+    <tr><th>Files</th><td>The New Request flow service and its interface.</td></tr>
+    <tr><th>How it is proved</th><td>The number of override reads logged during one page load falls from one per work center to one in total.</td></tr>
+    <tr><th>Decision</th><td><span class="badge ok">Approved</span></td></tr>
+  </tbody>
+</table>
+
+<h3>PERF-002 — two answers, waited for one after the other <span class="badge p-medium">Medium</span> <span class="badge ok">Approved</span></h3>
+<p>
+  The generic part step asks Infor Visual for a part and then asks the floor's own records, although neither
+  answer depends on the other. Running them together makes the step as slow as the slower of the two rather
+  than the sum. The rule that a part list is only trustworthy when both answered stays exactly as it is, and
+  an empty answer from either system is still a real answer. <span class="badge ok">Approved</span>
+</p>
+
+<h3>PERF-003 — measuring before removing a thread dispatch <span class="badge p-low">Low</span> <span class="badge ok">Approved</span></h3>
+<p>
+  Two read paths push an already-asynchronous database read onto a background thread, which costs a thread
+  and buys nothing for input/output. Infor Visual was not reachable from this workstation, so the audit did
+  not measure it and does not claim an improvement. The approved work is: measure on the plant network, then
+  remove the dispatch where it is not earning its cost, and record the measurement either way.
+  <span class="badge ok">Approved</span>
+</p>
+
+<h3>UX-001 — four pages that are not translated like the rest <span class="badge p-medium">Medium</span> <span class="badge ok">Approved</span></h3>
+<table>
+  <tbody>
+    <tr><th style="width:26%">Current behaviour</th><td>The details, result, summary and work-center pages carry 31 English strings written into the markup, and several view models build English sentences in code. The other nine pages of the same wizard, and every generic request screen, resolve their text through the application's resource files.</td></tr>
+    <tr><th>Recommended</th><td>Move those strings into the resource files, the way the other pages already do, and route the code-built text through the same mechanism.</td></tr>
+    <tr><th>Why</th><td>One wizard with two standards cannot be translated or reworded consistently; the four pages are also the ones an operator reads most (the confirm screen and the result screen).</td></tr>
+    <tr><th>Risk and effort</th><td>No layout or wording change; purely where the text comes from. Small-medium effort.</td></tr>
+    <tr><th>Decision</th><td><span class="badge ok">Approved</span></td></tr>
+  </tbody>
+</table>
+
+<h3>DEV-001 — a guardrail so this cannot drift back <span class="badge p-medium">Medium</span> <span class="badge ok">Approved</span></h3>
+<p>
+  The settings screens already have a test that proves every piece of their markup resolves to a real
+  resource entry. Nothing does that for the two request workflows. One audit test would fail the build when a
+  new hard-coded string or a dangling resource reference appears in either flow.
+  <span class="badge ok">Approved</span>
+</p>
+
+<h3>DEV-002 — one comment that describes the wrong method <span class="badge p-low">Low</span> <span class="badge ok">Approved</span></h3>
+<p>
+  The generic die service carries two stacked descriptions on one method, so the editor and the generated
+  documentation show the wrong one. One-line fix. <span class="badge ok">Approved</span>
+</p>
+
+<h3>DB-001 — the duplicate check cannot see another workstation <span class="badge p-medium">Medium</span> <span class="badge ok">Approved</span></h3>
+<table>
+  <tbody>
+    <tr><th style="width:26%">Current behaviour</th><td>Both workflows refuse a duplicate by looking at the list of requests this workstation has already loaded. The database insert has no duplicate guard of its own.</td></tr>
+    <tr><th>Recommended</th><td>Ask the database, through a new read procedure, whether an active request already matches the work center, item and answer, and keep the in-memory check as a fast path. Ship the procedure with its rollback script, as every schema change must.</td></tr>
+    <tr><th>Why</th><td>Two operators on different machines can raise the same need twice, and the floor would do it twice.</td></tr>
+    <tr><th>Behaviour kept</th><td>A failed check does not block a request; the worst case stays what happens today.</td></tr>
+    <tr><th>Risk and effort</th><td>Adds one read to each submission. Deployed only through the repository's database tool, which shows the difference and backs up first. Medium effort.</td></tr>
+    <tr><th>Decision</th><td><span class="badge ok">Approved</span></td></tr>
+  </tbody>
+</table>
+
+<h3>DEV-003 — the workflows never joined the design system <span class="badge p-medium">Medium</span> <span class="badge ok">Approved</span></h3>
+<table>
+  <tbody>
+    <tr><th style="width:26%">What was found</th><td>31 spacing values off the 4-pixel scale, 30 hard-coded font sizes, and one literal black written as <span class="mono">#FF000000</span>, across 24 files. Twenty-one of the spacing findings are in one control, the waitlist line card. The rules themselves are already written in this repository's WinUI layout instructions, so the code — not the rule — is what drifted.</td></tr>
+    <tr><th>Recommended</th><td>Snap spacing to the scale, take text sizes from the shared type ramp, and replace the literal colour with the theme brush that means it. The two workflows only: a further 161 spacing and 65 font-size findings elsewhere stay backlog.</td></tr>
+    <tr><th>Why</th><td>Two surfaces drifting from the design system is how a design system stops being one, and text sized by hand does not follow the ramp when the display scale changes.</td></tr>
+    <tr><th>What is not a defect</th><td>Eleven of the fourteen colour findings are in two tooltip resource files — keyed brush definitions, which is exactly where the theme is supposed to live. They are recorded as false positives rather than "fixed".</td></tr>
+    <tr><th>Risk and effort</th><td>Visual drift only; no behaviour change. Landed as three commits in a fixed order so a regression is attributable. Medium effort.</td></tr>
+    <tr><th>Decision</th><td><span class="badge ok">Approved</span></td></tr>
+  </tbody>
+</table>
+
+<h3>DEV-004 — a business rule living in a page's code-behind <span class="badge p-high">High</span> <span class="badge ok">Approved</span></h3>
+<table>
+  <tbody>
+    <tr><th style="width:26%">What was found</th><td>The generic part page's code-behind holds eight statements of real logic — including the rule that a typed part number is accepted only when a plant system names exactly that number, and refused otherwise. Two waitlist controls hold nine and six more. None of it can be reached by a test.</td></tr>
+    <tr><th>Recommended</th><td>Move each decision to the view model that owns the screen, and leave the code-behind with event wiring.</td></tr>
+    <tr><th>What is not a defect</th><td>Eleven other flagged handlers are one-line "the clicked card is this type, run its command" glue. They stay, and the report says why instead of pretending the rule was met.</td></tr>
+    <tr><th>Behaviour kept</th><td>The part step accepts and refuses exactly what it does today; the existing page tests must pass unchanged, and the moved rule gains its own tests.</td></tr>
+    <tr><th>Risk and effort</th><td>A rule in the wrong file, not a broken one. Medium effort.</td></tr>
+    <tr><th>Decision</th><td><span class="badge ok">Approved</span></td></tr>
+  </tbody>
+</table>
+
+<h3>DEV-005 — four private static fields named the wrong way <span class="badge p-medium">Medium</span> <span class="badge ok">Approved</span></h3>
+<p>
+  Four fields use PascalCase where the repository's naming rule asks for the <span class="mono">s_</span>
+  prefix — two <span class="mono">EmptyTemplate</span> constants, <span class="mono">CoilOrFlatstockItemCodes</span>
+  and <span class="mono">PauseAfterTyping</span>. All four are private, so nothing outside their files changes.
+  The other 32 findings in this rule stay in the pre-existing backlog that owner decision D-4 governs, and this
+  pass does not reopen it. <span class="badge ok">Approved</span>
+</p>
+
+<h3>MOD-005 — finishing the async correction, not half of it <span class="badge p-medium">Medium</span> <span class="badge ok">Approved</span></h3>
+<table>
+  <tbody>
+    <tr><th style="width:26%">What was found</th><td>The export flags 16 members that return to their caller before their work is done. Six are the New Request screens already covered by MOD-003 and five are genuine event handlers that the rule itself permits. That leaves five, plus one method that awaits work without saying so in its name.</td></tr>
+    <tr><th>Recommended</th><td>Convert the five once the awaitable navigation exists, and rename <span class="mono">TryFlushLogStore</span> so its name says it awaits.</td></tr>
+    <tr><th>Why</th><td>Fixing two workflows and leaving four more places with the same crash surface is a half-done contract.</td></tr>
+    <tr><th>Dependency</th><td>Cannot start until the navigation change lands, because there is nothing to implement before it.</td></tr>
+    <tr><th>Risk and effort</th><td>Small once the contract exists.</td></tr>
+    <tr><th>Decision</th><td><span class="badge ok">Approved</span></td></tr>
+  </tbody>
+</table>
+
+<h3>DEV-006 — one public type per file, inside the two workflows <span class="badge p-high">High</span> <span class="badge ok">Approved</span> <span class="badge p-low">Against recommendation</span></h3>
+<table>
+  <tbody>
+    <tr><th style="width:26%">What was found</th><td>Nine files in the two workflows declare between two and ten public types each; the widest is the generic flow's options file with ten small records.</td></tr>
+    <tr><th>Recommended by the audit</th><td>Leave them. D-4 grandfathers this rule, the repository guard already reports 48 findings on it, and splitting ten co-located option records buys consistency and nothing else.</td></tr>
+    <tr><th>Owner decision</th><td>Take it inside the two workflows anyway. The remaining 73 findings stay backlog, and one file cannot be split at all — the generic and non-generic step-result pair share a name — so it is either renamed or recorded as an accepted exception.</td></tr>
+    <tr><th>Risk and effort</th><td>Mostly file moves and <span class="mono">using</span> churn, one file per commit. Medium effort.</td></tr>
+    <tr><th>Decision</th><td><span class="badge ok">Approved</span></td></tr>
+  </tbody>
+</table>
+
+<h3>UX-002 — letting the navigation pane adapt <span class="badge p-medium">Medium</span> <span class="badge ok">Approved</span> <span class="badge p-low">Against recommendation</span></h3>
+<p>
+  Both shells pin the navigation pane to the left. The audit recommended keeping it: the mode is not in this
+  repository's own rules at all — it comes only from the export — and a fixed rail is a deliberate design
+  choice. The owner approved the change, so the attribute is removed in both shells and both are driven at
+  compact and expanded widths before it is accepted. <span class="badge ok">Approved</span>
+</p>
+
+<h3>DB-002 — 37 tables whose names are not plural <span class="badge p-high">High</span> <span class="badge ok">Approved with a condition</span></h3>
+<table>
+  <tbody>
+    <tr><th style="width:26%">What was found</th><td>37 distinct tables across 76 artifact rows. Most are honest collective nouns — a queue, an audit trail, a history, a registry, a catalogue. Twenty-four are the mock mirror's <span class="mono">_result</span> and <span class="mono">_result_stage</span> tables.</td></tr>
+    <tr><th>Why it is the riskiest item here</th><td>One table alone is named 95 times across the code, the scripts and the documents; another 57 times. Twenty-four mirror tables have to be renamed in step with the procedures that read them. The plant host keeps no binary logs, so a half-applied rename cannot be unwound to the minute.</td></tr>
+    <tr><th>Recommended by the audit</th><td>Keep the names. Owner decision D-7 grandfathers pre-existing SQL naming, the names read honestly, and the benefit is cosmetic against a very large blast radius.</td></tr>
+    <tr><th>Owner decision</th><td>Do the rename — but <strong>build a rename tool and test it first</strong>. The tool must report every reference it will change and every one it cannot classify; it runs against a scratch database before any real one, and it goes last of everything.</td></tr>
+    <tr><th>Risk and effort</th><td>Highest in the audit. Large effort, entirely in the tooling and the verification.</td></tr>
+    <tr><th>Decision</th><td><span class="badge ok">Approved</span></td></tr>
+  </tbody>
+</table>
+
+<h3>DB-003 — two procedures with nowhere to roll back to <span class="badge p-high">High</span> <span class="badge ok">Approved</span></h3>
+<p>
+  Two receiving procedures sit as loose files, without the create-and-rollback folder the two newer procedures
+  beside them use. Repacking them is a small change with a real benefit: every schema artifact can then be
+  undone. The four concatenated <span class="mono">All</span> scripts the same rule flags are not a gap — the
+  ruleset describes them as regenerated copies of artifacts that each already carry their own rollback, and a
+  rollback beside a copy means nothing. <span class="badge ok">Approved</span>
+</p>
+
+<h3>SEC-001 — SQL written in C# inside the deployment tool <span class="badge p-high">High</span> <span class="badge ok">Approved</span> <span class="badge p-low">Against recommendation</span></h3>
+<table>
+  <tbody>
+    <tr><th style="width:26%">What was found</th><td>17 SQL statements are written in C#, all in the deployment tool: it enumerates tables, copies rows and inspects metadata. The repository's inline-SQL audit already excludes that project by name, with a written reason — it is the schema tool, not application behaviour.</td></tr>
+    <tr><th>Why it is not an injection flaw</th><td>Nothing here takes a value from a request or a person. The names it interpolates come from the database's own catalogue and pass through the tool's quoting helpers.</td></tr>
+    <tr><th>Recommended by the audit</th><td>Keep the documented exclusion. The tool's job is to discover a schema whose contents it cannot know in advance, which is the one case where statement text and the data it describes arrive together.</td></tr>
+    <tr><th>Owner decision</th><td>Take it anyway, as a regularity exercise: every statement is either moved behind an artifact or entered in the exclusion list with a written justification, one statement per commit, with a backup, a diff and a deploy proved after each.</td></tr>
+    <tr><th>Risk and effort</th><td>The change touches the tool that backs the plant host up. Large effort.</td></tr>
+    <tr><th>Decision</th><td><span class="badge ok">Approved</span></td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 5. DEVELOPMENT TOOLS AND AI ============ -->
+<h2>5. Development tools and AI optimization</h2>
+
+<p class="lead">
+  The AI environment is generous: two documentation servers, ninety-two agent definitions, eighty-two skills,
+  and nine installed spec-writing extensions. Two of those are costing accuracy or space for no return.
+</p>
+
+<table>
+  <thead>
+    <tr><th>Surface</th><th>Installed</th><th>Finding</th><th>Proposal</th><th>Decision</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Spec Kit extensions</td><td>9 installed, 90 agent files</td>
+      <td>The wireframe extension adds seven agent definitions and four workflow hooks. None of the 25 specifications has a wireframes folder, and UI design in this repository runs through the design-documents folder and its own skill.</td>
+      <td>AI-001 — disable it</td><td><span class="badge ok">Approved</span></td>
+    </tr>
+    <tr>
+      <td>Always-loaded instructions</td><td>1 file, 19.8 KB, plus a 5.2 KB agent orientation file</td>
+      <td>The rule "views stay in the app" is contradicted by ten pages and one control that deliberately live in the generic request library, documented in that feature's own research notes.</td>
+      <td>AI-002 — state the exception</td><td><span class="badge ok">Approved</span></td>
+    </tr>
+    <tr>
+      <td>Spec Kit extensions</td><td>assess, harness, optimize, spectest</td>
+      <td>No artifact from any of the four exists across 25 specifications. Absence is not proof they are unwanted.</td>
+      <td>AI-003 — investigate, do not prune</td><td><span class="badge ok">Approved</span></td>
+    </tr>
+    <tr>
+      <td>MCP servers</td><td>Microsoft Learn, Context7</td>
+      <td>Both declared together with their runtime prerequisite; both used during this audit for documentation lookups.</td>
+      <td>None</td><td><span class="badge ok">Keep</span></td>
+    </tr>
+    <tr>
+      <td>NuGet analysis tools</td><td>registered</td>
+      <td>Failed with an internal assembly error on this machine's SDK; the command-line equivalents were used.</td>
+      <td>None in scope</td><td><span class="badge p-low">Limitation</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout warn">
+  <strong>Two claims this audit does not make.</strong> The agent-performance audit skill was not run, and its
+  findings are not claimed here. No MCP server is proposed: the retired code-graph server stays retired by the
+  owner's decision of 17 October 2026, and the two documentation servers cover this repository's needs.
+</div>
+
+<!-- ============ 6. WORKSPACE-WIDE CHANGES ============ -->
+<h2>6. Workspace-wide changes</h2>
+
+<table>
+  <thead>
+    <tr><th>Change</th><th>Reaches</th><th>Why it cannot be split</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Pages built by the dependency container</td>
+      <td>Navigation service, application start-up, the generic request library and its one app-hosted page</td>
+      <td>Half the change leaves either a page no constructor can satisfy or a locator nothing calls</td>
+    </tr>
+    <tr>
+      <td>Awaitable navigation</td>
+      <td>The navigation contract in the core library and ten view models</td>
+      <td>The interface and its implementations must compile together; the default implementation keeps four of them untouched</td>
+    </tr>
+    <tr>
+      <td>Duplicate check on submit</td>
+      <td>The waitlist request service and the stored-procedure tree</td>
+      <td>The procedure, its rollback and its caller ship as one change</td>
+    </tr>
+    <tr>
+      <td>Localization of four pages</td>
+      <td>Four pages, their view models, the resource file and a new test</td>
+      <td>The test is what proves the localization is complete</td>
+    </tr>
+    <tr>
+      <td>DevWinUI version</td>
+      <td>Application, shared library, deployment tool</td>
+      <td>One central version serves all three</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  Only two proposals touch the same shared component, and they are both navigation changes. They must be
+  separate changes, never interleaved, each with the full test suite green before the next begins.
+</p>
+
+<!-- ============ 7. ROADMAP ============ -->
+<h2>7. Implementation roadmap</h2>
+
+<table>
+  <thead>
+    <tr><th>Phase</th><th>Work</th><th>Proposals</th><th>Benefit</th><th>Effort</th><th>Depends on</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1 — Safety and hygiene</td>
+      <td>Fix the wrong comment; delete the dead seam member; rename four static fields; repack two procedures; add the duplicate-check procedure with its rollback</td>
+      <td>DEV-002, MOD-004, DEV-005, DB-003, DB-001 (schema)</td>
+      <td>No behaviour change; clears the ground</td><td>Small</td><td>—</td>
+    </tr>
+    <tr>
+      <td>2 — Dependencies</td>
+      <td>Pin DevWinUI 11.2.0; restore; build; open each dialog</td>
+      <td>DEP-001</td>
+      <td>Dialog fixes, one version edit</td><td>Small</td><td>—</td>
+    </tr>
+    <tr>
+      <td>3 — Performance</td>
+      <td>Batch the picture read; run the two part reads together; measure then remove the thread dispatch</td>
+      <td>PERF-001, PERF-002, PERF-003</td>
+      <td>Faster first screen and part step</td><td>Small-medium</td><td>Phase 2 not required; PERF-003 needs plant-network access</td>
+    </tr>
+    <tr>
+      <td>4 — Correctness</td>
+      <td>Make the job check real with the allow-on-unreadable rule; call the duplicate procedure</td>
+      <td>MOD-001, DB-001 (client)</td>
+      <td>Two real gaps closed</td><td>Medium</td><td>Phase 1 for DB-001</td>
+    </tr>
+    <tr>
+      <td>5 — Navigation and async</td>
+      <td>Container-built pages, then awaitable loading, then the same correction in four more places — three separate changes</td>
+      <td>MOD-002, MOD-003, MOD-005</td>
+      <td>One dependency path; deterministic screens throughout</td><td>Medium-large</td><td>MOD-005 needs MOD-003 first</td>
+    </tr>
+    <tr>
+      <td>6 — Localization</td>
+      <td>Move the 31 strings into resources; add the guardrail test</td>
+      <td>UX-001, DEV-001</td>
+      <td>One standard across the wizard</td><td>Small-medium</td><td>—</td>
+    </tr>
+    <tr>
+      <td>7 — AI environment</td>
+      <td>Correct the instruction; remove the unused extension; investigate the four silent ones</td>
+      <td>AI-002, AI-001, AI-003</td>
+      <td>Less context noise; an accurate rule</td><td>Small</td><td>—</td>
+    </tr>
+    <tr>
+      <td>8 — Convention conformance</td>
+      <td>Design system across 24 files; the part page's rule moved to its view model; file splits; the adaptive pane</td>
+      <td>DEV-003, DEV-004, DEV-006, UX-002</td>
+      <td>The workflows join the standards the rest of the app holds</td><td>Medium</td><td>DEV-004 after DEV-003 (same files)</td>
+    </tr>
+    <tr>
+      <td>9 — Database normalization</td>
+      <td><strong>Build and prove the rename tool</strong>, then rename the 37 tables</td>
+      <td>DB-002</td>
+      <td>Consistent naming, with a tool the next rename can reuse</td><td>Large</td><td>The tool and a scratch-database proof come first; do this last</td>
+    </tr>
+    <tr>
+      <td>10 — Deployment-tool SQL</td>
+      <td>Classify 17 statements; move what the shape allows; justify the rest in writing</td>
+      <td>SEC-001</td>
+      <td>One place to look for statement text</td><td>Large</td><td>—</td>
+    </tr>
+    <tr>
+      <td>11 — Verification</td>
+      <td>Full build and test suite; drive both workflows at two widths; re-check packages; re-run the convention export and diff it</td>
+      <td>all</td>
+      <td>Proof, not assurance</td><td>Small</td><td>Every phase</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Deferred and pending</h3>
+<p>
+  None. All twenty-four proposals were approved. Four matters are settled during execution rather than now, and
+  all four are recorded in the specification: whether the background-thread dispatch stays on each read path is
+  decided by the measurement; the four silent extensions may each be kept after investigation; the table rename
+  does not begin until its tool has been proved on a scratch database; and a deployment-tool statement that
+  genuinely cannot leave C# is closed by a written justification, not treated as a failure.
+</p>
+
+<!-- ============ 8. TESTING AND RISK ============ -->
+<h2>8. Testing and risk</h2>
+
+<h3>The baseline</h3>
+<table>
+  <tbody>
+    <tr><th style="width:26%">Test run</th><td>2,981 tests: 2,915 passed, 0 failed, 66 skipped (the skipped ones need a live database), 51 seconds.</td></tr>
+    <tr><th>Guardrails</th><td>18 audit tests fail the build when the architecture drifts — inline SQL, retired symbols, read routes, page content width, the deployment tree and more.</td></tr>
+    <tr><th>What it means</th><td>Every proposal starts from a green, fast suite, so a regression is attributable to the change that caused it.</td></tr>
+  </tbody>
+</table>
+
+<h3>How each kind of change is proved</h3>
+<table>
+  <thead><tr><th>Change</th><th>Proof</th></tr></thead>
+  <tbody>
+    <tr><td>Dependency</td><td>Clean build after the pin; each dialog opened once in the running app.</td></tr>
+    <tr><td>Correctness (job check)</td><td>Three tests: job changed blocks, job unchanged passes, unreadable store passes.</td></tr>
+    <tr><td>Correctness (duplicates)</td><td>Three tests: duplicate found, duplicate absent, read failed; plus a manual raise from two workstations if available.</td></tr>
+    <tr><td>Performance</td><td>The stated method per change; a measured number recorded before and after, or "not measured" stated plainly.</td></tr>
+    <tr><td>Navigation</td><td>Full suite plus a driven run of both workflows through the existing UI-automation recipe.</td></tr>
+    <tr><td>Localization</td><td>The new guardrail test, which fails on a reintroduced literal and passes on the fixed tree.</td></tr>
+    <tr><td>Database</td><td>Deployed through the repository's database tool, which shows the difference and backs up first; rollback rehearsed on a scratch database.</td></tr>
+    <tr><td>Conventions — XAML</td><td>The export re-run and diffed: the in-scope spacing, font-size and colour counts fall to zero, and the two tooltip files stay as recorded false positives.</td></tr>
+    <tr><td>Conventions — code</td><td>Export re-run plus a build, with each taken rule's count checked against the tracked backlog rather than assumed.</td></tr>
+    <tr><td>Conventions — code-behind</td><td>The moved part-page rule gains four tests (exact match, contains-only, no match, failed read); the existing page tests pass unchanged.</td></tr>
+    <tr><td>Table rename</td><td>The tool's dry-run report reviewed before any write; a scratch database renamed and compared; the suite green; the deploy tool reporting no drift.</td></tr>
+    <tr><td>AI environment</td><td>The CLI's own discovery commands to prove the removed extension and corrected rule are actually loaded.</td></tr>
+  </tbody>
+</table>
+
+<h3>Risks that matter</h3>
+<table>
+  <thead><tr><th>Risk</th><th>Impact</th><th>Mitigation</th></tr></thead>
+  <tbody>
+    <tr><td>Navigation change</td><td>Every screen fails if it is wrong</td><td>Lands alone; full suite plus a driven run; one-commit revert</td></tr>
+    <tr><td>Job-check change</td><td>A legitimate request is refused</td><td>Allow when the read fails or finds no job; three tests cover it</td></tr>
+    <tr><td>Duplicate check</td><td>A store problem blocks work</td><td>Treat a failed read as "no match" and proceed</td></tr>
+    <tr><td>DevWinUI release age</td><td>A dialog regression</td><td>Build and open each dialog before merging; it is one version pin to revert</td></tr>
+    <tr><td>Unmeasured performance change</td><td>A stutter nobody predicted</td><td>Keep the dispatch where a stall is measured; record the number</td></tr>
+    <tr><td>Renaming 37 tables</td><td>A missed reference breaks the app, the deploy tool or the mirror — the least recoverable change here</td><td>Its own tool, tested on a scratch database first; dry-run report reviewed; deployed last of everything</td></tr>
+    <tr><td>Design-system change across 24 files</td><td>Visual drift nobody notices until a floor screen looks wrong</td><td>Three commits in a fixed order; drive both workflows at two widths; no behaviour change</td></tr>
+    <tr><td>Splitting files</td><td>Churn for no behavioural gain</td><td>One file per commit; the unsplittable pair resolved by rename or a recorded exception</td></tr>
+    <tr><td>Changing the deployment tool</td><td>It is the tool that backs the plant host up</td><td>One statement per commit; prove backup, diff and deploy after each</td></tr>
+    <tr><td>Plant host has no binary logs</td><td>A schema mistake is not recoverable to the minute</td><td>Deploy only through the repository tool, which copies the database before writing</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 9. APPROVAL SUMMARY ============ -->
+<h2>9. Approval summary</h2>
+
+<table class="keep">
+  <thead><tr><th>Decision</th><th>Count</th><th>Proposals</th></tr></thead>
+  <tbody>
+    <tr><td><span class="badge ok">Approved</span></td><td>24</td><td>DEP-001, MOD-001 to MOD-005, PERF-001 to PERF-003, UX-001, UX-002, DEV-001 to DEV-006, DB-001 to DB-003, SEC-001, AI-001 to AI-003</td></tr>
+    <tr><td>Rejected</td><td>0</td><td>—</td></tr>
+    <tr><td>Deferred</td><td>0</td><td>—</td></tr>
+    <tr><td>Keep current</td><td>0</td><td>—</td></tr>
+    <tr><td>More research</td><td>0</td><td>—</td></tr>
+    <tr><td>Pending</td><td>0</td><td>—</td></tr>
+  </tbody>
+</table>
+
+<p>
+  Every decision was given separately, and approval of one proposal does not carry to another. Three of them
+  are worth naming because they went against the audit's own advice, and the report says so on the page rather
+  than in a footnote: <strong>DEV-006</strong> (file layout, which the pre-existing grandfathering covers),
+  <strong>UX-002</strong> (the pane mode, a rule this repository never carried) and <strong>SEC-001</strong> (the
+  deployment tool's SQL, already excluded from the inline-SQL audit with a written reason). One,
+  <strong>DB-002</strong> (the table rename), was approved <em>with a condition</em>: build and prove the tool
+  before touching a store.
+</p>
+
+<p>
+  Every decision was given separately, and approval of one proposal does not carry to another. The full
+  register, with the priority and the rationale for each row, is section 19 of the specification.
+</p>
+
+<h3>What was examined and what was not</h3>
+<table>
+  <thead><tr><th>Examined</th><th>Not examined</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>
+        Both workflows end to end — 25 view models, 24 pages, their services, data seams and tests; the shared
+        components they reach (request service, picture service, Visual read fallback and executor, navigation);
+        all 20 pinned packages across 17 projects; the stored-procedure tree; the instruction, agent, skill and
+        MCP configuration; the resource files. Then the convention export: 576 rows across 11 rules, of which 89
+        sit inside the two workflows, plus the deployment tool and both shells.
+      </td>
+      <td>
+        Every other workflow in the application; live database contents (no store was read or written); live
+        Infor Visual timings (the plant system was unreachable); the supply-chain security tool (broken on this
+        machine); the repository-wide remainder of the convention backlog, listed rule by rule in the
+        specification; and the untracked files already in the working tree, which belong to the owner's own work.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ============ 10. FINAL RECOMMENDATIONS ============ -->
+<h2>10. Final recommendations</h2>
+
+<ol>
+  <li>
+    <strong>Close the two correctness gaps first.</strong> The job check that cannot fail and the duplicate
+    check that cannot see other workstations are the only findings where the application can do the wrong thing
+    silently. Both fixes preserve today's behaviour when the store cannot be read.
+  </li>
+  <li>
+    <strong>Make the first New Request screen ask for pictures once.</strong> This is the largest, cheapest
+    performance win available: one batch read instead of one per work center, with identical pictures.
+  </li>
+  <li>
+    <strong>Finish the localization and lock it with a test.</strong> Thirty-one strings on the two screens an
+    operator reads most, fixed mechanically and guarded from then on.
+  </li>
+  <li>
+    <strong>Treat the two navigation changes as engineering work, not clean-up.</strong> Removing the second
+    service locator and making navigation awaitable both pay off in testability and crash resistance, and both
+    need to land alone with a driven run behind them.
+  </li>
+  <li>
+    <strong>Keep the AI environment honest.</strong> Correct the instruction that is wrong, retire the wireframe
+    extension nobody used, and decide the four silent extensions on evidence rather than assumption.
+  </li>
+  <li>
+    <strong>Do the convention work in rule-sized pieces, and treat the table rename as a project.</strong> The
+    design-system pass, the code-behind move and the file splits are each one commit and each independently
+    revertible. The rename is different in kind: it needs its own tool, a scratch-database proof, and the last
+    slot in the schedule — and the plant host cannot undo it to the minute.
+  </li>
+</ol>
+
+<div class="callout">
+  <strong>Two owner decisions were honoured, not overridden.</strong> Decisions D-4 and D-7 grandfather the
+  pre-existing naming backlog and require it to be taken one rule at a time, estimated and put to the owner.
+  That is why the 267-finding C#/XAML backlog and the 11-finding SQL backlog appear here as counts rather than as
+  work: six rules were taken where they sit in these workflows, and the rest are listed with the reason each was
+  left.
+</div>
+
+<div class="callout">
+  <strong>Nothing here was implemented.</strong> No package was updated, no file edited, no procedure deployed,
+  no extension removed. The specification is the hand-off; the work starts only when someone runs it.
+</div>
+
+<!-- ============ 11. SOURCES ============ -->
+<h2>11. Sources</h2>
+
+<h3>Package and release evidence</h3>
+<ul>
+  <li>NuGet version index for DevWinUI — <a href="https://api.nuget.org/v3-flatcontainer/devwinui/index.json">api.nuget.org/v3-flatcontainer/devwinui/index.json</a> (checked 29 November 2026)</li>
+  <li>DevWinUI 11.2.0 package manifest and its dependency list — <a href="https://api.nuget.org/v3-flatcontainer/devwinui/11.2.0/devwinui.nuspec">api.nuget.org/v3-flatcontainer/devwinui/11.2.0/devwinui.nuspec</a> (checked 29 November 2026)</li>
+  <li>DevWinUI release notes for 11.2.0 — <a href="https://github.com/ghost1372/DevWinUI/releases/tag/v11.2.0">github.com/ghost1372/DevWinUI/releases/tag/v11.2.0</a> (checked 29 November 2026)</li>
+  <li>DevWinUI project — <a href="https://github.com/ghost1372/DevWinUI">github.com/ghost1372/DevWinUI</a></li>
+</ul>
+
+<h3>Repository evidence</h3>
+<ul>
+  <li>Central package versions and the Windows SDK pin — <span class="mono">Directory.Packages.props</span>, <span class="mono">Directory.Build.props</span></li>
+  <li>Test guardrails and the markup-test pattern copied by DEV-001 — <span class="mono">MTM_Waitlist.Tests</span></li>
+  <li>Why the generic request screens live in a library with their own resources — <span class="mono">specs/015-generic-wc-ui-shell/research.md</span> and <span class="mono">plan.md</span></li>
+  <li>The authoritative view inventory, including library-hosted views — <span class="mono">docs/guides/guides-xaml-surface-inventory.md</span></li>
+  <li>The recorded duplicate-detection hotspot — <span class="mono">docs/diagrams/diagram-workflow-refactor-notes.md</span></li>
+  <li>The insert that has no duplicate guard — <span class="mono">Database/StoredProcedures/sp_waitlist_request_insert/create.sql</span></li>
+  <li>The AI configuration — <span class="mono">.specify/extensions.yml</span>, <span class="mono">.github/agents</span>, <span class="mono">.github/skills</span>, <span class="mono">.mcp.json</span></li>
+</ul>
+
+<h3>Convention export (second pass)</h3>
+<ul>
+  <li><span class="mono">convention-violations.csv</span> — 576 rows across 11 rules, exported 29 November 2026 at 18:51</li>
+  <li><span class="mono">convention-violations.json</span> — 414 violations across 8 rules, with each rule's full statement, severity and source link</li>
+  <li>The repository's own statement of the static-field, <span class="mono">Async</span>-suffix and one-public-type rules — <span class="mono">.github/instructions/csharp-xaml-naming-rules.instructions.md</span></li>
+  <li>The 4-pixel spacing, type-ramp and theme-brush rules — <span class="mono">.github/instructions/winui3-scaling-routing.instructions.md</span> and <span class="mono">winui3-adoption.instructions.md</span></li>
+  <li>The file-per-artifact and rollback rules, and the statement that the <span class="mono">All</span> scripts are regenerated aggregate copies — <span class="mono">Database/Database-Ruleset.md</span></li>
+  <li>Owner decision <strong>D-4</strong> (20 September 2026, amended 10 October 2026) — 267 pre-existing C#/XAML naming findings grandfathered, taken one rule at a time — <span class="mono">.github/reports/csharp-xaml-naming-violations.md</span></li>
+  <li>Owner decision <strong>D-7</strong> (20 September 2026) — 11 pre-existing SQL naming findings grandfathered; new violations still fail the guard — <span class="mono">.github/reports/sql-naming-violations.md</span></li>
+  <li>The audit test that excludes the deployment tool by name, with its own reason — <span class="mono">MTM_Waitlist.Tests/Module_Mock/InlineSqlAuditTests.cs</span></li>
+</ul>
+
+<h3>Commands used</h3>
+<ul>
+  <li><span class="mono">dotnet list MTM_Waitlist.sln package --vulnerable --include-transitive</span> — no vulnerable package</li>
+  <li><span class="mono">dotnet list MTM_Waitlist.sln package --deprecated</span> — no deprecated package</li>
+  <li><span class="mono">dotnet list MTM_Waitlist.sln package --outdated</span> — DevWinUI only</li>
+  <li><span class="mono">dotnet test MTM_Waitlist.Tests\MTM_Waitlist.Tests.csproj</span> — 2,915 passed, 0 failed, 66 skipped</li>
+</ul>
+
+</body>
+</html>

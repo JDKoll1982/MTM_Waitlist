@@ -1,0 +1,25 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  MTM_Database_Deployment.Core -> C:\Users\johnk\Source\repos\MTM_Waitlist\MTM_Database_Deployment.Core\bin\x64\Debug\net10.0\MTM_Database_Deployment.Core.dll
+  MTM_Waitlist.Core -> C:\Users\johnk\Source\repos\MTM_Waitlist\MTM_Waitlist.Core\bin\x64\Debug\net10.0-windows10.0.19041.0\MTM_Waitlist.Core.dll
+  MTM_Waitlist.Logging -> C:\Users\johnk\Source\repos\MTM_Waitlist\MTM_Waitlist.Logging\bin\x64\Debug\net10.0-windows10.0.19041.0\MTM_Waitlist.Logging.dll
+  MTM_Waitlist.Mock -> C:\Users\johnk\Source\repos\MTM_Waitlist\MTM_Waitlist.Mock\bin\x64\Debug\net10.0-windows10.0.19041.0\MTM_Waitlist.Mock.dll
+  MTM_Waitlist.Shared -> C:\Users\johnk\Source\repos\MTM_Waitlist\MTM_Waitlist.Shared\bin\x64\Debug\net10.0-windows10.0.19041.0\MTM_Waitlist.Shared.dll
+  MTM_Waitlist.Waitlist.Controls -> C:\Users\johnk\Source\repos\MTM_Waitlist\MTM_Waitlist.Waitlist.Controls\bin\x64\Debug\net10.0-windows10.0.19041.0\MTM_Waitlist.Waitlist.Controls.dll
+  MTM_Waitlist.Startup -> C:\Users\johnk\Source\repos\MTM_Waitlist\MTM_Waitlist.Startup\bin\x64\Debug\net10.0-windows10.0.19041.0\MTM_Waitlist.Startup.dll
+  MTM_Waitlist.Setup -> C:\Users\johnk\Source\repos\MTM_Waitlist\MTM_Waitlist.Setup\bin\x64\Debug\net10.0-windows10.0.19041.0\MTM_Waitlist.Setup.dll
+  MTM_Waitlist.Settings -> C:\Users\johnk\Source\repos\MTM_Waitlist\MTM_Waitlist.Settings\bin\x64\Debug\net10.0-windows10.0.19041.0\MTM_Waitlist.Settings.dll
+  MTM_Database_Deployment -> C:\Users\johnk\Source\repos\MTM_Waitlist\MTM_Database_Deployment\bin\x64\Debug\net10.0-windows10.0.22621.0\MTM_Database_Deployment.dll
+  MTM_Waitlist.Mock.Service -> C:\Users\johnk\Source\repos\MTM_Waitlist\MTM_Waitlist.Mock.Service\bin\x64\Debug\net10.0-windows10.0.19041.0\win-x64\MTM_Waitlist.Mock.Service.dll
+  MTM_Waitlist.GenericRequest -> C:\Users\johnk\Source\repos\MTM_Waitlist\MTM_Waitlist.GenericRequest\bin\x64\Debug\net10.0-windows10.0.19041.0\MTM_Waitlist.GenericRequest.dll
+  MTM_Waitlist.GenericRequest.Data -> C:\Users\johnk\Source\repos\MTM_Waitlist\MTM_Waitlist.GenericRequest.Data\bin\x64\Debug\net10.0-windows10.0.19041.0\MTM_Waitlist.GenericRequest.Data.dll
+  MTM_Waitlist.Waitlist.View -> C:\Users\johnk\Source\repos\MTM_Waitlist\MTM_Waitlist.Waitlist.View\bin\x64\Debug\net10.0-windows10.0.19041.0\MTM_Waitlist.Waitlist.View.dll
+  MTM_Waitlist.Waitlist.NewRequest -> C:\Users\johnk\Source\repos\MTM_Waitlist\MTM_Waitlist.Waitlist.NewRequest\bin\x64\Debug\net10.0-windows10.0.19041.0\MTM_Waitlist.Waitlist.NewRequest.dll
+  MTM_Waitlist.Tests -> C:\Users\johnk\Source\repos\MTM_Waitlist\MTM_Waitlist.Tests\bin\x64\Debug\net10.0-windows10.0.19041.0\win-x64\MTM_Waitlist.Tests.dll
+  MTM_Waitlist -> C:\Users\johnk\Source\repos\MTM_Waitlist\bin\x64\Debug\net10.0-windows10.0.19041.0\win-x64\MTM_Waitlist.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:01:13.68
