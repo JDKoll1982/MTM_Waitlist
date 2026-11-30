@@ -53,8 +53,17 @@ public sealed class GenericRequestItemPageMarkupTests
 
         var codeBehind = File.ReadAllText(Path.Combine(RepositoryPatternScan.FindRepositoryRoot(), ItemCodeBehindPath));
 
-        StringAssert.Contains(codeBehind, "IsFinishedProductGroup", "only the finished-product card opens a page");
-        StringAssert.Contains(codeBehind, "OpenFinishedProductChooserCommand", "the click reaches the view model's command");
+        StringAssert.Contains(
+            codeBehind,
+            "ViewModel.OpenFinishedProductChooserFor(",
+            "the click reaches the view model, which is where the card's kind is read");
+
+        var viewModel = File.ReadAllText(Path.Combine(
+            RepositoryPatternScan.FindRepositoryRoot(),
+            @"MTM_Waitlist.GenericRequest\ViewModels\GenericRequestItemViewModel.cs"));
+
+        StringAssert.Contains(viewModel, "IsFinishedProductGroup", "only the finished-product card opens a page");
+        StringAssert.Contains(viewModel, "OpenFinishedProductChooser();", "the click reaches the chooser");
     }
 
     [TestMethod]

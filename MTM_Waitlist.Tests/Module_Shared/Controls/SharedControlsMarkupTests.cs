@@ -210,13 +210,26 @@ public sealed class SharedControlsMarkupTests
             (string?)close.Descendants(s_presentation + "FontIcon").Single().Attribute("Glyph"),
             "Close is the X glyph (E711) from the Segoe Fluent Icons list, not a word on a bottom panel.");
 
-        var codeBehind = File.ReadAllText(Path.Combine(
+        // The view's behaviour is the control's own, held by the viewer it hands its elements to: the code-behind
+        // only wires that up.
+        var controlCodeBehind = File.ReadAllText(Path.Combine(
             RepositoryPatternScan.FindRepositoryRoot(),
             "Module_Shared",
             "Controls",
             "ClickToEnlargeImageView.xaml.cs"));
 
-        StringAssert.Contains(codeBehind, "EnlargedView.IsOpen = true", "The enlarged view must be the control's own view to open.");
+        StringAssert.Contains(
+            controlCodeBehind,
+            "new ClickToEnlargeViewer(",
+            "The control must own the enlarged view, rather than leaving it to whichever surface shows the picture.");
+
+        var codeBehind = File.ReadAllText(Path.Combine(
+            RepositoryPatternScan.FindRepositoryRoot(),
+            "Module_Shared",
+            "Controls",
+            "ClickToEnlargeViewer.cs"));
+
+        StringAssert.Contains(codeBehind, "IsOpen = true", "The enlarged view must be the control's own view to open.");
         StringAssert.Contains(codeBehind, "XamlRoot", "The view must be sized to the page it covers, rather than to its content.");
         StringAssert.Contains(codeBehind, "VirtualKey.Escape", "Esc must close the enlarged view.");
         StringAssert.Contains(codeBehind, "Shared_ClickToEnlarge.CloseButton", "The X needs wording the reader can find.");

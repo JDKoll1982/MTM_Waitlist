@@ -32,7 +32,7 @@ public sealed class ShellHostingAuditTests
 
         StringAssert.Contains(
             host,
-            "MainWindow.ShowStage(LaunchStage.Shell, _shellContent!);",
+            "MainWindow.ShowStage(LaunchStage.Shell, s_shellContent!);",
             "the one window is the only thing that can show the shell, so the host is what fills it");
 
         StringAssert.Contains(
@@ -48,12 +48,12 @@ public sealed class ShellHostingAuditTests
 
         StringAssert.Contains(
             shell,
-            "OpenTheFirstPage();",
+            "_chrome.OpenFirstPageWhenEmpty();",
             "a NavigationView starts with no item selected, so the shell has to open a page on load");
 
         StringAssert.Contains(
-            shell,
-            "ViewModel.NavigationService.NavigateTo(firstPageKey)",
+            Read("Services", "ShellChrome.cs"),
+            "_navigationService.NavigateTo(firstPageKey)",
             "opening the first page means navigating to the key its own menu item carries");
     }
 
@@ -64,7 +64,7 @@ public sealed class ShellHostingAuditTests
 
         StringAssert.Contains(
             host,
-            "MainWindow.ShowStage(LaunchStage.Shell, _shellContent!);",
+            "MainWindow.ShowStage(LaunchStage.Shell, s_shellContent!);",
             "the hand-over hands the shell to the one window, and showing the shell stage is what maximizes it");
 
         var window = Read("MainWindow.xaml.cs");

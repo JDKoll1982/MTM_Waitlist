@@ -48,12 +48,21 @@ public sealed class NewRequestDetailsCardMarkupTests
     {
         var codeBehind = CodeBehind();
 
-        StringAssert.Contains(codeBehind, "is not AnswerOptionCard card", "The handler reads the answer off the card.");
-        StringAssert.Contains(codeBehind, "ViewModel.SelectAnswer(card.Answer)", "The answer the card carries is the answer chosen.");
-        StringAssert.Contains(codeBehind, "ViewModel.ContinueCommand.Execute(null)", "Picking an answer is still the way out of the step.");
         StringAssert.Contains(
             codeBehind,
-            "ViewModel.RestoredAnswer",
+            "ViewModel.PickAnswerCard(",
+            "The clicked card is handed to the view model, which is where the answer is chosen.");
+
+        var viewModel = File.ReadAllText(Path.Combine(
+            RepositoryPatternScan.FindRepositoryRoot(),
+            @"MTM_Waitlist.Waitlist.NewRequest\ViewModels\NewRequestDetailsViewModel.cs"));
+
+        StringAssert.Contains(viewModel, "is not AnswerOptionCard card", "The handler reads the answer off the card.");
+        StringAssert.Contains(viewModel, "SelectAnswer(card.Answer)", "The answer the card carries is the answer chosen.");
+        StringAssert.Contains(viewModel, "ContinueCommand.Execute(null)", "Picking an answer is still the way out of the step.");
+        StringAssert.Contains(
+            viewModel,
+            "RestoredAnswer",
             "Coming Back to the step still stands rather than leaving again, so an answer can be corrected.");
     }
 

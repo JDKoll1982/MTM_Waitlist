@@ -54,7 +54,10 @@ public sealed class SetupDunnageImageSearchDialogRegressionTests
     {
         var codeBehind = Read("Module_Setup/Views/SetupDunnageImageSearchDialog.xaml.cs");
 
-        StringAssert.Contains(codeBehind, "IsPrimaryButtonEnabled = false");
+        StringAssert.Contains(
+            codeBehind,
+            "IsPrimaryButtonEnabled = ViewModel.SelectedPart is not null",
+            "The accept button starts closed: nothing is accepted until a card is chosen.");
         StringAssert.Contains(
             codeBehind,
             "ViewModel.SelectedPart is not null",

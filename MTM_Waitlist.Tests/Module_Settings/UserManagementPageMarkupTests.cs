@@ -59,7 +59,10 @@ public sealed class UserManagementPageMarkupTests
         var markup = PageMarkup();
         var codeBehind = CodeBehind();
 
-        StringAssert.Contains(codeBehind, "ViewModel.OpenPersonCommand", "A row's whole job is to open that person (FR-087).");
+        StringAssert.Contains(
+            codeBehind,
+            "ViewModel.OpenPersonFrom(",
+            "A row's whole job is to open that person (FR-087).");
         StringAssert.Contains(markup, "ItemClick=\"OnPersonInvoked\"", "Reaching any part of a row is what opens it.");
         StringAssert.Contains(markup, "Click=\"OnPersonLinkClick\"", "The name carries the row's keyboard way in.");
 

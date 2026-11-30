@@ -74,8 +74,17 @@ public sealed class NewRequestCategoryPageMarkupTests
 
         StringAssert.Contains(
             codeBehind,
-            "SelectOptionCommand",
-            "the click must reach the view model's command, which marks the card and moves the flow on");
+            "ViewModel.SelectFromItem(",
+            "the click must reach the view model, which marks the card and moves the flow on");
+
+        var viewModel = File.ReadAllText(Path.Combine(
+            RepositoryPatternScan.FindRepositoryRoot(),
+            @"MTM_Waitlist.Waitlist.NewRequest\ViewModels\NewRequestJobTypeViewModel.cs"));
+
+        StringAssert.Contains(
+            viewModel,
+            "private void SelectOption(",
+            "the choice itself is the view model's, so the page only hands the clicked card over");
     }
 
     private static string ReadMarkup() =>
