@@ -13,6 +13,10 @@
 -- `sp_Dunnage_Types_Insert`; the file name now matches the procedure it is about, and the caller that loads it
 -- (`DunnageWorkflowService.AddDunnageTypeAsync`) was updated in the same change.
 --
+-- Repacked into the `create.sql`/`rollback.sql` folder convention 2026-11-29 (026 DB-003, task T006). The body
+-- below is unchanged: this folder exists so the artifact tree holds one convention, not because this repository
+-- has started owning the procedure. See `rollback.sql` beside it for what that means for a rollback.
+--
 -- The load itself is a warm-up: `SetupReceivingStoredProcedureScriptStore.LoadAsync` reads this text and the
 -- caller discards it, so nothing in this file executes. The live procedure is invoked on the next line.
 

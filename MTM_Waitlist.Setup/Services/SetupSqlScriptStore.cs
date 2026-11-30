@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 
 namespace MTM_Waitlist.Module_Setup.Services;
 
@@ -102,11 +102,20 @@ internal static class SetupReceivingStoredProcedureScriptStore
             ? scriptName
             : $"{scriptName}.sql";
 
-        return Path.Combine(
+        var procedureFolder = Path.Combine(
             AppContext.BaseDirectory,
             ScriptFolderName,
             QueryFolderName,
-            ProcedureFolderName,
-            normalizedName);
+            ProcedureFolderName);
+
+        // 026 T005/T006 repacked the two receiving procedures into the folder convention the rest of the tree
+        // uses, so a procedure's text now lives at <name>/create.sql. The loose <name>.sql path is still tried
+        // second so a name that has not been repacked keeps resolving.
+        var folderScriptPath = Path.Combine(
+            procedureFolder,
+            Path.GetFileNameWithoutExtension(normalizedName),
+            "create.sql");
+
+        return File.Exists(folderScriptPath) ? folderScriptPath : Path.Combine(procedureFolder, normalizedName);
     }
 }

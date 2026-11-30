@@ -103,4 +103,59 @@ public sealed class DatabaseAggregateRegistrationTests
     /// <summary>The first line of a script that carries any text — the line naming what it creates.</summary>
     private static string FirstNonBlankLine(string path) =>
         File.ReadLines(path).First(line => line.Trim().Length > 0).Trim();
+
+    /// <summary>
+    /// The four aggregates the dependency register (026 DB-003) names as regenerated concatenations:
+    /// <c>AllTables</c>, <c>AllSPs</c>, <c>AllViews</c> and <c>AllSeeds</c>. They are concatenations of artifacts
+    /// that already carry their own rollback, so a rollback beside the concatenation would mean nothing.
+    /// </summary>
+    private static readonly string[] s_regeneratedAggregates =
+    [
+        "Database/Tables/AllTables.sql",
+        "Database/StoredProcedures/AllSPs.sql",
+        "Database/Views/AllViews.sql",
+        "Database/Seeds/AllSeeds.sql",
+    ];
+
+    [TestMethod]
+    public void Database_DatabaseAggregateRegistrationTests_NoAggregateCarriesARollbackSibling()
+    {
+        var repositoryRoot = RepositoryPatternScan.FindRepositoryRoot();
+        var databaseRoot = Path.Combine(repositoryRoot, "Database");
+
+        // The register's four regenerated aggregates must all still exist, or this gate would be asserting an
+        // absence over a set it had quietly stopped finding.
+        var missing = s_regeneratedAggregates
+            .Where(relative => !File.Exists(Path.Combine([repositoryRoot, .. relative.Split('/')])))
+            .ToList();
+        Assert.AreEqual(
+            0,
+            missing.Count,
+            "The register names four regenerated aggregates; these are missing from the tree: "
+            + string.Join(", ", missing));
+
+        // Every aggregate the tree holds, not only the four the register names: a rollback beside any
+        // concatenation means nothing, and one written beside one of the other four would be just as meaningless.
+        var aggregates = Directory
+            .EnumerateFiles(databaseRoot, "All*.sql", SearchOption.AllDirectories)
+            .ToArray();
+
+        Assert.AreNotEqual(
+            0,
+            aggregates.Length,
+            "No aggregate was found, so this gate would have passed without checking anything.");
+
+        var violations = aggregates
+            .Where(aggregate => File.Exists(Path.Combine(Path.GetDirectoryName(aggregate)!, "rollback.sql")))
+            .Select(aggregate => Path.GetRelativePath(repositoryRoot, aggregate).Replace('\\', '/'))
+            .ToList();
+
+        Assert.AreEqual(
+            0,
+            violations.Count,
+            "An aggregate is a regenerated concatenation of artifacts that already carry their own rollback, so a"
+            + " rollback beside it would undo a concatenation of rollbacks. These aggregates have one:"
+            + Environment.NewLine
+            + string.Join(Environment.NewLine, violations));
+    }
 }
