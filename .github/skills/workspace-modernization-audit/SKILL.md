@@ -57,6 +57,7 @@ appear in the register, the report or the specification.
 | `--baseline <folder>` | — | Compare against a completed earlier run and report drift: approved but not implemented, new since then, resolved |
 | `--user-config` | — | Extend the AI scope to user-level MCP servers, extensions and settings, not only the repository |
 | `--offline` | — | No network research. Version, API and platform claims are marked unverified rather than guessed |
+| `--fix-as-you-go` | — | `--strict` only. Implement each proposal immediately after it is answered `APPROVE`, validate it, record the edit, then ask the next question. The run is no longer read-only and must say so |
 
 ### Argument rules
 
@@ -66,8 +67,30 @@ appear in the register, the report or the specification.
   value; a missing value is the same error.
 * `--top` and `--min-priority` narrow what is **researched and asked**, never what is **reported**: a
   finding that was cut stays in the register with the reason.
-* **There is deliberately no blanket-approval flag and no implementation flag.** A run that skipped
-  per-proposal approval, or applied its own proposals, would no longer be this skill.
+* **There is deliberately no blanket-approval flag.** A run that skipped per-proposal approval would no
+  longer be this skill.
+* **`--fix-as-you-go` is the only implementation path, and it still needs `--strict`.** It implements
+  what the owner just approved, one proposal at a time, and nothing else — never a `REJECT`,
+  `DEFER`, `KEEP_CURRENT` or `PENDING_USER_DECISION` row, and never a change the owner did not see.
+
+### Fix as you go (`--fix-as-you-go`)
+
+Without the flag the audit is read-only and the specification is the hand-off. With it, the interview
+becomes an edit loop:
+
+1. Research, register and ask the proposal exactly as in Phase 4.
+2. On `APPROVE`, **before the next question**, make the change, then verify it with the command the
+   proposal named. On `REJECT`, `DEFER`, `KEEP CURRENT` or `MORE RESEARCH`, change nothing.
+3. Record what was done — proposal ID, files edited, verification output, and the revert path — in a
+   **Changes made during this audit** section of both deliverables.
+4. If an approved change cannot be made as a file edit (a UI-only setting, a host that is not this
+   machine, an item needing a new session), say so in one line, leave the register row `APPROVED`, and
+   add the outstanding step to `## What you need to do` in the chat reply. Never mark it done.
+5. If an edit fails or verification fails, stop that proposal, revert the edit, record the failure, and
+   ask the owner whether to continue. Do not stack further edits on a broken state.
+
+The run must state in chat, in one line, that it is no longer read-only. Recommendation 1 below
+(read-only) is relaxed **only** by this flag and **only** for rows already answered `APPROVE`.
 
 ## Deliverables
 
@@ -78,8 +101,9 @@ under `--json`. Never overwrite an existing deliverable — version it. Section 
 
 ## Non-negotiables
 
-1. **Read-only except the two deliverables.** No installs, no manifest edits, no source edits, no
-   extension/MCP/instruction changes, no migrations.
+1. **Read-only except the two deliverables** — and, under `--fix-as-you-go`, except the proposals the
+   owner has just answered `APPROVE`. No installs, no manifest edits, no source edits, no
+   extension/MCP/instruction changes and no migrations on any other proposal.
 2. **One approval question per proposal.** Never one global approval question, never infer approval
    from a related approval, never treat silence as approval.
 3. **No recommendation without evidence.** Every claim cites a file path and line, or an official URL
@@ -171,6 +195,11 @@ Cadence follows Phase 0: `--batch` (default) groups questions by category with s
 its own recorded answer. Each question carries: current state, recommended change, why, affected
 projects and files, risks and compatibility, effort, and the source.
 
+**Write the question title for the owner, not for the register.** The field title is a plain-language
+question in the owner's words — "Stop loading five editor guides on every request?" — never the
+proposal ID or a technical restatement. The ID stays in the message body or the field description so
+the answer can be matched to its register row.
+
 Options, plus free text for an alternative: `APPROVE` · `REJECT` · `DEFER` · `MORE RESEARCH` ·
 `KEEP CURRENT`.
 
@@ -179,6 +208,9 @@ Statuses recorded in the register: `APPROVED`, `REJECTED`, `DEFERRED`,
 
 `MORE RESEARCH` loops: investigate, update the proposal, ask again, record the new answer. When a
 decision changes, keep both the old and the new entry.
+
+Under `--fix-as-you-go`, an `APPROVE` is implemented and verified before the next question is asked,
+following the loop above — the interview pauses for the edit, not the other way round.
 
 ### Phase 5 — roadmap and validation
 
@@ -216,7 +248,8 @@ are present, that the approval register uses only known decision tokens, and tha
 appears in the document without a register row. Fix every failure before reporting.
 
 Then report counts by decision, what was scanned, what was inaccessible, what was excluded, and the
-exact deliverable paths. Confirm no change was implemented.
+exact deliverable paths. Confirm no change was implemented — or, under `--fix-as-you-go`, list every
+file changed and every approved proposal left unbuilt with the reason.
 
 ## Hooks to use
 
@@ -300,4 +333,5 @@ Say so plainly in the report and in chat, keep researching, mark every undecided
 * The specification's implementation scope contains approved work only; rejected, deferred, pending
   and keep-current items are visible but outside scope.
 * Counts, versions, file paths and IDs agree across the documents.
-* Nothing was installed, edited or migrated.
+* Nothing was installed, edited or migrated — except approved rows under `--fix-as-you-go`, where the
+  register carries the files edited and the verification result for each.

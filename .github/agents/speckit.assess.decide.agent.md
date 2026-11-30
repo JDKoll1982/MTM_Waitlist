@@ -1,4 +1,6 @@
 ---
+name: speckit.assess.decide
+
 description: Apply a go / needs-clarification / kill gate and hand survivors off into Spec-Driven Development
 ---
 

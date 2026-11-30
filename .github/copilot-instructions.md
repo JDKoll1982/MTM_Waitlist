@@ -4,8 +4,26 @@
 The prioritized MCP-backed validation list lives in `.github/instructions/mcp-doc-research.instructions.md`.
 Repository-specific additions:
 - Module_Setup shell-workflow implementation (now `MTM_Waitlist.Setup` + app Views) and the SQL queue persistence path for Infor Visual lookups under `Database/InforVisual/Queues/Module_*/`.
-- When an MCP tool is missing, reports itself disabled, or throws unexpectedly, read
-  `.github/memories/repo/mcp-tooling.md` before re-deriving the fix.
+## Project notes — read the one that matches, not all of them
+`.github/memories/repo/` and `.github/instructions/records/` hold notes that nothing auto-loads. Read
+only the row that matches the work in hand.
+
+| Note | Read it when |
+| --- | --- |
+| `memories/repo/mcp-tooling.md` | an MCP tool is missing, reports itself disabled, or throws |
+| `memories/repo/subagent-models.md` | launching a subagent — model id and provenance |
+| `memories/repo/tool-budget.md` | measuring or reducing instruction and context cost |
+| `memories/repo/ui-automation-drive.md` | a driven UI Automation run misbehaves |
+| `memories/repo/ui-designs.md` | producing a BEFORE/AFTER UI design |
+| `memories/repo/workflow-diagrams.md` | editing or rendering workflow diagrams |
+| `memories/repo/infor-visual-disposition.md` | Infor Visual schema, mirror or disposition questions |
+| `memories/repo/mysql-hosts-and-mock-capture.md` | choosing which MySQL host to read |
+| `memories/repo/workstation-secrets.md` | service secrets on the plant host |
+| `memories/repo/workstation-elevation.md` | a step genuinely needs administrator rights |
+| `memories/repo/github-artifact-staleness.md` | GitHub Actions artifacts look stale |
+| `memories/repo/copilot-cli-install.md` | the `copilot` CLI install or PATH |
+| `memories/repo/tasks-md-id-allocation.md` | allocating IDs in a `tasks.md` |
+| `instructions/records/ui-automation-verification.md` | UI Automation verification record |
 
 ## Infor Visual Schema Exports
 - The schema exports live under `docs/database`, split into 11 folders by type (`tables/`, `column-details/`, `indexes/`, `foreign-keys/`, …). Each file is named `database-inforvisual-<type>-<object>.csv`. **Every export is tab-delimited, not comma-delimited**, and **no file sits at the root** — path a read to its subfolder.
@@ -109,50 +127,28 @@ Repository-specific additions:
   `.github/memories/repo/subagent-models.md`.
 
 ## Workstation Elevation (this environment)
-- **The normal loop needs no elevation.** `dotnet build`, `dotnet test`, launching the unpackaged `MTM_Waitlist.exe`,
-  running `MTM_Waitlist.Mock.Service.exe` from a user-writable folder, and the service's per-user
-  `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` entry all run as the signed-in developer account.
-- **When administrator rights are genuinely required** — repairing the Windows App SDK/MSIX tooling, writing
-  machine-wide registry keys or services/firewall rules, or driving an **elevated** window with UI Automation —
-  use the local admin account recorded in `.github/memories/repo/workstation-elevation.md`. Raise the prompt and
-  type the password there rather than passing it through a command line.
-- That note carries an **owner-approved exception** to this repository's "no hardcoded secrets" / "sanitize
-  credentials" rules, scoped to that one workstation. Do not carry the pattern into `appsettings.json`, code,
-  tests, other docs, or any other host.
+- **The normal loop needs no elevation** — `dotnet build`, `dotnet test`, the unpackaged `MTM_Waitlist.exe`,
+  `MTM_Waitlist.Mock.Service.exe` and its per-user `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` entry all
+  run as the signed-in developer. Use the local admin account in `.github/memories/repo/workstation-elevation.md`
+  only when administrator rights are genuinely required, typing the password at the prompt — never on a command
+  line. That note's owner-approved exception to the no-hardcoded-secrets rule is scoped to that one workstation;
+  never carry the pattern into `appsettings.json`, code, tests, other docs or another host.
 ## Workstation Service Secrets (this environment)
-- **The `MTM_Waitlist.Mock.Service` host is the shared MySQL / Infor Visual host at `172.16.1.104`**
-  (`V-MTMFG-5.mantoolmfg.com`), *not* the `MTMFG-161` development workstation — `workstation-elevation.md` draws that
-  same distinction. The service is installed at `C:\Services\MTM_Waitlist.Mock.Service\`.
-- **The agent must not run the deployment script unless its environment IS the server.** Use
-  `MTM_Waitlist.Mock.Service/deploy/install-mock-service.ps1` (README beside it) — it publishes, redeploys, installs
-  and verifies the secrets, starts the service, health-checks it, and **refuses to run with exit code 2 when the local
-  machine's own IPv4 addresses do not include the expected server address**. That means VS Code must be running on the
-  server itself. Do not bypass the guard (`-AllowNonServerHost`) or hand-roll the steps on another machine; hand the
-  deployment to someone on the host instead. Full rule and rationale:
+- **`MTM_Waitlist.Mock.Service` runs on the shared host `172.16.1.104`** (`V-MTMFG-5`), *not* the `MTMFG-161`
+  development workstation. **Never run `MTM_Waitlist.Mock.Service/deploy/install-mock-service.ps1` unless this
+  machine IS that server** — it refuses with exit code 2 otherwise, and neither the guard (`-AllowNonServerHost`)
+  nor the steps may be worked around; hand the deployment to someone on the host. Rationale:
   `docs/operations/operations-mock-service-install-script.md`.
-- **Owner-approved exception (2026-09-11):** the agent may **set and re-set the service's secrets as per-user
-  (`HKCU\Environment`) environment variables on that host without asking again**. The variables, their values,
-  their source of truth, the verification steps and the guardrails are recorded in
-  `.github/memories/repo/workstation-secrets.md` — read that note before touching them. In short:
-  `MTM_WAITLIST_DB_CONNECTION_STRING` (shared MySQL connection string the cache and all four stores reuse),
-  `MTM_MYSQL_PASSWORD`, `INFOR_VISUAL_SQL_USER`, `INFOR_VISUAL_SQL_PASSWORD`. The install script sets them for you.
-- The exception is scoped to **that host and these development credentials only**. Do not carry the pattern into
-  `appsettings.json`, code, tests, other docs, or any other host, and do not route the values through a prompt, a
-  command line, or a log.
-- The service's own state is **not** in the install folder: configuration, run records and backups live under
-  `%LOCALAPPDATA%\MTM_Waitlist.Mock.Service\`. Deleting only the install folder keeps the credential and backups.
+- **The service secrets are per-user environment variables set by that install script**; the owner-approved
+  exception (2026-09-11) to the no-hardcoded-secrets rule is scoped to that host and those development
+  credentials only. Exact variable names, values, verification steps and service state location:
+  `.github/memories/repo/workstation-secrets.md`.
 ## Database Environment (MySQL Server 8.0, MySQL Workbench)
-- **MySQL Server 8.0 is the only engine.** The plant host `172.16.1.104` and the local development instance on
-  `127.0.0.1:3306` both run **8.0.46** (verified 2026-11-02), so there is one server version to target and no
-  cross-version syntax split. The local instance is the `MySQL80` service.
-- **MySQL Workbench 8.0 is the client and inspection tool.** `mysql.exe` from the Server 8.0 install is the
-  command-line equivalent; both live under `C:\Program Files\MySQL\`.
-- **MAMP is retired and must not come back.** It is no longer installed as a service, is not used to reach any
-  store, and must not appear in a script, an instruction, a memory note or a document. A MAMP client-discovery
-  branch in a script is dead code — delete it rather than restoring it.
-- Which server to read is a decision, not a default: `127.0.0.1` holds only what was deployed to it (`mtm_mock`,
-  and `mtm_waitlist` only if something deployed it), while `172.16.1.104` holds every operational store and the
-  warm mirror. `.github/memories/repo/mysql-hosts-and-mock-capture.md` carries the detail.
+- **MySQL Server 8.0 is the only engine** (plant host and the local `MySQL80` instance both run 8.0.46), and
+  **Workbench 8.0 is the client**. **MAMP is retired and must not come back** — not in a script, an instruction,
+  a memory note or a document; a MAMP discovery branch is dead code to delete, not restore.
+- **Which host to read is a decision, not a default**, and the store layout, version verification and capture
+  detail live in `.github/memories/repo/mysql-hosts-and-mock-capture.md`.
 
 ## Known Build Quirks
 - `PRI175` / `PRI224 root node not found` during `dotnet build` is usually stale PRI artifacts or a running `MTM_Waitlist.exe` locking the output — not a code error. Stop the running app, delete stale `*.pri` under `obj/`/`bin/`, and rebuild before debugging the code.

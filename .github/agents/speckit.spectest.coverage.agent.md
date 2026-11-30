@@ -1,4 +1,6 @@
 ---
+name: speckit.spectest.coverage
+
 description: Map spec requirements to test files and calculate requirement-level coverage
 ---
 

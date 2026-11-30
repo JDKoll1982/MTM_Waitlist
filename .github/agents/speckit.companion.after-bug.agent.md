@@ -1,4 +1,6 @@
 ---
+name: speckit.companion.after-bug
+
 description: Record a spec-kit bug stage's finish and outcome in the bug's .spec-context.json for the Companion GUI
 ---
 

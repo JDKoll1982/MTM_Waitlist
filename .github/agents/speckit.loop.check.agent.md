@@ -1,4 +1,6 @@
 ---
+name: speckit.loop.check
+
 description: Independent checker pass (separate from the maker) that adversarially grades the latest iteration against the done-criteria and records a durable verdict
 ---
 

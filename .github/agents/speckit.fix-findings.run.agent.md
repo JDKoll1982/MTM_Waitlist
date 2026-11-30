@@ -1,4 +1,6 @@
 ---
+name: speckit.fix-findings.run
+
 description: Iteratively analyze and fix spec findings until no issues remain
 ---
 

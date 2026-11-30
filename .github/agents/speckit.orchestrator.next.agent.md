@@ -1,4 +1,6 @@
 ---
+name: speckit.orchestrator.next
+
 description: Query and prioritize tasks across all features by tag, layer, or blocker status
 ---
 

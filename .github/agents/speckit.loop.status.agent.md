@@ -1,4 +1,6 @@
 ---
+name: speckit.loop.status
+
 description: Render a compact, budget-aware slice of loop state (goal, per-criterion progress, verdicts, open debt) with one recommended next action; safe session resume
 ---
 

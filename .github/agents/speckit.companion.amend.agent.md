@@ -1,4 +1,6 @@
 ---
+name: speckit.companion.amend
+
 description: Edit the active spec in place when you change your mind after plan or implement, record the change, and re-plan only when a requirement was added or removed
 ---
 

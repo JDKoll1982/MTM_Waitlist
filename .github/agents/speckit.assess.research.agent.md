@@ -1,4 +1,6 @@
 ---
+name: speckit.assess.research
+
 description: Gather evidence — users, market, prior art, and data — to support or challenge the idea
 ---
 

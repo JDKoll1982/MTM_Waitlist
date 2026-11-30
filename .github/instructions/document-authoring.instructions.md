@@ -1,7 +1,7 @@
 ---
 name: 'Document authoring'
 description: 'Audience-first authoring standard for every document the agent produces: end-user guides, quick-review summaries, technical references, SOPs and proposals. Use when creating, restructuring or reviewing documentation, when choosing an output format (Markdown, PDF, Word, spreadsheet), or when deciding how much detail a document needs.'
-applyTo: '**/*'
+applyTo: '**/*.md'
 ---
 
 # Document authoring

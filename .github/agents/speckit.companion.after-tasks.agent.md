@@ -1,4 +1,6 @@
 ---
+name: speckit.companion.after-tasks
+
 description: Record the tasks finish in .spec-context.json for the Companion GUI
 ---
 

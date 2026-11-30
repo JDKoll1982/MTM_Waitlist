@@ -1,4 +1,6 @@
 ---
+name: speckit.spectest.plan
+
 description: Generate a structured test plan document from spec scenarios and success criteria
 ---
 

@@ -1,4 +1,6 @@
 ---
+name: speckit.companion.tasks
+
 description: Companion tasks — user-story phased task list
 ---
 

@@ -1,4 +1,6 @@
 ---
+name: speckit.spectest.gaps
+
 description: Find spec requirements with no matching tests and suggest what to test
 ---
 

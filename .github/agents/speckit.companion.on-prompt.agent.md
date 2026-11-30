@@ -1,4 +1,6 @@
 ---
+name: speckit.companion.on-prompt
+
 description: Record a step's start from spec-kit's prompt-submitted event
 ---
 

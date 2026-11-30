@@ -1,4 +1,6 @@
 ---
+name: speckit.orchestrator.conflicts
+
 description: Detect when parallel features touch the same files to prevent merge conflicts
 ---
 
