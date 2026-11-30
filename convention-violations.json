@@ -1,8 +1,8 @@
 {
-  "exportedAt": "2026-11-29T18:51:43.119Z",
+  "exportedAt": "2026-11-30T06:04:35.605Z",
   "report": "conventions",
   "workspace": "c:\\Users\\johnk\\Source\\repos\\MTM_Waitlist",
-  "generatedAt": "2026-11-29T18:50:36.277Z",
+  "generatedAt": "2026-11-30T06:03:02.354Z",
   "rules": [
     {
       "rule": "xaml.spacing-scale",
@@ -10,7 +10,7 @@
       "category": "XAML",
       "severity": "medium",
       "sources": "Microsoft Learn (https://learn.microsoft.com/windows/apps/design/layout/alignment-margin-padding)",
-      "count": 216,
+      "count": 179,
       "statement": "Every margin, padding, spacing and size is 0 or one of 4, 8, 12, 16, 24, 32, 40, 48."
     },
     {
@@ -19,7 +19,7 @@
       "category": "XAML",
       "severity": "high",
       "sources": "Microsoft Learn (https://learn.microsoft.com/windows/apps/design/signature-experiences/typography)",
-      "count": 92,
+      "count": 62,
       "statement": "A page never sets a `FontSize` to a number — text and glyph alike take their size from the type ramp. A value that names a resource or a binding is not raw, and a resource dictionary is where the ramp is defined."
     },
     {
@@ -37,7 +37,7 @@
       "category": "Naming",
       "severity": "medium",
       "sources": "Microsoft Learn (https://learn.microsoft.com/dotnet/csharp/fundamentals/coding-style/identifier-names)",
-      "count": 36,
+      "count": 32,
       "statement": "A private static field is `s_` followed by camelCase."
     },
     {
@@ -46,35 +46,8 @@
       "category": "Async",
       "severity": "high",
       "sources": "Microsoft Learn (https://learn.microsoft.com/dotnet/csharp/asynchronous-programming/async-scenarios) · Microsoft Learn (https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/async)",
-      "count": 16,
+      "count": 5,
       "statement": "`async void` is used only for an event handler."
-    },
-    {
-      "rule": "xaml.pane-display-auto",
-      "title": "`PaneDisplayMode` stays at `Auto`",
-      "category": "XAML",
-      "severity": "medium",
-      "sources": "Microsoft Learn (https://learn.microsoft.com/windows/apps/develop/ui/controls/navigationview)",
-      "count": 2,
-      "statement": "A `NavigationView` leaves `PaneDisplayMode` at its default `Auto`, so the pane adapts to the window."
-    },
-    {
-      "rule": "naming.async-suffix",
-      "title": "Async methods end with Async",
-      "category": "Naming",
-      "severity": "high",
-      "sources": "Microsoft Learn (https://learn.microsoft.com/dotnet/csharp/asynchronous-programming/async-scenarios) · Microsoft Learn (https://learn.microsoft.com/dotnet/standard/asynchronous-programming-patterns/task-based-asynchronous-pattern-tap)",
-      "count": 1,
-      "statement": "A method that returns a task and awaits asynchronous flow ends with `Async`."
-    },
-    {
-      "rule": "xaml.themeresource-colours",
-      "title": "Colours come from theme resources",
-      "category": "XAML",
-      "severity": "high",
-      "sources": "Microsoft Learn (https://learn.microsoft.com/windows/apps/develop/platform/xaml/xaml-theme-resources)",
-      "count": 1,
-      "statement": "A colour a page *uses* is a `{ThemeResource}` brush; a literal `#RRGGBB` or `Colors.X` assigned to an attribute that carries a colour is a defect. Showing one — a hex code in `Text` — is not a use, and defining a brush — a keyed `SolidColorBrush`, or any brush inside a resource dictionary — is where the theme itself lives."
     }
   ],
   "violations": [
@@ -120,28 +93,6 @@
       "detail": "Private static field `_launchStageSurface` is not written `s_camelCase`.",
       "file": "App.xaml.cs",
       "line": 31,
-      "nodeId": "MTM_Waitlist.App"
-    },
-    {
-      "id": "async.no-async-void:App.xaml.cs:489",
-      "rule": "async.no-async-void",
-      "category": "async",
-      "severity": "high",
-      "title": "`async void` is for event handlers only",
-      "detail": "`OnLaunchShellReady` is `async void`; only an event handler takes that shape.",
-      "file": "App.xaml.cs",
-      "line": 489,
-      "nodeId": "MTM_Waitlist.App"
-    },
-    {
-      "id": "naming.async-suffix:App.xaml.cs:645",
-      "rule": "naming.async-suffix",
-      "category": "naming",
-      "severity": "high",
-      "title": "Async methods end with Async",
-      "detail": "`TryFlushLogStore` awaits asynchronous work but does not end with `Async`.",
-      "file": "App.xaml.cs",
-      "line": 645,
       "nodeId": "MTM_Waitlist.App"
     },
     {
@@ -286,134 +237,124 @@
       "line": 255
     },
     {
-      "id": "xaml.pane-display-auto:Module_Core/Views/ShellPage.xaml:283",
-      "rule": "xaml.pane-display-auto",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "`PaneDisplayMode` stays at `Auto`",
-      "detail": "`PaneDisplayMode=\"Left\"` pins the pane; the mode is `Auto`.",
-      "file": "Module_Core/Views/ShellPage.xaml",
-      "line": 283
-    },
-    {
-      "id": "xaml.spacing-scale:Module_Core/Views/ShellPage.xaml:329:RowSpacing",
+      "id": "xaml.spacing-scale:Module_Core/Views/ShellPage.xaml:328:RowSpacing",
       "rule": "xaml.spacing-scale",
       "category": "xaml",
       "severity": "medium",
       "title": "Spacing is on the 4 epx scale",
       "detail": "`RowSpacing=\"6\"` uses 6, which is off the 4 epx scale.",
       "file": "Module_Core/Views/ShellPage.xaml",
-      "line": 329
+      "line": 328
     },
     {
-      "id": "xaml.spacing-scale:Module_Core/Views/ShellPage.xaml:353:Spacing",
+      "id": "xaml.spacing-scale:Module_Core/Views/ShellPage.xaml:352:Spacing",
       "rule": "xaml.spacing-scale",
       "category": "xaml",
       "severity": "medium",
       "title": "Spacing is on the 4 epx scale",
       "detail": "`Spacing=\"6\"` uses 6, which is off the 4 epx scale.",
       "file": "Module_Core/Views/ShellPage.xaml",
-      "line": 353
+      "line": 352
     },
     {
-      "id": "xaml.no-raw-fontsize:Module_Core/Views/ShellPage.xaml:433:FontSize:46",
+      "id": "xaml.no-raw-fontsize:Module_Core/Views/ShellPage.xaml:432:FontSize:46",
       "rule": "xaml.no-raw-fontsize",
       "category": "xaml",
       "severity": "high",
       "title": "No raw `FontSize` in markup",
       "detail": "`FontSize=\"12\"` sets a size in markup; the type ramp carries it.",
       "file": "Module_Core/Views/ShellPage.xaml",
-      "line": 433
+      "line": 432
     },
     {
-      "id": "xaml.no-raw-fontsize:Module_Core/Views/ShellPage.xaml:481:FontSize:44",
+      "id": "xaml.no-raw-fontsize:Module_Core/Views/ShellPage.xaml:480:FontSize:44",
       "rule": "xaml.no-raw-fontsize",
       "category": "xaml",
       "severity": "high",
       "title": "No raw `FontSize` in markup",
       "detail": "`FontSize=\"16\"` sets a size in markup; the type ramp carries it.",
       "file": "Module_Core/Views/ShellPage.xaml",
-      "line": 481
+      "line": 480
     },
     {
-      "id": "xaml.no-raw-fontsize:Module_Core/Views/ShellPage.xaml:495:FontSize:44",
+      "id": "xaml.no-raw-fontsize:Module_Core/Views/ShellPage.xaml:494:FontSize:44",
       "rule": "xaml.no-raw-fontsize",
       "category": "xaml",
       "severity": "high",
       "title": "No raw `FontSize` in markup",
       "detail": "`FontSize=\"14\"` sets a size in markup; the type ramp carries it.",
       "file": "Module_Core/Views/ShellPage.xaml",
-      "line": 495
+      "line": 494
     },
     {
-      "id": "xaml.spacing-scale:Module_Core/Views/ShellPage.xaml:529:Margin",
+      "id": "xaml.spacing-scale:Module_Core/Views/ShellPage.xaml:528:Margin",
       "rule": "xaml.spacing-scale",
       "category": "xaml",
       "severity": "medium",
       "title": "Spacing is on the 4 epx scale",
       "detail": "`Margin=\"0,0,60,0\"` uses 60, which is off the 4 epx scale.",
       "file": "Module_Core/Views/ShellPage.xaml",
-      "line": 529
+      "line": 528
     },
     {
-      "id": "xaml.spacing-scale:Module_Core/Views/ShellPage.xaml:529:RowSpacing",
+      "id": "xaml.spacing-scale:Module_Core/Views/ShellPage.xaml:528:RowSpacing",
       "rule": "xaml.spacing-scale",
       "category": "xaml",
       "severity": "medium",
       "title": "Spacing is on the 4 epx scale",
       "detail": "`RowSpacing=\"6\"` uses 6, which is off the 4 epx scale.",
       "file": "Module_Core/Views/ShellPage.xaml",
-      "line": 529
+      "line": 528
     },
     {
-      "id": "xaml.spacing-scale:Module_Core/Views/ShellPage.xaml:552:Spacing",
+      "id": "xaml.spacing-scale:Module_Core/Views/ShellPage.xaml:551:Spacing",
       "rule": "xaml.spacing-scale",
       "category": "xaml",
       "severity": "medium",
       "title": "Spacing is on the 4 epx scale",
       "detail": "`Spacing=\"6\"` uses 6, which is off the 4 epx scale.",
       "file": "Module_Core/Views/ShellPage.xaml",
-      "line": 552
+      "line": 551
     },
     {
-      "id": "xaml.no-raw-fontsize:Module_Core/Views/ShellPage.xaml:631:FontSize:54",
+      "id": "xaml.no-raw-fontsize:Module_Core/Views/ShellPage.xaml:630:FontSize:54",
       "rule": "xaml.no-raw-fontsize",
       "category": "xaml",
       "severity": "high",
       "title": "No raw `FontSize` in markup",
       "detail": "`FontSize=\"12\"` sets a size in markup; the type ramp carries it.",
       "file": "Module_Core/Views/ShellPage.xaml",
-      "line": 631
+      "line": 630
     },
     {
-      "id": "xaml.no-raw-fontsize:Module_Core/Views/ShellPage.xaml:677:FontSize:52",
+      "id": "xaml.no-raw-fontsize:Module_Core/Views/ShellPage.xaml:676:FontSize:52",
       "rule": "xaml.no-raw-fontsize",
       "category": "xaml",
       "severity": "high",
       "title": "No raw `FontSize` in markup",
       "detail": "`FontSize=\"16\"` sets a size in markup; the type ramp carries it.",
       "file": "Module_Core/Views/ShellPage.xaml",
-      "line": 677
+      "line": 676
     },
     {
-      "id": "xaml.no-raw-fontsize:Module_Core/Views/ShellPage.xaml:690:FontSize:52",
+      "id": "xaml.no-raw-fontsize:Module_Core/Views/ShellPage.xaml:689:FontSize:52",
       "rule": "xaml.no-raw-fontsize",
       "category": "xaml",
       "severity": "high",
       "title": "No raw `FontSize` in markup",
       "detail": "`FontSize=\"14\"` sets a size in markup; the type ramp carries it.",
       "file": "Module_Core/Views/ShellPage.xaml",
-      "line": 690
+      "line": 689
     },
     {
-      "id": "mvvm.thin-codebehind:Module_Core/Views/ShellPage.xaml.cs:42",
+      "id": "mvvm.thin-codebehind:Module_Core/Views/ShellPage.xaml.cs:45",
       "rule": "mvvm.thin-codebehind",
       "category": "mvvm",
       "severity": "high",
       "title": "Code-behind is UI lifecycle only",
-      "detail": "19 statements of logic in the code-behind, first at line 42.",
+      "detail": "19 statements of logic in the code-behind, first at line 45.",
       "file": "Module_Core/Views/ShellPage.xaml.cs",
-      "line": 42
+      "line": 45
     },
     {
       "id": "mvvm.thin-codebehind:Module_Mock/Views/ReadStatusIndicator.xaml.cs:76",
@@ -2188,336 +2129,24 @@
       "line": 94
     },
     {
-      "id": "naming.static-field-s:Module_Waitlist/Controls/WaitlistCardCellTemplateSelector.cs:107",
-      "rule": "naming.static-field-s",
-      "category": "naming",
-      "severity": "medium",
-      "title": "Private static fields are `s_camelCase`",
-      "detail": "Private static field `EmptyTemplate` is not written `s_camelCase`.",
-      "file": "Module_Waitlist/Controls/WaitlistCardCellTemplateSelector.cs",
-      "line": 107,
-      "nodeId": "MTM_Waitlist.Module_Waitlist.Controls.WaitlistCardCellTemplateSelector"
-    },
-    {
-      "id": "xaml.spacing-scale:Module_Waitlist/Controls/WaitlistLineCardDetailTemplates.xaml:64:Padding",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Padding=\"12,5\"` uses 5, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Controls/WaitlistLineCardDetailTemplates.xaml",
-      "line": 64
-    },
-    {
-      "id": "xaml.spacing-scale:Module_Waitlist/Controls/WaitlistLineCardDetailTemplates.xaml:106:Padding",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Padding=\"12,5\"` uses 5, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Controls/WaitlistLineCardDetailTemplates.xaml",
-      "line": 106
-    },
-    {
-      "id": "xaml.spacing-scale:Module_Waitlist/Controls/WaitlistLineCardDetailTemplates.xaml:146:Padding",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Padding=\"12,5\"` uses 5, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Controls/WaitlistLineCardDetailTemplates.xaml",
-      "line": 146
-    },
-    {
-      "id": "naming.static-field-s:Module_Waitlist/Controls/WaitlistLineCardDetailTemplateSelector.cs:104",
-      "rule": "naming.static-field-s",
-      "category": "naming",
-      "severity": "medium",
-      "title": "Private static fields are `s_camelCase`",
-      "detail": "Private static field `EmptyTemplate` is not written `s_camelCase`.",
-      "file": "Module_Waitlist/Controls/WaitlistLineCardDetailTemplateSelector.cs",
-      "line": 104,
-      "nodeId": "MTM_Waitlist.Module_Waitlist.Controls.WaitlistLineCardDetailTemplateSelector"
-    },
-    {
-      "id": "xaml.spacing-scale:Module_Waitlist/Controls/WaitlistLineCardView.xaml:42:Padding",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Padding=\"10\"` uses 10, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Controls/WaitlistLineCardView.xaml",
-      "line": 42
-    },
-    {
-      "id": "xaml.spacing-scale:Module_Waitlist/Controls/WaitlistLineCardView.xaml:84:Margin",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Margin=\"10,0,0,0\"` uses 10, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Controls/WaitlistLineCardView.xaml",
-      "line": 84
-    },
-    {
-      "id": "xaml.spacing-scale:Module_Waitlist/Controls/WaitlistLineCardView.xaml:87:Spacing",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Spacing=\"6\"` uses 6, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Controls/WaitlistLineCardView.xaml",
-      "line": 87
-    },
-    {
-      "id": "xaml.spacing-scale:Module_Waitlist/Controls/WaitlistLineCardView.xaml:91:Padding",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Padding=\"7\"` uses 7, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Controls/WaitlistLineCardView.xaml",
-      "line": 91
-    },
-    {
-      "id": "xaml.spacing-scale:Module_Waitlist/Controls/WaitlistLineCardView.xaml:105:Margin",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Margin=\"0,0,-6,-6\"` uses -6, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Controls/WaitlistLineCardView.xaml",
-      "line": 105
-    },
-    {
-      "id": "xaml.themeresource-colours:Module_Waitlist/Controls/WaitlistLineCardView.xaml:108:background:28",
-      "rule": "xaml.themeresource-colours",
-      "category": "xaml",
-      "severity": "high",
-      "title": "Colours come from theme resources",
-      "detail": "`#FF000000` is a literal colour; the theme resource is used instead.",
-      "file": "Module_Waitlist/Controls/WaitlistLineCardView.xaml",
-      "line": 108
-    },
-    {
-      "id": "xaml.no-raw-fontsize:Module_Waitlist/Controls/WaitlistLineCardView.xaml:113:FontSize:32",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"14\"` sets a size in markup; the type ramp carries it.",
-      "file": "Module_Waitlist/Controls/WaitlistLineCardView.xaml",
-      "line": 113
-    },
-    {
-      "id": "xaml.no-raw-fontsize:Module_Waitlist/Controls/WaitlistLineCardView.xaml:128:FontSize:20",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"20\"` sets a size in markup; the type ramp carries it.",
-      "file": "Module_Waitlist/Controls/WaitlistLineCardView.xaml",
-      "line": 128
-    },
-    {
-      "id": "xaml.spacing-scale:Module_Waitlist/Controls/WaitlistLineCardView.xaml:158:Padding",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Padding=\"8,6\"` uses 6, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Controls/WaitlistLineCardView.xaml",
-      "line": 158
-    },
-    {
-      "id": "xaml.no-raw-fontsize:Module_Waitlist/Controls/WaitlistLineCardView.xaml:244:FontSize:28",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"16\"` sets a size in markup; the type ramp carries it.",
-      "file": "Module_Waitlist/Controls/WaitlistLineCardView.xaml",
-      "line": 244
-    },
-    {
-      "id": "xaml.no-raw-fontsize:Module_Waitlist/Controls/WaitlistLineCardView.xaml:285:FontSize:28",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"15\"` sets a size in markup; the type ramp carries it.",
-      "file": "Module_Waitlist/Controls/WaitlistLineCardView.xaml",
-      "line": 285
-    },
-    {
-      "id": "xaml.spacing-scale:Module_Waitlist/Controls/WaitlistLineCardView.xaml:366:ColumnSpacing",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`ColumnSpacing=\"6\"` uses 6, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Controls/WaitlistLineCardView.xaml",
-      "line": 366
-    },
-    {
-      "id": "xaml.no-raw-fontsize:Module_Waitlist/Controls/WaitlistLineCardView.xaml:375:FontSize:24",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"22\"` sets a size in markup; the type ramp carries it.",
-      "file": "Module_Waitlist/Controls/WaitlistLineCardView.xaml",
-      "line": 375
-    },
-    {
-      "id": "xaml.no-raw-fontsize:Module_Waitlist/Controls/WaitlistLineCardView.xaml:383:FontSize:24",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"22\"` sets a size in markup; the type ramp carries it.",
-      "file": "Module_Waitlist/Controls/WaitlistLineCardView.xaml",
-      "line": 383
-    },
-    {
-      "id": "xaml.no-raw-fontsize:Module_Waitlist/Controls/WaitlistLineCardView.xaml:404:FontSize:28",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"22\"` sets a size in markup; the type ramp carries it.",
-      "file": "Module_Waitlist/Controls/WaitlistLineCardView.xaml",
-      "line": 404
-    },
-    {
-      "id": "xaml.spacing-scale:Module_Waitlist/Controls/WaitlistLineCardView.xaml:451:Margin",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Margin=\"10,0,0,0\"` uses 10, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Controls/WaitlistLineCardView.xaml",
-      "line": 451
-    },
-    {
-      "id": "xaml.no-raw-fontsize:Module_Waitlist/Controls/WaitlistLineCardView.xaml:470:FontSize:24",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"18\"` sets a size in markup; the type ramp carries it.",
-      "file": "Module_Waitlist/Controls/WaitlistLineCardView.xaml",
-      "line": 470
-    },
-    {
-      "id": "xaml.no-raw-fontsize:Module_Waitlist/Controls/WaitlistLineCardView.xaml:490:FontSize:24",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"18\"` sets a size in markup; the type ramp carries it.",
-      "file": "Module_Waitlist/Controls/WaitlistLineCardView.xaml",
-      "line": 490
-    },
-    {
-      "id": "xaml.no-raw-fontsize:Module_Waitlist/Controls/WaitlistLineCardView.xaml:510:FontSize:24",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"18\"` sets a size in markup; the type ramp carries it.",
-      "file": "Module_Waitlist/Controls/WaitlistLineCardView.xaml",
-      "line": 510
-    },
-    {
-      "id": "xaml.no-raw-fontsize:Module_Waitlist/Controls/WaitlistLineCardView.xaml:530:FontSize:24",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"18\"` sets a size in markup; the type ramp carries it.",
-      "file": "Module_Waitlist/Controls/WaitlistLineCardView.xaml",
-      "line": 530
-    },
-    {
-      "id": "xaml.no-raw-fontsize:Module_Waitlist/Controls/WaitlistLineCardView.xaml:554:FontSize:24",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"18\"` sets a size in markup; the type ramp carries it.",
-      "file": "Module_Waitlist/Controls/WaitlistLineCardView.xaml",
-      "line": 554
-    },
-    {
-      "id": "mvvm.thin-codebehind:Module_Waitlist/Controls/WaitlistLineCardView.xaml.cs:212",
+      "id": "mvvm.thin-codebehind:Module_Waitlist/Controls/WaitlistLineCardView.xaml.cs:206",
       "rule": "mvvm.thin-codebehind",
       "category": "mvvm",
       "severity": "high",
       "title": "Code-behind is UI lifecycle only",
-      "detail": "11 statements of logic in the code-behind, first at line 212.",
+      "detail": "11 statements of logic in the code-behind, first at line 206.",
       "file": "Module_Waitlist/Controls/WaitlistLineCardView.xaml.cs",
-      "line": 212
+      "line": 206
     },
     {
-      "id": "xaml.spacing-scale:Module_Waitlist/Controls/WaitlistStatusFlyout.xaml:20:Spacing",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Spacing=\"6\"` uses 6, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Controls/WaitlistStatusFlyout.xaml",
-      "line": 20
-    },
-    {
-      "id": "mvvm.thin-codebehind:Module_Waitlist/Controls/WaitlistStatusFlyout.xaml.cs:64",
+      "id": "mvvm.thin-codebehind:Module_Waitlist/Controls/WaitlistStatusFlyout.xaml.cs:72",
       "rule": "mvvm.thin-codebehind",
       "category": "mvvm",
       "severity": "high",
       "title": "Code-behind is UI lifecycle only",
-      "detail": "6 statements of logic in the code-behind, first at line 64.",
+      "detail": "6 statements of logic in the code-behind, first at line 72.",
       "file": "Module_Waitlist/Controls/WaitlistStatusFlyout.xaml.cs",
-      "line": 64
-    },
-    {
-      "id": "xaml.spacing-scale:Module_Waitlist/Views/NewRequestCoilTurnPage.xaml:27:Spacing",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Spacing=\"10\"` uses 10, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Views/NewRequestCoilTurnPage.xaml",
-      "line": 27
-    },
-    {
-      "id": "xaml.spacing-scale:Module_Waitlist/Views/NewRequestComponentPage.xaml:27:Margin",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Margin=\"0,6,0,0\"` uses 6, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Views/NewRequestComponentPage.xaml",
-      "line": 27
-    },
-    {
-      "id": "xaml.spacing-scale:Module_Waitlist/Views/NewRequestComponentPage.xaml:57:Padding",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Padding=\"10\"` uses 10, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Views/NewRequestComponentPage.xaml",
-      "line": 57
-    },
-    {
-      "id": "xaml.no-raw-fontsize:Module_Waitlist/Views/NewRequestComponentPage.xaml:85:FontSize:48",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"14\"` sets a size in markup; the type ramp carries it.",
-      "file": "Module_Waitlist/Views/NewRequestComponentPage.xaml",
-      "line": 85
+      "line": 72
     },
     {
       "id": "mvvm.thin-codebehind:Module_Waitlist/Views/NewRequestComponentPage.xaml.cs:23",
@@ -2530,16 +2159,6 @@
       "line": 23
     },
     {
-      "id": "xaml.spacing-scale:Module_Waitlist/Views/NewRequestDetailsPage.xaml:28:Spacing",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Spacing=\"10\"` uses 10, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Views/NewRequestDetailsPage.xaml",
-      "line": 28
-    },
-    {
       "id": "mvvm.thin-codebehind:Module_Waitlist/Views/NewRequestDetailsPage.xaml.cs:34",
       "rule": "mvvm.thin-codebehind",
       "category": "mvvm",
@@ -2548,46 +2167,6 @@
       "detail": "3 statements of logic in the code-behind, first at line 34.",
       "file": "Module_Waitlist/Views/NewRequestDetailsPage.xaml.cs",
       "line": 34
-    },
-    {
-      "id": "xaml.spacing-scale:Module_Waitlist/Views/NewRequestDiePage.xaml:27:Margin",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Margin=\"0,6,0,0\"` uses 6, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Views/NewRequestDiePage.xaml",
-      "line": 27
-    },
-    {
-      "id": "xaml.spacing-scale:Module_Waitlist/Views/NewRequestDiePage.xaml:69:ColumnSpacing",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`ColumnSpacing=\"10\"` uses 10, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Views/NewRequestDiePage.xaml",
-      "line": 69
-    },
-    {
-      "id": "xaml.no-raw-fontsize:Module_Waitlist/Views/NewRequestDiePage.xaml:103:FontSize:52",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"14\"` sets a size in markup; the type ramp carries it.",
-      "file": "Module_Waitlist/Views/NewRequestDiePage.xaml",
-      "line": 103
-    },
-    {
-      "id": "xaml.no-raw-fontsize:Module_Waitlist/Views/NewRequestDiePage.xaml:113:FontSize:52",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"13\"` sets a size in markup; the type ramp carries it.",
-      "file": "Module_Waitlist/Views/NewRequestDiePage.xaml",
-      "line": 113
     },
     {
       "id": "mvvm.thin-codebehind:Module_Waitlist/Views/NewRequestDiePage.xaml.cs:23",
@@ -2600,46 +2179,6 @@
       "line": 23
     },
     {
-      "id": "xaml.spacing-scale:Module_Waitlist/Views/NewRequestDunnagePage.xaml:27:Margin",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Margin=\"0,6,0,0\"` uses 6, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Views/NewRequestDunnagePage.xaml",
-      "line": 27
-    },
-    {
-      "id": "xaml.spacing-scale:Module_Waitlist/Views/NewRequestDunnagePage.xaml:61:Padding",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Padding=\"10\"` uses 10, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Views/NewRequestDunnagePage.xaml",
-      "line": 61
-    },
-    {
-      "id": "xaml.no-raw-fontsize:Module_Waitlist/Views/NewRequestDunnagePage.xaml:89:FontSize:48",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"14\"` sets a size in markup; the type ramp carries it.",
-      "file": "Module_Waitlist/Views/NewRequestDunnagePage.xaml",
-      "line": 89
-    },
-    {
-      "id": "xaml.no-raw-fontsize:Module_Waitlist/Views/NewRequestDunnagePage.xaml:99:FontSize:48",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"13\"` sets a size in markup; the type ramp carries it.",
-      "file": "Module_Waitlist/Views/NewRequestDunnagePage.xaml",
-      "line": 99
-    },
-    {
       "id": "mvvm.thin-codebehind:Module_Waitlist/Views/NewRequestDunnagePage.xaml.cs:23",
       "rule": "mvvm.thin-codebehind",
       "category": "mvvm",
@@ -2648,46 +2187,6 @@
       "detail": "1 statement of logic in the code-behind, first at line 23.",
       "file": "Module_Waitlist/Views/NewRequestDunnagePage.xaml.cs",
       "line": 23
-    },
-    {
-      "id": "xaml.spacing-scale:Module_Waitlist/Views/NewRequestHopperPage.xaml:26:Margin",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Margin=\"0,6,0,0\"` uses 6, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Views/NewRequestHopperPage.xaml",
-      "line": 26
-    },
-    {
-      "id": "xaml.spacing-scale:Module_Waitlist/Views/NewRequestItemPage.xaml:27:Margin",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Margin=\"0,6,0,0\"` uses 6, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Views/NewRequestItemPage.xaml",
-      "line": 27
-    },
-    {
-      "id": "xaml.spacing-scale:Module_Waitlist/Views/NewRequestItemPage.xaml:64:Padding",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Padding=\"10\"` uses 10, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Views/NewRequestItemPage.xaml",
-      "line": 64
-    },
-    {
-      "id": "xaml.no-raw-fontsize:Module_Waitlist/Views/NewRequestItemPage.xaml:81:FontSize:44",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"14\"` sets a size in markup; the type ramp carries it.",
-      "file": "Module_Waitlist/Views/NewRequestItemPage.xaml",
-      "line": 81
     },
     {
       "id": "mvvm.thin-codebehind:Module_Waitlist/Views/NewRequestItemPage.xaml.cs:32",
@@ -2700,26 +2199,6 @@
       "line": 32
     },
     {
-      "id": "xaml.spacing-scale:Module_Waitlist/Views/NewRequestJobTypePage.xaml:119:Spacing",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Spacing=\"10\"` uses 10, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Views/NewRequestJobTypePage.xaml",
-      "line": 119
-    },
-    {
-      "id": "xaml.no-raw-fontsize:Module_Waitlist/Views/NewRequestJobTypePage.xaml:126:FontSize:48",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"20\"` sets a size in markup; the type ramp carries it.",
-      "file": "Module_Waitlist/Views/NewRequestJobTypePage.xaml",
-      "line": 126
-    },
-    {
       "id": "mvvm.thin-codebehind:Module_Waitlist/Views/NewRequestJobTypePage.xaml.cs:23",
       "rule": "mvvm.thin-codebehind",
       "category": "mvvm",
@@ -2730,46 +2209,6 @@
       "line": 23
     },
     {
-      "id": "xaml.spacing-scale:Module_Waitlist/Views/NewRequestPartSearchPage.xaml:28:Margin",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Margin=\"0,6,0,0\"` uses 6, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Views/NewRequestPartSearchPage.xaml",
-      "line": 28
-    },
-    {
-      "id": "xaml.no-raw-fontsize:Module_Waitlist/Views/NewRequestPartSearchPage.xaml:57:FontSize:16",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"14\"` sets a size in markup; the type ramp carries it.",
-      "file": "Module_Waitlist/Views/NewRequestPartSearchPage.xaml",
-      "line": 57
-    },
-    {
-      "id": "xaml.spacing-scale:Module_Waitlist/Views/NewRequestPartSearchPage.xaml:83:Padding",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Padding=\"10\"` uses 10, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Views/NewRequestPartSearchPage.xaml",
-      "line": 83
-    },
-    {
-      "id": "xaml.no-raw-fontsize:Module_Waitlist/Views/NewRequestPartSearchPage.xaml:90:FontSize:40",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"14\"` sets a size in markup; the type ramp carries it.",
-      "file": "Module_Waitlist/Views/NewRequestPartSearchPage.xaml",
-      "line": 90
-    },
-    {
       "id": "mvvm.thin-codebehind:Module_Waitlist/Views/NewRequestPartSearchPage.xaml.cs:23",
       "rule": "mvvm.thin-codebehind",
       "category": "mvvm",
@@ -2778,66 +2217,6 @@
       "detail": "1 statement of logic in the code-behind, first at line 23.",
       "file": "Module_Waitlist/Views/NewRequestPartSearchPage.xaml.cs",
       "line": 23
-    },
-    {
-      "id": "xaml.no-raw-fontsize:Module_Waitlist/Views/NewRequestResultPage.xaml:30:FontSize:20",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"64\"` sets a size in markup; the type ramp carries it.",
-      "file": "Module_Waitlist/Views/NewRequestResultPage.xaml",
-      "line": 30
-    },
-    {
-      "id": "xaml.spacing-scale:Module_Waitlist/Views/NewRequestSkidCountPage.xaml:27:Spacing",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Spacing=\"10\"` uses 10, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Views/NewRequestSkidCountPage.xaml",
-      "line": 27
-    },
-    {
-      "id": "xaml.spacing-scale:Module_Waitlist/Views/NewRequestSummaryPage.xaml:30:Spacing",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Spacing=\"10\"` uses 10, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Views/NewRequestSummaryPage.xaml",
-      "line": 30
-    },
-    {
-      "id": "xaml.spacing-scale:Module_Waitlist/Views/NewRequestSummaryPage.xaml:145:Spacing",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Spacing=\"10\"` uses 10, which is off the 4 epx scale.",
-      "file": "Module_Waitlist/Views/NewRequestSummaryPage.xaml",
-      "line": 145
-    },
-    {
-      "id": "xaml.no-raw-fontsize:Module_Waitlist/Views/NewRequestSummaryPage.xaml:251:FontSize:34",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"16\"` sets a size in markup; the type ramp carries it.",
-      "file": "Module_Waitlist/Views/NewRequestSummaryPage.xaml",
-      "line": 251
-    },
-    {
-      "id": "xaml.no-raw-fontsize:Module_Waitlist/Views/NewRequestWorkCenterPage.xaml:103:FontSize:40",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"20\"` sets a size in markup; the type ramp carries it.",
-      "file": "Module_Waitlist/Views/NewRequestWorkCenterPage.xaml",
-      "line": 103
     },
     {
       "id": "mvvm.thin-codebehind:Module_Waitlist/Views/NewRequestWorkCenterPage.xaml.cs:27",
@@ -3460,228 +2839,66 @@
       "nodeId": "MTM_Waitlist.Module_Core.Services.RequestActionPolicy"
     },
     {
-      "id": "naming.static-field-s:MTM_Waitlist.GenericRequest/Models/GenericRequestPartKind.cs:42",
-      "rule": "naming.static-field-s",
-      "category": "naming",
-      "severity": "medium",
-      "title": "Private static fields are `s_camelCase`",
-      "detail": "Private static field `CoilOrFlatstockItemCodes` is not written `s_camelCase`.",
-      "file": "MTM_Waitlist.GenericRequest/Models/GenericRequestPartKind.cs",
-      "line": 42,
-      "nodeId": "MTM_Waitlist.GenericRequest.Models.GenericRequestPartKind"
-    },
-    {
-      "id": "xaml.spacing-scale:MTM_Waitlist.GenericRequest/Views/GenericRequestCategoryPage.xaml:159:Spacing",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Spacing=\"10\"` uses 10, which is off the 4 epx scale.",
-      "file": "MTM_Waitlist.GenericRequest/Views/GenericRequestCategoryPage.xaml",
-      "line": 159
-    },
-    {
-      "id": "xaml.no-raw-fontsize:MTM_Waitlist.GenericRequest/Views/GenericRequestCategoryPage.xaml:161:FontSize:44",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"20\"` sets a size in markup; the type ramp carries it.",
-      "file": "MTM_Waitlist.GenericRequest/Views/GenericRequestCategoryPage.xaml",
-      "line": 161
-    },
-    {
-      "id": "mvvm.thin-codebehind:MTM_Waitlist.GenericRequest/Views/GenericRequestCategoryPage.xaml.cs:34",
+      "id": "mvvm.thin-codebehind:MTM_Waitlist.GenericRequest/Views/GenericRequestCategoryPage.xaml.cs:28",
       "rule": "mvvm.thin-codebehind",
       "category": "mvvm",
       "severity": "high",
       "title": "Code-behind is UI lifecycle only",
-      "detail": "1 statement of logic in the code-behind, first at line 34.",
+      "detail": "1 statement of logic in the code-behind, first at line 28.",
       "file": "MTM_Waitlist.GenericRequest/Views/GenericRequestCategoryPage.xaml.cs",
-      "line": 34
+      "line": 28
     },
     {
-      "id": "xaml.spacing-scale:MTM_Waitlist.GenericRequest/Views/GenericRequestDiePage.xaml:123:Spacing",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Spacing=\"10\"` uses 10, which is off the 4 epx scale.",
-      "file": "MTM_Waitlist.GenericRequest/Views/GenericRequestDiePage.xaml",
-      "line": 123
-    },
-    {
-      "id": "xaml.no-raw-fontsize:MTM_Waitlist.GenericRequest/Views/GenericRequestDiePage.xaml:130:FontSize:48",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"18\"` sets a size in markup; the type ramp carries it.",
-      "file": "MTM_Waitlist.GenericRequest/Views/GenericRequestDiePage.xaml",
-      "line": 130
-    },
-    {
-      "id": "xaml.spacing-scale:MTM_Waitlist.GenericRequest/Views/GenericRequestDiePage.xaml:149:Spacing",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Spacing=\"6\"` uses 6, which is off the 4 epx scale.",
-      "file": "MTM_Waitlist.GenericRequest/Views/GenericRequestDiePage.xaml",
-      "line": 149
-    },
-    {
-      "id": "mvvm.thin-codebehind:MTM_Waitlist.GenericRequest/Views/GenericRequestDiePage.xaml.cs:38",
+      "id": "mvvm.thin-codebehind:MTM_Waitlist.GenericRequest/Views/GenericRequestDiePage.xaml.cs:33",
       "rule": "mvvm.thin-codebehind",
       "category": "mvvm",
       "severity": "high",
       "title": "Code-behind is UI lifecycle only",
-      "detail": "3 statements of logic in the code-behind, first at line 38.",
+      "detail": "3 statements of logic in the code-behind, first at line 33.",
       "file": "MTM_Waitlist.GenericRequest/Views/GenericRequestDiePage.xaml.cs",
-      "line": 38
+      "line": 33
     },
     {
-      "id": "mvvm.thin-codebehind:MTM_Waitlist.GenericRequest/Views/GenericRequestItemPage.xaml.cs:31",
+      "id": "mvvm.thin-codebehind:MTM_Waitlist.GenericRequest/Views/GenericRequestItemPage.xaml.cs:25",
       "rule": "mvvm.thin-codebehind",
       "category": "mvvm",
       "severity": "high",
       "title": "Code-behind is UI lifecycle only",
-      "detail": "1 statement of logic in the code-behind, first at line 31.",
+      "detail": "1 statement of logic in the code-behind, first at line 25.",
       "file": "MTM_Waitlist.GenericRequest/Views/GenericRequestItemPage.xaml.cs",
-      "line": 31
+      "line": 25
     },
     {
-      "id": "xaml.spacing-scale:MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml:69:Padding",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Padding=\"0,6\"` uses 6, which is off the 4 epx scale.",
-      "file": "MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml",
-      "line": 69
-    },
-    {
-      "id": "xaml.spacing-scale:MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml:69:Spacing",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Spacing=\"2\"` uses 2, which is off the 4 epx scale.",
-      "file": "MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml",
-      "line": 69
-    },
-    {
-      "id": "xaml.spacing-scale:MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml:166:Spacing",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Spacing=\"10\"` uses 10, which is off the 4 epx scale.",
-      "file": "MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml",
-      "line": 166
-    },
-    {
-      "id": "xaml.no-raw-fontsize:MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml:173:FontSize:56",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"18\"` sets a size in markup; the type ramp carries it.",
-      "file": "MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml",
-      "line": 173
-    },
-    {
-      "id": "xaml.spacing-scale:MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml:226:Spacing",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Spacing=\"10\"` uses 10, which is off the 4 epx scale.",
-      "file": "MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml",
-      "line": 226
-    },
-    {
-      "id": "xaml.no-raw-fontsize:MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml:228:FontSize:36",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"18\"` sets a size in markup; the type ramp carries it.",
-      "file": "MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml",
-      "line": 228
-    },
-    {
-      "id": "naming.static-field-s:MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml.cs:21",
-      "rule": "naming.static-field-s",
-      "category": "naming",
-      "severity": "medium",
-      "title": "Private static fields are `s_camelCase`",
-      "detail": "Private static field `PauseAfterTyping` is not written `s_camelCase`.",
-      "file": "MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml.cs",
-      "line": 21,
-      "nodeId": "MTM_Waitlist.GenericRequest.Views.GenericRequestPartPage"
-    },
-    {
-      "id": "async.no-async-void:MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml.cs:39",
+      "id": "async.no-async-void:MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml.cs:35",
       "rule": "async.no-async-void",
       "category": "async",
       "severity": "high",
       "title": "`async void` is for event handlers only",
       "detail": "`OnSearchTextChanged` is `async void`; only an event handler takes that shape.",
       "file": "MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml.cs",
-      "line": 39,
+      "line": 35,
       "nodeId": "MTM_Waitlist.GenericRequest.Views.GenericRequestPartPage"
     },
     {
-      "id": "mvvm.thin-codebehind:MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml.cs:41",
+      "id": "mvvm.thin-codebehind:MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml.cs:37",
       "rule": "mvvm.thin-codebehind",
       "category": "mvvm",
       "severity": "high",
       "title": "Code-behind is UI lifecycle only",
-      "detail": "8 statements of logic in the code-behind, first at line 41.",
+      "detail": "5 statements of logic in the code-behind, first at line 37.",
       "file": "MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml.cs",
-      "line": 41
+      "line": 37
     },
     {
-      "id": "async.no-async-void:MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml.cs:72",
+      "id": "async.no-async-void:MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml.cs:68",
       "rule": "async.no-async-void",
       "category": "async",
       "severity": "high",
       "title": "`async void` is for event handlers only",
       "detail": "`OnQuerySubmitted` is `async void`; only an event handler takes that shape.",
       "file": "MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml.cs",
-      "line": 72,
+      "line": 68,
       "nodeId": "MTM_Waitlist.GenericRequest.Views.GenericRequestPartPage"
-    },
-    {
-      "id": "xaml.no-raw-fontsize:MTM_Waitlist.GenericRequest/Views/GenericRequestResultPage.xaml:30:FontSize:20",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"64\"` sets a size in markup; the type ramp carries it.",
-      "file": "MTM_Waitlist.GenericRequest/Views/GenericRequestResultPage.xaml",
-      "line": 30
-    },
-    {
-      "id": "xaml.no-raw-fontsize:MTM_Waitlist.GenericRequest/Views/GenericRequestScrapTypePage.xaml:53:FontSize:36",
-      "rule": "xaml.no-raw-fontsize",
-      "category": "xaml",
-      "severity": "high",
-      "title": "No raw `FontSize` in markup",
-      "detail": "`FontSize=\"14\"` sets a size in markup; the type ramp carries it.",
-      "file": "MTM_Waitlist.GenericRequest/Views/GenericRequestScrapTypePage.xaml",
-      "line": 53
-    },
-    {
-      "id": "xaml.spacing-scale:MTM_Waitlist.GenericRequest/Views/GenericRequestSummaryPage.xaml:29:Padding",
-      "rule": "xaml.spacing-scale",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "Spacing is on the 4 epx scale",
-      "detail": "`Padding=\"0,6\"` uses 6, which is off the 4 epx scale.",
-      "file": "MTM_Waitlist.GenericRequest/Views/GenericRequestSummaryPage.xaml",
-      "line": 29
     },
     {
       "id": "xaml.spacing-scale:MTM_Waitlist.Mock.Service/Views/ServiceSettingsPage.xaml:518:Padding",
@@ -3722,16 +2939,6 @@
       "detail": "2 statements of logic in the code-behind, first at line 62.",
       "file": "MTM_Waitlist.Mock.Service/Views/ServiceSettingsPage.xaml.cs",
       "line": 62
-    },
-    {
-      "id": "xaml.pane-display-auto:MTM_Waitlist.Mock.Service/Views/ServiceShellWindow.xaml:58",
-      "rule": "xaml.pane-display-auto",
-      "category": "xaml",
-      "severity": "medium",
-      "title": "`PaneDisplayMode` stays at `Auto`",
-      "detail": "`PaneDisplayMode=\"Left\"` pins the pane; the mode is `Auto`.",
-      "file": "MTM_Waitlist.Mock.Service/Views/ServiceShellWindow.xaml",
-      "line": 58
     },
     {
       "id": "xaml.spacing-scale:MTM_Waitlist.Mock.Service/Views/ServiceStatusPage.xaml:103:Spacing",
@@ -3987,28 +3194,6 @@
       "nodeId": "MTM_Waitlist.Module_Settings.Services.RequestItemCatalogService"
     },
     {
-      "id": "async.no-async-void:MTM_Waitlist.Setup/ViewModels/SetupPartSelectionViewModel.cs:56",
-      "rule": "async.no-async-void",
-      "category": "async",
-      "severity": "high",
-      "title": "`async void` is for event handlers only",
-      "detail": "`OnNavigatedTo` is `async void`; only an event handler takes that shape.",
-      "file": "MTM_Waitlist.Setup/ViewModels/SetupPartSelectionViewModel.cs",
-      "line": 56,
-      "nodeId": "MTM_Waitlist.Module_Setup.ViewModels.SetupPartSelectionViewModel"
-    },
-    {
-      "id": "async.no-async-void:MTM_Waitlist.Setup/ViewModels/SetupReviewViewModel.cs:128",
-      "rule": "async.no-async-void",
-      "category": "async",
-      "severity": "high",
-      "title": "`async void` is for event handlers only",
-      "detail": "`OnNavigatedTo` is `async void`; only an event handler takes that shape.",
-      "file": "MTM_Waitlist.Setup/ViewModels/SetupReviewViewModel.cs",
-      "line": 128,
-      "nodeId": "MTM_Waitlist.Module_Setup.ViewModels.SetupReviewViewModel"
-    },
-    {
       "id": "naming.static-field-s:MTM_Waitlist.Shared/Dialogs/MessageKindSpec.cs:14",
       "rule": "naming.static-field-s",
       "category": "naming",
@@ -4141,72 +3326,6 @@
       "nodeId": "MTM_Waitlist.Module_Shared.Services.TooltipBehavior"
     },
     {
-      "id": "async.no-async-void:MTM_Waitlist.Waitlist.NewRequest/ViewModels/NewRequestComponentViewModel.cs:91",
-      "rule": "async.no-async-void",
-      "category": "async",
-      "severity": "high",
-      "title": "`async void` is for event handlers only",
-      "detail": "`OnNavigatedTo` is `async void`; only an event handler takes that shape.",
-      "file": "MTM_Waitlist.Waitlist.NewRequest/ViewModels/NewRequestComponentViewModel.cs",
-      "line": 91,
-      "nodeId": "MTM_Waitlist.Module_Waitlist.ViewModels.NewRequestComponentViewModel"
-    },
-    {
-      "id": "async.no-async-void:MTM_Waitlist.Waitlist.NewRequest/ViewModels/NewRequestDieViewModel.cs:108",
-      "rule": "async.no-async-void",
-      "category": "async",
-      "severity": "high",
-      "title": "`async void` is for event handlers only",
-      "detail": "`OnNavigatedTo` is `async void`; only an event handler takes that shape.",
-      "file": "MTM_Waitlist.Waitlist.NewRequest/ViewModels/NewRequestDieViewModel.cs",
-      "line": 108,
-      "nodeId": "MTM_Waitlist.Module_Waitlist.ViewModels.NewRequestDieViewModel"
-    },
-    {
-      "id": "async.no-async-void:MTM_Waitlist.Waitlist.NewRequest/ViewModels/NewRequestHopperViewModel.cs:150",
-      "rule": "async.no-async-void",
-      "category": "async",
-      "severity": "high",
-      "title": "`async void` is for event handlers only",
-      "detail": "`OnNavigatedTo` is `async void`; only an event handler takes that shape.",
-      "file": "MTM_Waitlist.Waitlist.NewRequest/ViewModels/NewRequestHopperViewModel.cs",
-      "line": 150,
-      "nodeId": "MTM_Waitlist.Module_Waitlist.ViewModels.NewRequestHopperViewModel"
-    },
-    {
-      "id": "async.no-async-void:MTM_Waitlist.Waitlist.NewRequest/ViewModels/NewRequestItemViewModel.cs:100",
-      "rule": "async.no-async-void",
-      "category": "async",
-      "severity": "high",
-      "title": "`async void` is for event handlers only",
-      "detail": "`OnNavigatedTo` is `async void`; only an event handler takes that shape.",
-      "file": "MTM_Waitlist.Waitlist.NewRequest/ViewModels/NewRequestItemViewModel.cs",
-      "line": 100,
-      "nodeId": "MTM_Waitlist.Module_Waitlist.ViewModels.NewRequestItemViewModel"
-    },
-    {
-      "id": "async.no-async-void:MTM_Waitlist.Waitlist.NewRequest/ViewModels/NewRequestJobTypeViewModel.cs:80",
-      "rule": "async.no-async-void",
-      "category": "async",
-      "severity": "high",
-      "title": "`async void` is for event handlers only",
-      "detail": "`OnNavigatedTo` is `async void`; only an event handler takes that shape.",
-      "file": "MTM_Waitlist.Waitlist.NewRequest/ViewModels/NewRequestJobTypeViewModel.cs",
-      "line": 80,
-      "nodeId": "MTM_Waitlist.Module_Waitlist.ViewModels.NewRequestJobTypeViewModel"
-    },
-    {
-      "id": "async.no-async-void:MTM_Waitlist.Waitlist.NewRequest/ViewModels/NewRequestWorkCenterViewModel.cs:147",
-      "rule": "async.no-async-void",
-      "category": "async",
-      "severity": "high",
-      "title": "`async void` is for event handlers only",
-      "detail": "`OnNavigatedTo` is `async void`; only an event handler takes that shape.",
-      "file": "MTM_Waitlist.Waitlist.NewRequest/ViewModels/NewRequestWorkCenterViewModel.cs",
-      "line": 147,
-      "nodeId": "MTM_Waitlist.Module_Waitlist.ViewModels.NewRequestWorkCenterViewModel"
-    },
-    {
       "id": "naming.static-field-s:MTM_Waitlist.Waitlist.View/Models/WaitlistRequestTitles.cs:25",
       "rule": "naming.static-field-s",
       "category": "naming",
@@ -4227,28 +3346,6 @@
       "file": "MTM_Waitlist.Waitlist.View/ViewModels/WaitlistViewDetailViewModel.cs",
       "line": 263,
       "nodeId": "MTM_Waitlist.Module_Waitlist.ViewModels.WaitlistViewDetailViewModel"
-    },
-    {
-      "id": "async.no-async-void:MTM_Waitlist.Waitlist.View/ViewModels/WaitlistViewDetailViewModel.cs:517",
-      "rule": "async.no-async-void",
-      "category": "async",
-      "severity": "high",
-      "title": "`async void` is for event handlers only",
-      "detail": "`OnNavigatedTo` is `async void`; only an event handler takes that shape.",
-      "file": "MTM_Waitlist.Waitlist.View/ViewModels/WaitlistViewDetailViewModel.cs",
-      "line": 517,
-      "nodeId": "MTM_Waitlist.Module_Waitlist.ViewModels.WaitlistViewDetailViewModel"
-    },
-    {
-      "id": "async.no-async-void:MTM_Waitlist.Waitlist.View/ViewModels/WaitlistViewViewModel.cs:636",
-      "rule": "async.no-async-void",
-      "category": "async",
-      "severity": "high",
-      "title": "`async void` is for event handlers only",
-      "detail": "`OnNavigatedTo` is `async void`; only an event handler takes that shape.",
-      "file": "MTM_Waitlist.Waitlist.View/ViewModels/WaitlistViewViewModel.cs",
-      "line": 636,
-      "nodeId": "MTM_Waitlist.Module_Waitlist.ViewModels.WaitlistViewViewModel"
     },
     {
       "id": "async.no-async-void:Services/NavigationViewService.cs:69",
