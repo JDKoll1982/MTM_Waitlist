@@ -182,6 +182,40 @@ public partial class SetupWorkOrderSearchDialogViewModel : ObservableRecipient
         AcceptedResult = result;
     }
 
+    /// <summary>
+    /// Records the row a double-click landed on, when it landed on one.
+    /// </summary>
+    /// <param name="row">The result row the gesture named, or null when it landed somewhere else.</param>
+    public void AcceptRow(object? row) => Accept(row as SetupWorkOrderSearchResult);
+
+    /// <summary>
+    /// Reads the answer the window was closed with: the chosen line, when the reader accepted.
+    /// </summary>
+    /// <param name="accepted">Whether the reader took the affirmative button.</param>
+    public void Complete(bool accepted)
+    {
+        if (accepted)
+        {
+            Accept(SelectedResult);
+        }
+    }
+
+    /// <summary>
+    /// Runs the search for Enter in the filter box, when the box has the key and nothing else is in flight.
+    /// </summary>
+    /// <param name="isEnter">Whether the key was Enter.</param>
+    /// <returns>True when the key asked for a search, so the caller marks it handled.</returns>
+    public bool BeginSearchOnEnter(bool isEnter)
+    {
+        if (!isEnter || !IsIdle)
+        {
+            return false;
+        }
+
+        _ = SearchCommand.ExecuteAsync(null);
+        return true;
+    }
+
     /// <summary>Tells the view model its window is gone, so a read still in flight stops touching it.</summary>
     public void MarkClosed() => _isClosed = true;
 

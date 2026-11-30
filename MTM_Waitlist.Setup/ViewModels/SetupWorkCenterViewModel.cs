@@ -9,6 +9,7 @@ using MTM_Waitlist.Module_Core.Helpers;
 using MTM_Waitlist.Module_Core.Permissions;
 using MTM_Waitlist.Module_Setup.Contracts.Services;
 using MTM_Waitlist.Module_Setup.Models;
+using MTM_Waitlist.Module_Shared.Dialogs;
 using MTM_Waitlist.Module_Shared.Models;
 using MTM_Waitlist.Module_Shared.Helpers;
 using MTM_Waitlist.Module_Shared.Services;
@@ -207,6 +208,173 @@ public partial class SetupWorkCenterViewModel : ObservableRecipient, INavigation
         State.CurrentStep = SetupWorkflowStep.WorkOrderEntry;
         await Task.CompletedTask;
         _navigationService.NavigateTo(SetupRoutes.WorkOrder, null);
+    }
+
+    /// <summary>
+    /// Takes the work centre a card click named, and nothing when the click was somewhere else.
+    /// </summary>
+    /// <param name="item">The item the card list reported as clicked.</param>
+    public void SelectFromItem(object? item)
+    {
+        if (item is SetupWorkCenter workCenter)
+        {
+            SelectedWorkCenter = workCenter;
+        }
+    }
+
+    /// <summary>Opens one work centre's history, when the action carried the card it belongs to.</summary>
+    /// <param name="tag">The tag the card's button carried.</param>
+    public void ViewHistoryFrom(object? tag) => ViewHistory(tag as SetupWorkCenter);
+
+    /// <summary>Continues to the next step, after refusing a generic work centre with the reason it cannot be set up.</summary>
+    /// <param name="acknowledge">Tells the reader why, in the application's own message window.</param>
+    /// <returns>A task that completes when the step has moved on or the refusal was shown.</returns>
+    public async Task ContinueWithGenericCheckAsync(Func<MessageDialogRequest, Task> acknowledge)
+    {
+        if (SelectedWorkCenter is { } workCenter
+            && await RefuseGenericSetupAsync(workCenter, acknowledge).ConfigureAwait(true))
+        {
+            return;
+        }
+
+        if (ContinueCommand.CanExecute(null))
+        {
+            ContinueCommand.Execute(null);
+        }
+    }
+
+    /// <summary>
+    /// A double-click on a card is the Continue button's own gesture: it selects that work centre and moves on, once
+    /// the generic refusal has had its say (FR-002).
+    /// </summary>
+    /// <param name="isControlGesture">Whether the double-click landed inside a control that owns its own gesture.</param>
+    /// <param name="workCenter">The card the double-click landed on.</param>
+    /// <param name="acknowledge">Tells the reader why a generic work centre cannot be set up.</param>
+    /// <returns>A task that completes when the step has moved on or nothing was to be done.</returns>
+    public Task ContinueFromCardAsync(
+        bool isControlGesture,
+        SetupWorkCenter? workCenter,
+        Func<MessageDialogRequest, Task> acknowledge)
+    {
+        if (isControlGesture || workCenter is null)
+        {
+            return Task.CompletedTask;
+        }
+
+        SelectedWorkCenter = workCenter;
+        return ContinueWithGenericCheckAsync(acknowledge);
+    }
+
+    /// <summary>
+    /// Adds a work centre from the answer to the name question, and reads the list again when it was saved.
+    /// </summary>
+    /// <param name="ask">Asks for the new work centre's fields, or answers null when the question was dismissed.</param>
+    /// <returns>A task that completes when the question has closed.</returns>
+    public async Task AddWorkCenterWithPromptAsync(Func<Task<(string Name, string Building, bool IsGeneric)?>> ask)
+    {
+        if (!CanManageWorkCenters)
+        {
+            return;
+        }
+
+        SelectedWorkCenter = null;
+        WorkCenterNameInput = string.Empty;
+        BuildingInput = Buildings.FirstOrDefault() ?? string.Empty;
+        WorkCenterIsGenericInput = false;
+
+        if (await ask().ConfigureAwait(true) is not { } answer)
+        {
+            return;
+        }
+
+        WorkCenterNameInput = answer.Name;
+        BuildingInput = answer.Building;
+        WorkCenterIsGenericInput = answer.IsGeneric;
+
+        if (AddWorkCenterCommand.CanExecute(null))
+        {
+            await AddWorkCenterCommand.ExecuteAsync(null).ConfigureAwait(true);
+        }
+    }
+
+    /// <summary>
+    /// Edits the work centre whose own card asked for it, from the answer to the edit question.
+    /// </summary>
+    /// <param name="card">The row the card's own action was drawn from.</param>
+    /// <param name="ask">Asks for the work centre's fields, or answers null when the question was dismissed.</param>
+    /// <returns>A task that completes when the question has closed.</returns>
+    public async Task EditWorkCenterWithPromptAsync(
+        object? card,
+        Func<SetupWorkCenter, Task<(string Name, string Building, bool IsGeneric)?>> ask)
+    {
+        if (!CanManageWorkCenters || card is not SetupWorkCenter workstation)
+        {
+            return;
+        }
+
+        SelectedWorkCenter = workstation;
+        WorkCenterIsGenericInput = workstation.IsGeneric;
+
+        if (await ask(workstation).ConfigureAwait(true) is not { } answer)
+        {
+            return;
+        }
+
+        WorkCenterNameInput = answer.Name;
+        BuildingInput = answer.Building;
+        WorkCenterIsGenericInput = answer.IsGeneric;
+
+        if (UpdateWorkCenterCommand.CanExecute(null))
+        {
+            await UpdateWorkCenterCommand.ExecuteAsync(null).ConfigureAwait(true);
+        }
+    }
+
+    /// <summary>Removes the work centre whose own card asked for it.</summary>
+    /// <param name="tag">The tag the card's menu item carried.</param>
+    /// <returns>A task that completes when the work centre has been removed.</returns>
+    public async Task RemoveWorkCenterFromAsync(object? tag)
+    {
+        if (!CanManageWorkCenters || tag is not SetupWorkCenter workstation)
+        {
+            return;
+        }
+
+        SelectedWorkCenter = workstation;
+
+        if (RemoveWorkCenterCommand.CanExecute(null))
+        {
+            await RemoveWorkCenterCommand.ExecuteAsync(null).ConfigureAwait(true);
+        }
+    }
+
+    /// <summary>
+    /// Says why a generic work centre cannot be set up, and answers whether it was one.
+    /// </summary>
+    /// <remarks>
+    /// A generic work centre raises requests without a work order, so there is no job to set up there and the next
+    /// step would have nothing to read. The refusal is stated rather than shown as a disabled card: the person needs
+    /// to know why the work centre they chose will not open.
+    /// </remarks>
+    private static async Task<bool> RefuseGenericSetupAsync(
+        SetupWorkCenter workCenter,
+        Func<MessageDialogRequest, Task> acknowledge)
+    {
+        if (!workCenter.IsGeneric)
+        {
+            return false;
+        }
+
+        await acknowledge(new MessageDialogRequest
+        {
+            Kind = MessageKind.Acknowledge,
+            Title = "Generic work center",
+            Message = $"{workCenter.Name} is a generic work center. Requests raised there do not use a work order, "
+                + "so there is no setup to perform.",
+            CancelLabel = "Close",
+        }).ConfigureAwait(true);
+
+        return true;
     }
 
     [RelayCommand]

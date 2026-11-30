@@ -38,6 +38,15 @@ public partial class SetupWorkOrderViewModel : ObservableRecipient, INavigationA
         get; set;
     } = string.Empty;
 
+    /// <summary>
+    /// Whether a change just reported asks the person to look at the work-order box again: a message was set, which
+    /// is where a refused or unrecognised number is explained.
+    /// </summary>
+    /// <param name="propertyName">The property that changed, as the view model reported it.</param>
+    /// <returns>True when the box is where the person's attention belongs.</returns>
+    public bool IsAttentionRequested(string? propertyName) =>
+        propertyName == nameof(StatusMessage) && !string.IsNullOrWhiteSpace(StatusMessage);
+
     [ObservableProperty]
     public partial bool IsBusy
     {

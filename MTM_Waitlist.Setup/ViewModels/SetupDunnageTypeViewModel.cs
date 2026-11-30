@@ -9,6 +9,7 @@ using MTM_Waitlist.Module_Core.Helpers;
 using MTM_Waitlist.Module_Core.Services;
 using MTM_Waitlist.Module_Setup.Contracts.Services;
 using MTM_Waitlist.Module_Setup.Models;
+using MTM_Waitlist.Module_Shared.Dialogs;
 
 namespace MTM_Waitlist.Module_Setup.ViewModels;
 
@@ -236,6 +237,46 @@ public partial class SetupDunnageTypeViewModel : ObservableRecipient, INavigatio
         StatusMessage = result.Message;
         OnPropertyChanged(nameof(CurrentSelectionSummary));
         OnPropertyChanged(nameof(PairAssignments));
+    }
+
+    /// <summary>
+    /// Clears the pair's whole dunnage list once the reader has confirmed that is what they meant.
+    /// </summary>
+    /// <remarks>
+    /// Asking is handed in because a question needs a window, which a view model must not open for itself.
+    /// </remarks>
+    /// <param name="ask">Asks the reader one question and reports whether they took the act.</param>
+    /// <returns>A task that completes when the list has been cleared or the question was declined.</returns>
+    public async Task ClearAllForPairWithConfirmationAsync(Func<MessageDialogRequest, Task<bool>> ask)
+    {
+        var confirmed = await ask(new MessageDialogRequest
+        {
+            Kind = MessageKind.DestructiveConfirm,
+            Title = LocalizeOrDefault("Setup_DunnagePair_ClearAll.DialogTitle", "Clear all dunnage assignments?"),
+            Message = LocalizeOrDefault("Setup_DunnagePair_ClearAll.DialogMessage", "This will remove all dunnage assignments for the current part/sequence pair."),
+            ActLabel = LocalizeOrDefault("Setup_DunnagePair_ClearAll.Confirm", "Clear All"),
+            CancelLabel = LocalizeOrDefault("Setup_DunnagePair_ClearAll.Cancel", "Cancel"),
+        }).ConfigureAwait(true);
+
+        if (confirmed && ClearAllForPairCommand.CanExecute(null))
+        {
+            ClearAllForPairCommand.Execute(null);
+        }
+    }
+
+    /// <summary>
+    /// Adds the scrap type the reader typed, and does nothing when they closed the question unanswered.
+    /// </summary>
+    /// <param name="scrapType">What the question collected, or null when it was dismissed.</param>
+    public void AddScrapTypeFromText(string? scrapType)
+    {
+        if (scrapType is null)
+        {
+            AppLog.Info("SetupDunnageTypeVm", "The add-scrap question was dismissed without a value, so nothing was added.");
+            return;
+        }
+
+        AddScrapType(scrapType);
     }
 
     [RelayCommand]
