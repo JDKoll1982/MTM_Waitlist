@@ -1,13 +1,13 @@
-﻿using System.Threading;
+using System.Threading;
 
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 
-using MTM_Waitlist.Module_Core.Helpers;
 using MTM_Waitlist.Module_Startup.Services;
 using MTM_Waitlist.Module_Startup.ViewModels;
-using MTM_Waitlist.Module_Shared.Dialogs;
+
+using MTM_Waitlist.Services;
 
 namespace MTM_Waitlist.Module_Startup.Views;
 
@@ -50,11 +50,8 @@ internal sealed partial class MachineSetupPage : Page, ILaunchStageSurface
     /// </summary>
     private const string SaveStepId = "save-machine-configuration";
 
-    /// <summary>Guards the ending, so two routes cannot both run it.</summary>
-    private int _isEnding;
-
     private readonly ILaunchPipeline _pipeline;
-    private readonly WindowEx? _window;
+    private readonly StageAbort _abort;
 
     public MachineSetupPage(MachineSetupViewModel viewModel, ILaunchPipeline pipeline, WindowEx? window)
     {
@@ -64,7 +61,7 @@ internal sealed partial class MachineSetupPage : Page, ILaunchStageSurface
         // Resolved before the markup loads, so every binding sees its source on the first pass.
         ViewModel = viewModel;
         _pipeline = pipeline;
-        _window = window;
+        _abort = new StageAbort(pipeline, window, () => viewModel.TitleText, () => viewModel.DismissActionText);
 
         InitializeComponent();
 
@@ -129,35 +126,5 @@ internal sealed partial class MachineSetupPage : Page, ILaunchStageSurface
     /// (FR-008).
     /// </summary>
     /// <param name="route">The route that is ending setup, which is what the statement names.</param>
-    private async Task AbortAsync(MachineSetupAbortRoute route)
-    {
-        if (Interlocked.Exchange(ref _isEnding, 1) == 1)
-        {
-            return;
-        }
-
-        var statement = MachineSetupAbortRoutes.StatementFor(route);
-
-        try
-        {
-            if (_window is { } owner)
-            {
-                await MessageDialogHost.AskAsync(owner, new MessageDialogRequest
-                {
-                    Kind = MessageKind.Acknowledge,
-                    Title = ViewModel.TitleText,
-                    Message = statement,
-                    CancelLabel = ViewModel.DismissActionText,
-                });
-            }
-        }
-        catch (Exception exception)
-        {
-            // The statement is not a prerequisite of the ending: if it could not be shown, the ending still has to
-            // be stated through the launch rather than left unstated because a dialog failed.
-            AppLog.Error("MachineSetup", exception, "The reason setup was ending could not be shown on the stage.");
-        }
-
-        _pipeline.End(statement);
-    }
+    private Task AbortAsync(MachineSetupAbortRoute route) => _abort.AbortAsync(route);
 }

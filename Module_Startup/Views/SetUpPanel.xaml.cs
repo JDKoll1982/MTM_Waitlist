@@ -66,20 +66,20 @@ internal sealed partial class SetUpPanel : UserControl
     public string LeaveActionText => "Startup_SetUp.LeaveAction".GetLocalized();
 
     /// <summary>Enter on the first name validates it and moves to the last name.</summary>
-    private async void OnFirstNameKeyDown(object sender, KeyRoutedEventArgs e)
-        => await HandleEnterAsync(SetUpField.FirstName, e).ConfigureAwait(true);
+    private async void OnFirstNameKeyDown(object sender, KeyRoutedEventArgs e) =>
+        e.Handled = await EnterAsync(SetUpField.FirstName, e);
 
     /// <summary>Enter on the last name validates it and moves to the PIN.</summary>
-    private async void OnLastNameKeyDown(object sender, KeyRoutedEventArgs e)
-        => await HandleEnterAsync(SetUpField.LastName, e).ConfigureAwait(true);
+    private async void OnLastNameKeyDown(object sender, KeyRoutedEventArgs e) =>
+        e.Handled = await EnterAsync(SetUpField.LastName, e);
 
     /// <summary>Enter on the PIN validates it and moves to the confirmation.</summary>
-    private async void OnPinKeyDown(object sender, KeyRoutedEventArgs e)
-        => await HandleEnterAsync(SetUpField.Pin, e).ConfigureAwait(true);
+    private async void OnPinKeyDown(object sender, KeyRoutedEventArgs e) =>
+        e.Handled = await EnterAsync(SetUpField.Pin, e);
 
     /// <summary>Enter on the confirmation submits, exactly as the button does (FR-014).</summary>
-    private async void OnConfirmationKeyDown(object sender, KeyRoutedEventArgs e)
-        => await HandleEnterAsync(SetUpField.Confirmation, e).ConfigureAwait(true);
+    private async void OnConfirmationKeyDown(object sender, KeyRoutedEventArgs e) =>
+        e.Handled = await EnterAsync(SetUpField.Confirmation, e);
 
     /// <summary>Creates the account on the PIN the person chose, exactly as Enter on the last field does.</summary>
     private void OnCreateClick(object sender, RoutedEventArgs e) => _ = Panel.CreateAsync(BuildDraft());
@@ -88,24 +88,10 @@ internal sealed partial class SetUpPanel : UserControl
     /// Hands Enter to the panel's own rule and moves focus to the field it names, so the keyboard and the mouse
     /// reach the same state.
     /// </summary>
-    /// <param name="field">The field Enter was pressed on.</param>
+    /// <param name="field">The field the key was pressed on.</param>
     /// <param name="args">The key event, marked handled so the field does not also consume Enter.</param>
-    private async Task HandleEnterAsync(SetUpField field, KeyRoutedEventArgs args)
-    {
-        if (args.Key is not VirtualKey.Enter)
-        {
-            return;
-        }
-
-        args.Handled = true;
-
-        var outcome = await Panel.EnterAsync(field, BuildDraft()).ConfigureAwait(true);
-
-        if (outcome.FocusNext is { } next)
-        {
-            FocusField(next);
-        }
-    }
+    private Task<bool> EnterAsync(SetUpField field, KeyRoutedEventArgs args) =>
+        Panel.EnterIfEnterKeyAsync(field, args.Key is VirtualKey.Enter, BuildDraft(), FocusField);
 
     /// <summary>What the form currently holds, read once per act and never bound to a secret.</summary>
     private AccountSetupDraft BuildDraft() => new(
@@ -115,17 +101,21 @@ internal sealed partial class SetUpPanel : UserControl
         PinBox.Password,
         ConfirmPinBox.Password);
 
-    /// <summary>Moves focus to a field, which is what Enter's own rule answers with.</summary>
-    private void FocusField(SetUpField field)
+    /// <summary>
+    /// Moves focus to a field, which is what Enter's own rule answers with. A submission names no field, so the focus
+    /// stays where it is.
+    /// </summary>
+    private void FocusField(SetUpField? field)
     {
-        var target = field switch
+        Control? target = field switch
         {
-            SetUpField.FirstName => (Control)FirstNameBox,
+            SetUpField.FirstName => FirstNameBox,
             SetUpField.LastName => LastNameBox,
             SetUpField.Pin => PinBox,
-            _ => ConfirmPinBox,
+            SetUpField.Confirmation => ConfirmPinBox,
+            _ => null,
         };
 
-        target.Focus(FocusState.Programmatic);
+        target?.Focus(FocusState.Programmatic);
     }
 }

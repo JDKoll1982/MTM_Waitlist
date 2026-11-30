@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Options;
 using Microsoft.UI.Xaml;
 using MTM_Waitlist.Module_Core.Helpers;
 using MTM_Waitlist.Module_Startup.Models;
@@ -13,7 +13,7 @@ namespace MTM_Waitlist;
 public sealed partial class MainWindow : WindowEx
 {
     /// <summary>Where the launch surface opens at, before the configured size could be read.</summary>
-    private static readonly SizeInt32 DefaultLaunchSize = new(460, 420);
+    private static readonly SizeInt32 s_defaultLaunchSize = new(460, 420);
 
     private readonly Microsoft.UI.Dispatching.DispatcherQueue? _dispatcherQueue;
     private readonly UISettings? _settings;
@@ -143,7 +143,7 @@ public sealed partial class MainWindow : WindowEx
         LaunchStage.MachineSetup => new SizeInt32(520, 560),
         LaunchStage.Blocked => new SizeInt32(480, 420),
         LaunchStage.Splash => ConfiguredLaunchSize(),
-        _ => DefaultLaunchSize,
+        _ => s_defaultLaunchSize,
     };
 
     /// <summary>
@@ -158,11 +158,11 @@ public sealed partial class MainWindow : WindowEx
 
             return options is { IsUsable: true }
                 ? new SizeInt32(options.Width, options.Height)
-                : DefaultLaunchSize;
+                : s_defaultLaunchSize;
         }
         catch (Exception)
         {
-            return DefaultLaunchSize;
+            return s_defaultLaunchSize;
         }
     }
 

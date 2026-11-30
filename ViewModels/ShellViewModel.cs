@@ -188,6 +188,22 @@ public partial class ShellViewModel : ObservableRecipient
     }
 
     /// <summary>
+    /// Shows the list's own header controls for the waitlist that has just arrived: its filter state, and the order it
+    /// resolved (FR-011).
+    /// </summary>
+    /// <param name="showLocalWorkCentersOnly">The filter the list resolved for this viewer.</param>
+    /// <param name="sortOrder">The order the list resolved for this viewer.</param>
+    public void SetWaitlistHeaderControls(bool showLocalWorkCentersOnly, string? sortOrder)
+    {
+        IsWaitlistHeaderControlsVisible = true;
+        ShowLocalWorkCentersOnly = showLocalWorkCentersOnly;
+        SyncSortOrder(sortOrder);
+    }
+
+    /// <summary>Hides the list's header controls for any other page, which has neither of them.</summary>
+    public void HideWaitlistHeaderControls() => IsWaitlistHeaderControlsVisible = false;
+
+    /// <summary>
     /// Remembers the choice for the viewer. A preference that cannot be written costs the viewer their choice
     /// next time, so it is reported rather than swallowed (FR-026); it never blocks the list.
     /// </summary>

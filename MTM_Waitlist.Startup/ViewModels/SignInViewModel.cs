@@ -1,5 +1,7 @@
 using System.Collections.ObjectModel;
 
+using Microsoft.UI.Xaml;
+
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -316,6 +318,32 @@ internal sealed partial class SignInViewModel : ObservableObject
     /// </summary>
     /// <param name="field">The stage the person is on.</param>
     /// <param name="value">What the field holds.</param>
+    /// <summary>
+    /// Answers Enter in one of the two fields, which is exactly what the button beside it does, and does nothing for any
+    /// other key (FR-014).
+    /// </summary>
+    /// <param name="field">The field the key was pressed in.</param>
+    /// <param name="isEnter">Whether the key was Enter.</param>
+    /// <param name="value">What the field holds.</param>
+    /// <returns>True when the key was Enter, so the surface marks it handled.</returns>
+    public async Task<bool> EnterIfEnterKeyAsync(SignInField field, bool isEnter, string? value)
+    {
+        if (!isEnter)
+        {
+            return false;
+        }
+
+        await EnterAsync(field, value).ConfigureAwait(true);
+        return true;
+    }
+
+    /// <summary>
+    /// Takes one of the people offered beside the form, filling in the user name only so the PIN is still to be typed
+    /// (FR-014, FR-048).
+    /// </summary>
+    /// <param name="source">The item that was clicked, whose own data context names the person.</param>
+    public void ChoosePreviousPersonFrom(object? source) =>
+        ChoosePreviousPerson((source as FrameworkElement)?.DataContext as PreviousSignIn);
     public async Task EnterAsync(SignInField field, string? value)
     {
         switch (field)

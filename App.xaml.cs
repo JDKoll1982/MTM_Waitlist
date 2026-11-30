@@ -23,12 +23,12 @@ namespace MTM_Waitlist;
 
 public partial class App : Application, IApplicationHost
 {
-    private static Microsoft.UI.Dispatching.DispatcherQueue? _uiDispatcher;
-    private static MainWindow? _mainWindow;
-    private static FrameworkElement? _shellContent;
+    private static Microsoft.UI.Dispatching.DispatcherQueue? s_uiDispatcher;
+    private static MainWindow? s_mainWindow;
+    private static FrameworkElement? s_shellContent;
 
     /// <summary>The stage's own surface, when it is one that answers the window's close (FR-008).</summary>
-    private static ILaunchStageSurface? _launchStageSurface;
+    private static ILaunchStageSurface? s_launchStageSurface;
 
     /// <summary>The stage the one window is showing, or <c>null</c> before any stage has been shown.</summary>
     private static LaunchStage? s_launchStage;
@@ -53,7 +53,7 @@ public partial class App : Application, IApplicationHost
         return service;
     }
 
-    public static MainWindow MainWindow => _mainWindow ??= CreateMainWindow();
+    public static MainWindow MainWindow => s_mainWindow ??= CreateMainWindow();
 
     /// <summary>
     /// Builds the one window, handing it the host seam it answers closes with and the launch size to read.
@@ -102,7 +102,7 @@ public partial class App : Application, IApplicationHost
     /// the window it belongs to whatever stage is showing, because the stage the person is looking at is content
     /// inside this window rather than a window of its own.
     /// </remarks>
-    internal static WindowEx? CurrentSurfaceWindow => _mainWindow;
+    internal static WindowEx? CurrentSurfaceWindow => s_mainWindow;
 
     /// <summary>
     /// Whether the launch has handed over to the shell, after which closing the window is an ordinary close
@@ -184,7 +184,7 @@ public partial class App : Application, IApplicationHost
         AppLog.Info("App", "App constructor started.");
 
         // Captured here, on the UI thread, so a caller on any other thread can still end the session.
-        _uiDispatcher = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
+        s_uiDispatcher = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
 
         InitializeComponent();
 
@@ -277,7 +277,7 @@ public partial class App : Application, IApplicationHost
     private static void ShowLaunchStage<T>(LaunchStage stage, T surface)
         where T : UIElement, ILaunchStageSurface
     {
-        _launchStageSurface = surface;
+        s_launchStageSurface = surface;
         s_launchStage = stage;
 
         MainWindow.ShowStage(stage, surface);
@@ -393,9 +393,9 @@ public partial class App : Application, IApplicationHost
 
         ShowShellContent();
 
-        _launchStageSurface = null;
+        s_launchStageSurface = null;
 
-        MainWindow.ShowStage(LaunchStage.Shell, _shellContent!);
+        MainWindow.ShowStage(LaunchStage.Shell, s_shellContent!);
         MainWindow.Activate();
     }
 
@@ -405,7 +405,7 @@ public partial class App : Application, IApplicationHost
     /// still completes the hand-over at the size it opened at (FR-019).
     /// </summary>
     private static void ShowShellContent()
-        => _shellContent ??= App.GetService<IShellContentProvider>().CreateShellContent();
+        => s_shellContent ??= App.GetService<IShellContentProvider>().CreateShellContent();
 
     /// <summary>
     /// Answers the one window's close box while a launch stage is showing, by asking the stage what closing it
@@ -419,7 +419,7 @@ public partial class App : Application, IApplicationHost
     /// </remarks>
     internal static void OnMainWindowClosingDuringLaunch()
     {
-        if (_launchStageSurface is { } surface)
+        if (s_launchStageSurface is { } surface)
         {
             _ = surface.RequestCloseAsync();
 
@@ -561,7 +561,7 @@ public partial class App : Application, IApplicationHost
     /// <param name="work">The work that touches a window.</param>
     private static void RunOnUiThread(Action work)
     {
-        var dispatcher = _uiDispatcher;
+        var dispatcher = s_uiDispatcher;
 
         if (dispatcher is null || dispatcher.HasThreadAccess)
         {

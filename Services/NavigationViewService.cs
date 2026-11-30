@@ -66,7 +66,9 @@ public class NavigationViewService : INavigationViewService
 
     private void OnBackRequested(NavigationView sender, NavigationViewBackRequestedEventArgs args) => _navigationService.GoBack();
 
-    private async void OnItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)
+    private void OnItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args) => _ = OnItemInvokedAsync(sender, args);
+
+    private async Task OnItemInvokedAsync(NavigationView sender, NavigationViewItemInvokedEventArgs args)
     {
         try
         {
