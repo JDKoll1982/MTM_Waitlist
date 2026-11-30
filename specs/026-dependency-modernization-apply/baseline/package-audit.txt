@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "parameters": "--vulnerable --include-transitive",
+  "sources": [
+    "https://api.nuget.org/v3/index.json"
+  ],
+  "projects": [
+    {
+      "path": "C:/Users/johnk/Source/repos/_mtm_baseline_026/MTM_Waitlist.csproj"
+    },
+    {
+      "path": "C:/Users/johnk/Source/repos/_mtm_baseline_026/MTM_Waitlist.Tests/MTM_Waitlist.Tests.csproj"
+    },
+    {
+      "path": "C:/Users/johnk/Source/repos/_mtm_baseline_026/MTM_Waitlist.Core/MTM_Waitlist.Core.csproj"
+    },
+    {
+      "path": "C:/Users/johnk/Source/repos/_mtm_baseline_026/MTM_Waitlist.Startup/MTM_Waitlist.Startup.csproj"
+    },
+    {
+      "path": "C:/Users/johnk/Source/repos/_mtm_baseline_026/MTM_Waitlist.Shared/MTM_Waitlist.Shared.csproj"
+    },
+    {
+      "path": "C:/Users/johnk/Source/repos/_mtm_baseline_026/MTM_Waitlist.Setup/MTM_Waitlist.Setup.csproj"
+    },
+    {
+      "path": "C:/Users/johnk/Source/repos/_mtm_baseline_026/MTM_Waitlist.Settings/MTM_Waitlist.Settings.csproj"
+    },
+    {
+      "path": "C:/Users/johnk/Source/repos/_mtm_baseline_026/MTM_Waitlist.Waitlist.View/MTM_Waitlist.Waitlist.View.csproj"
+    },
+    {
+      "path": "C:/Users/johnk/Source/repos/_mtm_baseline_026/MTM_Waitlist.Waitlist.NewRequest/MTM_Waitlist.Waitlist.NewRequest.csproj"
+    },
+    {
+      "path": "C:/Users/johnk/Source/repos/_mtm_baseline_026/MTM_Waitlist.Waitlist.Controls/MTM_Waitlist.Waitlist.Controls.csproj"
+    },
+    {
+      "path": "C:/Users/johnk/Source/repos/_mtm_baseline_026/MTM_Waitlist.Mock.Service/MTM_Waitlist.Mock.Service.csproj"
+    },
+    {
+      "path": "C:/Users/johnk/Source/repos/_mtm_baseline_026/MTM_Waitlist.Mock/MTM_Waitlist.Mock.csproj"
+    },
+    {
+      "path": "C:/Users/johnk/Source/repos/_mtm_baseline_026/MTM_Waitlist.Logging/MTM_Waitlist.Logging.csproj"
+    },
+    {
+      "path": "C:/Users/johnk/Source/repos/_mtm_baseline_026/MTM_Waitlist.GenericRequest/MTM_Waitlist.GenericRequest.csproj"
+    },
+    {
+      "path": "C:/Users/johnk/Source/repos/_mtm_baseline_026/MTM_Waitlist.GenericRequest.Data/MTM_Waitlist.GenericRequest.Data.csproj"
+    },
+    {
+      "path": "C:/Users/johnk/Source/repos/_mtm_baseline_026/MTM_Database_Deployment.Core/MTM_Database_Deployment.Core.csproj"
+    },
+    {
+      "path": "C:/Users/johnk/Source/repos/_mtm_baseline_026/MTM_Database_Deployment/MTM_Database_Deployment.csproj"
+    }
+  ]
+}

@@ -1,0 +1,1749 @@
+{
+  "workflow": "companion",
+  "specName": "Dependency and Modernization for the Generic Work Center and New Request Workflows",
+  "branch": "master",
+  "currentStep": "implement",
+  "status": "implementing",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-11-30T00:52:23.207Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-11-30T01:01:38.048Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-11-30T01:14:01.492Z"
+    },
+    {
+      "step": "plan",
+      "substep": "research",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T01:20:54.142Z"
+    },
+    {
+      "step": "plan",
+      "substep": "design",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T01:20:54.429Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T01:21:20.467Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-11-30T01:26:04.746Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T01:33:05.892Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-11-30T01:48:24.227Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T02:01:21.323Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T02:01:25.679Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T02:01:25.680Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T02:01:25.680Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T02:01:25.681Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T02:01:25.681Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T02:01:25.681Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T02:01:25.682Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T02:01:29.184Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T02:16:18.162Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T02:16:23.363Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T015",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T02:16:27.467Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T016",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T02:16:27.750Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T017",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T02:16:31.827Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T019",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T02:16:32.114Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T020",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T02:16:32.115Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T021",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T02:24:02.859Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T022",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T02:24:03.146Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T025",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:17:36.983Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T026",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:17:36.984Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T027",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:17:43.140Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T028",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:17:43.140Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T029",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:17:43.443Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T030",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:17:43.737Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T031",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:17:44.049Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T032",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:17:49.106Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T033",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:17:49.107Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T034",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:17:49.402Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T035",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:17:49.703Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T036",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:17:50.007Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T037",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:18:12.201Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T038",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:31:20.747Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T039",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:31:21.060Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T040",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:31:21.061Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T041",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:31:21.062Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T042",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:31:21.063Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T043",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:31:21.360Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T044",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:31:21.664Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T045",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:31:21.968Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T047",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:33:12.069Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T048",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:33:12.070Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T049",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:33:12.374Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T050",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:33:12.375Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T051",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:33:12.671Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T052",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:33:12.672Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T053",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:33:12.969Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T054",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:33:13.266Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T055",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:45:33.226Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T056",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:45:33.522Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T057",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:45:33.820Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T058",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:45:34.123Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T059",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:45:34.423Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T060",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:45:34.721Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T061",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:45:35.026Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T062",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:45:35.322Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T063",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:56:44.474Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T064",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T03:56:44.475Z"
+    }
+  ],
+  "telemetryInstanceId": "f02deeb1-17e2-4ec9-b19b-04553954e989",
+  "request": "#DEPENDENCY_AND_MODERNIZATION_SPECIFICATION.md (the file you just updated) during this workflow you are to validate that each step contains everything that the file states need to be done, as to not miss a single spec,plan,task using the proper tool provided by speckit or companion or any of the plugins installed to speckit / companion.",
+  "unattended": true,
+  "expectations": [
+    "Every other workflow. The waitlist board, the setup module, the settings module and the startup flow were not researched and carry no proposal here.",
+    "Reintroducing a code-graph or indexed-exploration MCP server, retired by owner decision.",
+    "Any demo or mock mode.",
+    "Adding inline SQL, or any bypass of the stored-procedure rule.",
+    "Moving the generic request views into the app. The library placement is a documented decision; only the instruction that says otherwise is corrected.",
+    "Removing the four extensions that show no evidence of use. They are investigated and reported only.",
+    "Supply-chain security recommendations that could not be produced, because the tool could not run.",
+    "The repository-wide convention backlog: 161 spacing findings, 65 font-size findings, 13 colour findings of which 11 are false positives and 2 are real, 41 thin-code-behind findings, 73 one-public-type findings, 32 static-field findings, and the four aggregate scripts.",
+    "The 11 one-statement click-forwarding handlers inside the two workflows.",
+    "Adding rollback siblings to the four regenerated aggregate scripts.",
+    "Changing `Styles/TooltipDeveloper.xaml` or `Styles/TooltipStandard.xaml`.",
+    "The three guard-report rules that the export restates and that owner decision D-4 already governs."
+  ],
+  "context": [
+    "area: MTM_Waitlist.GenericRequest library (10 views, Contracts, Controls, Models, Services, Strings/en-us/Resources.resw)",
+    "area: MTM_Waitlist.GenericRequest.Data (GenericRequestPartData, GenericRequestDieData, GenericRequestLiveStepData)",
+    "area: MTM_Waitlist.Waitlist.NewRequest plus Module_Waitlist/Views (13 NewRequest pages and code-behind)",
+    "area: Module_Waitlist/Controls (WaitlistLineCardView, WaitlistStatusFlyout, both template selectors)",
+    "area: Database artifact tree (Tables, StoredProcedures, Mock, Bootstrap, Seeds, MTMReceivingApp)",
+    "area: MTM_Database_Deployment.Core (AppliedSeedLedger, DatabaseBackup, Service_MySqlGateway, Service_ObjectCatalog)",
+    "area: MTM_Waitlist.Tests (18 *AuditTests guardrails, InlineSqlAuditTests exclusion)",
+    "area: AI surface (.github/agents, .github/skills, .github/instructions, .specify/extensions.yml)",
+    "area: Styles/ tooltip dictionaries and the two NavigationView shells",
+    "constraint: no demo or mock mode; every data operation through a stored procedure with create.sql and rollback.sql",
+    "constraint: no new project reference; only DevWinUI changes version",
+    "constraint: views stay where they already live; the generic request pages remain in their library",
+    "constraint: DB-002 must not begin until its rename tool exists and is proved on a scratch database",
+    "constraint: PERF-003 is measurement-gated and may close as measurement outstanding",
+    "constraint: SEC-001 criterion is every statement accounted for, not zero statements in code",
+    "constraint: the section 18.1 convention backlog is out of scope"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Read the work center's current job at submit and refuse only on a proven difference",
+      "tasks": [
+        "T021",
+        "T022"
+      ],
+      "tests": [
+        "MTM_Waitlist.Tests/Module_Waitlist/ViewModels/NewRequestSummaryJobGuardTests.cs::AChangedJob_IsRefusedWithTheExistingMessage"
+      ]
+    },
+    "FR-002": {
+      "title": "A failed or empty job read allows submission with no new failure state",
+      "tasks": [
+        "T021",
+        "T022"
+      ],
+      "tests": [
+        "MTM_Waitlist.Tests/Module_Waitlist/ViewModels/NewRequestSummaryJobGuardTests.cs::AProviderThatThrows_IsAcceptedWithNoNewFailureState"
+      ]
+    },
+    "FR-003": {
+      "title": "Ask the store for an active match before inserting and refuse with the existing result",
+      "tasks": [
+        "T023",
+        "T024"
+      ],
+      "assumes": "not implemented: T023 is gated behind T011's store deployment"
+    },
+    "FR-004": {
+      "title": "Keep the in-memory duplicate check as the fast path ahead of the store",
+      "tasks": [
+        "T023",
+        "T024"
+      ],
+      "assumes": "not implemented: T023 is gated behind T011's store deployment"
+    },
+    "FR-005": {
+      "title": "A failed duplicate read counts as no match and never blocks",
+      "tasks": [
+        "T023",
+        "T024"
+      ],
+      "assumes": "not implemented: T023 is gated behind T011's store deployment"
+    },
+    "FR-006": {
+      "title": "The duplicate read is a procedure with create and rollback, no new privilege, no dynamic SQL",
+      "tasks": [
+        "T007",
+        "T008",
+        "T011"
+      ],
+      "tests": [
+        "MTM_Waitlist.Tests/Module_Mock/DatabaseAggregateRegistrationTests.cs::EveryArtifactWithACreateScript_IsRegisteredInItsAggregate"
+      ],
+      "assumes": "the procedure's runtime behaviour needs T011"
+    },
+    "FR-007": {
+      "title": "One batched picture read per work-center page load",
+      "tasks": [
+        "T014",
+        "T015"
+      ],
+      "tests": [
+        "MTM_Waitlist.Tests/Module_Waitlist/ViewModels/NewRequestWorkCenterPictureReadTests.cs::OnePageLoad_IssuesOnePictureLookupForFiveWorkCenters"
+      ]
+    },
+    "FR-008": {
+      "title": "A missing picture or a failed lookup still draws the default",
+      "tasks": [
+        "T014",
+        "T015"
+      ],
+      "tests": [
+        "MTM_Waitlist.Tests/Module_Waitlist/ViewModels/NewRequestWorkCenterPictureReadTests.cs::AFailedLookup_DrawsTheDefaultForEveryWorkCenter"
+      ]
+    },
+    "FR-009": {
+      "title": "Start the Visual and floor reads together, complete after the slower, unavailable if either fails",
+      "tasks": [
+        "T016",
+        "T017"
+      ],
+      "tests": [
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestPartReadConcurrencyTests.cs::Completions_CompleteAfterTheSlowerReadNotTheSum"
+      ]
+    },
+    "FR-010": {
+      "title": "Remove a `Task.Run` wrapper only where a before-and-after measurement exists",
+      "tasks": [
+        "T018",
+        "T019",
+        "T020"
+      ],
+      "assumes": "no measurement exists; both wrappers stay by design"
+    },
+    "FR-011": {
+      "title": "An unmeasurable path closes as outstanding and keeps its wrapper",
+      "tasks": [
+        "T018",
+        "T019",
+        "T020"
+      ],
+      "assumes": "no measurement exists; both wrappers stay by design"
+    },
+    "FR-012": {
+      "title": "The accept-or-refuse rule is reachable from the view-model test project",
+      "tasks": [
+        "T063",
+        "T065"
+      ]
+    },
+    "FR-013": {
+      "title": "Accept-or-refuse behaviour is unchanged for every input",
+      "tasks": [
+        "T065"
+      ]
+    },
+    "FR-014": {
+      "title": "Part page, line card and status flyout code-behind keep event wiring only",
+      "tasks": [
+        "T063",
+        "T064"
+      ]
+    },
+    "FR-015": {
+      "title": "The eleven one-statement handlers stay, and the change records why",
+      "tasks": [
+        "T066"
+      ]
+    },
+    "FR-016": {
+      "title": "One public type per file, or the recorded `GenericRequestStepResult` exception",
+      "tasks": [
+        "T067â€“T074",
+        "T075"
+      ]
+    },
+    "FR-017": {
+      "title": "The four named private static fields use `s_camelCase`, and no other file changes",
+      "tasks": [
+        "T004"
+      ],
+      "assumes": "the four fields are renamed; the convention export re-run is T098"
+    },
+    "FR-018": {
+      "title": "The die-data member carries exactly one accurate summary",
+      "tasks": [
+        "T002"
+      ],
+      "assumes": "verified by reading the member: exactly one summary remains"
+    },
+    "FR-019": {
+      "title": "Both receiving procedures are repacked with a rollback that restores the schema",
+      "tasks": [
+        "T005",
+        "T006",
+        "T010"
+      ],
+      "tests": [
+        "MTM_Waitlist.Tests/Module_Mock/DatabaseAggregateRegistrationTests.cs"
+      ],
+      "assumes": "the rollback is run by the operator in T010"
+    },
+    "FR-020": {
+      "title": "The four regenerated aggregates gain no rollback sibling",
+      "tasks": [
+        "T009"
+      ],
+      "tests": [
+        "MTM_Waitlist.Tests/Module_Mock/DatabaseAggregateRegistrationTests.cs::NoAggregateCarriesARollbackSibling"
+      ]
+    },
+    "FR-021": {
+      "title": "A rename tool enumerates every reference and reports every one it cannot classify",
+      "tasks": [
+        "T079",
+        "T080",
+        "T081",
+        "T082"
+      ]
+    },
+    "FR-022": {
+      "title": "Proved on a scratch database before any store is touched; refuses while unclassified",
+      "tasks": [
+        "T081",
+        "T082",
+        "T083"
+      ]
+    },
+    "FR-023": {
+      "title": "37 tables renamed across artifacts, catalogue, mirrors, seeds, scripts and documents",
+      "tasks": [
+        "T084",
+        "T086"
+      ]
+    },
+    "FR-024": {
+      "title": "Every table rename reaches a store only through `Database/DeployDatabase.cmd`",
+      "tasks": [
+        "T010",
+        "T011",
+        "T024",
+        "T085"
+      ]
+    },
+    "FR-025": {
+      "title": "No stale reference remains and the deployment tool reports no drift",
+      "tasks": [
+        "T087"
+      ]
+    },
+    "FR-026": {
+      "title": "Each of the 17 statements is moved behind an artifact or justified in writing",
+      "tasks": [
+        "T088",
+        "T089",
+        "T090",
+        "T091",
+        "T092",
+        "T093",
+        "T095"
+      ]
+    },
+    "FR-027": {
+      "title": "Success is every statement accounted for, never zero statements in code",
+      "tasks": [
+        "T088",
+        "T089",
+        "T090",
+        "T100"
+      ]
+    },
+    "FR-028": {
+      "title": "A statement that stays in code keeps its quoting helper and gains no injected path",
+      "tasks": [
+        "T094"
+      ]
+    },
+    "FR-029": {
+      "title": "Library pages come from the container and no library holds a static provider",
+      "tasks": [
+        "T025",
+        "T026",
+        "T027",
+        "T028",
+        "T029"
+      ]
+    },
+    "FR-030": {
+      "title": "Navigation offers an awaitable load that the service waits for",
+      "tasks": [
+        "T030",
+        "T031"
+      ]
+    },
+    "FR-031": {
+      "title": "The six New Request view models load through the awaitable member",
+      "tasks": [
+        "T032",
+        "T033"
+      ]
+    },
+    "FR-032": {
+      "title": "A load failure leaves the screen usable",
+      "tasks": [
+        "T031",
+        "T034"
+      ]
+    },
+    "FR-033": {
+      "title": "The always-unavailable member, its implementation and both doubles are deleted",
+      "tasks": [
+        "T003"
+      ],
+      "assumes": "verified by the solution building with the member and both doubles gone"
+    },
+    "FR-034": {
+      "title": "The remaining non-handler un-awaited members are converted",
+      "tasks": [
+        "T035",
+        "T037"
+      ]
+    },
+    "FR-035": {
+      "title": "The un-suffixed awaiting member is renamed at every call site",
+      "tasks": [
+        "T036"
+      ]
+    },
+    "FR-036": {
+      "title": "The five genuine event handlers are left unchanged",
+      "tasks": [
+        "T037"
+      ]
+    },
+    "FR-037": {
+      "title": "Every text-bearing element in the two workflows carries a resource identifier",
+      "tasks": [
+        "T038",
+        "T039",
+        "T040",
+        "T041",
+        "T042",
+        "T044"
+      ]
+    },
+    "FR-038": {
+      "title": "Every identifier used resolves in a shipped resource file",
+      "tasks": [
+        "T038",
+        "T044"
+      ]
+    },
+    "FR-039": {
+      "title": "Code-built text resolves through the resource mechanism",
+      "tasks": [
+        "T043",
+        "T046"
+      ]
+    },
+    "FR-040": {
+      "title": "A guardrail fails when a literal arrives without a resource identifier",
+      "tasks": [
+        "T044",
+        "T045"
+      ]
+    },
+    "FR-041": {
+      "title": "Every spacing value in the named files sits on the 0/4/8/12/16/24 scale",
+      "tasks": [
+        "T055",
+        "T056",
+        "T057"
+      ]
+    },
+    "FR-042": {
+      "title": "Every numeric font size becomes its type-ramp style",
+      "tasks": [
+        "T058",
+        "T059",
+        "T060"
+      ]
+    },
+    "FR-043": {
+      "title": "The one literal colour becomes the theme brush",
+      "tasks": [
+        "T061"
+      ]
+    },
+    "FR-044": {
+      "title": "The two tooltip dictionaries are not changed and stay recorded as false positives",
+      "tasks": [
+        "T062"
+      ]
+    },
+    "FR-045": {
+      "title": "Neither shell pins the pane display mode",
+      "tasks": [
+        "T076",
+        "T077",
+        "T078"
+      ]
+    },
+    "FR-046": {
+      "title": "The wireframe hooks, agents and skills are removed",
+      "tasks": [
+        "T049",
+        "T050",
+        "T051",
+        "T052",
+        "T053"
+      ]
+    },
+    "FR-047": {
+      "title": "Both instruction files state the library-hosted-view exception",
+      "tasks": [
+        "T047",
+        "T048"
+      ]
+    },
+    "FR-048": {
+      "title": "Each of the four silent extensions has a written finding with a recommendation",
+      "tasks": [
+        "T054"
+      ]
+    },
+    "FR-049": {
+      "title": "`DevWinUI` is pinned to 11.2.0",
+      "tasks": [
+        "T012",
+        "T013",
+        "T097"
+      ],
+      "tests": [
+        "dotnet build MTM_Waitlist.sln"
+      ],
+      "assumes": "the three dialog paths need T013"
+    }
+  },
+  "classification": {
+    "projectedFiles": 160,
+    "projectedTasks": 75,
+    "scopeSignal": "larger",
+    "verdict": "oversized"
+  },
+  "intent": "Realize all 24 approved dependency and modernization proposals for the Generic Work Center and New Request workflows",
+  "size": "oversized",
+  "source": "Dependency_Assessment/2026-11-29-generic-workflows-full/DEPENDENCY_AND_MODERNIZATION_SPECIFICATION.md",
+  "planBlocks": [
+    "calls",
+    "code",
+    "states",
+    "screens"
+  ],
+  "planBlocksPicked": [
+    "calls",
+    "code",
+    "states",
+    "screens"
+  ],
+  "verified": [
+    {
+      "what": "plan blocks check out",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/026-dependency-modernization-apply --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "  WARNING plan.md:113  `MTM_Waitlist.GenericRequest/ViewModels/GenericRequestPartViewModel.cs` has no `:line`, so it is unverified (no-line) ·   WARNING plan.md:173  screen `shell` is not shown by any state: end the state it belongs to with `shows shell`, or leave it if it belongs to none (screen-not-shown) ·   0 error(s), 5 warning(s)"
+    },
+    {
+      "what": "The repacked receiving procedures carry a rollback that restores the schema",
+      "result": "Both rollbacks are documented no-ops by decision: create.sql authors nothing, so a DROP would remove another application's procedure. Restoring is leaving the schema alone."
+    },
+    {
+      "what": "The new procedure's contract matches contracts/sp_waitlist_request_active_match_get.md",
+      "result": "Four parameters typed from the queue table, the exact column list sp_waitlist_request_get returns, LIMIT 1, the board's active predicate, NULL-safe input_value comparison, no dynamic SQL, no new grant."
+    },
+    {
+      "what": "solution build",
+      "command": "dotnet build MTM_Waitlist.sln -v q --nologo",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 31.5,
+      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:31.22",
+      "commit": "0f084aec",
+      "tree": "4721ca87c7ddbbc57e64dde0c0c263367b70dc35"
+    },
+    {
+      "what": "full test suite",
+      "command": "dotnet test MTM_Waitlist.Tests\\MTM_Waitlist.Tests.csproj -v q --nologo",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 76.4,
+      "result": "Test run for C:\\Users\\johnk\\Source\\repos\\MTM_Waitlist\\MTM_Waitlist.Tests\\bin\\Debug\\net10.0-windows10.0.19041.0\\win-x64\\MTM_Waitlist.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:  2929, Skipped:    66, Total:  2995, Duration: 59 s - MTM_Waitlist.Tests.dll (net10.0)",
+      "commit": "0f084aec",
+      "tree": "0852d02954d40f235d6518b0c4953b52f46ddc95"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "NavigationService resolves the page instance from the host container and assigns Frame.Content, invoking the load itself",
+      "why": "Frame.Navigate activates a page through its XAML type and cannot pass a constructor argument, which is the only reason the static locator exists",
+      "rejected": "keeping Frame.Navigate with a parameterless constructor that calls a locator, or wrapping each page in a host page",
+      "by": "agent",
+      "at": "2026-11-30T01:21:12.137Z"
+    },
+    {
+      "decision": "The duplicate read returns the same row shape sp_waitlist_request_get returns, filtered on four parameters plus the active predicate, with LIMIT 1",
+      "why": "the caller can hand the row straight to the existing duplicate result without a second read or a second shape",
+      "rejected": "extending the board list read with predicates, a unique index on the queue, or a scalar count",
+      "by": "agent",
+      "at": "2026-11-30T01:21:12.137Z"
+    },
+    {
+      "decision": "The submit guard reads current availability and compares its WorkOrder with ActiveSetupJobId ordinal-ignore-case, refusing only on a proven difference",
+      "why": "the captured job is already on the flow state and the existing rule only validates shape, it never compares two ids",
+      "rejected": "keeping the self-comparison, removing the guard, or calling the resolver service directly from the view model",
+      "by": "agent",
+      "at": "2026-11-30T01:21:12.137Z"
+    },
+    {
+      "decision": "The two part reads start as tasks and are awaited together with Task.WhenAll, then each result is read",
+      "why": "both reads start before either is awaited so the step completes after the slower one, and the existing null-means-unavailable convention still separates did-not-answer from answered-empty",
+      "rejected": "Task.WhenAny racing, or parallelising inside the Visual layer where the two systems must stay independent",
+      "by": "agent",
+      "at": "2026-11-30T01:21:12.137Z"
+    },
+    {
+      "decision": "Each Task.Run wrapper is measured with the existing timing test method before removal, and a path that cannot be measured keeps the wrapper and closes as measurement outstanding",
+      "why": "the wrapper trades a thread-pool hop against a possible UI stall, which only a measurement on the plant network can settle",
+      "rejected": "removing both wrappers on the audit argument alone, or keeping both and closing the item as done",
+      "by": "agent",
+      "at": "2026-11-30T01:21:12.137Z"
+    },
+    {
+      "decision": "The inline-SQL account becomes a per-statement register keyed by file and ordinal with a purpose and disposition, alongside the existing file-level allowlist",
+      "why": "a file-level exemption cannot say one statement moved and another could not, and it cannot fail when a statement is added",
+      "rejected": "leaving the file list and documenting the account in prose, or moving all seventeen statements out of code",
+      "by": "agent",
+      "at": "2026-11-30T01:21:12.137Z"
+    },
+    {
+      "decision": "The rename tool classifies every hit as sql-artifact, code, config, doc-reference, doc-prose or unclassified, renames the first four and reports prose",
+      "why": "no stale reference may remain while an ordinary-word use must be reported rather than rewritten, and waitlist_requests_queue alone appears in 46 files across seven areas including 25 specifications",
+      "rejected": "rewriting prose, rewriting only SQL and C#, or skipping specifications that carry SQL snippets",
+      "by": "agent",
+      "at": "2026-11-30T01:21:12.137Z"
+    },
+    {
+      "decision": "The rename tool is a Python script beside the existing convention-export tools with dry-run and apply modes, reading the table set from the artifact tree",
+      "why": "it must run before the deployment tool can be rebuilt against renamed artifacts, and it leaves no project or shipped artifact behind",
+      "rejected": "a console project, a PowerShell script, or a hand rename",
+      "by": "agent",
+      "at": "2026-11-30T01:21:12.137Z"
+    },
+    {
+      "decision": "Numeric font sizes become WinUI built-in type-ramp styles chosen per element by the size it carries",
+      "why": "the rule asks for the type-ramp style that carries that size, and the repository defines only two text styles and uses no built-in ramp today",
+      "rejected": "adding a new local ramp to Styles/TextBlock.xaml, which creates a second vocabulary",
+      "by": "agent",
+      "at": "2026-11-30T01:21:12.137Z"
+    },
+    {
+      "decision": "The localization guardrail is a text-based audit over both workflows markup, modelled on SettingsPageMarkupTests",
+      "why": "it asserts presence of an identifier and resolution of every identifier in one shape the project already accepts",
+      "rejected": "relying on review, or asserting only resolution without presence",
+      "by": "agent",
+      "at": "2026-11-30T01:21:12.137Z"
+    },
+    {
+      "decision": "The GenericRequestStepResult pair is recorded as an accepted exception where the convention baseline is read, not renamed apart",
+      "why": "splitting would force a rename of a public type whose name is part of the step-data contract, and FR-016 permits a recorded exception",
+      "rejected": "renaming the non-generic form and touching every caller",
+      "by": "agent",
+      "at": "2026-11-30T01:21:12.137Z"
+    },
+    {
+      "decision": "The four silent extensions get one findings document under the feature directory, one section each, and none is removed",
+      "why": "FR-048 asks for a written finding with a recommendation and the spec allows every conclusion to be keep",
+      "rejected": "comments in extensions.yml, or a section in plan.md",
+      "by": "agent",
+      "at": "2026-11-30T01:21:12.137Z"
+    },
+    {
+      "decision": "The two repacked receiving procedures get a documented no-op rollback",
+      "why": "create.sql is a dependency note that authors nothing; a DROP would break MTM_Receiving_Application's Quick Add path",
+      "rejected": "a rollback that drops the procedure",
+      "by": "agent",
+      "at": "2026-11-30T02:27:16.380Z"
+    },
+    {
+      "decision": "SetupReceivingStoredProcedureScriptStore.GetScriptPath tries <name>/create.sql before <name>.sql",
+      "why": "moving the file into a folder would otherwise make LoadAsync return empty with no error",
+      "rejected": "leaving the loose path and accepting a silent empty read",
+      "by": "agent",
+      "at": "2026-11-30T02:27:16.380Z"
+    },
+    {
+      "decision": "The new procedure is registered in Database/StoredProcedures/AllSPs.sql",
+      "why": "the installer applies the aggregate, and DatabaseAggregateRegistrationTests fails an unregistered artifact",
+      "rejected": "shipping the folder only",
+      "by": "agent",
+      "at": "2026-11-30T02:27:16.380Z"
+    },
+    {
+      "decision": "WindowedDialogHost sets OwnerAppWindow = owner.AppWindow",
+      "why": "DevWinUI 11.2.0 replaced Owner with OwnerAppWindow; Window.AppWindow is the same window",
+      "rejected": "reverting the DEP-001 pin over a rename",
+      "by": "agent",
+      "at": "2026-11-30T02:27:16.380Z"
+    },
+    {
+      "decision": "One whole-scope picture read lives on IImageLocationService as ResolveWorkCenterImagePathsAsync",
+      "why": "path resolution needs the service's private existence and root logic; duplicating it in the flow service would be worse",
+      "rejected": "batched read in NewRequestFlowService with a duplicated resolver",
+      "by": "agent",
+      "at": "2026-11-30T02:27:16.380Z"
+    },
+    {
+      "decision": "The submit job guard is an optional IRequestJobPartAvailabilityProvider on NewRequestSummaryViewModel",
+      "why": "DI supplies the registered singleton; a host with no provider cannot prove a change and therefore never refuses on one",
+      "rejected": "a required constructor parameter that breaks every existing construction",
+      "by": "agent",
+      "at": "2026-11-30T02:27:16.380Z"
+    },
+    {
+      "decision": "T019 and T020 close by keeping both Task.Run wrappers",
+      "why": "T018 recorded no measurement, and the tasks remove a wrapper only on evidence",
+      "rejected": "removing a wrapper on an assumption",
+      "by": "agent",
+      "at": "2026-11-30T02:27:16.380Z"
+    },
+    {
+      "decision": "HandlerNameStoreReadTests expects three handler-name resolutions in AllSPs.sql rather than two",
+      "why": "the third request read legitimately reuses the same row shape",
+      "rejected": "dropping the resolution from the new procedure and breaking the contract",
+      "by": "agent",
+      "at": "2026-11-30T02:27:16.380Z"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "Plan covers all 24 proposals across the eleven source phases, with three hard gates and two ordering constraints pinned as ordered work",
+      "key_finding": "NewRequestFlowRules.ValidateCurrentJobState does not compare two jobs at all, so FR-001 needs new comparison code beside the reused rule"
+    },
+    "tasks": {
+      "summary": "101 tasks in 12 phase groups (Phase 0 baseline plus the plan's phases 1-11, plan step ids kept), 52 wave joins, 5 gate tasks, 11 operator hand-offs; 49 of 49 FRs and 24 of 24 proposals covered."
+    },
+    "implement": {
+      "summary": "Closed Phases 0-4 of 12: baseline recorded, four hygiene items and three procedure artifacts landed, DevWinUI pinned to 11.2.0 with the one renamed member adapted, the picture read batched and the two part reads overlapped with tests, and the submit job guard made real. 18 of 101 tasks closed, build and suite green, and the run stopped at the Phase 4 wave boundary."
+    }
+  },
+  "approach": "Land each convention rule as its own commit in the register eleven-phase order, keep every store operation on a procedure with a rollback beside its create script, and prove the 37-table rename with a purpose-built tool on a scratch database before any plant store is touched. Every store write is an operator run of Database/DeployDatabase.cmd, so phases 1, 9 and 10 stop for that.",
+  "currentTask": "T064",
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Recorded the pre-change baseline from a clean worktree at HEAD: build, full suite, package audit, convention export",
+      "files": [
+        "specs/026-dependency-modernization-apply/baseline/build.txt",
+        "specs/026-dependency-modernization-apply/baseline/test-run.txt",
+        "specs/026-dependency-modernization-apply/baseline/package-audit.txt",
+        "specs/026-dependency-modernization-apply/baseline/convention-violations.json"
+      ]
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Hygiene wave: one accurate die-data summary, dead ReadPartsAsync seam and both doubles deleted, four static fields renamed to s_camelCase, two receiving procedures repacked with rollbacks, active-match procedure and rollback written and registered",
+      "files": [
+        "MTM_Waitlist.GenericRequest.Data/Services/GenericRequestDieData.cs",
+        "MTM_Waitlist.GenericRequest/Contracts/IGenericRequestStepData.cs",
+        "MTM_Waitlist.GenericRequest/Services/GenericRequestLiveStepData.cs",
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestTestDoubles.cs",
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestDieSearchTests.cs",
+        "Module_Waitlist/Controls/WaitlistCardCellTemplateSelector.cs",
+        "Module_Waitlist/Controls/WaitlistLineCardDetailTemplateSelector.cs",
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestPartKind.cs",
+        "MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml.cs",
+        "Database/MTMReceivingApp/StoredProcedures/sp_Dunnage_Parts_Insert",
+        "Database/MTMReceivingApp/StoredProcedures/sp_Dunnage_Types_Insert",
+        "Database/StoredProcedures/sp_waitlist_request_active_match_get",
+        "Database/StoredProcedures/AllSPs.sql",
+        "MTM_Waitlist.Setup/Services/SetupSqlScriptStore.cs"
+      ],
+      "wave": "T002-T008"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Hygiene wave: one accurate die-data summary, dead ReadPartsAsync seam and both doubles deleted, four static fields renamed to s_camelCase, two receiving procedures repacked with rollbacks, active-match procedure and rollback written and registered",
+      "files": [
+        "MTM_Waitlist.GenericRequest.Data/Services/GenericRequestDieData.cs",
+        "MTM_Waitlist.GenericRequest/Contracts/IGenericRequestStepData.cs",
+        "MTM_Waitlist.GenericRequest/Services/GenericRequestLiveStepData.cs",
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestTestDoubles.cs",
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestDieSearchTests.cs",
+        "Module_Waitlist/Controls/WaitlistCardCellTemplateSelector.cs",
+        "Module_Waitlist/Controls/WaitlistLineCardDetailTemplateSelector.cs",
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestPartKind.cs",
+        "MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml.cs",
+        "Database/MTMReceivingApp/StoredProcedures/sp_Dunnage_Parts_Insert",
+        "Database/MTMReceivingApp/StoredProcedures/sp_Dunnage_Types_Insert",
+        "Database/StoredProcedures/sp_waitlist_request_active_match_get",
+        "Database/StoredProcedures/AllSPs.sql",
+        "MTM_Waitlist.Setup/Services/SetupSqlScriptStore.cs"
+      ],
+      "wave": "T002-T008"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Hygiene wave: one accurate die-data summary, dead ReadPartsAsync seam and both doubles deleted, four static fields renamed to s_camelCase, two receiving procedures repacked with rollbacks, active-match procedure and rollback written and registered",
+      "files": [
+        "MTM_Waitlist.GenericRequest.Data/Services/GenericRequestDieData.cs",
+        "MTM_Waitlist.GenericRequest/Contracts/IGenericRequestStepData.cs",
+        "MTM_Waitlist.GenericRequest/Services/GenericRequestLiveStepData.cs",
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestTestDoubles.cs",
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestDieSearchTests.cs",
+        "Module_Waitlist/Controls/WaitlistCardCellTemplateSelector.cs",
+        "Module_Waitlist/Controls/WaitlistLineCardDetailTemplateSelector.cs",
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestPartKind.cs",
+        "MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml.cs",
+        "Database/MTMReceivingApp/StoredProcedures/sp_Dunnage_Parts_Insert",
+        "Database/MTMReceivingApp/StoredProcedures/sp_Dunnage_Types_Insert",
+        "Database/StoredProcedures/sp_waitlist_request_active_match_get",
+        "Database/StoredProcedures/AllSPs.sql",
+        "MTM_Waitlist.Setup/Services/SetupSqlScriptStore.cs"
+      ],
+      "wave": "T002-T008"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Hygiene wave: one accurate die-data summary, dead ReadPartsAsync seam and both doubles deleted, four static fields renamed to s_camelCase, two receiving procedures repacked with rollbacks, active-match procedure and rollback written and registered",
+      "files": [
+        "MTM_Waitlist.GenericRequest.Data/Services/GenericRequestDieData.cs",
+        "MTM_Waitlist.GenericRequest/Contracts/IGenericRequestStepData.cs",
+        "MTM_Waitlist.GenericRequest/Services/GenericRequestLiveStepData.cs",
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestTestDoubles.cs",
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestDieSearchTests.cs",
+        "Module_Waitlist/Controls/WaitlistCardCellTemplateSelector.cs",
+        "Module_Waitlist/Controls/WaitlistLineCardDetailTemplateSelector.cs",
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestPartKind.cs",
+        "MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml.cs",
+        "Database/MTMReceivingApp/StoredProcedures/sp_Dunnage_Parts_Insert",
+        "Database/MTMReceivingApp/StoredProcedures/sp_Dunnage_Types_Insert",
+        "Database/StoredProcedures/sp_waitlist_request_active_match_get",
+        "Database/StoredProcedures/AllSPs.sql",
+        "MTM_Waitlist.Setup/Services/SetupSqlScriptStore.cs"
+      ],
+      "wave": "T002-T008"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Hygiene wave: one accurate die-data summary, dead ReadPartsAsync seam and both doubles deleted, four static fields renamed to s_camelCase, two receiving procedures repacked with rollbacks, active-match procedure and rollback written and registered",
+      "files": [
+        "MTM_Waitlist.GenericRequest.Data/Services/GenericRequestDieData.cs",
+        "MTM_Waitlist.GenericRequest/Contracts/IGenericRequestStepData.cs",
+        "MTM_Waitlist.GenericRequest/Services/GenericRequestLiveStepData.cs",
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestTestDoubles.cs",
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestDieSearchTests.cs",
+        "Module_Waitlist/Controls/WaitlistCardCellTemplateSelector.cs",
+        "Module_Waitlist/Controls/WaitlistLineCardDetailTemplateSelector.cs",
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestPartKind.cs",
+        "MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml.cs",
+        "Database/MTMReceivingApp/StoredProcedures/sp_Dunnage_Parts_Insert",
+        "Database/MTMReceivingApp/StoredProcedures/sp_Dunnage_Types_Insert",
+        "Database/StoredProcedures/sp_waitlist_request_active_match_get",
+        "Database/StoredProcedures/AllSPs.sql",
+        "MTM_Waitlist.Setup/Services/SetupSqlScriptStore.cs"
+      ],
+      "wave": "T002-T008"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Hygiene wave: one accurate die-data summary, dead ReadPartsAsync seam and both doubles deleted, four static fields renamed to s_camelCase, two receiving procedures repacked with rollbacks, active-match procedure and rollback written and registered",
+      "files": [
+        "MTM_Waitlist.GenericRequest.Data/Services/GenericRequestDieData.cs",
+        "MTM_Waitlist.GenericRequest/Contracts/IGenericRequestStepData.cs",
+        "MTM_Waitlist.GenericRequest/Services/GenericRequestLiveStepData.cs",
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestTestDoubles.cs",
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestDieSearchTests.cs",
+        "Module_Waitlist/Controls/WaitlistCardCellTemplateSelector.cs",
+        "Module_Waitlist/Controls/WaitlistLineCardDetailTemplateSelector.cs",
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestPartKind.cs",
+        "MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml.cs",
+        "Database/MTMReceivingApp/StoredProcedures/sp_Dunnage_Parts_Insert",
+        "Database/MTMReceivingApp/StoredProcedures/sp_Dunnage_Types_Insert",
+        "Database/StoredProcedures/sp_waitlist_request_active_match_get",
+        "Database/StoredProcedures/AllSPs.sql",
+        "MTM_Waitlist.Setup/Services/SetupSqlScriptStore.cs"
+      ],
+      "wave": "T002-T008"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Hygiene wave: one accurate die-data summary, dead ReadPartsAsync seam and both doubles deleted, four static fields renamed to s_camelCase, two receiving procedures repacked with rollbacks, active-match procedure and rollback written and registered",
+      "files": [
+        "MTM_Waitlist.GenericRequest.Data/Services/GenericRequestDieData.cs",
+        "MTM_Waitlist.GenericRequest/Contracts/IGenericRequestStepData.cs",
+        "MTM_Waitlist.GenericRequest/Services/GenericRequestLiveStepData.cs",
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestTestDoubles.cs",
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestDieSearchTests.cs",
+        "Module_Waitlist/Controls/WaitlistCardCellTemplateSelector.cs",
+        "Module_Waitlist/Controls/WaitlistLineCardDetailTemplateSelector.cs",
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestPartKind.cs",
+        "MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml.cs",
+        "Database/MTMReceivingApp/StoredProcedures/sp_Dunnage_Parts_Insert",
+        "Database/MTMReceivingApp/StoredProcedures/sp_Dunnage_Types_Insert",
+        "Database/StoredProcedures/sp_waitlist_request_active_match_get",
+        "Database/StoredProcedures/AllSPs.sql",
+        "MTM_Waitlist.Setup/Services/SetupSqlScriptStore.cs"
+      ],
+      "wave": "T002-T008"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Added the guard that no All*.sql aggregate carries a rollback sibling, and recorded the register's four regenerated aggregates",
+      "files": [
+        "MTM_Waitlist.Tests/Module_Mock/DatabaseAggregateRegistrationTests.cs",
+        "MTM_Waitlist.Tests/Module_Waitlist/Services/HandlerNameStoreReadTests.cs",
+        "specs/026-dependency-modernization-apply/change-record.md"
+      ]
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Pinned DevWinUI to 11.2.0 and adapted the one renamed member (Owner becomes OwnerAppWindow); restore, build and suite green",
+      "files": [
+        "Directory.Packages.props",
+        "MTM_Waitlist.Shared/Dialogs/WindowedDialogHost.cs"
+      ]
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Replaced the per-work-center picture read with one whole-scope read and kept the default asset as the fallback",
+      "files": [
+        "MTM_Waitlist.Settings/Services/IImageLocationService.cs",
+        "MTM_Waitlist.Settings/Services/ImageLocationService.cs",
+        "MTM_Waitlist.Waitlist.NewRequest/Services/NewRequestFlowService.cs"
+      ]
+    },
+    "T015": {
+      "status": "DONE",
+      "did": "Added the picture-read test that counts one store read for a five-work-center page and proves the default on a missing picture and a failed read",
+      "files": [
+        "MTM_Waitlist.Tests/Module_Waitlist/ViewModels/NewRequestWorkCenterPictureReadTests.cs"
+      ]
+    },
+    "T016": {
+      "status": "DONE",
+      "did": "Started the Visual and floor part reads before awaiting either so the step completes after the slower read",
+      "files": [
+        "MTM_Waitlist.GenericRequest.Data/Services/GenericRequestPartData.cs"
+      ]
+    },
+    "T017": {
+      "status": "DONE",
+      "did": "Added the concurrency test: two overlapped reads finish under the sequential cost, a failing read on either side reports unavailable, and an empty live answer is an answer",
+      "files": [
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestPartReadConcurrencyTests.cs"
+      ]
+    },
+    "T019": {
+      "status": "DONE",
+      "did": "Recorded both Task.Run wrappers as kept because no before-and-after measurement exists for either path",
+      "files": [
+        "specs/026-dependency-modernization-apply/change-record.md"
+      ],
+      "wave": "T019-T020"
+    },
+    "T020": {
+      "status": "DONE",
+      "did": "Recorded both Task.Run wrappers as kept because no before-and-after measurement exists for either path",
+      "files": [
+        "specs/026-dependency-modernization-apply/change-record.md"
+      ],
+      "wave": "T019-T020"
+    },
+    "T021": {
+      "status": "DONE",
+      "did": "Submit now reads the work center's current job and refuses only on a proven difference, sharing one refusal message with the shape check",
+      "files": [
+        "MTM_Waitlist.Waitlist.NewRequest/ViewModels/NewRequestSummaryViewModel.cs",
+        "MTM_Waitlist.Waitlist.NewRequest/Services/NewRequestFlowRules.cs"
+      ]
+    },
+    "T022": {
+      "status": "DONE",
+      "did": "Added the job-guard tests through the confirm step's Submit command: changed, unchanged, case-only, throwing, empty and no-draft-job cases",
+      "files": [
+        "MTM_Waitlist.Tests/Module_Waitlist/ViewModels/NewRequestSummaryJobGuardTests.cs"
+      ]
+    },
+    "T025": {
+      "status": "DONE",
+      "did": "Verified every routed page type is registered in the container, including the generic request pages, and rebuilt NavigationService to resolve the page from the container, assign it to the frame and keep its own history and navigation notification",
+      "files": [
+        "Services/DependencyInjection/ServiceRegistrationExtensions.cs;MTM_Waitlist.Core/Services/NavigationService.cs;MTM_Waitlist.Core/Services/NavigationHistory.cs;MTM_Waitlist.Core/Services/NavigationEntry.cs;MTM_Waitlist.Core/Services/PageNavigationLifecycle.cs;MTM_Waitlist.Core/Contracts/Services/INavigationService.cs;MTM_Waitlist.Core/Contracts/Services/NavigationCompletedEventArgs.cs;MTM_Waitlist.Core/Contracts/Services/NavigationCompletedEventHandler.cs;MTM_Waitlist.Core/Behaviors/NavigationViewHeaderBehavior.cs;Module_Core/Views/ShellPage.xaml.cs;ViewModels/ShellViewModel.cs"
+      ],
+      "wave": "T025-T026"
+    },
+    "T026": {
+      "status": "DONE",
+      "did": "Verified every routed page type is registered in the container, including the generic request pages, and rebuilt NavigationService to resolve the page from the container, assign it to the frame and keep its own history and navigation notification",
+      "files": [
+        "Services/DependencyInjection/ServiceRegistrationExtensions.cs;MTM_Waitlist.Core/Services/NavigationService.cs;MTM_Waitlist.Core/Services/NavigationHistory.cs;MTM_Waitlist.Core/Services/NavigationEntry.cs;MTM_Waitlist.Core/Services/PageNavigationLifecycle.cs;MTM_Waitlist.Core/Contracts/Services/INavigationService.cs;MTM_Waitlist.Core/Contracts/Services/NavigationCompletedEventArgs.cs;MTM_Waitlist.Core/Contracts/Services/NavigationCompletedEventHandler.cs;MTM_Waitlist.Core/Behaviors/NavigationViewHeaderBehavior.cs;Module_Core/Views/ShellPage.xaml.cs;ViewModels/ShellViewModel.cs"
+      ],
+      "wave": "T025-T026"
+    },
+    "T027": {
+      "status": "DONE",
+      "did": "Deleted the static page locator, its Configure call and the eleven parameterless page constructors, so every library-hosted screen takes its view model by constructor",
+      "files": [
+        "MTM_Waitlist.GenericRequest/Services/GenericRequestPageServices.cs;App.xaml.cs;MTM_Waitlist.GenericRequest/Views;Module_GenericRequest/Views/GenericRequestDunnagePage.xaml.cs"
+      ],
+      "wave": "T027-T028"
+    },
+    "T028": {
+      "status": "DONE",
+      "did": "Deleted the static page locator, its Configure call and the eleven parameterless page constructors, so every library-hosted screen takes its view model by constructor",
+      "files": [
+        "MTM_Waitlist.GenericRequest/Services/GenericRequestPageServices.cs;App.xaml.cs;MTM_Waitlist.GenericRequest/Views;Module_GenericRequest/Views/GenericRequestDunnagePage.xaml.cs"
+      ],
+      "wave": "T027-T028"
+    },
+    "T029": {
+      "status": "DONE",
+      "did": "Proved container resolution: a route's page type is registered, the service resolves rather than navigating the frame, and one back-stack entry is recorded per navigation",
+      "files": [
+        "MTM_Waitlist.Tests/Module_Core/Services/NavigationServiceContainerResolutionTests.cs;MTM_Waitlist.Tests/Module_Waitlist/Views/PageActivationAuditTests.cs"
+      ]
+    },
+    "T030": {
+      "status": "DONE",
+      "did": "Added the awaitable navigation member with a default implementation, so every existing navigation-aware view model compiles and behaves unchanged",
+      "files": [
+        "MTM_Waitlist.Core/Contracts/ViewModels/INavigationAware.cs"
+      ]
+    },
+    "T031": {
+      "status": "DONE",
+      "did": "Navigation now awaits the page's load before raising the notification and contains a load that throws, so the screen stays usable",
+      "files": [
+        "MTM_Waitlist.Core/Services/NavigationService.cs;MTM_Waitlist.Core/Services/PageNavigationLifecycle.cs"
+      ]
+    },
+    "T032": {
+      "status": "DONE",
+      "did": "Converted the six New Request steps from an un-awaited navigation method to the awaitable member, and moved their tests onto the awaited call",
+      "files": [
+        "MTM_Waitlist.Waitlist.NewRequest/ViewModels/NewRequestComponentViewModel.cs;NewRequestDieViewModel.cs;NewRequestHopperViewModel.cs;NewRequestItemViewModel.cs;NewRequestJobTypeViewModel.cs;NewRequestWorkCenterViewModel.cs;MTM_Waitlist.Tests/Module_Waitlist/ViewModels"
+      ],
+      "wave": "T032-T033"
+    },
+    "T033": {
+      "status": "DONE",
+      "did": "Converted the six New Request steps from an un-awaited navigation method to the awaitable member, and moved their tests onto the awaited call",
+      "files": [
+        "MTM_Waitlist.Waitlist.NewRequest/ViewModels/NewRequestComponentViewModel.cs;NewRequestDieViewModel.cs;NewRequestHopperViewModel.cs;NewRequestItemViewModel.cs;NewRequestJobTypeViewModel.cs;NewRequestWorkCenterViewModel.cs;MTM_Waitlist.Tests/Module_Waitlist/ViewModels"
+      ],
+      "wave": "T032-T033"
+    },
+    "T034": {
+      "status": "DONE",
+      "did": "Proved a load that throws is contained and the next navigation still works, and that the six steps load through the awaited member",
+      "files": [
+        "MTM_Waitlist.Tests/Module_Core/Services/NavigationLoadFailureTests.cs"
+      ]
+    },
+    "T035": {
+      "status": "DONE",
+      "did": "Converted the five non-handler un-awaited members outside the two workflows to the awaitable form",
+      "files": [
+        "App.xaml.cs;MTM_Waitlist.Setup/ViewModels/SetupPartSelectionViewModel.cs;SetupReviewViewModel.cs;MTM_Waitlist.Waitlist.View/ViewModels/WaitlistViewDetailViewModel.cs;WaitlistViewViewModel.cs"
+      ]
+    },
+    "T036": {
+      "status": "DONE",
+      "did": "Renamed TryFlushLogStore to TryFlushLogStoreAsync at its definition and all three call sites, and moved the two source-reading tests onto the new name",
+      "files": [
+        "App.xaml.cs;MTM_Waitlist.Tests/Module_Core/Views/FaultRecordAuditTests.cs;MTM_Waitlist.Tests/Module_Startup/Services/LocalStateFreeTests.cs"
+      ]
+    },
+    "T037": {
+      "status": "DONE",
+      "did": "Recorded the async-void account: five permitted handlers named, eleven baseline findings gone, and the suffix rename leaves no naming.async-suffix finding",
+      "files": [
+        "specs/026-dependency-modernization-apply/change-record.md"
+      ]
+    },
+    "T038": {
+      "status": "DONE",
+      "did": "Added 41 resource entries for the four pages' inline English and the two view models' code-built text",
+      "files": [
+        "Strings/en-us/Resources.resw"
+      ]
+    },
+    "T039": {
+      "status": "DONE",
+      "did": "Gave every text-bearing element on the four New Request pages an x:Uid and removed the inline English",
+      "files": [
+        "Module_Waitlist/Views/NewRequestDetailsPage.xaml;NewRequestResultPage.xaml;NewRequestSummaryPage.xaml;NewRequestWorkCenterPage.xaml"
+      ],
+      "wave": "T039-T042"
+    },
+    "T040": {
+      "status": "DONE",
+      "did": "Gave every text-bearing element on the four New Request pages an x:Uid and removed the inline English",
+      "files": [
+        "Module_Waitlist/Views/NewRequestDetailsPage.xaml;NewRequestResultPage.xaml;NewRequestSummaryPage.xaml;NewRequestWorkCenterPage.xaml"
+      ],
+      "wave": "T039-T042"
+    },
+    "T041": {
+      "status": "DONE",
+      "did": "Gave every text-bearing element on the four New Request pages an x:Uid and removed the inline English",
+      "files": [
+        "Module_Waitlist/Views/NewRequestDetailsPage.xaml;NewRequestResultPage.xaml;NewRequestSummaryPage.xaml;NewRequestWorkCenterPage.xaml"
+      ],
+      "wave": "T039-T042"
+    },
+    "T042": {
+      "status": "DONE",
+      "did": "Gave every text-bearing element on the four New Request pages an x:Uid and removed the inline English",
+      "files": [
+        "Module_Waitlist/Views/NewRequestDetailsPage.xaml;NewRequestResultPage.xaml;NewRequestSummaryPage.xaml;NewRequestWorkCenterPage.xaml"
+      ],
+      "wave": "T039-T042"
+    },
+    "T043": {
+      "status": "DONE",
+      "did": "Moved the result headings, both failure sentences and the changed-job refusal behind the resource mechanism",
+      "files": [
+        "MTM_Waitlist.Waitlist.NewRequest/ViewModels/NewRequestResultViewModel.cs;NewRequestSummaryViewModel.cs;MTM_Waitlist.Waitlist.NewRequest/Services/NewRequestFlowRules.cs;MTM_Waitlist.Core/Helpers/ResourceExtensions.cs"
+      ]
+    },
+    "T044": {
+      "status": "DONE",
+      "did": "Added the two-workflow localization guardrail: no literal without an x:Uid, every x:Uid resolves, and no view model assigns a bare sentence",
+      "files": [
+        "MTM_Waitlist.Tests/Module_Waitlist/Views/WorkflowLocalizationAuditTests.cs"
+      ]
+    },
+    "T045": {
+      "status": "DONE",
+      "did": "Proved the guardrail bites: a reintroduced literal failed it once naming the file and element, then the probe was removed",
+      "files": [
+        "MTM_Waitlist.Tests/Module_Waitlist/Views/WorkflowLocalizationAuditTests.cs;specs/026-dependency-modernization-apply/change-record.md"
+      ]
+    },
+    "T047": {
+      "status": "DONE",
+      "did": "Both instruction files now state the library-hosted-view exception, naming the ten generic request pages and the shared dunnage control",
+      "files": [
+        ".github/copilot-instructions.md;AGENTS.md"
+      ],
+      "wave": "T047-T048"
+    },
+    "T048": {
+      "status": "DONE",
+      "did": "Both instruction files now state the library-hosted-view exception, naming the ten generic request pages and the shared dunnage control",
+      "files": [
+        ".github/copilot-instructions.md;AGENTS.md"
+      ],
+      "wave": "T047-T048"
+    },
+    "T049": {
+      "status": "DONE",
+      "did": "Removed the wireframe install entry and all six wireframe hooks from the two manifests; both files still parse",
+      "files": [
+        ".specify/extensions.yml;.specify/companion.yml"
+      ],
+      "wave": "T049-T050"
+    },
+    "T050": {
+      "status": "DONE",
+      "did": "Removed the wireframe install entry and all six wireframe hooks from the two manifests; both files still parse",
+      "files": [
+        ".specify/extensions.yml;.specify/companion.yml"
+      ],
+      "wave": "T049-T050"
+    },
+    "T051": {
+      "status": "DONE",
+      "did": "Deleted the six wireframe agents and the six wireframe skill folders; nothing wireframe-shaped remains under .github",
+      "files": [
+        ".github/agents;.github/skills"
+      ],
+      "wave": "T051-T052"
+    },
+    "T052": {
+      "status": "DONE",
+      "did": "Deleted the six wireframe agents and the six wireframe skill folders; nothing wireframe-shaped remains under .github",
+      "files": [
+        ".github/agents;.github/skills"
+      ],
+      "wave": "T051-T052"
+    },
+    "T053": {
+      "status": "DONE",
+      "did": "Listed the loaded surface before and after: 92 agents to 86, 82 skill folders to 76, 9 extensions to 8, no other extension touched",
+      "files": [
+        "specs/026-dependency-modernization-apply/change-record.md"
+      ]
+    },
+    "T054": {
+      "status": "DONE",
+      "did": "Wrote one finding per silent extension for assess, harness, optimize and spectest, none removed",
+      "files": [
+        "specs/026-dependency-modernization-apply/ai-extension-findings.md"
+      ]
+    },
+    "T055": {
+      "status": "DONE",
+      "did": "Snapped every off-scale margin, padding and spacing in the three control files onto the 0/4/8/12/16/24 scale, 12 findings",
+      "files": [
+        "Module_Waitlist/Controls/WaitlistLineCardView.xaml;WaitlistLineCardDetailTemplates.xaml;WaitlistStatusFlyout.xaml"
+      ]
+    },
+    "T056": {
+      "status": "DONE",
+      "did": "Snapped the New Request pages' off-scale spacing onto the 4 epx scale, 17 findings across 11 files",
+      "files": [
+        "Module_Waitlist/Views/NewRequestCoilTurnPage.xaml;NewRequestComponentPage.xaml;NewRequestDetailsPage.xaml;NewRequestDiePage.xaml;NewRequestDunnagePage.xaml;NewRequestHopperPage.xaml;NewRequestItemPage.xaml;NewRequestJobTypePage.xaml;NewRequestPartSearchPage.xaml;NewRequestSkidCountPage.xaml;NewRequestSummaryPage.xaml"
+      ]
+    },
+    "T057": {
+      "status": "DONE",
+      "did": "Snapped the generic request views' off-scale spacing onto the 4 epx scale, 8 findings across 4 files",
+      "files": [
+        "MTM_Waitlist.GenericRequest/Views/GenericRequestCategoryPage.xaml;GenericRequestDiePage.xaml;GenericRequestPartPage.xaml;GenericRequestSummaryPage.xaml"
+      ]
+    },
+    "T058": {
+      "status": "DONE",
+      "did": "Replaced every numeric FontSize in the line card with the type-ramp step that carries it, glyphs included, 12 findings",
+      "files": [
+        "Module_Waitlist/Controls/WaitlistLineCardView.xaml;Styles/FontSizes.xaml"
+      ]
+    },
+    "T059": {
+      "status": "DONE",
+      "did": "Replaced every numeric FontSize on the New Request pages with its ramp step, 12 findings across 10 files",
+      "files": [
+        "Module_Waitlist/Views/NewRequestComponentPage.xaml;NewRequestDiePage.xaml;NewRequestDunnagePage.xaml;NewRequestItemPage.xaml;NewRequestJobTypePage.xaml;NewRequestPartSearchPage.xaml;NewRequestResultPage.xaml;NewRequestSummaryPage.xaml;NewRequestWorkCenterPage.xaml"
+      ]
+    },
+    "T060": {
+      "status": "DONE",
+      "did": "Replaced every numeric FontSize in the generic request views with its ramp step, 6 findings across 5 files",
+      "files": [
+        "MTM_Waitlist.GenericRequest/Views/GenericRequestCategoryPage.xaml;GenericRequestDiePage.xaml;GenericRequestPartPage.xaml;GenericRequestResultPage.xaml;GenericRequestScrapTypePage.xaml"
+      ]
+    },
+    "T061": {
+      "status": "DONE",
+      "did": "Replaced the literal black badge fill with the accent fill that means attention, and the glyph with its matching on-accent brush",
+      "files": [
+        "Module_Waitlist/Controls/WaitlistLineCardView.xaml"
+      ]
+    },
+    "T062": {
+      "status": "DONE",
+      "did": "Confirmed both tooltip dictionaries are byte-for-byte unchanged by SHA-256 and their colour findings stay false positives",
+      "files": [
+        "Styles/TooltipDeveloper.xaml;Styles/TooltipStandard.xaml;specs/026-dependency-modernization-apply/change-record.md"
+      ]
+    },
+    "T063": {
+      "status": "DONE",
+      "did": "Moved the part page's accept-or-refuse rule into GenericRequestPartViewModel.SubmitQueryAsync, and the line card's timer wording plus the flyout's closed-vocabulary check into their view models; updated the two markup tests to read the view model alongside the code-behind",
+      "files": [
+        "MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml.cs",
+        "MTM_Waitlist.GenericRequest/ViewModels/GenericRequestPartViewModel.cs",
+        "Module_Waitlist/Controls/WaitlistLineCardView.xaml.cs",
+        "Module_Waitlist/ViewModels/WaitlistLineCardViewModel.cs",
+        "Module_Waitlist/Controls/WaitlistStatusFlyout.xaml.cs",
+        "Module_Waitlist/ViewModels/WaitlistStatusFlyoutViewModel.cs",
+        "MTM_Waitlist.Tests/Module_Waitlist/Controls/WaitlistLineCardMarkupTests.cs",
+        "MTM_Waitlist.Tests/Module_Waitlist/Controls/WaitlistStatusFlyoutTests.cs"
+      ],
+      "wave": "T063-T064"
+    },
+    "T064": {
+      "status": "DONE",
+      "did": "Moved the part page's accept-or-refuse rule into GenericRequestPartViewModel.SubmitQueryAsync, and the line card's timer wording plus the flyout's closed-vocabulary check into their view models; updated the two markup tests to read the view model alongside the code-behind",
+      "files": [
+        "MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml.cs",
+        "MTM_Waitlist.GenericRequest/ViewModels/GenericRequestPartViewModel.cs",
+        "Module_Waitlist/Controls/WaitlistLineCardView.xaml.cs",
+        "Module_Waitlist/ViewModels/WaitlistLineCardViewModel.cs",
+        "Module_Waitlist/Controls/WaitlistStatusFlyout.xaml.cs",
+        "Module_Waitlist/ViewModels/WaitlistStatusFlyoutViewModel.cs",
+        "MTM_Waitlist.Tests/Module_Waitlist/Controls/WaitlistLineCardMarkupTests.cs",
+        "MTM_Waitlist.Tests/Module_Waitlist/Controls/WaitlistStatusFlyoutTests.cs"
+      ],
+      "wave": "T063-T064"
+    }
+  },
+  "concerns": [
+    {
+      "note": "T010, T011, T013, T018, T023, T024 are open: three need the deployment wizard or the running app, T018 needs the plant network, and T023/T024 are blocked behind T011 because tasks.md gates them on that store deployment.",
+      "step": "implement"
+    },
+    {
+      "note": "DEP-001's source claim that 11.2.0 renames no API this repo uses is wrong; Owner became OwnerAppWindow. The call site was adapted, but the dialog behaviour itself is unproven until the operator runs T013.",
+      "step": "implement"
+    },
+    {
+      "note": "The convention export at repo root is produced by an external scan; it cannot be re-run from this environment, so T098 will need either that tool or a substitute count computed from the tree.",
+      "step": "implement"
+    },
+    {
+      "note": "Phases 5 to 11 were not started. The largest risk there is Phase 5.1: PageActivationAuditTests requires a public parameterless constructor on every navigable page, which is exactly what T027 deletes, so that audit has to be restated in the same change.",
+      "step": "implement"
+    },
+    {
+      "note": "Run stopped at the Phase 8 W4 boundary with 48 tasks open. Two markup tests were failing on a half-applied T064 (assertions still reading the code-behind after the logic moved to view models); both now pass, and the full suite is 2943 passed / 0 failed / 66 skipped with a 0-warning build. Six operator hand-offs (T010, T011, T013, T018, T046, T078) and three gates (T018, T082, T090) are prepared and unticked; T084 (table rename) is blocked behind T082 and T083 by the owner's condition."
+    }
+  ],
+  "last_action": "Stopped at the end of Phase 4; Phases 5-11 not started, recorded in change-record.md",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches Database/MTMReceivingApp/StoredProcedures/sp_Dunnage_Parts_Insert.sql, Database/MTMReceivingApp/StoredProcedures/sp_Dunnage_Parts_Insert/create.sql, Database/MTMReceivingApp/StoredProcedures/sp_Dunnage_Parts_Insert/rollback.sql and 6 more"
+    ]
+  }
+}
