@@ -1,3 +1,4 @@
+using MTM_Waitlist.Module_Core.Helpers;
 using MTM_Waitlist.Module_Core.Models;
 using MTM_Waitlist.Module_Settings.Models;
 using MTM_Waitlist.Module_Settings.Services;
@@ -85,6 +86,42 @@ public static class NewRequestFlowRules
         return (true, string.Empty);
     }
 
+    /// <summary>
+    /// The message shown when the work center's job is provably no longer the one the draft was captured against.
+    /// </summary>
+    /// <remarks>
+    /// One value so the real comparison and the shape check refuse in the same words, and resolved from the
+    /// shipped resource file so this step carries no English of its own (FR-039). The sentence is the fallback
+    /// for a process whose resource index did not load.
+    /// </remarks>
+    public static string JobChangedMessage =>
+        "NewRequest_Summary_JobChanged.Message".GetLocalizedOrDefault(JobChangedMessageFallback);
+
+    /// <summary>The refusal sentence as the resource file ships it, which is also what a missing resource falls back to.</summary>
+    public const string JobChangedMessageFallback = "The selected work center no longer has an active setup job. Please restart the request against the current job.";
+
+    /// <summary>
+    /// Whether the work center's current job is provably a different job from the one the draft was captured
+    /// against — the only condition under which a submission may be refused for a changed job.
+    /// </summary>
+    /// <param name="draftJobId">The job the draft was captured against, from the request's own state.</param>
+    /// <param name="currentJobId">The job the work center is running now, as the store answered it.</param>
+    /// <remarks>
+    /// <b>A missing answer is not a change.</b> A read that failed or answered nothing leaves one side blank, and
+    /// blank compares equal to nothing: the submission is allowed rather than refused, because refusing work the
+    /// floor can raise today is worse than letting a changed job through (FR-002). Only two known, different jobs
+    /// are a proven change (FR-001).
+    /// </remarks>
+    public static bool JobHasChanged(string? draftJobId, string? currentJobId)
+    {
+        var draft = (draftJobId ?? string.Empty).Trim();
+        var current = (currentJobId ?? string.Empty).Trim();
+
+        return draft.Length > 0
+            && current.Length > 0
+            && !string.Equals(draft, current, StringComparison.OrdinalIgnoreCase);
+    }
+
     public static (bool IsValid, string Message) ValidateCurrentJobState(string? selectedWorkCenter, string? activeSetupJobId)
     {
         if (string.IsNullOrWhiteSpace(selectedWorkCenter))
@@ -98,12 +135,12 @@ public static class NewRequestFlowRules
             || string.Equals(activeSetupJobId?.Trim(), "No active job", StringComparison.OrdinalIgnoreCase)
             || string.Equals(activeSetupJobId?.Trim(), "No active setup job", StringComparison.OrdinalIgnoreCase))
         {
-            return (false, "The selected work center no longer has an active setup job. Please restart the request against the current job.");
+            return (false, JobChangedMessage);
         }
 
         if (string.IsNullOrWhiteSpace(activeSetupJobId))
         {
-            return (false, "The selected work center no longer has an active setup job. Please restart the request against the current job.");
+            return (false, JobChangedMessage);
         }
 
         return ValidateActiveJobsForWorkCenter(selectedWorkCenter, new[] { activeSetupJobId.Trim() });
@@ -120,7 +157,7 @@ public static class NewRequestFlowRules
         if (string.Equals(normalized, "No active job", StringComparison.OrdinalIgnoreCase)
             || string.Equals(normalized, "No active setup job", StringComparison.OrdinalIgnoreCase))
         {
-            return (false, "The selected work center no longer has an active setup job. Please restart the request against the current job.");
+            return (false, JobChangedMessage);
         }
 
         var candidateJobs = (activeSetupJobIds ?? Enumerable.Empty<string?>())
@@ -133,7 +170,7 @@ public static class NewRequestFlowRules
 
         if (candidateJobs.Length == 0)
         {
-            return (false, "The selected work center no longer has an active setup job. Please restart the request against the current job.");
+            return (false, JobChangedMessage);
         }
 
         if (candidateJobs.Length > 1)
