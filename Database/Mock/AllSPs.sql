@@ -763,7 +763,9 @@ BEGIN
 
     SELECT
         matches.part_number AS PartNumber,
-        COALESCE(matches.description, '') AS Description
+        COALESCE(matches.description, '') AS Description,
+        COALESCE(matches.product_code, '') AS ProductCode,
+        COALESCE(matches.commodity_code, '') AS CommodityCode
     FROM visual_part_matches_result AS matches
     WHERE
         v_term <> ''
@@ -843,6 +845,8 @@ BEGIN
         term,
         part_number,
         description,
+        product_code,
+        commodity_code,
         refreshed_utc,
         is_seed_content
     )
@@ -850,6 +854,8 @@ BEGIN
         COALESCE(JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].Term'))), ''),
         COALESCE(JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].PartNumber'))), ''),
         JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].Description'))),
+        JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].ProductCode'))),
+        JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].CommodityCode'))),
         UTC_TIMESTAMP(),
         0
     FROM (

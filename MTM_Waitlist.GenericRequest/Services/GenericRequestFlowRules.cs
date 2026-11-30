@@ -1,5 +1,6 @@
 using MTM_Waitlist.GenericRequest.Contracts;
 using MTM_Waitlist.GenericRequest.Models;
+using MTM_Waitlist.Module_Settings.Models;
 
 namespace MTM_Waitlist.GenericRequest.Services;
 
@@ -82,9 +83,10 @@ public static class GenericRequestFlowRules
 
         // A coil or a flatstock is one whole piece, and the part step already names it and shows what is on hand.
         // There is no second thing for the details page to ask, so those requests go straight on from the part
-        // step too (owner decision, 2026-11-23).
+        // step too (owner decision, 2026-11-23). The kind is the plant's classification of the stated number, which
+        // the part step recorded, never a read of the number's prefix.
         var statedCoilOrFlatstock = draft.RequiresPart
-            && GenericRequestPartKind.IsCoilOrFlatstock(draft.PartNumber);
+            && draft.PartType is RequestPartType.Coil or RequestPartType.Flatstock;
 
         if (!answeredOnItsOwnStep && !statedCoilOrFlatstock)
         {

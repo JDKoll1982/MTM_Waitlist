@@ -30,7 +30,7 @@ public sealed class GenericRequestPartSearchTimingTests
     public async Task Audit_GenericRequestPartSearchTimingTests_TenCharactersWithTwoPausesAskTheReaderTwice()
     {
         var data = new RecordingPartData();
-        var viewModel = new GenericRequestPartViewModel(data, new StubGenericRequestNavigator());
+        var viewModel = new GenericRequestPartViewModel(data, new StubGenericRequestNavigator(), new StubPartClassificationProvider());
         var pauses = new ManualPause();
         using var search = new PausedSearch(TimeSpan.FromMilliseconds(250), pauses.WaitAsync);
 
@@ -51,7 +51,7 @@ public sealed class GenericRequestPartSearchTimingTests
     public async Task Audit_GenericRequestPartSearchTimingTests_APauseThatIsReplacedNeverAsksTheReader()
     {
         var data = new RecordingPartData();
-        var viewModel = new GenericRequestPartViewModel(data, new StubGenericRequestNavigator());
+        var viewModel = new GenericRequestPartViewModel(data, new StubGenericRequestNavigator(), new StubPartClassificationProvider());
         var pauses = new ManualPause();
         using var search = new PausedSearch(TimeSpan.FromMilliseconds(250), pauses.WaitAsync);
 
@@ -80,7 +80,7 @@ public sealed class GenericRequestPartSearchTimingTests
         var data = new RecordingPartData();
         data.Stall("MTC12", stalled.Task);
 
-        var viewModel = new GenericRequestPartViewModel(data, new StubGenericRequestNavigator());
+        var viewModel = new GenericRequestPartViewModel(data, new StubGenericRequestNavigator(), new StubPartClassificationProvider());
         var pauses = new ManualPause();
         using var search = new PausedSearch(TimeSpan.FromMilliseconds(250), pauses.WaitAsync);
 
@@ -175,6 +175,7 @@ public sealed class GenericRequestPartSearchTimingTests
 
         public Task<GenericRequestStepResult<GenericRequestPartOption>> ReadCompletionsAsync(
             string term,
+            GenericRequestPartSystem system,
             CancellationToken cancellationToken = default)
         {
             Asked.Add(term);

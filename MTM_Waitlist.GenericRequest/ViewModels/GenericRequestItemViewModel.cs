@@ -24,6 +24,13 @@ namespace MTM_Waitlist.GenericRequest.ViewModels;
 /// </remarks>
 public sealed partial class GenericRequestItemViewModel : GenericRequestStepViewModel
 {
+    /// <summary>The plant systems a part can be looked up in, in the order their cards are drawn.</summary>
+    private static readonly GenericRequestPartSystem[] s_partSystems =
+    [
+        GenericRequestPartSystem.Visual,
+        GenericRequestPartSystem.Wip,
+    ];
+
     private readonly IGenericRequestStepData _data;
 
     public GenericRequestItemViewModel(IGenericRequestStepData data, IGenericRequestNavigator navigator)
@@ -91,13 +98,19 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
     public string AnswerIncompleteText => "GenericRequest_Item_Answer_Incomplete.Text".GetLocalized();
 
     /// <summary>
-    /// A question that does not apply is answered, so the step can be left. The finished-product card names no item
-    /// of its own, so it can only leave the step once the page behind it has named the kind.
+    /// A question that does not apply is answered, so the step can be left. A card that names no item of its own can
+    /// only be left once the thing behind it has named one: the finished-product cards once the page behind them has
+    /// named the kind, and the inventoried-goods cards once the part step has stated the number that decides which
+    /// item the request is.
     /// </summary>
     protected override bool CanAnswer =>
-        Selected is { IsFinishedProductGroup: true }
-            ? RequestItemCatalog.IsFinishedProductPickup(Draft.ItemCode)
-            : Selected is not null && IsAnswerComplete;
+        Selected switch
+        {
+            { IsFinishedProductGroup: true } => RequestItemCatalog.IsFinishedProductPickup(Draft.ItemCode),
+            { IsInventoriedGoodsGroup: true } => true,
+            null => false,
+            _ => IsAnswerComplete,
+        };
 
     private bool IsAnswerComplete
     {
@@ -130,7 +143,7 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
     private void OpenFinishedProductChooser() => Navigator.ShowFinishedProductChooser();
 
     /// <summary>
-    /// Show the finished-product chooser when the card that was clicked is the one that names no item.
+    /// Show the finished-product chooser when the card that was clicked is one of the finished-product cards.
     /// </summary>
     /// <remarks>
     /// Choosing any other card is the grid's own selection, so a click on one is not this step's to act on.
@@ -149,32 +162,53 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
         var result = await _data.ReadItemsAsync(Draft.Category);
 
         Options.Clear();
-        var finishedProductCardAdded = false;
+        var finishedProductCardsAdded = false;
+        var inventoriedGoodsCardsAdded = false;
+
         foreach (var option in result.Items)
         {
-            if (!RequestItemCatalog.IsFinishedProductPickup(option.Code))
+            if (RequestItemCatalog.IsFinishedProductPickup(option.Code))
             {
-                Options.Add(option);
+                // The four pickups are one card per plant system, and the rest are folded into it, so the card keeps
+                // the place in the list the catalog gave that family.
+                if (!finishedProductCardsAdded)
+                {
+                    finishedProductCardsAdded = true;
+                    AddFinishedProductCards();
+                }
+
                 continue;
             }
 
-            // The first of the four takes the card and the rest are folded into it, so the card keeps the place in
-            // the list the catalog gave that family.
-            if (!finishedProductCardAdded)
+            if (GenericRequestPartKind.IsInventoriedItem(option.Code))
             {
-                finishedProductCardAdded = true;
-                Options.Add(GenericRequestItemOption.FinishedProductGroup(
-                    RequestItemCatalog.ResolveFinishedProductPickupLabel()));
+                // The material items are one card per plant system as well: the requester knows the number they are
+                // collecting, and the number decides which of these items the request becomes.
+                if (!inventoriedGoodsCardsAdded)
+                {
+                    inventoriedGoodsCardsAdded = true;
+                    AddInventoriedGoodsCards();
+                }
+
+                continue;
             }
+
+            Options.Add(option);
         }
 
-        // The item is matched on its catalogue code, not its name: the finished-product pickups share one displayed
-        // label, so a name would select whichever came first rather than the one that was chosen. A draft that
-        // already names one of them is the card itself, which is how the step reads when it is returned to.
+        // The card is matched on what the draft says the request is, not on a code the card carries: a card that
+        // names no item of its own is found again by the item behind it and, when the draft recorded one, the system
+        // it was looked up in. A draft written before the system was recorded reads as the first of the pair rather
+        // than as no card at all.
         Selected = Options.FirstOrDefault(option => string.Equals(option.Code, Draft.ItemCode, StringComparison.OrdinalIgnoreCase))
-            ?? (RequestItemCatalog.IsFinishedProductPickup(Draft.ItemCode)
-                ? Options.FirstOrDefault(option => option.IsFinishedProductGroup)
-                : null);
+            ?? Options.FirstOrDefault(option =>
+                option.IsInventoriedGoodsGroup
+                && GenericRequestPartKind.IsInventoriedItem(Draft.ItemCode)
+                && (Draft.PartSystem is null || option.PartSystem == Draft.PartSystem))
+            ?? Options.FirstOrDefault(option =>
+                option.IsFinishedProductGroup
+                && RequestItemCatalog.IsFinishedProductPickup(Draft.ItemCode)
+                && (Draft.PartSystem is null || option.PartSystem == Draft.PartSystem));
 
         if (Selected is not null && string.Equals(Selected.Code, Draft.ItemCode, StringComparison.OrdinalIgnoreCase))
         {
@@ -184,6 +218,45 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
         Apply(result);
     }
 
+    /// <summary>
+    /// Adds the two finished-product cards, one per plant system, each of which opens the page that asks which kind
+    /// of product is being collected.
+    /// </summary>
+    private void AddFinishedProductCards()
+    {
+        var name = RequestItemCatalog.ResolveFinishedProductPickupLabel();
+        var caption = GenericRequestItemCardText.InventoriedWith;
+
+        foreach (var system in s_partSystems)
+        {
+            Options.Add(GenericRequestItemOption.FinishedProductGroup(
+                name,
+                system,
+                caption,
+                GenericRequestPartSystemNames.CardNameOf(system)));
+        }
+    }
+
+    /// <summary>
+    /// Adds the two inventoried-goods cards, one per plant system, each of which replaces that category's per-material
+    /// items: the part number stated on the next step decides whether the request is about a coil, a flatstock or a
+    /// component.
+    /// </summary>
+    private void AddInventoriedGoodsCards()
+    {
+        var name = GenericRequestItemCardText.InventoriedGoods;
+        var caption = GenericRequestItemCardText.InventoriedWith;
+
+        foreach (var system in s_partSystems)
+        {
+            Options.Add(GenericRequestItemOption.InventoriedGoods(
+                name,
+                system,
+                caption,
+                GenericRequestPartSystemNames.CardNameOf(system)));
+        }
+    }
+
     protected override void CommitToDraft()
     {
         if (Selected is not { } selected)
@@ -191,12 +264,28 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
             return;
         }
 
-        // The finished-product card names no item, so leaving the step with it chosen keeps the item the page behind
-        // it recorded rather than writing a code no request can carry.
-        if (selected.IsFinishedProductGroup)
+        // A card that names no item of its own records where the part is looked up and nothing else. The
+        // finished-product card's item was already named by the page behind it, and the inventoried-goods card's item
+        // is named by the part step once the number says what kind of part it is.
+        if (selected.IsGroup)
         {
+            RecordPartSystem(selected.PartSystem);
+
+            if (selected.IsInventoriedGoodsGroup)
+            {
+                Draft.ItemName = selected.Name;
+                Draft.RequiresPart = true;
+                Draft.RequiresDunnage = false;
+                Draft.RequiresScrap = false;
+                Draft.RequiresDie = false;
+                Draft.Answer = string.Empty;
+                Draft.EstimatedMinutes = null;
+            }
+
             return;
         }
+
+        RecordPartSystem(selected.PartSystem);
 
         Draft.ItemCode = selected.Code;
         Draft.ItemName = selected.Name;
@@ -206,6 +295,34 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
         Draft.RequiresDie = selected.NeedsDie;
         Draft.Answer = Answer.Trim();
         Draft.EstimatedMinutes = selected.AllottedMinutes;
+    }
+
+    /// <summary>
+    /// Records which plant system the part is looked up in, and forgets a part that was looked up in the other one.
+    /// </summary>
+    /// <remarks>
+    /// A number proved in one system is not a number proved in the other, so a card that changes the system clears the
+    /// stated part, the sequence and the reading it produced rather than carrying them across.
+    /// </remarks>
+    private void RecordPartSystem(GenericRequestPartSystem? system)
+    {
+        if (Draft.PartSystem == system)
+        {
+            return;
+        }
+
+        var hadPart = Draft.PartNumber.Length > 0 || Draft.ItemCode.Length > 0;
+
+        Draft.PartSystem = system;
+
+        if (hadPart)
+        {
+            Draft.PartNumber = string.Empty;
+            Draft.PartType = RequestPartType.Unknown;
+            Draft.Sequence = string.Empty;
+            Draft.SequenceSource = string.Empty;
+            Draft.QuantityReading = null;
+        }
     }
 
     partial void OnSelectedChanged(GenericRequestItemOption? value)
@@ -219,9 +336,9 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
         // A different item asks a different question, so an answer given for the previous item is not an answer to
         // this one and is cleared rather than carried across. The fill goes with it, because every answer it
         // supplied was a statement about the item the request no longer carries (FR-009). Only a *changed* item
-        // counts: the first item a request ever picks has nothing before it to carry anything over from, and the
-        // finished-product card names no item at all, so it changes nothing the step holds.
-        if (value?.IsFinishedProductGroup != true
+        // counts: the first item a request ever picks has nothing before it to carry anything over from, and a card
+        // that names no item at all changes nothing the step holds.
+        if (value?.IsGroup != true
             && !string.Equals(value?.Code, Draft.ItemCode, StringComparison.OrdinalIgnoreCase))
         {
             Answer = string.Empty;

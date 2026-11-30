@@ -12,4 +12,19 @@ public sealed record VisualPartMatchesRow
 
     /// <summary>The part's description, or empty when the plant holds none.</summary>
     public string Description { get; init; } = string.Empty;
+
+    /// <summary>
+    /// The plant's <c>PART.PRODUCT_CODE</c>: which business the part belongs to, or empty when it carries none.
+    /// </summary>
+    public string ProductCode { get; init; } = string.Empty;
+
+    /// <summary>
+    /// The plant's <c>PART.COMMODITY_CODE</c>: what the part physically is, or empty when it carries none.
+    /// </summary>
+    /// <remarks>
+    /// Both codes travel so the part step can tell a coil or flatstock — stocked as whole pieces, at no sequence —
+    /// from an inventoried part standing at an operation, using the plant's own classification instead of guessing
+    /// from the number's prefix.
+    /// </remarks>
+    public string CommodityCode { get; init; } = string.Empty;
 }

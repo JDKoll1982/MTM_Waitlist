@@ -1,4 +1,5 @@
 using MTM_Waitlist.GenericRequest.Contracts;
+using MTM_Waitlist.Module_Settings.Models;
 
 namespace MTM_Waitlist.GenericRequest.Models;
 
@@ -62,6 +63,23 @@ public sealed class GenericRequestDraft
     public List<string> AcceptedWarnings { get; } = new();
 
     public string PartNumber { get; set; } = string.Empty;
+
+    /// <summary>
+    /// What kind of part the plant says <see cref="PartNumber"/> is, or
+    /// <see cref="MTM_Waitlist.Module_Settings.Models.RequestPartType.Unknown"/> when nothing said. The part step
+    /// records it from the plant's own classification, and the flow and the request's item read it rather than
+    /// guessing a kind from the number.
+    /// </summary>
+    public RequestPartType PartType { get; set; } = RequestPartType.Unknown;
+
+    /// <summary>
+    /// Which plant system the part is looked up in, chosen on the item step, or null for an item that carries no part.
+    /// </summary>
+    /// <remarks>
+    /// A choice about where to search, never about what the part is: the kind is the plant's classification. It is
+    /// null for every item whose card names the thing itself (a die, a dunnage part, a scrap type).
+    /// </remarks>
+    public GenericRequestPartSystem? PartSystem { get; set; }
 
     /// <summary>
     /// The stage the chosen sequence's operation state gave, derived by the quantity read and never chosen by the

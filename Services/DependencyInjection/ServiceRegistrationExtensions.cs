@@ -167,6 +167,10 @@ public static partial class ServiceRegistrationExtensions
         services.AddSingleton<MTM_Waitlist.Module_Settings.Services.IRequestItemCatalogService, MTM_Waitlist.Module_Settings.Services.RequestItemCatalogService>();
         services.AddSingleton<MTM_Waitlist.Module_Settings.Services.INewRequestPickerService, MTM_Waitlist.Module_Settings.Services.NewRequestPickerService>();
         services.AddSingleton<MTM_Waitlist.Module_Settings.Services.IRequestItemConfigurationService, MTM_Waitlist.Module_Settings.Services.RequestItemConfigurationService>();
+
+        // The plant's part-classification codes, converted to words and part kinds. One instance, one read per
+        // session: every screen that asks "what kind of part is this?" reads the same answer.
+        services.AddSingleton<MTM_Waitlist.Module_Settings.Services.IPartClassificationProvider, MTM_Waitlist.Module_Settings.Services.PartClassificationProvider>();
         services.AddSingleton<MTM_Waitlist.Module_Settings.Services.RequestItemLine2Resolver>();
         services.AddSingleton<MTM_Waitlist.Module_Settings.Services.IRequestItemObservedTimeService, MTM_Waitlist.Module_Settings.Services.RequestItemObservedTimeService>();
 

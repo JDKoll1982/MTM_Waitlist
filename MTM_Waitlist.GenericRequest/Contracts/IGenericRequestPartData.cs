@@ -21,11 +21,23 @@ namespace MTM_Waitlist.GenericRequest.Contracts;
 public interface IGenericRequestPartData
 {
     /// <summary>
-    /// The parts a typed term completes to, drawn from Infor Visual and from the WIP floor, each row naming the
-    /// system that supplied it (FR-001).
+    /// The parts a typed term completes to, drawn from <paramref name="system"/> and named with the system that
+    /// supplied each row (FR-001).
     /// </summary>
+    /// <param name="term">What the requester typed.</param>
+    /// <param name="system">
+    /// Which plant system to search. The item step asked it, so the part step asks one system rather than both: a
+    /// requester working from the floor looks the number up where they know it, and a number from the other system
+    /// that happens to read the same is not what they meant.
+    /// </param>
+    /// <param name="cancellationToken">A token to cancel the read.</param>
+    /// <remarks>
+    /// Each row carries the plant's own classification of the part as well, because what kind of part the accepted
+    /// number is decides whether it stands at a sequence at all.
+    /// </remarks>
     Task<GenericRequestStepResult<GenericRequestPartOption>> ReadCompletionsAsync(
         string term,
+        GenericRequestPartSystem system,
         CancellationToken cancellationToken = default);
 
     /// <summary>

@@ -36,27 +36,36 @@ public sealed class GenericRequestPartReadConcurrencyTests
     private static readonly TimeSpan s_readDelay = TimeSpan.FromMilliseconds(400);
 
     [TestMethod]
-    public async Task Service_GenericRequestPartReadConcurrencyTests_Completions_CompleteAfterTheSlowerReadNotTheSum()
+    public async Task Service_GenericRequestPartReadConcurrencyTests_Completions_OnlyTheChosenSystemIsAsked()
     {
+        // The item step asked which system the number is looked up in, so the completion read asks that system alone.
+        // A requester working from the floor is not offered a Visual number that happens to read the same, and the
+        // step is not slowed by a second plant read whose answer would be thrown away.
+        var visualAsks = 0;
+        var floorAsks = 0;
         var service = CreateService(
-            visual: () => AnswerVisualAfterDelay("PART-1"),
-            floor: () => AnswerFloorAfterDelay("PART-2"));
+            visual: () =>
+            {
+                visualAsks++;
+                return AnswerVisualAfterDelay("PART-1");
+            },
+            floor: () =>
+            {
+                floorAsks++;
+                return AnswerFloorAfterDelay("PART-2");
+            });
 
-        var stopwatch = Stopwatch.StartNew();
-        var result = await service.ReadCompletionsAsync("part");
-        stopwatch.Stop();
+        var visual = await service.ReadCompletionsAsync("part", GenericRequestPartSystem.Visual);
+        Assert.AreEqual(GenericRequestPresentation.Populated, visual.Presentation);
+        Assert.AreEqual("PART-1", visual.Items.Single().PartNumber);
+        Assert.AreEqual(1, visualAsks, "the system the requester chose is the one asked");
+        Assert.AreEqual(0, floorAsks, "the floor is not asked when the number is looked up in Visual");
 
-        Assert.AreEqual(GenericRequestPresentation.Populated, result.Presentation);
-
-        // Two 400 ms reads that overlap finish in about 400 ms; serialised they cost about 800 ms. The bound sits
-        // well above one read and well below two, so scheduling noise cannot flip it.
-        var sequentialCost = s_readDelay + s_readDelay;
-        var bound = TimeSpan.FromTicks((long)(sequentialCost.Ticks * 0.85));
-        Assert.IsTrue(
-            stopwatch.Elapsed < bound,
-            $"The part step took {stopwatch.ElapsedMilliseconds} ms; two overlapped {s_readDelay.TotalMilliseconds} ms"
-            + $" reads should finish near {s_readDelay.TotalMilliseconds} ms and well under the sequential"
-            + $" {sequentialCost.TotalMilliseconds} ms (FR-009).");
+        var floor = await service.ReadCompletionsAsync("part", GenericRequestPartSystem.Wip);
+        Assert.AreEqual(GenericRequestPresentation.Populated, floor.Presentation);
+        Assert.AreEqual("PART-2", floor.Items.Single().PartNumber);
+        Assert.AreEqual(1, floorAsks, "the floor is asked when that is what the requester chose");
+        Assert.AreEqual(1, visualAsks, "Visual is not asked again");
     }
 
     [TestMethod]
@@ -66,7 +75,7 @@ public sealed class GenericRequestPartReadConcurrencyTests
             visual: () => throw new InvalidOperationException("The plant system could not be read."),
             floor: () => AnswerFloorAfterDelay("PART-2"));
 
-        var result = await service.ReadCompletionsAsync("part");
+        var result = await service.ReadCompletionsAsync("part", GenericRequestPartSystem.Visual);
 
         Assert.AreEqual(
             GenericRequestPresentation.Unavailable,
@@ -81,12 +90,12 @@ public sealed class GenericRequestPartReadConcurrencyTests
             visual: () => AnswerVisualAfterDelay("PART-1"),
             floor: () => throw new InvalidOperationException("The floor could not be read."));
 
-        var result = await service.ReadCompletionsAsync("part");
+        var result = await service.ReadCompletionsAsync("part", GenericRequestPartSystem.Wip);
 
         Assert.AreEqual(
             GenericRequestPresentation.Unavailable,
             result.Presentation,
-            "Only one of the two systems answering is not an answer to 'which parts complete this term'.");
+            "The floor could not answer, so the step offers a retry rather than claiming the number is unknown.");
     }
 
     [TestMethod]
@@ -98,15 +107,14 @@ public sealed class GenericRequestPartReadConcurrencyTests
             visual: () => Task.FromResult<IReadOnlyList<VisualPartMatchesRow>>(Array.Empty<VisualPartMatchesRow>()),
             floor: () => AnswerFloorAfterDelay("PART-2"));
 
-        var result = await service.ReadCompletionsAsync("part");
+        var result = await service.ReadCompletionsAsync("part", GenericRequestPartSystem.Visual);
 
         Assert.AreNotEqual(
             GenericRequestPresentation.Unavailable,
             result.Presentation,
             "An empty live answer is an answer, not a failed read (FR-009).");
-        Assert.AreEqual(GenericRequestPresentation.Populated, result.Presentation);
-        Assert.AreEqual(1, result.Count);
-        Assert.AreEqual("PART-2", result.Items[0].PartNumber);
+        Assert.AreEqual(GenericRequestPresentation.Empty, result.Presentation);
+        Assert.AreEqual(0, result.Count, "the floor's number is not offered when Visual was the system asked");
     }
 
     // ── Fixtures ────────────────────────────────────────────────────────────────────────────────────────────

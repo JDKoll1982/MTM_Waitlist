@@ -25,6 +25,14 @@
 -- than offering a list, which is the rule FR-083 asks for; ordering it first means the same answer is
 -- visible to a person reading this script's output by hand.
 --
+-- The plant's CLASSIFICATION travels with each row
+--   ProductCode and CommodityCode are PART.PRODUCT_CODE and PART.COMMODITY_CODE: what business the part
+--   belongs to and what it physically is. The part step asks them because it has to know whether the
+--   accepted number is a coil or a flatstock (stocked as whole pieces, at no sequence) or an inventoried
+--   part standing at an operation, and the plant's own codes answer that while a prefix guess does not —
+--   `MMC` also holds flatstock parts and `MMF` holds coils on this install. The words a person reads for
+--   each code come from the application's waitlist_part_classifications table, not from this script.
+--
 -- LIKE wildcards a part number could contain are escaped, so a term holding '%', '_' or '[' matches those
 -- characters rather than being read as a pattern.
 -- ========================================
@@ -40,7 +48,9 @@ DECLARE @ContainsPattern nvarchar(580) =
 
 SELECT TOP (200)
     part.ID AS PartNumber,
-    LTRIM(RTRIM(part.DESCRIPTION)) AS Description
+    LTRIM(RTRIM(part.DESCRIPTION)) AS Description,
+    LTRIM(RTRIM(ISNULL(part.PRODUCT_CODE, ''))) AS ProductCode,
+    LTRIM(RTRIM(ISNULL(part.COMMODITY_CODE, ''))) AS CommodityCode
 FROM PART AS part
 WHERE
     part.ID IS NOT NULL

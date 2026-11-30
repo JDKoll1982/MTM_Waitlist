@@ -1,57 +1,64 @@
+using MTM_Waitlist.Module_Settings.Models;
+
 namespace MTM_Waitlist.GenericRequest.Models;
 
 /// <summary>
-/// Whether a stated part is a coil or a flatstock, decided by the plant's own part-number prefixes, and which Items
-/// may state one.
+/// Which catalogue item a stated part becomes, and which parts an item that already names one may state.
 /// </summary>
 /// <remarks>
 /// <para>
-/// <c>MMC</c> is a coil and <c>MMF</c> is a flatstock, which is the same rule the plant's SQL queues use
-/// (<c>PART_ID LIKE 'MMC%'</c> / <c>'MMF%'</c>) and the same rule the coil availability service uses when it reads
-/// the coil off a job's subordinate-part payload. What a part <em>is</em> is read from its number, not from the item
-/// the requester chose, because one item stands for both: the Pickup item is named "coil-or-flatstock" and delivers
-/// either.
+/// <b>The part number decides the item, not the card.</b> The item step offers the category's inventoried goods as two
+/// cards — one per plant system — rather than one card per material kind, because a person on the floor knows the
+/// number they are collecting and not which catalogue item the plant files it under. Once the number is stated, the
+/// kind of part it names is read from the plant's own classification (<c>waitlist_part_classifications</c>) and this
+/// type answers the catalogue item that kind belongs to.
 /// </para>
 /// <para>
-/// These two kinds are stocked as whole pieces and are not attributed to a work-order sequence, so the part step
-/// states the part alone and the request records no sequence for it.
+/// <b>Pickup states one coil-or-flatstock item; Deliver names the two separately.</b> That is the catalogue's own
+/// shape: <c>pickup-coil</c> is the merged Pickup item that delivers either material, while Deliver carries
+/// <c>deliver-coil</c> and <c>deliver-flatstock</c> side by side. Anything that is neither a coil nor a flatstock is a
+/// component, which both categories carry.
 /// </para>
 /// <para>
-/// <b>Which Items may state one is the item's business.</b> A coil or flatstock item offers only these two kinds, and
-/// every other item offers none of them, so a coil number typed against a die, component, finished-good or
-/// work-in-process request is refused rather than answered with the wrong thing.
+/// <b>The gate stays for the items that still name one thing.</b> A wrong-coil replacement, a die, a dunnage part and
+/// the rest keep their own cards and their own rules, so a coil number typed against a die request is still refused.
+/// A card that names no item yet — the inventoried-goods card — accepts any proved number, because the number is what
+/// decides what the request is.
 /// </para>
 /// </remarks>
 public static class GenericRequestPartKind
 {
-    /// <summary>The prefix Infor Visual gives a coil part number.</summary>
-    public const string CoilPrefix = "MMC";
-
-    /// <summary>The prefix Infor Visual gives a flatstock part number.</summary>
-    public const string FlatstockPrefix = "MMF";
+    /// <summary>
+    /// The catalogue items the item step folds into the inventoried-goods cards: the material items of Pickup and
+    /// Deliver, each of which one of those cards replaces.
+    /// </summary>
+    private static readonly string[] s_inventoriedItemCodes =
+    [
+        "pickup-coil",
+        "pickup-component",
+        "deliver-coil",
+        "deliver-flatstock",
+        "deliver-component",
+    ];
 
     /// <summary>
-    /// The Items that ask for a coil or a flatstock, and therefore the only Items whose requester may state one.
+    /// The catalogue items that ask for a coil or a flatstock, and therefore the only items whose requester may state
+    /// one.
     /// </summary>
-    /// <remarks>
-    /// The catalogue's names, read as stable ids: the Pickup item stands for both (<c>coil-or-flatstock</c>), and the
-    /// Deliver category names the two separately. Every other Item — a die, a component, a finished good, work in
-    /// process, outside service — is about something else, so a coil or flatstock part number typed there is a
-    /// different thing from the one being asked for.
-    /// </remarks>
     private static readonly string[] s_coilOrFlatstockItemCodes =
     [
         "pickup-coil",
         "deliver-coil",
         "deliver-flatstock",
+        "deliver-wrong-coil",
+        "deliver-wrong-flatstock",
     ];
 
-    /// <summary>Whether the given part number names a coil or a flatstock.</summary>
-    public static bool IsCoilOrFlatstock(string? partNumber)
+    /// <summary>Whether this catalogue item is one the inventoried-goods cards stand for.</summary>
+    public static bool IsInventoriedItem(string? itemCode)
     {
-        var part = (partNumber ?? string.Empty).Trim();
-        return part.StartsWith(CoilPrefix, StringComparison.OrdinalIgnoreCase)
-            || part.StartsWith(FlatstockPrefix, StringComparison.OrdinalIgnoreCase);
+        var code = (itemCode ?? string.Empty).Trim();
+        return s_inventoriedItemCodes.Any(candidate => string.Equals(candidate, code, StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>Whether the chosen Item asks for a coil or a flatstock.</summary>
@@ -62,9 +69,50 @@ public static class GenericRequestPartKind
     }
 
     /// <summary>
-    /// Whether the chosen Item's requester may state <paramref name="partNumber"/> at all: a coil or flatstock Item
-    /// offers only coil and flatstock parts, and every other Item offers none of them.
+    /// The catalogue item a part of <paramref name="partType"/> becomes in <paramref name="category"/>, or null when
+    /// the category has no item for that kind.
     /// </summary>
-    public static bool AllowsPart(string? itemCode, string? partNumber) =>
-        IsCoilOrFlatstockItem(itemCode) == IsCoilOrFlatstock(partNumber);
+    /// <param name="category">The umbrella category the request was raised under, e.g. <c>Pickup</c>.</param>
+    /// <param name="partType">What kind of part the plant says the stated number is.</param>
+    public static string? ItemCodeFor(string? category, RequestPartType partType)
+    {
+        var name = (category ?? string.Empty).Trim();
+        var isCoilOrFlatstock = partType is RequestPartType.Coil or RequestPartType.Flatstock;
+
+        if (string.Equals(name, RequestCategory.Pickup.ToString(), StringComparison.OrdinalIgnoreCase))
+        {
+            // Pickup's one material item covers both materials, which is exactly what a request raised from the
+            // inventoried-goods card is about.
+            return isCoilOrFlatstock ? "pickup-coil" : "pickup-component";
+        }
+
+        if (string.Equals(name, RequestCategory.Deliver.ToString(), StringComparison.OrdinalIgnoreCase))
+        {
+            return partType switch
+            {
+                RequestPartType.Coil => "deliver-coil",
+                RequestPartType.Flatstock => "deliver-flatstock",
+                _ => "deliver-component",
+            };
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Whether the chosen Item's requester may state a part of this kind. An item that names no item of its own yet —
+    /// the inventoried-goods card — accepts anything, because the number is what decides what the request is; every
+    /// other item keeps its own rule, so a coil is still refused against a die or dunnage request.
+    /// </summary>
+    /// <param name="itemCode">The catalogued item the request carries, or empty when the part decides it.</param>
+    /// <param name="partType">What kind of part the plant says the stated number is.</param>
+    public static bool AllowsPart(string? itemCode, RequestPartType partType)
+    {
+        if (string.IsNullOrWhiteSpace(itemCode))
+        {
+            return true;
+        }
+
+        return IsCoilOrFlatstockItem(itemCode) == (partType is RequestPartType.Coil or RequestPartType.Flatstock);
+    }
 }

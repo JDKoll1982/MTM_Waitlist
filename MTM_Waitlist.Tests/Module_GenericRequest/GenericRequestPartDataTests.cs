@@ -1,4 +1,4 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using MTM_Waitlist.GenericRequest.Contracts;
 using MTM_Waitlist.GenericRequest.Data.Services;
@@ -11,42 +11,56 @@ using MTM_Waitlist.Tests.Module_Mock;
 namespace MTM_Waitlist.Tests.Module_GenericRequest;
 
 /// <summary>
-/// The live part answer: completions drawn from both systems and the merged sequence list
-/// (017-generic-wc-stated-part FR-001, FR-004, FR-005, FR-006).
+/// The live part answer: completions drawn from the system the requester chose, carrying the plant's own
+/// classification, and the merged sequence list (017-generic-wc-stated-part FR-001, FR-004, FR-005, FR-006).
 /// </summary>
 [TestClass]
 public sealed class GenericRequestPartDataTests
 {
     [TestMethod]
-    public async Task Audit_GenericRequestPartDataTests_CompletionsComeFromBothSystemsAndNameTheirSource()
+    public async Task Audit_GenericRequestPartDataTests_VisualCompletionsCarryThePlantsClassification()
     {
         var partData = Create(
             script => script.EndsWith("GetPartMatches.sql", StringComparison.OrdinalIgnoreCase)
-                ? VisualQueryOutcome.Ok((System.Collections.Generic.IReadOnlyDictionary<string, object?>[])[Row(("PartNumber", "100-AAA"), ("Description", "Bracket"))])
+                ? VisualQueryOutcome.Ok((System.Collections.Generic.IReadOnlyDictionary<string, object?>[])
+                [
+                    Row(
+                        ("PartNumber", "100-AAA"),
+                        ("Description", "Bracket"),
+                        ("ProductCode", "RM_PRESS"),
+                        ("CommodityCode", "M Matl Coil")),
+                ])
                 : VisualQueryOutcome.Ok([]),
             floorRows: (System.Collections.Generic.Dictionary<string, object?>[])[Row(("PartNumber", "200-BBB"))]);
 
-        var result = await partData.ReadCompletionsAsync("10");
+        var result = await partData.ReadCompletionsAsync("10", GenericRequestPartSystem.Visual);
 
-        Assert.AreEqual(2, result.Count);
+        Assert.AreEqual(1, result.Count);
         Assert.AreEqual("100-AAA", result.Items[0].PartNumber);
         Assert.AreEqual("Bracket", result.Items[0].Description);
         Assert.AreEqual(SequenceSource.VisualOwnPart, result.Items[0].Source);
-        Assert.AreEqual("200-BBB", result.Items[1].PartNumber);
-        Assert.AreEqual(SequenceSource.WipFloor, result.Items[1].Source);
+        Assert.AreEqual("RM_PRESS", result.Items[0].ProductCode, "the plant's product code travels with the row");
+        Assert.AreEqual("M Matl Coil", result.Items[0].CommodityCode, "the plant's commodity code travels with the row");
+        Assert.IsTrue(result.Items[0].HasClassification, "so the part step can say what kind of part this is");
     }
 
     [TestMethod]
-    public async Task Audit_GenericRequestPartDataTests_APartVisualDoesNotKnowIsOfferedWithTheFloorNamed()
+    public async Task Audit_GenericRequestPartDataTests_WipCompletionsComeFromTheFloorAndCarryNoClassification()
     {
         var partData = Create(
-            _ => VisualQueryOutcome.Ok([]),
+            // The floor was chosen, so Visual is never asked; a Visual answer here would be a second plant read the
+            // requester did not ask for.
+            _ => VisualQueryOutcome.Ok((System.Collections.Generic.IReadOnlyDictionary<string, object?>[])[Row(("PartNumber", "100-AAA"))]),
             floorRows: (System.Collections.Generic.Dictionary<string, object?>[])[Row(("PartNumber", "200-BBB"))]);
 
-        var result = await partData.ReadCompletionsAsync("200");
+        var result = await partData.ReadCompletionsAsync("200", GenericRequestPartSystem.Wip);
 
         Assert.AreEqual(1, result.Count);
+        Assert.AreEqual("200-BBB", result.Items[0].PartNumber);
         Assert.AreEqual(SequenceSource.WipFloor, result.Items[0].Source);
+        Assert.IsFalse(
+            result.Items[0].HasClassification,
+            "the floor holds numbers, not the plant's part master, so the kind is unknown rather than guessed");
     }
 
     [TestMethod]
@@ -56,7 +70,7 @@ public sealed class GenericRequestPartDataTests
             _ => VisualQueryOutcome.Unreachable("the plant system is down"),
             floorRows: (System.Collections.Generic.Dictionary<string, object?>[])[Row(("PartNumber", "200-BBB"))]);
 
-        var result = await partData.ReadCompletionsAsync("200");
+        var result = await partData.ReadCompletionsAsync("200", GenericRequestPartSystem.Visual);
 
         Assert.AreEqual(GenericRequestPresentation.Unavailable, result.Presentation);
         Assert.AreEqual(0, result.Count);
@@ -74,7 +88,7 @@ public sealed class GenericRequestPartDataTests
             new WipFloorInventoryService(new StubMySqlHelperServer((System.Collections.Generic.Dictionary<string, object?>[])[Row(("PartNumber", "200-BBB"))])),
             mirror: mirror);
 
-        var result = await partData.ReadCompletionsAsync("100");
+        var result = await partData.ReadCompletionsAsync("100", GenericRequestPartSystem.Visual);
 
         Assert.AreEqual(
             GenericRequestPresentation.Populated,
@@ -236,7 +250,7 @@ public sealed class GenericRequestPartDataTests
             new WipFloorInventoryService(new StubMySqlHelperServer([])),
             new StubVisualReachability(VisualReadStatus.Cached));
 
-        var result = await partData.ReadCompletionsAsync("100");
+        var result = await partData.ReadCompletionsAsync("100", GenericRequestPartSystem.Visual);
 
         Assert.AreEqual(
             GenericRequestPresentation.Unavailable,

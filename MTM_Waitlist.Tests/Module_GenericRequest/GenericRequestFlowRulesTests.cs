@@ -3,6 +3,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using MTM_Waitlist.GenericRequest.Contracts;
 using MTM_Waitlist.GenericRequest.Models;
 using MTM_Waitlist.GenericRequest.Services;
+using MTM_Waitlist.Module_Settings.Models;
 
 namespace MTM_Waitlist.Tests.Module_GenericRequest;
 
@@ -111,11 +112,13 @@ public sealed class GenericRequestFlowRulesTests
     }
 
     [TestMethod]
-    [DataRow("MMC0000658", DisplayName = "a coil")]
-    [DataRow("MMF0005511", DisplayName = "a flatstock")]
-    public void Audit_GenericRequestFlowRulesTests_ACoilOrFlatstockSkipsTheDetailsPage(string partNumber)
+    [DataRow("MMC0000658", RequestPartType.Coil, DisplayName = "a coil")]
+    [DataRow("MMF0005511", RequestPartType.Flatstock, DisplayName = "a flatstock")]
+    public void Audit_GenericRequestFlowRulesTests_ACoilOrFlatstockSkipsTheDetailsPage(string partNumber, RequestPartType partType)
     {
-        var draft = new GenericRequestDraft { RequiresPart = true, PartNumber = partNumber };
+        // The kind is the plant's classification of the number, which the part step recorded, so the draft carries it
+        // here rather than the page guessing from the number's prefix.
+        var draft = new GenericRequestDraft { RequiresPart = true, PartNumber = partNumber, PartType = partType };
 
         CollectionAssert.DoesNotContain(
             GenericRequestFlowRules.Order(draft).ToArray(),
@@ -134,12 +137,17 @@ public sealed class GenericRequestFlowRulesTests
     [TestMethod]
     public void Audit_GenericRequestFlowRulesTests_APartThatIsNotACoilOrFlatstockKeepsTheDetailsPage()
     {
-        var draft = new GenericRequestDraft { RequiresPart = true, PartNumber = "100-AAA" };
+        var draft = new GenericRequestDraft
+        {
+            RequiresPart = true,
+            PartNumber = "100-AAA",
+            PartType = RequestPartType.StampedPart,
+        };
 
         CollectionAssert.Contains(
             GenericRequestFlowRules.Order(draft).ToArray(),
             GenericRequestStep.Details,
-            "only the coil and flatstock prefixes skip the details page; every other part still answers it");
+            "only the coil and flatstock kinds skip the details page; every other part still answers it");
     }
 
     [TestMethod]

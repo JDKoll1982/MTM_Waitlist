@@ -329,6 +329,18 @@
   <data name="GenericRequest_Item_Answer_Incomplete.Text" xml:space="preserve">
     <value>Answer the question above to continue.</value>
   </data>
+  <data name="GenericRequest_Item_Card_InventoriedGoods.Text" xml:space="preserve">
+    <value>Inventoried Goods</value>
+  </data>
+  <data name="GenericRequest_Item_Card_InventoriedWith.Text" xml:space="preserve">
+    <value>Inventoried with:</value>
+  </data>
+  <data name="GenericRequest_Item_Card_System_Visual.Text" xml:space="preserve">
+    <value>VISUAL</value>
+  </data>
+  <data name="GenericRequest_Item_Card_System_Wip.Text" xml:space="preserve">
+    <value>WIP App</value>
+  </data>
   <data name="GenericRequest_Summary_Answer.Label" xml:space="preserve">
     <value>Your answer</value>
   </data>

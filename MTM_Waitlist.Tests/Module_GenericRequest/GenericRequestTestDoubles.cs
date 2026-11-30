@@ -215,11 +215,44 @@ internal sealed class StubRequestItemConfigurationService : IRequestItemConfigur
         Task.FromResult(new RequestItemConfiguration { Item = itemCode });
 }
 
+/// <summary>
+/// The plant's part-classification codes, held in memory. The shipped rows answer by default, which is the same
+/// answer a store holding the seed gives; a test that needs a code the seed does not carry adds it.
+/// </summary>
+internal sealed class StubPartClassificationProvider : IPartClassificationProvider
+{
+    public StubPartClassificationProvider(PartClassificationMap? map = null) => Current = map ?? PartClassificationMap.BuiltIn;
+
+    public PartClassificationMap Current { get; private set; }
+
+    /// <summary>How many times a read was asked for, which is what proves a step reads the codes once.</summary>
+    public int RefreshCount { get; private set; }
+
+    /// <summary>Whether the read fails, as a store that cannot be asked would.</summary>
+    public bool RefreshFails { get; set; }
+
+    public Task<PartClassificationMap> RefreshAsync(CancellationToken cancellationToken = default)
+    {
+        RefreshCount++;
+
+        if (RefreshFails)
+        {
+            throw new InvalidOperationException("The classification store could not be asked.");
+        }
+
+        return Task.FromResult(Current);
+    }
+
+    /// <summary>Replaces the mapping in force, as a completed read would.</summary>
+    public void Set(PartClassificationMap map) => Current = map;
+}
+
 /// <summary>The part data seam, answering nothing, so a test never reaches a plant system.</summary>
 internal sealed class StubGenericRequestPartData : IGenericRequestPartData
 {
     public Task<GenericRequestStepResult<GenericRequestPartOption>> ReadCompletionsAsync(
         string searchText,
+        GenericRequestPartSystem system,
         CancellationToken cancellationToken = default) =>
         Task.FromResult(GenericRequestStepResult<GenericRequestPartOption>.Unavailable(DateTimeOffset.UtcNow));
 

@@ -19,7 +19,7 @@
 -- stores the work order it searched by, and the read procedure filters on the OUTPUT column.
 --
 -- Projection contract (must match VisualReadShapeCatalog + sp_visual_part_matches_refresh):
---   Term, PartNumber, Description.
+--   Term, PartNumber, Description, ProductCode, CommodityCode.
 -- GetPartMatches.sql is the per-key live read this projection is copied verbatim from.
 -- ========================================
 
@@ -28,7 +28,9 @@ SET NOCOUNT ON;
 SELECT
     LTRIM(RTRIM(part.ID)) AS Term,
     LTRIM(RTRIM(part.ID)) AS PartNumber,
-    LTRIM(RTRIM(COALESCE(part.DESCRIPTION, ''))) AS Description
+    LTRIM(RTRIM(COALESCE(part.DESCRIPTION, ''))) AS Description,
+    LTRIM(RTRIM(COALESCE(part.PRODUCT_CODE, ''))) AS ProductCode,
+    LTRIM(RTRIM(COALESCE(part.COMMODITY_CODE, ''))) AS CommodityCode
 FROM PART AS part
 WHERE
     part.ID IS NOT NULL
