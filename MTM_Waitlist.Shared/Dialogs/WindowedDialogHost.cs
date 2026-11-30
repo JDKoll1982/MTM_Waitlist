@@ -63,7 +63,10 @@ public static class WindowedDialogHost
             DefaultButton = defaultButton == MessageDialogButton.Act
                 ? ContentDialogButton.Primary
                 : ContentDialogButton.Close,
-            Owner = owner,
+            // DevWinUI 11.2.0 replaced `Owner` (a Window) with `OwnerAppWindow` (an AppWindow) when it moved the
+            // dialog onto its own AppWindow. `Window.AppWindow` is the same window, so the dialog is still owned by
+            // and centred on the caller's window (026 DEP-001).
+            OwnerAppWindow = owner.AppWindow,
         };
 
         if (!string.IsNullOrWhiteSpace(actLabel))
