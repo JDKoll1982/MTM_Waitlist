@@ -82,6 +82,23 @@ public interface IImageLocationService
     Task<string> ResolveWorkCenterImagePathAsync(string workCenterId, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Resolves the effective image path for every supplied work center in one pass, keyed by display name.
+    /// Resolution order per work center: database override → default asset.
+    /// </summary>
+    /// <remarks>
+    /// <b>One read for the whole page.</b> The per-work-center member above issues one store read per work center;
+    /// a page that draws five of them waited on five round trips before it could render. This member issues one
+    /// whole-scope read instead, and a failed read draws the default for every work center rather than failing the
+    /// page (FR-007, FR-008).
+    /// </remarks>
+    /// <param name="workCenters">The work centers the page will draw, in the order it wants them keyed</param>
+    /// <param name="cancellationToken">Cancellation token for the operation</param>
+    /// <returns>Display name to image path, one entry per supplied work center</returns>
+    Task<Dictionary<string, string>> ResolveWorkCenterImagePathsAsync(
+        IReadOnlyList<WorkCenterItem> workCenters,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Resolves the effective image path for a request Item.
     /// Resolution order: Item override → the Item's Category family → the existing placeholder
     /// (<c>contracts/card-and-identifier.md</c> §4, FR-009/FR-021).

@@ -84,13 +84,19 @@ public sealed class GenericRequestPartData : IGenericRequestPartData
             return GenericRequestStepResult<GenericRequestPartOption>.Empty(attemptedAtUtc);
         }
 
-        var visual = await TryReadAsync(
+        // Both reads start before either is awaited, so the step completes in about the slower read's time rather
+        // than the sum of the two (026 PERF-002, FR-009). Both are awaited below whatever the first answers, so a
+        // failure in one is never left unobserved.
+        var visualRead = TryReadAsync(
             _partMatches,
             new VisualPartMatchesRequest(normalized),
             "the completions for '" + normalized + "'",
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
 
-        var floor = await _floor.FindPartMatchesAsync(normalized, cancellationToken).ConfigureAwait(false);
+        var floorRead = _floor.FindPartMatchesAsync(normalized, cancellationToken);
+
+        var visual = await visualRead.ConfigureAwait(false);
+        var floor = await floorRead.ConfigureAwait(false);
 
         if (visual is null || !floor.Succeeded)
         {
