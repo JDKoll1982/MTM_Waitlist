@@ -88,6 +88,24 @@ The answers are written in two places, and neither is `appsettings.json`:
 warning naming the variable, never invented. Passwords are never read from or echoed onto a command line, and no
 credential value is added to this repository.
 
+### A missing answer stops the run before it changes anything
+
+If a value the secrets step needs is still absent after the questions — in practice a password, because every
+other field offers a default — the run says which ones are missing and asks whether to continue without them:
+
+- **No** stops there, with exit code 2. Nothing has been stopped, deleted or set: the gate sits before the service
+  is stopped and before the previous deployment is removed, so a machine that already has a working service keeps
+  it.
+- **Yes** continues, and the service installs with that work disabled and reported, which is the same posture a
+  machine that cannot reach Infor Visual already gets.
+
+The guidance printed on the stop names the exact `setx` commands for each variable, so the values can be supplied
+without answering the prompts on the next run. A machine that must hold no credentials at all is installed with
+`-SkipSecrets`, which asks for none of this and reports what it cannot do.
+
+`-NonInteractive` is not gated: the caller has explicitly said "no prompts", so unresolved values are warnings
+rather than a stop.
+
 ### Remote access — who may call the API
 
 **There is no shared API secret any more.** T147 retired it on 2026-09-12, step 3b deletes the DPAPI blob a
@@ -115,7 +133,7 @@ that prints the exact `New-NetFirewallRule` command, never a failed deployment.
 |---|---|
 | An install folder local to this machine | A first run registers auto-start with the path it was launched from. |
 | `appsettings.json` present in the repo | It is still read for the *shape* of the configuration, but SEC-001 blanked every credential value, so the script asks for the MySQL host, the Visual login and the API listener instead of deriving them from it. It holds **no secrets of its own**. |
-| The solution built at least once | `bin\x64\Debug\...\win-x64\{MySqlConnector,Microsoft.Data.SqlClient}.dll` are loaded to *prove* the secrets by connecting, not merely by reading them back. |
+| A publish output, or a deployment already in place | The connection proofs load `MySqlConnector.dll` and `Microsoft.Data.SqlClient.dll` from the solution build, else the publish output, else the deployed folder — so a machine that has only ever received a deployment can still prove its credentials by connecting, not merely by reading them back. |
 | `dotnet` SDK | Only when `-Publish` is used. |
 
 Secrets are the owner-approved exception recorded in
@@ -200,7 +218,8 @@ guided workflow pre-selects a fresh publish output when that is the case.
 | Parameter | Default | Effect |
 |---|---|---|
 | `-TargetPath` | resolved, see below | Install folder. **Must be final before the first run** — a first run registers auto-start with the path it was launched from. |
-| `-SourcePath` | `MTM_Waitlist.Mock.Service/bin/publish/win-x64` | Publish output to deploy from. || `-ServerHost` | MySQL `Server=` from `appsettings.json` | Names the cache host for the disposition report. A mismatch is a `WARN`, never a refusal. |
+| `-SourcePath` | `MTM_Waitlist.Mock.Service/bin/publish/win-x64` | Publish output to deploy from. |
+| `-ServerHost` | MySQL `Server=` from `appsettings.json` | Names the cache host for the disposition report. A mismatch is a `WARN`, never a refusal. |
 | `-VisualPort` | `1433` | Port the Infor Visual reachability report probes. |
 | `-Publish` | off | Run `dotnet publish -c Release -p:PublishProfile=win-x64-selfcontained` first. Without it the output
 on disk is deployed as-is, and the script **warns** when that output is missing required content or older than the
@@ -220,17 +239,18 @@ project, because that is a source-only change waiting to look like a deployment 
 
 | # | Step | Notes |
 |---|---|---|
-| 1 | **Configuration and host disposition** | Asks for the MySQL host/login, the Visual server/login and the API listener when they are not already configured (unless `-NonInteractive`), then reports whether this machine is the cache host, whether Infor Visual answers, and whether the MySQL host answers. **Never fatal** — the service installs anywhere, and the work this machine cannot do is disabled by the service and reported. |
+| 1 | **Configuration and host disposition** | Asks for the MySQL host/login, the Visual server/login and the API listener when they are not already configured (unless `-NonInteractive`), then reports whether this machine is the cache host, whether Infor Visual answers, and whether the MySQL host answers. The disposition itself is **never fatal** — the service installs anywhere, and the work this machine cannot do is disabled by the service and reported. |
+| 1b | **Configuration still missing** | Anything the secrets step needs that is still absent — in practice a password — is named, and the run asks whether to continue without it. **No stops here, before step 2**, so a run that would fail validation later has not already stopped a working service and deleted a working deployment. `-NonInteractive` reports the gap instead of stopping, and `-SkipSecrets` asks for none of it. |
 | 2 | **Stop the running service** | Force-stops every `MTM_Waitlist.Mock.Service` process, waits up to 30 s, then confirms the API port is free. The service exits only on an explicit tray *Quit*, so a forced stop is the only scriptable option. |
 | 3 | **Delete the previous deployment** | Removes the install folder outright, then redeploys — no stale files can survive a redeploy. State under `%LOCALAPPDATA%` is **kept** unless `-PurgeState`. |
 | 3b/3c | **Upgrade and settings** | Strips any retired pre-T147 credential blob from `service-configuration.json`, then writes the non-secret host details the operator supplied into that file (read-modify-write; no password). |
 | 4 | **Publish and copy** | Optional `dotnet publish`, then a full copy. A `NETSDK1198` "publish profile not found" warning is treated as a **failure**, because it means the build silently became framework-dependent. |
 | 5 | **Verify the deployment** | File count matches source; every required path present (five population reads, tray icon, source queries, restore artifacts, WinAppSDK runtime); self-contained markers `System.Private.CoreLib.dll`/`hostfxr.dll`/`coreclr.dll` present **and** `runtimeconfig.json` using `includedFrameworks`; the corrected work-order addressing guard (T144) present in the deployed population reads. |
-| 6 | **Install and verify secrets** | Sets the resolved values as User-scope variables, reads them back from `HKCU\Environment`, applies them to the script's **own** process so the service it launches inherits them, and then **proves** them: connects to `mtm_mock`, `mtm_waitlist`, `mtm_wip_application_winforms` and `mtm_receiving_application`, and authenticates to Infor Visual. An unresolved value is a warning naming the variable, not a failure. |
+| 6 | **Install and verify secrets** | Sets the resolved values as User-scope variables, reads them back from `HKCU\Environment`, applies them to the script's **own** process so the service it launches inherits them, and then **proves** them: connects to `mtm_mock`, `mtm_waitlist`, `mtm_wip_application_winforms` and `mtm_receiving_application`, and authenticates to Infor Visual. The proof loads its drivers from the solution build, else the publish output, else the deployed folder, so a machine that has only ever received a deployment can still prove them. An unresolved value is a warning naming the variable, not a failure. |
 | 6b | **Remote access** | Reports whether an inbound allow rule covers the API port, lists any blocking rule for the deployed program, and creates the allow rule when the prompt was answered yes and the run is elevated. Unelevated or refused is a warning with the exact command. |
 | 7 | **Start and health-check** | Starts the service, waits for the API port, then asserts: process responding, **no top-level window** (tray-only), `GET /api/status` returns **401** when it names no operator (T147), a **second launch redirects and exits** (single instance), and the `HKCU` auto-start entry points at *this* install folder. |
 | 8 | **Desktop shortcut** | Puts one product-named shortcut on the operator's desktop that opens the deployed control prompt (`mock-service-control.ps1`, which ships inside the publish output — see the project file). An existing shortcut of that name is replaced, and the saved `.lnk` is read back to prove it opens this install folder — see below. It then **also attempts** the same shortcut on every `-AdditionalDesktopPaths` entry (best effort: skip or warn, never fail). |
-| 9 | **Summary** | A PASS/FAIL/WARN table. Exit `0` on success, `1` if any check failed, `2` refused (not the server host), `3` precondition failure. |
+| 9 | **Summary** | A PASS/FAIL/WARN table. Exit `0` on success, `1` if any check failed, `2` stopped for a missing configuration value before anything was changed, `3` precondition failure. |
 
 **If any check in steps 1–6 fails, the service is not started** — a half-deployed service that looks
 healthy is worse than a failed deployment.
@@ -330,6 +350,7 @@ reuses the stored state exactly as it is.
 |---|---|
 | `0` | Deployed and validated. |
 | `1` | A validation check failed; the service was not started. |
+| `2` | Stopped for a missing configuration value before anything was changed — the message names each one and the `setx` command that supplies it. |
 | `3` | Precondition failure (no publish output). |
 
 ---
