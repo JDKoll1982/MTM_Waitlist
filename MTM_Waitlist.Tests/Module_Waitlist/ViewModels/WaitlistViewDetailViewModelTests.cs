@@ -25,7 +25,7 @@ public sealed class WaitlistViewDetailViewModelTests
             new StubBuildingSelectionService(),
             requestService: requestService);
 
-        viewModel.OnNavigatedTo(item.Id);
+        await viewModel.OnNavigatedToAsync(item.Id);
 
         Assert.IsNotNull(viewModel.Item);
         Assert.AreEqual(item.Id, viewModel.Item!.Id);
@@ -46,7 +46,7 @@ public sealed class WaitlistViewDetailViewModelTests
             new StubBuildingSelectionService(),
             requestService: requestService);
 
-        viewModel.OnNavigatedTo(item.Id);
+        await viewModel.OnNavigatedToAsync(item.Id);
 
         // One block, not two: the Item the request names, and everything the request itself carries. The Item row
         // is the Item's umbrella phrase, so the wrong-material Item reads its own pinned first line rather than
@@ -122,7 +122,7 @@ public sealed class WaitlistViewDetailViewModelTests
             new StubBuildingSelectionService(),
             requestService: requestService);
 
-        viewModel.OnNavigatedTo(requestId.GetHashCode());
+        await viewModel.OnNavigatedToAsync(requestId.GetHashCode());
 
         Assert.IsNotNull(viewModel.Item);
         Assert.AreEqual(requestId.GetHashCode(), viewModel.Item!.Id);
@@ -158,7 +158,7 @@ public sealed class WaitlistViewDetailViewModelTests
             requestService: requestService,
             jobAvailabilityProvider: new StubJobAvailabilityProvider("WO-046885"));
 
-        viewModel.OnNavigatedTo(requestId.GetHashCode());
+        await viewModel.OnNavigatedToAsync(requestId.GetHashCode());
 
         var requestSection = viewModel.TemplateSections.First(section =>
             string.Equals(section.Title, "Request", StringComparison.OrdinalIgnoreCase));
@@ -189,13 +189,13 @@ public sealed class WaitlistViewDetailViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_WaitlistViewDetailViewModelTests_OnNavigatedTo_NoItemResolvedSetsFriendlyEmptyStateMessage()
+    public async Task ViewModel_WaitlistViewDetailViewModelTests_OnNavigatedTo_NoItemResolvedSetsFriendlyEmptyStateMessage()
     {
         var viewModel = new WaitlistViewDetailViewModel(
             new RecordingNavigationService(),
             new StubBuildingSelectionService());   // no request service -> nothing resolves
 
-        viewModel.OnNavigatedTo(9999);
+        await viewModel.OnNavigatedToAsync(9999);
 
         Assert.IsNull(viewModel.Item);
         Assert.IsFalse(string.IsNullOrWhiteSpace(viewModel.EmptyStateMessage));
@@ -213,7 +213,7 @@ public sealed class WaitlistViewDetailViewModelTests
             new StubBuildingSelectionService(),
             requestService: requestService);
 
-        viewModel.OnNavigatedTo(item.Id);
+        await viewModel.OnNavigatedToAsync(item.Id);
 
         Assert.IsNotNull(viewModel.Item);
         Assert.AreEqual(string.Empty, viewModel.EmptyStateMessage);
@@ -221,7 +221,7 @@ public sealed class WaitlistViewDetailViewModelTests
 
     private sealed class RecordingNavigationService : INavigationService
     {
-        public event NavigatedEventHandler? Navigated
+        public event MTM_Waitlist.Module_Core.Contracts.Services.NavigationCompletedEventHandler? Navigated
         {
             add { }
             remove { }

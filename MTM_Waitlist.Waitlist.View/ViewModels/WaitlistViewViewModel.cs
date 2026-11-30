@@ -633,7 +633,7 @@ public partial class WaitlistViewViewModel : ObservableRecipient, INavigationAwa
         await _messageSeenStore.MarkSeenAsync(requestId, upToUtc).ConfigureAwait(false);
     }
 
-    public async void OnNavigatedTo(object parameter)
+    public async Task OnNavigatedToAsync(object parameter)
     {
         // Made ready before anything subscribes or resolves. Nothing initializes this service at startup, and
         // every guard below used to bail out while it was not ready yet — so on a machine that had just been

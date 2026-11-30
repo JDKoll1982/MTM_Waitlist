@@ -23,7 +23,7 @@ public sealed class NewRequestJobTypeViewModelTests
     {
         var viewModel = CreateViewModel(availability: RequestJobPartAvailability.All);
 
-        viewModel.OnNavigatedTo(new NewRequestFlowState { WorkCenter = "100-03" });
+        await viewModel.OnNavigatedToAsync(new NewRequestFlowState { WorkCenter = "100-03" });
 
         await WaitUntilAsync(() => !viewModel.IsLoading && viewModel.Options.Count > 0);
 
@@ -42,7 +42,7 @@ public sealed class NewRequestJobTypeViewModelTests
     {
         var viewModel = CreateViewModel(availability: RequestJobPartAvailability.None);
 
-        viewModel.OnNavigatedTo(new NewRequestFlowState { WorkCenter = "100-17" });
+        await viewModel.OnNavigatedToAsync(new NewRequestFlowState { WorkCenter = "100-17" });
 
         await WaitUntilAsync(() => !viewModel.IsLoading);
 
@@ -67,7 +67,7 @@ public sealed class NewRequestJobTypeViewModelTests
         var viewModel = CreateViewModel(availability: RequestJobPartAvailability.All);
         var state = new NewRequestFlowState { WorkCenter = "100-03" };
 
-        viewModel.OnNavigatedTo(state);
+        await viewModel.OnNavigatedToAsync(state);
 
         await WaitUntilAsync(() => !viewModel.IsLoading && viewModel.Options.Count > 0);
 
@@ -80,7 +80,7 @@ public sealed class NewRequestJobTypeViewModelTests
     {
         var viewModel = CreateViewModel(coil: new WaitlistCoilInfo { HasCoil = true, CoilNumber = "COIL-204", QuantityOnHand = "18 coils", Description = "galvanized", AverageWeight = "1,240 lb" });
 
-        viewModel.OnNavigatedTo(new NewRequestFlowState { WorkCenter = "100-03" });
+        await viewModel.OnNavigatedToAsync(new NewRequestFlowState { WorkCenter = "100-03" });
 
         await WaitUntilAsync(() => !viewModel.IsLoading && viewModel.Options.Count > 0);
 
@@ -93,7 +93,7 @@ public sealed class NewRequestJobTypeViewModelTests
     {
         var viewModel = CreateViewModel(coil: new WaitlistCoilInfo { HasCoil = false });
 
-        viewModel.OnNavigatedTo(new NewRequestFlowState { WorkCenter = "100-17" });
+        await viewModel.OnNavigatedToAsync(new NewRequestFlowState { WorkCenter = "100-17" });
 
         await WaitUntilAsync(() => !viewModel.IsLoading);
 
@@ -107,7 +107,7 @@ public sealed class NewRequestJobTypeViewModelTests
         var navigation = new RecordingNavigationService();
         var viewModel = CreateViewModel(navigation: navigation, availability: RequestJobPartAvailability.All);
         var state = new NewRequestFlowState { WorkCenter = "100-03" };
-        viewModel.OnNavigatedTo(state);
+        await viewModel.OnNavigatedToAsync(state);
 
         await WaitUntilAsync(() => !viewModel.IsLoading && viewModel.Options.Count > 0);
         var pickup = viewModel.Options.Single(item => item.Category == RequestCategory.Pickup);
@@ -128,7 +128,7 @@ public sealed class NewRequestJobTypeViewModelTests
     public async Task ViewModel_NewRequestJobTypeViewModelTests_SelectCategory_MarksOnlyTheClickedCard()
     {
         var viewModel = CreateViewModel(availability: RequestJobPartAvailability.All);
-        viewModel.OnNavigatedTo(new NewRequestFlowState { WorkCenter = "100-03" });
+        await viewModel.OnNavigatedToAsync(new NewRequestFlowState { WorkCenter = "100-03" });
 
         await WaitUntilAsync(() => !viewModel.IsLoading && viewModel.Options.Count > 1);
         var clicked = viewModel.Options[1];
@@ -146,7 +146,7 @@ public sealed class NewRequestJobTypeViewModelTests
     {
         var viewModel = CreateViewModel(availability: RequestJobPartAvailability.All);
         var state = new NewRequestFlowState { WorkCenter = "100-03" };
-        viewModel.OnNavigatedTo(state);
+        await viewModel.OnNavigatedToAsync(state);
 
         await WaitUntilAsync(() => !viewModel.IsLoading && viewModel.Options.Count > 0);
         viewModel.SelectOptionCommand.Execute(viewModel.Options.First());
@@ -172,7 +172,7 @@ public sealed class NewRequestJobTypeViewModelTests
     {
         var navigation = new RecordingNavigationService();
         var viewModel = CreateViewModel(navigation: navigation, availability: RequestJobPartAvailability.All);
-        viewModel.OnNavigatedTo(new NewRequestFlowState { WorkCenter = "100-03" });
+        await viewModel.OnNavigatedToAsync(new NewRequestFlowState { WorkCenter = "100-03" });
 
         await WaitUntilAsync(() => !viewModel.IsLoading && viewModel.Options.Count > 0);
         viewModel.BackCommand.Execute(null);
@@ -228,7 +228,7 @@ public sealed class NewRequestJobTypeViewModelTests
 
         public int GoBackCount { get; private set; }
 
-        public event NavigatedEventHandler? Navigated
+        public event MTM_Waitlist.Module_Core.Contracts.Services.NavigationCompletedEventHandler? Navigated
         {
             add { }
             remove { }

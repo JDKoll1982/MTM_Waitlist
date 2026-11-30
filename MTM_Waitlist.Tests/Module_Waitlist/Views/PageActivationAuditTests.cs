@@ -7,38 +7,40 @@ using MTM_Waitlist.Tests.Module_Mock;
 namespace MTM_Waitlist.Tests.Module_Waitlist.Views;
 
 /// <summary>
-/// The page-activation gate: every navigable page must be constructible by the framework, because
-/// <c>Frame.Navigate(pageType, parameter, transition)</c> activates a page through its XAML type and has no
-/// way to supply a constructor argument.
+/// The page-activation gate: every page a route names must be built by the dependency-injection container, and
+/// no library may hold a static service provider to build it with.
 /// </summary>
 /// <remarks>
 /// <para>
-/// This guard exists because the unified card / item picker shipped a fatal crash that every other gate was
-/// blind to. <c>NewRequestItemPage</c> declared only
+/// <b>The rule this file used to assert, and why it changed.</b> The unified card / item picker shipped a fatal
+/// crash that every other gate was blind to. <c>NewRequestItemPage</c> declared only
 /// <c>public NewRequestItemPage(NewRequestItemViewModel viewModel)</c>, so choosing a Category tile raised
-/// <c>STATUS_STOWED_EXCEPTION</c> (<c>0xC000027B</c>) inside the <c>ItemClick</c> handler and killed the
-/// process — with no WER report and no application log. The build was clean and the suite was green, because
-/// nothing in it ever asked whether a page could actually be activated. A page's constructor shape is not a
-/// compile-time contract, so it is enforced here instead.
+/// <c>STATUS_STOWED_EXCEPTION</c> (<c>0xC000027B</c>) inside the <c>ItemClick</c> handler and killed the process.
+/// The audit added then required every navigable page to declare a public parameterless constructor, because
+/// <c>Frame.Navigate</c> activates a page through its XAML type and the library screens had no other way to obtain
+/// a view model, so they reached through <c>GenericRequestPageServices</c>, a static locator.
 /// </para>
 /// <para>
-/// <b>Read as source, not by reflection.</b> The pages live in the WinUI application project
-/// (<c>MTM_Waitlist.csproj</c>), which the test project deliberately does not reference — it is
-/// <c>UseWinUI=false</c> so it can run headless. Markup and policy assertions in this suite read XAML and
-/// resources as text for the same reason, and the same approach works here.
+/// <b>The rule now.</b> The navigation service builds the page in the container and assigns it to the frame's
+/// content, so a page receives its view model by constructor and the locator is gone (MOD-002, FR-029). What can
+/// still kill the process is a routed page the container cannot build, so that is what this asserts: every page
+/// type a route names is registered, and the navigation service resolves the type rather than handing it to the
+/// frame. The property is the same one, a page that is navigated to must be constructible, and it is proved the
+/// same way, by reading source, because the pages live in the WinUI application project that this headless test
+/// project deliberately does not reference.
 /// </para>
 /// <para>
-/// <b>Two exempt categories, each pinned.</b> <c>ShellPage</c> is the shell host: it is constructed with its view
-/// model and is never a <c>Frame.Navigate</c> target — that is the point of it, since it is what assigns
-/// <c>NavigationService.Frame</c>. The launch surfaces (<c>ILaunchStageSurface</c>) are the other category: the
-/// host builds each of them and sets it as the one window's content, so none of them is ever activated by a
-/// frame. Both sets are pinned, so a second parameterised page cannot slip in unnoticed: adding one means editing
-/// a list here, and the comment there has to say why it is not navigable.
+/// <b>The exemption that remains.</b> <c>ShellPage</c> and the launch surfaces are still pinned: the shell is what
+/// hands the navigation service its frame, and the launch surfaces are set as the window's content by the host,
+/// so none of them is ever a route.
 /// </para>
 /// </remarks>
 [TestClass]
 public sealed class PageActivationAuditTests
 {
+    /// <summary>The folder the composition root contributes routes and page registrations from.</summary>
+    private const string RegistrationsFolder = "Services/DependencyInjection";
+
     /// <summary>The page types the wizard must be able to activate, in the order the flow visits them.</summary>
     private static readonly string[] s_newRequestWizardPages =
     [
@@ -50,7 +52,7 @@ public sealed class PageActivationAuditTests
         "NewRequestResultPage",
     ];
 
-    /// <summary>Page types that legitimately have no parameterless constructor, and why.</summary>
+    /// <summary>Page types that are never routes, and why.</summary>
     private static readonly string[] s_pagesConstructedWithDependencies =
     [
         // The shell host. It is constructed with its view model and is never navigated to; it is the thing
@@ -62,10 +64,9 @@ public sealed class PageActivationAuditTests
     /// The launch surfaces: pages the host constructs with what they need and sets as the one window's content.
     /// </summary>
     /// <remarks>
-    /// A launch surface is never a <c>Frame.Navigate</c> target, so the framework never has to activate one: the
-    /// host resolves the state each of them drives and hands it over, which is what keeps a stage's view model out
-    /// of reach of the page's own details. The set is pinned like the exemption above, so a fifth surface — or a
-    /// stage that quietly became navigable — has to be reviewed here rather than pass unnoticed.
+    /// A launch surface is never a route, so the container never has to build one: the host resolves the state
+    /// each of them drives and hands it over. The set is pinned like the exemption above, so a fifth surface, or
+    /// a stage that quietly became routable, has to be reviewed here rather than pass unnoticed.
     /// </remarks>
     private static readonly string[] s_launchStagePages =
     [
@@ -80,60 +81,100 @@ public sealed class PageActivationAuditTests
         @"\bclass\s+(?<name>\w+)\s*:\s*(?<bases>[^\r\n{]+)",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
+    /// <summary>Matches a route registration and captures the page type it names.</summary>
+    private static readonly Regex s_routeRegistration = new(
+        @"\.Configure<[^,<>]+,\s*(?<page>[\w\.]+)>",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    /// <summary>Matches a page type registered with the container and captures its name.</summary>
+    private static readonly Regex s_pageRegistration = new(
+        @"AddTransient<(?<page>[\w\.]+)>\(",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
     [TestMethod]
-    public void Audit_PageActivationAuditTests_EveryPageInTheViewsFolders_DeclaresAParameterlessConstructor()
+    public void Audit_PageActivationAuditTests_EveryRoutedPage_IsRegisteredInTheContainer()
     {
         var repositoryRoot = RepositoryPatternScan.FindRepositoryRoot();
-        var violations = new List<string>();
-        var exempted = new List<string>();
-        var launchSurfaces = new List<string>();
+        var routed = RoutePageTypes(repositoryRoot);
+        var registered = RegisteredPageTypes(repositoryRoot);
 
-        foreach (var (relativePath, className, isLaunchStage) in EnumeratePageClasses(repositoryRoot))
+        Assert.IsTrue(routed.Count > 0, "no route was found, so this audit is reading the wrong files");
+
+        var unbuildable = routed
+            .Where(page => !registered.Contains(page))
+            .OrderBy(page => page, StringComparer.Ordinal)
+            .ToList();
+
+        Assert.AreEqual(
+            0,
+            unbuildable.Count,
+            "These page types are named by a route but are not registered with the container, so navigating to "
+                + "them throws and the process dies with STATUS_STOWED_EXCEPTION. Register each one with "
+                + "AddTransient, or remove its route: "
+                + string.Join(", ", unbuildable));
+    }
+
+    [TestMethod]
+    public void Audit_PageActivationAuditTests_TheNavigationService_BuildsThePageInTheContainerRatherThanNavigatingTheFrame()
+    {
+        var navigationService = File.ReadAllText(Path.Combine(
+            RepositoryPatternScan.FindRepositoryRoot(),
+            "MTM_Waitlist.Core",
+            "Services",
+            "NavigationService.cs"));
+
+        StringAssert.Contains(
+            navigationService,
+            "GetRequiredService(pageType)",
+            "the navigation service must build the page in the container, because a page built by the frame cannot "
+                + "be handed its view model by constructor");
+
+        Assert.IsFalse(
+            navigationService.Contains("_frame.Navigate(", StringComparison.Ordinal),
+            "the navigation service activates a page through the frame's own Navigate, which builds the page with "
+                + "the framework and cannot pass a constructor argument: that is the path this change removed");
+    }
+
+    [TestMethod]
+    public void Audit_PageActivationAuditTests_NoLibraryHoldsAStaticServiceProvider()
+    {
+        var repositoryRoot = RepositoryPatternScan.FindRepositoryRoot();
+
+        Assert.IsFalse(
+            File.Exists(Path.Combine(repositoryRoot, "MTM_Waitlist.GenericRequest", "Services", "GenericRequestPageServices.cs")),
+            "the static page locator is back, so a library-hosted screen can obtain a view model without the "
+                + "container building it");
+
+        var offenders = new List<string>();
+        foreach (var project in Directory.EnumerateDirectories(repositoryRoot, "MTM_Waitlist.*"))
         {
-            if (s_pagesConstructedWithDependencies.Contains(className, StringComparer.Ordinal))
+            // The application root is the one place allowed to hold a provider: it owns the container. This test
+            // project and the service host build throwaway ones of their own.
+            if (project.EndsWith("MTM_Waitlist.Tests", StringComparison.Ordinal)
+                || project.EndsWith("MTM_Waitlist.Mock.Service", StringComparison.Ordinal))
             {
-                exempted.Add(className);
                 continue;
             }
 
-            if (isLaunchStage)
+            foreach (var file in Directory.EnumerateFiles(project, "*.cs", SearchOption.AllDirectories))
             {
-                launchSurfaces.Add(className);
-                continue;
-            }
+                if (IsBuildOutput(file))
+                {
+                    continue;
+                }
 
-            var source = File.ReadAllText(Path.Combine(repositoryRoot, relativePath));
-            if (!DeclaresParameterlessConstructor(source, className))
-            {
-                violations.Add(
-                    $"{relativePath}: {className} declares no public parameterless constructor. "
-                    + "Frame.Navigate activates a page through its XAML type and cannot pass an argument, so "
-                    + "this page throws STATUS_STOWED_EXCEPTION the moment it is navigated to. Resolve the "
-                    + "view model through App.GetService<T>() in a parameterless constructor, as every sibling "
-                    + "page does.");
+                if (Regex.IsMatch(File.ReadAllText(file), @"static\s+IServiceProvider", RegexOptions.CultureInvariant))
+                {
+                    offenders.Add(Path.GetRelativePath(repositoryRoot, file));
+                }
             }
         }
 
         Assert.AreEqual(
             0,
-            violations.Count,
-            "Every navigable page must be constructible by the framework:"
-                + Environment.NewLine
-                + string.Join(Environment.NewLine, violations));
-
-        CollectionAssert.AreEquivalent(
-            s_pagesConstructedWithDependencies,
-            exempted,
-            "The exemption list is pinned to the pages that are genuinely constructed with dependencies. If a "
-                + "page was deleted the list is stale; if a page was added it must justify itself here rather "
-                + "than escape the audit.");
-
-        CollectionAssert.AreEquivalent(
-            s_launchStagePages,
-            launchSurfaces,
-            "The launch surfaces are pinned to the pages the host builds and sets as the one window's content. If "
-                + "a surface was deleted or stopped implementing ILaunchStageSurface the list is stale; a fifth "
-                + "one must be reviewed here rather than escape the audit.");
+            offenders.Count,
+            "these library files hold a static service provider, which is the second path to the same object that "
+                + "MOD-002 removed: " + string.Join(", ", offenders));
     }
 
     [TestMethod]
@@ -153,6 +194,98 @@ public sealed class PageActivationAuditTests
                 + string.Join(", ", missing)
                 + ". A renamed or relocated page must be re-listed here, not dropped.");
     }
+
+    [TestMethod]
+    public void Audit_PageActivationAuditTests_ThePagesThatAreNotRoutes_AreStillTheOnesPinnedHere()
+    {
+        var repositoryRoot = RepositoryPatternScan.FindRepositoryRoot();
+        var exempted = new List<string>();
+        var launchSurfaces = new List<string>();
+
+        foreach (var (_, className, isLaunchStage) in EnumeratePageClasses(repositoryRoot))
+        {
+            if (s_pagesConstructedWithDependencies.Contains(className, StringComparer.Ordinal))
+            {
+                exempted.Add(className);
+            }
+
+            if (isLaunchStage)
+            {
+                launchSurfaces.Add(className);
+            }
+        }
+
+        CollectionAssert.AreEquivalent(
+            s_pagesConstructedWithDependencies,
+            exempted,
+            "The exemption list is pinned to the pages that are genuinely constructed with dependencies. If a "
+                + "page was deleted the list is stale; if a page was added it must justify itself here rather "
+                + "than escape the audit.");
+
+        CollectionAssert.AreEquivalent(
+            s_launchStagePages,
+            launchSurfaces,
+            "The launch surfaces are pinned to the pages the host builds and sets as the one window's content. If "
+                + "a surface was deleted or stopped implementing ILaunchStageSurface the list is stale; a fifth "
+                + "one must be reviewed here rather than escape the audit.");
+
+        var routed = RoutePageTypes(repositoryRoot);
+
+        foreach (var exempt in s_pagesConstructedWithDependencies.Concat(s_launchStagePages))
+        {
+            Assert.IsFalse(
+                routed.Contains(exempt),
+                $"'{exempt}' is exempt from being built by the container but a route now names it, so the "
+                    + "exemption is wrong: either it is a route and must be registered, or the route is stale.");
+        }
+    }
+
+    /// <summary>Every page type a route names, by simple name.</summary>
+    /// <param name="repositoryRoot">The repository root.</param>
+    /// <returns>The page type names, without duplicates.</returns>
+    private static HashSet<string> RoutePageTypes(string repositoryRoot)
+    {
+        var routed = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var file in Directory.EnumerateFiles(
+            Path.Combine(repositoryRoot, RegistrationsFolder),
+            "*.cs",
+            SearchOption.TopDirectoryOnly))
+        {
+            foreach (Match match in s_routeRegistration.Matches(File.ReadAllText(file)))
+            {
+                routed.Add(SimpleName(match.Groups["page"].Value));
+            }
+        }
+
+        return routed;
+    }
+
+    /// <summary>Every page type the composition root registers with the container, by simple name.</summary>
+    /// <param name="repositoryRoot">The repository root.</param>
+    /// <returns>The page type names, without duplicates.</returns>
+    private static HashSet<string> RegisteredPageTypes(string repositoryRoot)
+    {
+        var registered = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var file in Directory.EnumerateFiles(
+            Path.Combine(repositoryRoot, RegistrationsFolder),
+            "*.cs",
+            SearchOption.TopDirectoryOnly))
+        {
+            foreach (Match match in s_pageRegistration.Matches(File.ReadAllText(file)))
+            {
+                registered.Add(SimpleName(match.Groups["page"].Value));
+            }
+        }
+
+        return registered;
+    }
+
+    /// <summary>The last segment of a possibly fully qualified type name.</summary>
+    /// <param name="typeName">The type name as the registration writes it.</param>
+    /// <returns>The simple type name.</returns>
+    private static string SimpleName(string typeName) => typeName.Split('.')[^1];
 
     /// <summary>
     /// Finds every <c>Page</c>-derived class declared in a view code-behind file.
@@ -176,7 +309,7 @@ public sealed class PageActivationAuditTests
             }
 
             // `Page`, `Page, IServiceSearchHost` and `Microsoft.UI.Xaml.Controls.Page` all count; a
-            // Window, ContentDialog or UserControl does not — none of those is a Frame.Navigate target.
+            // Window, ContentDialog or UserControl does not, because none of those is a route target.
             var bases = match.Groups["bases"].Value.Split(',', StringSplitOptions.TrimEntries);
             if (!bases.Any(baseType => string.Equals(
                 baseType.Split('.')[^1],
@@ -186,7 +319,7 @@ public sealed class PageActivationAuditTests
                 continue;
             }
 
-            // A launch surface is content of the one window, built by the host rather than activated by a frame.
+            // A launch surface is content of the one window, built by the host rather than resolved for a route.
             var isLaunchStage = bases.Any(baseType => string.Equals(
                 baseType.Split('.')[^1],
                 "ILaunchStageSurface",
@@ -195,16 +328,6 @@ public sealed class PageActivationAuditTests
             yield return (relativePath, match.Groups["name"].Value, isLaunchStage);
         }
     }
-
-    /// <summary>Reports whether the file declares <c>public &lt;ClassName&gt;()</c>.</summary>
-    /// <param name="source">The code-behind source.</param>
-    /// <param name="className">The page class name.</param>
-    /// <returns>True when a public parameterless constructor is declared.</returns>
-    private static bool DeclaresParameterlessConstructor(string source, string className) =>
-        Regex.IsMatch(
-            source,
-            $@"public\s+{Regex.Escape(className)}\s*\(\s*\)",
-            RegexOptions.CultureInvariant);
 
     /// <summary>Reports whether the path is generated build output rather than source.</summary>
     /// <param name="relativePath">The path relative to the repository root.</param>

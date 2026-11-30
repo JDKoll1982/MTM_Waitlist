@@ -29,17 +29,17 @@ public sealed class NewRequestHopperViewModelTests
     private string _directory = string.Empty;
 
     [TestInitialize]
-    public void TestInitialize() => _directory = ImageHeaderFixtures.CreateTemporaryDirectory();
+    public async Task TestInitialize() => _directory = ImageHeaderFixtures.CreateTemporaryDirectory();
 
     [TestCleanup]
-    public void TestCleanup() => ImageHeaderFixtures.DeleteTemporaryDirectory(_directory);
+    public async Task TestCleanup() => ImageHeaderFixtures.DeleteTemporaryDirectory(_directory);
 
     [TestMethod]
-    public void ViewModel_NewRequestHopperViewModelTests_OnNavigatedTo_OffersTheThreeSizesWithNothingChosen()
+    public async Task ViewModel_NewRequestHopperViewModelTests_OnNavigatedTo_OffersTheThreeSizesWithNothingChosen()
     {
         var viewModel = CreateViewModel();
 
-        viewModel.OnNavigatedTo(HopperState());
+        await viewModel.OnNavigatedToAsync(HopperState());
 
         CollectionAssert.AreEqual(
             new[] { "Small", "Medium", "Large" },
@@ -54,7 +54,7 @@ public sealed class NewRequestHopperViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestHopperViewModelTests_SelectSize_DrawsThatSizesReferenceImage()
+    public async Task ViewModel_NewRequestHopperViewModelTests_SelectSize_DrawsThatSizesReferenceImage()
     {
         var small = Picture("small.png", 64, 64);
         var medium = Picture("medium.png", 64, 64);
@@ -65,7 +65,7 @@ public sealed class NewRequestHopperViewModelTests
             ["Medium"] = medium,
             ["Large"] = large,
         });
-        viewModel.OnNavigatedTo(HopperState());
+        await viewModel.OnNavigatedToAsync(HopperState());
 
         viewModel.IsLargeSelected = true;
 
@@ -77,7 +77,7 @@ public sealed class NewRequestHopperViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestHopperViewModelTests_OnNavigatedTo_AsksForThePictureOfEverySize()
+    public async Task ViewModel_NewRequestHopperViewModelTests_OnNavigatedTo_AsksForThePictureOfEverySize()
     {
         var resolver = new StubPartPictureResolver
         {
@@ -86,7 +86,7 @@ public sealed class NewRequestHopperViewModelTests
             ["Large"] = Picture("large.png", 64, 64),
         };
 
-        CreateViewModel(resolver).OnNavigatedTo(HopperState());
+        await CreateViewModel(resolver).OnNavigatedToAsync(HopperState());
 
         CollectionAssert.AreEquivalent(
             new[] { "Small", "Medium", "Large" },
@@ -95,7 +95,7 @@ public sealed class NewRequestHopperViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestHopperViewModelTests_AnUnusablePicture_DrawsTheOneSharedPlaceholder()
+    public async Task ViewModel_NewRequestHopperViewModelTests_AnUnusablePicture_DrawsTheOneSharedPlaceholder()
     {
         var viewModel = CreateViewModel(new StubPartPictureResolver
         {
@@ -103,7 +103,7 @@ public sealed class NewRequestHopperViewModelTests
             ["Medium"] = null,
             ["Large"] = Path.Combine(_directory, "missing.png"),
         });
-        viewModel.OnNavigatedTo(HopperState());
+        await viewModel.OnNavigatedToAsync(HopperState());
 
         viewModel.IsSmallSelected = true;
         Assert.AreEqual(
@@ -125,12 +125,12 @@ public sealed class NewRequestHopperViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestHopperViewModelTests_Continue_WithNothingChosenRefusesAndStaysOnTheStep()
+    public async Task ViewModel_NewRequestHopperViewModelTests_Continue_WithNothingChosenRefusesAndStaysOnTheStep()
     {
         var navigation = new RecordingNavigationService();
         var state = HopperState();
         var viewModel = CreateViewModel(navigation: navigation);
-        viewModel.OnNavigatedTo(state);
+        await viewModel.OnNavigatedToAsync(state);
 
         viewModel.ContinueCommand.Execute(null);
 
@@ -143,12 +143,12 @@ public sealed class NewRequestHopperViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestHopperViewModelTests_Continue_RecordsTheChosenSizeAndMovesOn()
+    public async Task ViewModel_NewRequestHopperViewModelTests_Continue_RecordsTheChosenSizeAndMovesOn()
     {
         var navigation = new RecordingNavigationService();
         var state = HopperState();
         var viewModel = CreateViewModel(navigation: navigation);
-        viewModel.OnNavigatedTo(state);
+        await viewModel.OnNavigatedToAsync(state);
 
         viewModel.IsMediumSelected = true;
         viewModel.ContinueCommand.Execute(null);
@@ -164,7 +164,7 @@ public sealed class NewRequestHopperViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestHopperViewModelTests_OnNavigatedTo_ComingBackWithASizeChosenShowsItAgain()
+    public async Task ViewModel_NewRequestHopperViewModelTests_OnNavigatedTo_ComingBackWithASizeChosenShowsItAgain()
     {
         var state = HopperState();
         state.RecordAnswer(NewRequestFlowRules.HopperSizeLabel, "Large");
@@ -173,19 +173,19 @@ public sealed class NewRequestHopperViewModelTests
             ["Large"] = Picture("large.png", 64, 64),
         });
 
-        viewModel.OnNavigatedTo(state);
+        await viewModel.OnNavigatedToAsync(state);
 
         Assert.AreEqual("Large", viewModel.SelectedSize, "Coming back to the step shows the size already chosen.");
         Assert.IsTrue(viewModel.IsLargeSelected, "The chosen size's radio is the chosen one.");
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestHopperViewModelTests_OnNavigatedTo_WithoutAStateLeavesTheStep()
+    public async Task ViewModel_NewRequestHopperViewModelTests_OnNavigatedTo_WithoutAStateLeavesTheStep()
     {
         var navigation = new RecordingNavigationService();
         var viewModel = CreateViewModel(navigation: navigation);
 
-        viewModel.OnNavigatedTo("not a flow state");
+        await viewModel.OnNavigatedToAsync("not a flow state");
 
         Assert.AreEqual(1, navigation.GoBackCount, "The step cannot run without the request in progress.");
     }
@@ -268,7 +268,7 @@ public sealed class NewRequestHopperViewModelTests
 
         public int GoBackCount { get; private set; }
 
-        public event NavigatedEventHandler? Navigated
+        public event MTM_Waitlist.Module_Core.Contracts.Services.NavigationCompletedEventHandler? Navigated
         {
             add { }
             remove { }

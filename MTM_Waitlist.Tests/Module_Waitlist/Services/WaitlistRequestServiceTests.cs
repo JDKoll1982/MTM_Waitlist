@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -1359,7 +1359,7 @@ public sealed class WaitlistRequestServiceTests
 
         // The view model only refreshes on RequestsChanged once it subscribes in
         // OnNavigatedTo; without this it never picks up the submitted request.
-        viewModel.OnNavigatedTo(null!);
+        await viewModel.OnNavigatedToAsync(null!);
         await viewModel.RefreshAsync();
         var submitResult = await requestService.SubmitAsync(CreateDraft());
         await Task.Delay(50);
@@ -1417,7 +1417,7 @@ public sealed class WaitlistRequestServiceTests
             personIdentity: person,
             workCenterCatalogService: catalog);
 
-        viewModel.OnNavigatedTo(null!);
+        await viewModel.OnNavigatedToAsync(null!);
         await viewModel.RefreshAsync();
         var myDraft = CreateDraft();
         var submitMine = await requestService.SubmitAsync(myDraft);
@@ -1875,7 +1875,7 @@ public sealed class WaitlistRequestServiceTests
 
     private sealed class NoOpNavigationService : INavigationService
     {
-        public event Microsoft.UI.Xaml.Navigation.NavigatedEventHandler? Navigated
+        public event MTM_Waitlist.Module_Core.Contracts.Services.NavigationCompletedEventHandler? Navigated
         {
             add { }
             remove { }

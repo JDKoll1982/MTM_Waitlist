@@ -1,6 +1,5 @@
 using Microsoft.UI.Xaml.Controls;
 
-using MTM_Waitlist.GenericRequest.Services;
 using MTM_Waitlist.GenericRequest.ViewModels;
 
 namespace MTM_Waitlist.Module_GenericRequest.Views;
@@ -15,11 +14,6 @@ namespace MTM_Waitlist.Module_GenericRequest.Views;
 /// </remarks>
 public sealed partial class GenericRequestDunnagePage : Page
 {
-    public GenericRequestDunnagePage()
-        : this(GenericRequestPageServices.Get<GenericRequestDunnageViewModel>())
-    {
-    }
-
     public GenericRequestDunnagePage(GenericRequestDunnageViewModel viewModel)
     {
         ViewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));

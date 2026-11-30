@@ -125,7 +125,7 @@ public partial class SetupReviewViewModel : ObservableRecipient, INavigationAwar
         _partPictureResolver = partPictureResolver;
     }
 
-    public async void OnNavigatedTo(object parameter)
+    public async Task OnNavigatedToAsync(object parameter)
     {
         StatusMessage = State.StatusMessage;
 

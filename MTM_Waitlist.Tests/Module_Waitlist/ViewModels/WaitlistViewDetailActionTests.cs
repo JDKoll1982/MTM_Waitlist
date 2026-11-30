@@ -421,8 +421,9 @@ public sealed class WaitlistViewDetailActionTests
             dispatcherQueue: null,
             messageSeenStore: seenStore);
 
-        // Navigate in and straight back out, so the 30-second refresh timer never runs in a headless host.
-        viewModel.OnNavigatedTo(WaitlistSessionOrderFactory.CreateSessionOrder(BuildRequest()).Id);
+        // Navigate in and straight back out, so the 30-second refresh timer never runs in a headless host. The
+        // doubles answer synchronously, so the load has finished by the time the task it returns is waited on.
+        viewModel.OnNavigatedToAsync(WaitlistSessionOrderFactory.CreateSessionOrder(BuildRequest()).Id).GetAwaiter().GetResult();
         viewModel.OnNavigatedFrom();
         return viewModel;
     }
@@ -465,7 +466,7 @@ public sealed class WaitlistViewDetailActionTests
             dispatcherQueue: null,
             messageSeenStore: new RecordingMessageSeenStore());
 
-        viewModel.OnNavigatedTo(order.Id);
+        viewModel.OnNavigatedToAsync(order.Id).GetAwaiter().GetResult();
         viewModel.OnNavigatedFrom();
         return (viewModel, service);
     }

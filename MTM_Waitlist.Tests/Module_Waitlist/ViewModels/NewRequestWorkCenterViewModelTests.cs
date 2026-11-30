@@ -25,7 +25,7 @@ public sealed class NewRequestWorkCenterViewModelTests
     private const string SignedInEmployeeName = "Sam Reyes";
 
     [TestMethod]
-    public void ViewModel_NewRequestWorkCenterViewModelTests_OnNavigatedTo_LoadsCatalogPopulatesHotAndOtherWithDetail()
+    public async Task ViewModel_NewRequestWorkCenterViewModelTests_OnNavigatedTo_LoadsCatalogPopulatesHotAndOtherWithDetail()
     {
         var catalogService = new FakeWorkCenterCatalogService
         {
@@ -57,7 +57,7 @@ public sealed class NewRequestWorkCenterViewModelTests
         var navigationService = new RecordingNavigationService();
         var viewModel = CreateViewModel(catalogService, new StubBuildingSelectionService(), navigationService);
 
-        viewModel.OnNavigatedTo(new NewRequestFlowState());
+        await viewModel.OnNavigatedToAsync(new NewRequestFlowState());
 
         Assert.AreEqual(1, viewModel.HotWorkCenters.Count);
         Assert.AreEqual(1, viewModel.OtherWorkCenters.Count);
@@ -79,7 +79,7 @@ public sealed class NewRequestWorkCenterViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestWorkCenterViewModelTests_ApplyFilter_FiltersBySelectedBuildingAndOnBuildingChange()
+    public async Task ViewModel_NewRequestWorkCenterViewModelTests_ApplyFilter_FiltersBySelectedBuildingAndOnBuildingChange()
     {
         var catalogService = new FakeWorkCenterCatalogService
         {
@@ -96,7 +96,7 @@ public sealed class NewRequestWorkCenterViewModelTests
         var buildingService = new StubBuildingSelectionService(selectedBuilding: "Vits Drive");
         var viewModel = CreateViewModel(catalogService, buildingService, new RecordingNavigationService());
 
-        viewModel.OnNavigatedTo(new NewRequestFlowState());
+        await viewModel.OnNavigatedToAsync(new NewRequestFlowState());
 
         Assert.AreEqual(1, viewModel.HotWorkCenters.Count);
         Assert.AreEqual("Press 2", viewModel.HotWorkCenters[0].WorkCenterName);
@@ -108,7 +108,7 @@ public sealed class NewRequestWorkCenterViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestWorkCenterViewModelTests_ApplyFilter_FiltersByFilterTextAcrossNameAndJobDetail()
+    public async Task ViewModel_NewRequestWorkCenterViewModelTests_ApplyFilter_FiltersByFilterTextAcrossNameAndJobDetail()
     {
         var catalogService = new FakeWorkCenterCatalogService
         {
@@ -125,7 +125,7 @@ public sealed class NewRequestWorkCenterViewModelTests
         };
         var viewModel = CreateViewModel(catalogService, new StubBuildingSelectionService(), new RecordingNavigationService());
 
-        viewModel.OnNavigatedTo(new NewRequestFlowState());
+        await viewModel.OnNavigatedToAsync(new NewRequestFlowState());
         Assert.AreEqual(3, viewModel.HotWorkCenters.Count);
 
         viewModel.FilterText = "WO-200";
@@ -144,7 +144,7 @@ public sealed class NewRequestWorkCenterViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestWorkCenterViewModelTests_LoadWorkCenters_NoLocalHidesLocalSectionAndExpandsOther()
+    public async Task ViewModel_NewRequestWorkCenterViewModelTests_LoadWorkCenters_NoLocalHidesLocalSectionAndExpandsOther()
     {
         var catalogService = new FakeWorkCenterCatalogService
         {
@@ -160,7 +160,7 @@ public sealed class NewRequestWorkCenterViewModelTests
         };
         var viewModel = CreateViewModel(catalogService, new StubBuildingSelectionService(), new RecordingNavigationService());
 
-        viewModel.OnNavigatedTo(new NewRequestFlowState());
+        await viewModel.OnNavigatedToAsync(new NewRequestFlowState());
 
         Assert.IsFalse(viewModel.IsLocalWorkCentersVisible);
         Assert.IsTrue(viewModel.IsOtherWorkCentersExpanded);
@@ -173,7 +173,7 @@ public sealed class NewRequestWorkCenterViewModelTests
     /// clearing the box closes them again.
     /// </summary>
     [TestMethod]
-    public void ViewModel_NewRequestWorkCenterViewModelTests_FilterText_OpensTheOtherWorkCentersWhileItHasText()
+    public async Task ViewModel_NewRequestWorkCenterViewModelTests_FilterText_OpensTheOtherWorkCentersWhileItHasText()
     {
         var catalogService = new FakeWorkCenterCatalogService
         {
@@ -189,7 +189,7 @@ public sealed class NewRequestWorkCenterViewModelTests
         };
         var viewModel = CreateViewModel(catalogService, new StubBuildingSelectionService(), new RecordingNavigationService());
 
-        viewModel.OnNavigatedTo(new NewRequestFlowState());
+        await viewModel.OnNavigatedToAsync(new NewRequestFlowState());
         Assert.IsFalse(viewModel.IsOtherWorkCentersExpanded, "an empty box leaves the other work centers closed");
 
         viewModel.FilterText = "press";
@@ -236,7 +236,7 @@ public sealed class NewRequestWorkCenterViewModelTests
         var state = new NewRequestFlowState();
         var viewModel = CreateViewModel(catalogService, new StubBuildingSelectionService(), navigationService);
 
-        viewModel.OnNavigatedTo(state);
+        await viewModel.OnNavigatedToAsync(state);
         var first = viewModel.HotWorkCenters[0];
         var second = viewModel.HotWorkCenters[1];
 
@@ -283,7 +283,7 @@ public sealed class NewRequestWorkCenterViewModelTests
             navigationService,
             directory);
 
-        viewModel.OnNavigatedTo(state);
+        await viewModel.OnNavigatedToAsync(state);
         await viewModel.SelectWorkCenterCommand.ExecuteAsync(viewModel.HotWorkCenters[0]);
 
         Assert.AreEqual(SignedInEmployeeNumber, directory.LastRequestedIdentifier, "The step must look up the signed-in person's own identifier.");
@@ -317,7 +317,7 @@ public sealed class NewRequestWorkCenterViewModelTests
             navigationService,
             new StubEmployeeDirectoryService(storedIdentity: null));
 
-        viewModel.OnNavigatedTo(state);
+        await viewModel.OnNavigatedToAsync(state);
         await viewModel.SelectWorkCenterCommand.ExecuteAsync(viewModel.HotWorkCenters[0]);
 
         Assert.IsTrue(viewModel.IsVerificationWarningVisible, "The step must report the refusal rather than appearing to do nothing.");
@@ -328,7 +328,7 @@ public sealed class NewRequestWorkCenterViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestWorkCenterViewModelTests_SelectWorkCenter_BlocksWorkCenterWithoutActiveJob()
+    public async Task ViewModel_NewRequestWorkCenterViewModelTests_SelectWorkCenter_BlocksWorkCenterWithoutActiveJob()
     {
         var catalogService = new FakeWorkCenterCatalogService
         {
@@ -344,7 +344,7 @@ public sealed class NewRequestWorkCenterViewModelTests
         var navigationService = new RecordingNavigationService();
         var viewModel = CreateViewModel(catalogService, new StubBuildingSelectionService(), navigationService);
 
-        viewModel.OnNavigatedTo(new NewRequestFlowState());
+        await viewModel.OnNavigatedToAsync(new NewRequestFlowState());
         var item = viewModel.HotWorkCenters[0];
 
         viewModel.SelectWorkCenterCommand.Execute(item);
@@ -556,7 +556,7 @@ public sealed class NewRequestWorkCenterViewModelTests
 
     private sealed class RecordingNavigationService : INavigationService
     {
-        public event NavigatedEventHandler? Navigated
+        public event MTM_Waitlist.Module_Core.Contracts.Services.NavigationCompletedEventHandler? Navigated
         {
             add { }
             remove { }

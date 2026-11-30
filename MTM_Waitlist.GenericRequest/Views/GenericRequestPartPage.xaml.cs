@@ -18,14 +18,10 @@ public sealed partial class GenericRequestPartPage : Page
     /// How long typing has to stop before the term is read. Short enough that a pause reads as the requester finishing
     /// a word, long enough that ten characters typed at speed are one read rather than ten (PERF-001).
     /// </summary>
-    private static readonly TimeSpan PauseAfterTyping = TimeSpan.FromMilliseconds(300);
+    private static readonly TimeSpan s_pauseAfterTyping = TimeSpan.FromMilliseconds(300);
 
-    private readonly PausedSearch _search = new(PauseAfterTyping);
+    private readonly PausedSearch _search = new(s_pauseAfterTyping);
 
-    public GenericRequestPartPage()
-        : this(GenericRequestPageServices.Get<GenericRequestPartViewModel>())
-    {
-    }
 
     public GenericRequestPartPage(GenericRequestPartViewModel viewModel)
     {
@@ -73,35 +69,13 @@ public sealed partial class GenericRequestPartPage : Page
     {
         if (args.ChosenSuggestion is GenericRequestPartOption chosen)
         {
-            await ViewModel.AcceptPartAsync(chosen);
+            await ViewModel.SubmitQueryAsync(chosen, sender.Text);
             return;
         }
 
         await _search.RunNowAsync((attempt, token) => ViewModel.SearchAsync(attempt, token));
 
-        if (!ViewModel.IsPopulated)
-        {
-            // The read failed, so the frame is already showing the attempt time and a retry. Refusing a number
-            // nobody was asked about would blame the requester for the plant system being down.
-            return;
-        }
-
-        // A typed number is accepted only when a source named exactly that number, which is what "one of the
-        // completions" means. Anything else is refused rather than taken as free text (FR-002).
-        var typed = sender.Text.Trim();
-        var exact = ViewModel.Completions.FirstOrDefault(
-            part => string.Equals(part.PartNumber, typed, StringComparison.OrdinalIgnoreCase));
-
-        if (exact is not null)
-        {
-            await ViewModel.AcceptPartAsync(exact);
-            return;
-        }
-
-        if (typed.Length > 0)
-        {
-            ViewModel.RefuseTypedNumber();
-        }
+        await ViewModel.SubmitQueryAsync(null, sender.Text);
     }
 
     private async void OnSequenceClicked(object sender, ItemClickEventArgs e)

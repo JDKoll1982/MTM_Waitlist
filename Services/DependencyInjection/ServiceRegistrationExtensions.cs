@@ -191,6 +191,14 @@ public static partial class ServiceRegistrationExtensions
         services.AddTransient<SettingsViewModel>();
         services.AddTransient<UrgencyAllotmentEditorViewModel>();
         services.AddTransient<SettingsPage>();
+        // The six settings screens are routes too, and the navigation service builds a page in the container
+        // rather than letting the frame activate it, so each one has to be resolvable here (MOD-002, FR-029).
+        services.AddTransient<GeneralSettingsPage>();
+        services.AddTransient<OperationsSettingsPage>();
+        services.AddTransient<PicturesSettingsPage>();
+        services.AddTransient<DevicesSettingsPage>();
+        services.AddTransient<DiagnosticsSettingsPage>();
+        services.AddTransient<AdministrationSettingsPage>();
         services.AddTransient<SetupWorkOrderViewModel>();
         services.AddTransient<SetupWorkCenterViewModel>();
         services.AddTransient<SetupWorkCenterHistoryViewModel>();

@@ -221,7 +221,7 @@ public sealed class WaitlistViewViewModelScrapCardTests
                 Snapshot = Arrangement(Row("Steel", "Door 6 Lugger", LuggerStatus.Available, sortPosition: 1)),
             });
 
-        viewModel.OnNavigatedTo(null!);
+        await viewModel.OnNavigatedToAsync(null!);
         await viewModel.RefreshAsync();
 
         await requests.SubmitAsync(GenericScrapDraft("Steel"));
@@ -262,7 +262,7 @@ public sealed class WaitlistViewViewModelScrapCardTests
 
     private sealed class NoOpNavigationService : INavigationService
     {
-        public event Microsoft.UI.Xaml.Navigation.NavigatedEventHandler? Navigated
+        public event MTM_Waitlist.Module_Core.Contracts.Services.NavigationCompletedEventHandler? Navigated
         {
             add { }
             remove { }

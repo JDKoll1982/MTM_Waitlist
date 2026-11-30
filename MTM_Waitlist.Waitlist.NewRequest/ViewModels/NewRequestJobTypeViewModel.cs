@@ -77,7 +77,7 @@ public partial class NewRequestJobTypeViewModel : ObservableRecipient, INavigati
         _coilAvailabilityService = coilAvailabilityService;
     }
 
-    public async void OnNavigatedTo(object parameter)
+    public async Task OnNavigatedToAsync(object parameter)
     {
         if (parameter is not NewRequestFlowState state)
         {

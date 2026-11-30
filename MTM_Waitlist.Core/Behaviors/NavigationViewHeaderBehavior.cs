@@ -72,7 +72,7 @@ public class NavigationViewHeaderBehavior : Behavior<NavigationView>
         navigationService.Navigated -= OnNavigated;
     }
 
-    private void OnNavigated(object sender, NavigationEventArgs e)
+    private void OnNavigated(object sender, NavigationCompletedEventArgs e)
     {
         if (sender is Frame frame && frame.Content is Page page)
         {

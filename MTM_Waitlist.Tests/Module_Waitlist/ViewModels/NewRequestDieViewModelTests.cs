@@ -25,10 +25,10 @@ public sealed class NewRequestDieViewModelTests
     private const string SecondDie = "FGT0002001";
 
     [TestMethod]
-    public void ViewModel_NewRequestDieViewModelTests_OnNavigatedTo_BindsEveryDieTheJobCarriesWithItsHomeLocation()
+    public async Task ViewModel_NewRequestDieViewModelTests_OnNavigatedTo_BindsEveryDieTheJobCarriesWithItsHomeLocation()
     {
         var viewModel = CreateViewModel();
-        viewModel.OnNavigatedTo(TwoDieState());
+        await viewModel.OnNavigatedToAsync(TwoDieState());
 
         CollectionAssert.AreEqual(
             new[] { "FGT0002000", "FGT0002001" },
@@ -42,13 +42,13 @@ public sealed class NewRequestDieViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestDieViewModelTests_SelectDie_TogglesTheCardRatherThanMovingOn()
+    public async Task ViewModel_NewRequestDieViewModelTests_SelectDie_TogglesTheCardRatherThanMovingOn()
     {
         // The dunnage step advances on a tap because one part is one answer. Here several dies are one answer
         // each, so a tap marks the card and the operator commits when they have finished choosing.
         var navigation = new RecordingNavigationService();
         var viewModel = CreateViewModel(navigation);
-        viewModel.OnNavigatedTo(TwoDieState());
+        await viewModel.OnNavigatedToAsync(TwoDieState());
 
         viewModel.SelectDieCommand.Execute(viewModel.Options[0]);
         viewModel.SelectDieCommand.Execute(viewModel.Options[1]);
@@ -63,10 +63,10 @@ public sealed class NewRequestDieViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestDieViewModelTests_SelectAll_ChoosesEveryDieTheJobCarries()
+    public async Task ViewModel_NewRequestDieViewModelTests_SelectAll_ChoosesEveryDieTheJobCarries()
     {
         var viewModel = CreateViewModel();
-        viewModel.OnNavigatedTo(TwoDieState());
+        await viewModel.OnNavigatedToAsync(TwoDieState());
 
         viewModel.SelectAllCommand.Execute(null);
 
@@ -74,12 +74,12 @@ public sealed class NewRequestDieViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestDieViewModelTests_Continue_WithNothingChosenRefusesAndStaysOnTheStep()
+    public async Task ViewModel_NewRequestDieViewModelTests_Continue_WithNothingChosenRefusesAndStaysOnTheStep()
     {
         var navigation = new RecordingNavigationService();
         var viewModel = CreateViewModel(navigation);
         var state = TwoDieState();
-        viewModel.OnNavigatedTo(state);
+        await viewModel.OnNavigatedToAsync(state);
 
         viewModel.ContinueCommand.Execute(null);
 
@@ -92,12 +92,12 @@ public sealed class NewRequestDieViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestDieViewModelTests_Continue_WithTwoChosenRecordsBothDiesAndMovesOn()
+    public async Task ViewModel_NewRequestDieViewModelTests_Continue_WithTwoChosenRecordsBothDiesAndMovesOn()
     {
         var navigation = new RecordingNavigationService();
         var viewModel = CreateViewModel(navigation);
         var state = TwoDieState();
-        viewModel.OnNavigatedTo(state);
+        await viewModel.OnNavigatedToAsync(state);
 
         viewModel.SelectDieCommand.Execute(viewModel.Options[0]);
         viewModel.SelectDieCommand.Execute(viewModel.Options[1]);
@@ -119,14 +119,14 @@ public sealed class NewRequestDieViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestDieViewModelTests_OnNavigatedTo_ComingBackWithDiesChosenShowsThemMarkedAgain()
+    public async Task ViewModel_NewRequestDieViewModelTests_OnNavigatedTo_ComingBackWithDiesChosenShowsThemMarkedAgain()
     {
         var state = TwoDieState();
         state.SelectedDies = (MTM_Waitlist.Module_Settings.Models.RequestDiePart[])[Die(FirstDie, "DIE SHOP")];
         state.InputValue = "FGT0002000";
         var viewModel = CreateViewModel();
 
-        viewModel.OnNavigatedTo(state);
+        await viewModel.OnNavigatedToAsync(state);
 
         Assert.AreEqual(2, viewModel.Options.Count, "The job's cards are still offered.");
         Assert.AreEqual(1, viewModel.Options.Count(option => option.IsSelected), "The remembered choice is marked.");
@@ -134,35 +134,35 @@ public sealed class NewRequestDieViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestDieViewModelTests_OnNavigatedTo_ForAJobWithNoDieReportsItAndDropsNoCards()
+    public async Task ViewModel_NewRequestDieViewModelTests_OnNavigatedTo_ForAJobWithNoDieReportsItAndDropsNoCards()
     {
         var noDie = TwoDieState();
         noDie.Availability = RequestJobPartAvailability.None;
 
         var viewModel = CreateViewModel();
-        viewModel.OnNavigatedTo(noDie);
+        await viewModel.OnNavigatedToAsync(noDie);
 
         Assert.AreEqual(0, viewModel.Options.Count, "There is nothing to offer, so nothing is invented.");
         Assert.IsTrue(viewModel.IsUnavailableVisible, "The step says why it is empty (FR-026).");
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestDieViewModelTests_OnNavigatedTo_WithoutAStateLeavesTheStep()
+    public async Task ViewModel_NewRequestDieViewModelTests_OnNavigatedTo_WithoutAStateLeavesTheStep()
     {
         var navigation = new RecordingNavigationService();
         var viewModel = CreateViewModel(navigation);
 
-        viewModel.OnNavigatedTo("not a flow state");
+        await viewModel.OnNavigatedToAsync("not a flow state");
 
         Assert.AreEqual(1, navigation.GoBackCount, "The step cannot run without the request in progress.");
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestDieViewModelTests_Continue_WithTheDieShopCheckboxTickedRecordsTheAnswerTheCardReads()
+    public async Task ViewModel_NewRequestDieViewModelTests_Continue_WithTheDieShopCheckboxTickedRecordsTheAnswerTheCardReads()
     {
         var state = TwoDieState();
         var viewModel = CreateViewModel();
-        viewModel.OnNavigatedTo(state);
+        await viewModel.OnNavigatedToAsync(state);
 
         viewModel.IsDieShopSelected = true;
         viewModel.SelectDieCommand.Execute(viewModel.Options[0]);
@@ -178,11 +178,11 @@ public sealed class NewRequestDieViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestDieViewModelTests_Continue_WithTheCheckboxUntickedWritesNoAnswerSoTheCardDrawsTwoCells()
+    public async Task ViewModel_NewRequestDieViewModelTests_Continue_WithTheCheckboxUntickedWritesNoAnswerSoTheCardDrawsTwoCells()
     {
         var state = TwoDieState();
         var viewModel = CreateViewModel();
-        viewModel.OnNavigatedTo(state);
+        await viewModel.OnNavigatedToAsync(state);
 
         viewModel.SelectDieCommand.Execute(viewModel.Options[0]);
         viewModel.ContinueCommand.Execute(null);
@@ -196,23 +196,23 @@ public sealed class NewRequestDieViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestDieViewModelTests_OnNavigatedTo_ComingBackWithTheDieShopAnswerTickedShowsItTicked()
+    public async Task ViewModel_NewRequestDieViewModelTests_OnNavigatedTo_ComingBackWithTheDieShopAnswerTickedShowsItTicked()
     {
         var state = TwoDieState();
         state.RecordAnswer(WaitlistCardCellRules.DieShopAnswerLabel, "true");
         var viewModel = CreateViewModel();
 
-        viewModel.OnNavigatedTo(state);
+        await viewModel.OnNavigatedToAsync(state);
 
         Assert.IsTrue(viewModel.IsDieShopSelected, "Coming back to the step shows the checkbox already ticked (FR-081).");
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestDieViewModelTests_OnNavigatedTo_AsksTheDieShopQuestionInPlainLanguage()
+    public async Task ViewModel_NewRequestDieViewModelTests_OnNavigatedTo_AsksTheDieShopQuestionInPlainLanguage()
     {
         var viewModel = CreateViewModel();
 
-        viewModel.OnNavigatedTo(TwoDieState());
+        await viewModel.OnNavigatedToAsync(TwoDieState());
 
         Assert.IsFalse(
             viewModel.DieShopPromptText.StartsWith("NewRequest_", StringComparison.Ordinal),
@@ -220,14 +220,14 @@ public sealed class NewRequestDieViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestDieViewModelTests_OnNavigatedTo_WithoutAResolvedWordingKeepsTheStepsOwnDefault()
+    public async Task ViewModel_NewRequestDieViewModelTests_OnNavigatedTo_WithoutAResolvedWordingKeepsTheStepsOwnDefault()
     {
         // The direction's wording is resolved from the resource file, and a wording that is not there must leave
         // the step with the question it already had rather than showing a resource key to the operator (FR-022).
         var viewModel = CreateViewModel();
         var before = viewModel.DieShopPromptText;
 
-        viewModel.OnNavigatedTo(new NewRequestFlowState
+        await viewModel.OnNavigatedToAsync(new NewRequestFlowState
         {
             WorkCenter = "100-07",
             Category = RequestCategory.Pickup,
@@ -309,7 +309,7 @@ public sealed class NewRequestDieViewModelTests
 
         public int GoBackCount { get; private set; }
 
-        public event NavigatedEventHandler? Navigated
+        public event MTM_Waitlist.Module_Core.Contracts.Services.NavigationCompletedEventHandler? Navigated
         {
             add { }
             remove { }

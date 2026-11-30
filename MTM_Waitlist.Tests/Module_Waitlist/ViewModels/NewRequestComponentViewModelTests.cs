@@ -25,10 +25,10 @@ public sealed class NewRequestComponentViewModelTests
     private const string SecondComponent = "CMP0004455";
 
     [TestMethod]
-    public void ViewModel_NewRequestComponentViewModelTests_OnNavigatedTo_BindsABoxForEveryComponentTheJobCarriesEachWithThePlaceholderPicture()
+    public async Task ViewModel_NewRequestComponentViewModelTests_OnNavigatedTo_BindsABoxForEveryComponentTheJobCarriesEachWithThePlaceholderPicture()
     {
         var viewModel = CreateViewModel();
-        viewModel.OnNavigatedTo(TwoComponentState());
+        await viewModel.OnNavigatedToAsync(TwoComponentState());
 
         CollectionAssert.AreEqual(
             new[] { FirstComponent, SecondComponent },
@@ -49,10 +49,10 @@ public sealed class NewRequestComponentViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestComponentViewModelTests_EveryBox_NamesItselfAndItsPictureBoxSoTheStandInCanBeFoundByAutomation()
+    public async Task ViewModel_NewRequestComponentViewModelTests_EveryBox_NamesItselfAndItsPictureBoxSoTheStandInCanBeFoundByAutomation()
     {
         var viewModel = CreateViewModel();
-        viewModel.OnNavigatedTo(TwoComponentState());
+        await viewModel.OnNavigatedToAsync(TwoComponentState());
 
         var ids = viewModel.Options.Select(option => option.AutomationId).ToArray();
         var imageIds = viewModel.Options.Select(option => option.ImageAutomationId).ToArray();
@@ -72,7 +72,7 @@ public sealed class NewRequestComponentViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestComponentViewModelTests_OnNavigatedTo_AsksTheRowsOwnPrompt()
+    public async Task ViewModel_NewRequestComponentViewModelTests_OnNavigatedTo_AsksTheRowsOwnPrompt()
     {
         // The two component rows ask the question differently — one collects, one brings — and the step asks what
         // the ROW says rather than flattening both into one wording (FR-013).
@@ -80,19 +80,19 @@ public sealed class NewRequestComponentViewModelTests
         state.ItemConfiguration = RowWithPrompt("Choose the component to bring.");
         var viewModel = CreateViewModel();
 
-        viewModel.OnNavigatedTo(state);
+        await viewModel.OnNavigatedToAsync(state);
 
         Assert.AreEqual("Choose the component to bring.", viewModel.PromptText);
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestComponentViewModelTests_OnNavigatedTo_WithNoConfiguredPromptAsksThroughTheResourceMechanism()
+    public async Task ViewModel_NewRequestComponentViewModelTests_OnNavigatedTo_WithNoConfiguredPromptAsksThroughTheResourceMechanism()
     {
         var state = TwoComponentState();
         state.ItemConfiguration = RowWithPrompt(null);
         var viewModel = CreateViewModel();
 
-        viewModel.OnNavigatedTo(state);
+        await viewModel.OnNavigatedToAsync(state);
 
         Assert.IsFalse(string.IsNullOrWhiteSpace(viewModel.PromptText), "The step always asks something (FR-022).");
         Assert.IsFalse(
@@ -101,12 +101,12 @@ public sealed class NewRequestComponentViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestComponentViewModelTests_SelectComponent_RecordsThePartAndMovesOn()
+    public async Task ViewModel_NewRequestComponentViewModelTests_SelectComponent_RecordsThePartAndMovesOn()
     {
         var navigation = new RecordingNavigationService();
         var viewModel = CreateViewModel(navigation);
         var state = TwoComponentState();
-        viewModel.OnNavigatedTo(state);
+        await viewModel.OnNavigatedToAsync(state);
 
         viewModel.SelectComponentCommand.Execute(viewModel.Options[1]);
 
@@ -124,13 +124,13 @@ public sealed class NewRequestComponentViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestComponentViewModelTests_OnNavigatedTo_ComingBackWithAComponentChosenShowsItMarkedAgain()
+    public async Task ViewModel_NewRequestComponentViewModelTests_OnNavigatedTo_ComingBackWithAComponentChosenShowsItMarkedAgain()
     {
         var state = TwoComponentState();
         state.InputValue = FirstComponent;
         var viewModel = CreateViewModel();
 
-        viewModel.OnNavigatedTo(state);
+        await viewModel.OnNavigatedToAsync(state);
 
         Assert.AreEqual(2, viewModel.Options.Count, "The job's boxes are still offered.");
         Assert.AreEqual(1, viewModel.Options.Count(option => option.IsSelected), "The remembered choice is marked.");
@@ -138,13 +138,13 @@ public sealed class NewRequestComponentViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestComponentViewModelTests_OnNavigatedTo_ForAJobWithNoComponentReportsItAndDropsNoBoxes()
+    public async Task ViewModel_NewRequestComponentViewModelTests_OnNavigatedTo_ForAJobWithNoComponentReportsItAndDropsNoBoxes()
     {
         var noComponent = TwoComponentState();
         noComponent.Availability = RequestJobPartAvailability.None;
         var viewModel = CreateViewModel();
 
-        viewModel.OnNavigatedTo(noComponent);
+        await viewModel.OnNavigatedToAsync(noComponent);
 
         Assert.AreEqual(0, viewModel.Options.Count, "There is nothing to offer, so nothing is invented.");
         Assert.IsTrue(viewModel.IsUnavailableVisible, "The step says why it is empty (FR-026).");
@@ -154,12 +154,12 @@ public sealed class NewRequestComponentViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_NewRequestComponentViewModelTests_OnNavigatedTo_WithoutAStateLeavesTheStep()
+    public async Task ViewModel_NewRequestComponentViewModelTests_OnNavigatedTo_WithoutAStateLeavesTheStep()
     {
         var navigation = new RecordingNavigationService();
         var viewModel = CreateViewModel(navigation);
 
-        viewModel.OnNavigatedTo("not a flow state");
+        await viewModel.OnNavigatedToAsync("not a flow state");
 
         Assert.AreEqual(1, navigation.GoBackCount, "The step cannot run without the request in progress.");
     }
@@ -205,7 +205,7 @@ public sealed class NewRequestComponentViewModelTests
 
         public int GoBackCount { get; private set; }
 
-        public event NavigatedEventHandler? Navigated
+        public event MTM_Waitlist.Module_Core.Contracts.Services.NavigationCompletedEventHandler? Navigated
         {
             add { }
             remove { }

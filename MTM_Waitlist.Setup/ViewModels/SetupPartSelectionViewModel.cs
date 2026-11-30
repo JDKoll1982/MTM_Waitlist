@@ -53,7 +53,7 @@ public partial class SetupPartSelectionViewModel : ObservableRecipient, INavigat
         _partPictureResolver = partPictureResolver;
     }
 
-    public async void OnNavigatedTo(object parameter)
+    public async Task OnNavigatedToAsync(object parameter)
     {
         StatusMessage = State.ValidationMessage;
         SelectedPart = State.PartResults.FirstOrDefault(part => string.Equals(part.PartNumber, State.SelectedPartNumber, StringComparison.OrdinalIgnoreCase));

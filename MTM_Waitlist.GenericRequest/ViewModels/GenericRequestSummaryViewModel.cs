@@ -9,9 +9,6 @@ using MTM_Waitlist.Module_Core.Helpers;
 
 namespace MTM_Waitlist.GenericRequest.ViewModels;
 
-/// <summary>One label and the answer beside it, on the review step.</summary>
-public sealed record GenericRequestSummaryRow(string Label, string Value);
-
 /// <summary>
 /// The summary step: every answer given, so the requester can check the request before raising it.
 /// </summary>

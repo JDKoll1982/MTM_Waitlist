@@ -1,7 +1,6 @@
 using Microsoft.UI.Xaml.Controls;
 
 using MTM_Waitlist.GenericRequest.Models;
-using MTM_Waitlist.GenericRequest.Services;
 using MTM_Waitlist.GenericRequest.ViewModels;
 
 namespace MTM_Waitlist.GenericRequest.Views;
@@ -14,10 +13,6 @@ public sealed partial class GenericRequestDiePage : Page
     /// </summary>
     private const int MinimumSearchLength = 2;
 
-    public GenericRequestDiePage()
-        : this(GenericRequestPageServices.Get<GenericRequestDieViewModel>())
-    {
-    }
 
     public GenericRequestDiePage(GenericRequestDieViewModel viewModel)
     {

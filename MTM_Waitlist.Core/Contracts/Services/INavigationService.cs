@@ -1,11 +1,11 @@
 ﻿using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Navigation;
 
 namespace MTM_Waitlist.Module_Core.Contracts.Services;
 
 public interface INavigationService
 {
-    event NavigatedEventHandler Navigated;
+    /// <summary>Raised once a navigation has finished and the page now on screen has finished loading.</summary>
+    event NavigationCompletedEventHandler Navigated;
 
     bool CanGoBack
     {
