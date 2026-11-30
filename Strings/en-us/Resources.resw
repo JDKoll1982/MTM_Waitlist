@@ -2919,4 +2919,127 @@
   <data name="WaitlistRequest_Dunnage_Gone.Text" xml:space="preserve">
     <value>No longer in the catalogue.</value>
   </data>
+  <data name="NewRequest_Details_Title.Text" xml:space="preserve">
+    <value>Additional details</value>
+  </data>
+  <data name="NewRequest_Details_Description.PlaceholderText" xml:space="preserve">
+    <value>Enter a short description</value>
+  </data>
+  <data name="NewRequest_Details_BackButton.Content" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="NewRequest_Result_AddAnotherRequestButton.Content" xml:space="preserve">
+    <value>Add Another Request</value>
+  </data>
+  <data name="NewRequest_Result_ReturnToWaitlistButton.Content" xml:space="preserve">
+    <value>Return to Waitlist</value>
+  </data>
+  <data name="NewRequest_Result_DuplicateReturnToWaitlistButton.Content" xml:space="preserve">
+    <value>Return to Waitlist</value>
+  </data>
+  <data name="NewRequest_Result_CloseButton.Content" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="NewRequest_Result_RetryButton.Content" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="NewRequest_Summary_Title.Text" xml:space="preserve">
+    <value>Confirm request</value>
+  </data>
+  <data name="NewRequest_Summary_Subtitle.Text" xml:space="preserve">
+    <value>Review the details and submit your request.</value>
+  </data>
+  <data name="NewRequest_Summary_RequestSummaryTitle.Text" xml:space="preserve">
+    <value>Request summary</value>
+  </data>
+  <data name="NewRequest_Summary_WorkCenterLabel.Text" xml:space="preserve">
+    <value>Work Center</value>
+  </data>
+  <data name="NewRequest_Summary_CategoryLabel.Text" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="NewRequest_Summary_ItemLabel.Text" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="NewRequest_Summary_DetailsLabel.Text" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="NewRequest_Summary_PartLabel.Text" xml:space="preserve">
+    <value>Part</value>
+  </data>
+  <data name="NewRequest_Summary_CoilDetailsTitle.Text" xml:space="preserve">
+    <value>Coil details</value>
+  </data>
+  <data name="NewRequest_Summary_RequestedCoilLabel.Text" xml:space="preserve">
+    <value>Requested coil</value>
+  </data>
+  <data name="NewRequest_Summary_QuantityInHouseLabel.Text" xml:space="preserve">
+    <value>Quantity in house</value>
+  </data>
+  <data name="NewRequest_Summary_CoilDescriptionLabel.Text" xml:space="preserve">
+    <value>Coil description</value>
+  </data>
+  <data name="NewRequest_Summary_AverageCoilWeightLabel.Text" xml:space="preserve">
+    <value>Average coil weight</value>
+  </data>
+  <data name="NewRequest_Summary_StatusBar.Title" xml:space="preserve">
+    <value>Current job changed</value>
+  </data>
+  <data name="NewRequest_Summary_BackButton.Content" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="NewRequest_Summary_SubmitButton.Text" xml:space="preserve">
+    <value>Submit</value>
+  </data>
+  <data name="NewRequest_WorkCenter_CurrentJobLabel.Text" xml:space="preserve">
+    <value>Current Job:</value>
+  </data>
+  <data name="NewRequest_WorkCenter_PartNumberLabel.Text" xml:space="preserve">
+    <value>Part Number:</value>
+  </data>
+  <data name="NewRequest_WorkCenter_LastUpdatedLabel.Text" xml:space="preserve">
+    <value>Last Updated:</value>
+  </data>
+  <data name="NewRequest_WorkCenter_Title.Text" xml:space="preserve">
+    <value>Select Work Center</value>
+  </data>
+  <data name="NewRequest_WorkCenter_SearchBox.Header" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="NewRequest_WorkCenter_SearchBox.PlaceholderText" xml:space="preserve">
+    <value>Search by work center, work order, sequence, or part number</value>
+  </data>
+  <data name="NewRequest_WorkCenter_NoActiveJobBar.Title" xml:space="preserve">
+    <value>No active setup job</value>
+  </data>
+  <data name="NewRequest_WorkCenter_NoActiveJobBar.Message" xml:space="preserve">
+    <value>No Job is currently set up for that Press. Please contact a Setup Tech.</value>
+  </data>
+  <data name="NewRequest_WorkCenter_VerificationBar.Title" xml:space="preserve">
+    <value>Employee verification required</value>
+  </data>
+  <data name="NewRequest_WorkCenter_LocalSection.Text" xml:space="preserve">
+    <value>Local Work Centers</value>
+  </data>
+  <data name="NewRequest_WorkCenter_CancelButton.Content" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="NewRequest_Result_HeadingCompleted.Text" xml:space="preserve">
+    <value>Request completed</value>
+  </data>
+  <data name="NewRequest_Result_HeadingDuplicate.Text" xml:space="preserve">
+    <value>Matching request already active</value>
+  </data>
+  <data name="NewRequest_Result_HeadingFailed.Text" xml:space="preserve">
+    <value>Request not submitted</value>
+  </data>
+  <data name="NewRequest_Result_SubmitFailed.Message" xml:space="preserve">
+    <value>The request could not be submitted. Please try again.</value>
+  </data>
+  <data name="NewRequest_Summary_SubmitFailed.Message" xml:space="preserve">
+    <value>The request could not be submitted. Please try again.</value>
+  </data>
+  <data name="NewRequest_Summary_JobChanged.Message" xml:space="preserve">
+    <value>The selected work center no longer has an active setup job. Please restart the request against the current job.</value>
+  </data>
 </root>

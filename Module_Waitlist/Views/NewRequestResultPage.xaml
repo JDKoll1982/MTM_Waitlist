@@ -27,7 +27,7 @@
                     Width="64"
                     Height="64"
                     HorizontalAlignment="Center"
-                    FontSize="64"
+                    FontSize="{StaticResource RampDisplayFontSize}"
                     Glyph="{x:Bind ViewModel.IconGlyph, Mode=OneWay}"
                     Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
 
@@ -58,12 +58,12 @@
                     Visibility="{x:Bind ViewModel.IsSuccess, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                     <Button
                         AutomationProperties.AutomationId="NewRequestResultPage_AddAnotherRequestButton"
-                        Content="Add Another Request"
+                        x:Uid="NewRequest_Result_AddAnotherRequestButton"
                         ContentTemplate="{StaticResource ActionBarSubmitTemplate}"
                         Command="{x:Bind ViewModel.AddAnotherRequestCommand}" />
                     <Button
                         AutomationProperties.AutomationId="NewRequestResultPage_ReturnToWaitlistButton"
-                        Content="Return to Waitlist"
+                        x:Uid="NewRequest_Result_ReturnToWaitlistButton"
                         ContentTemplate="{StaticResource ActionBarReturnTemplate}"
                         Command="{x:Bind ViewModel.ReturnToWaitlistCommand}"
                         Style="{StaticResource AccentButtonStyle}" />
@@ -76,7 +76,7 @@
                     Visibility="{x:Bind ViewModel.IsDuplicate, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                     <Button
                         AutomationProperties.AutomationId="NewRequestResultPage_DuplicateReturnToWaitlistButton"
-                        Content="Return to Waitlist"
+                        x:Uid="NewRequest_Result_DuplicateReturnToWaitlistButton"
                         ContentTemplate="{StaticResource ActionBarReturnTemplate}"
                         Command="{x:Bind ViewModel.ReturnToWaitlistCommand}"
                         Style="{StaticResource AccentButtonStyle}" />
@@ -89,12 +89,12 @@
                     Visibility="{x:Bind ViewModel.IsFailure, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                     <Button
                         AutomationProperties.AutomationId="NewRequestResultPage_CloseButton"
-                        Content="Close"
+                        x:Uid="NewRequest_Result_CloseButton"
                         ContentTemplate="{StaticResource ActionBarCancelTemplate}"
                         Command="{x:Bind ViewModel.CancelToWaitlistCommand}" />
                     <Button
                         AutomationProperties.AutomationId="NewRequestResultPage_RetryButton"
-                        Content="Retry"
+                        x:Uid="NewRequest_Result_RetryButton"
                         ContentTemplate="{StaticResource ActionBarStartOverTemplate}"
                         Command="{x:Bind ViewModel.RetryCommand}"
                         Style="{StaticResource AccentButtonStyle}" />
