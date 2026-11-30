@@ -107,14 +107,11 @@ public sealed class NewRequestFlowService : INewRequestFlowService
             return lookup;
         }
 
-        foreach (var workCenter in activeWorkCenters)
-        {
-            var resolvedPath = await _imageLocationService
-                .ResolveWorkCenterImagePathAsync(workCenter.WorkCenterId.ToString(), cancellationToken)
-                .ConfigureAwait(true);
-            lookup[workCenter.DisplayName] = resolvedPath;
-        }
-
-        return lookup;
+        // One whole-scope read for the page, not one per work center (026 PERF-001, FR-007). The service maps each
+        // work center onto the row it read and keeps ImageLocationDefaults.WorkCenterDefaultPath as the fallback
+        // for a work center with no configured picture or a read that failed (FR-008).
+        return await _imageLocationService
+            .ResolveWorkCenterImagePathsAsync(activeWorkCenters, cancellationToken)
+            .ConfigureAwait(true);
     }
 }

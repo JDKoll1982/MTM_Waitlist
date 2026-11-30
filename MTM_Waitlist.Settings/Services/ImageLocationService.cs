@@ -228,12 +228,7 @@ public sealed class ImageLocationService : IImageLocationService, IWorkCenterIma
         {
             var defaultPath = ImageLocationDefaults.WorkCenterDefaultPath;
             var overridePath = await _imageOverrideReadService.GetOverrideAsync("work_center", id.ToString(), cancellationToken).ConfigureAwait(false);
-            if (overridePath is not null && !string.IsNullOrWhiteSpace(overridePath.ImagePath))
-            {
-                return await ResolveExistingPathAsync(overridePath.ImagePath, defaultPath, "work_center", workCenterId).ConfigureAwait(false);
-            }
-
-            return defaultPath;
+            return await ResolveWorkCenterOverrideAsync(overridePath, defaultPath, workCenterId).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -244,6 +239,89 @@ public sealed class ImageLocationService : IImageLocationService, IWorkCenterIma
             _logger.LogError(ex, "Failed to resolve work center image path for {WorkCenterId}", workCenterId);
             return ImageLocationDefaults.WorkCenterDefaultPath;
         }
+    }
+
+    /// <inheritdoc />
+    public async Task<Dictionary<string, string>> ResolveWorkCenterImagePathsAsync(
+        IReadOnlyList<WorkCenterItem> workCenters,
+        CancellationToken cancellationToken = default)
+    {
+        var lookup = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (workCenters is null || workCenters.Count == 0)
+        {
+            return lookup;
+        }
+
+        if (!_isInitialized)
+        {
+            var message = "Image location service not initialized. Call InitializeAsync() first.";
+            _logger.LogError(message);
+            throw new InvalidOperationException(message);
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // One whole-scope read for the page, instead of one read per work center (FR-007). A read that fails is
+        // not a verdict about any work center, so every one of them falls through to the default asset (FR-008).
+        var overridesById = new Dictionary<string, ImageOverride>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            var rows = await _imageOverrideReadService
+                .GetOverridesByScopeAsync("work_center", cancellationToken)
+                .ConfigureAwait(false);
+
+            foreach (var row in rows ?? Array.Empty<ImageOverride>())
+            {
+                if (row is not null && row.IsActive && !string.IsNullOrWhiteSpace(row.ScopeItemId))
+                {
+                    overridesById[row.ScopeItemId.Trim()] = row;
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to read the work center image overrides; drawing the default for every work center.");
+        }
+
+        var defaultPath = ImageLocationDefaults.WorkCenterDefaultPath;
+        foreach (var workCenter in workCenters)
+        {
+            var workCenterId = workCenter.WorkCenterId.ToString();
+            try
+            {
+                overridesById.TryGetValue(workCenterId, out var row);
+                lookup[workCenter.DisplayName] = await ResolveWorkCenterOverrideAsync(row, defaultPath, workCenterId).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to resolve work center image path for {WorkCenterId}", workCenterId);
+                lookup[workCenter.DisplayName] = defaultPath;
+            }
+        }
+
+        return lookup;
+    }
+
+    /// <summary>
+    /// Turns one work center's already-read override into a path, falling back to <paramref name="defaultPath"/>
+    /// when there is no row, the row names no file, or the named file is not there.
+    /// </summary>
+    private async Task<string> ResolveWorkCenterOverrideAsync(ImageOverride? overridePath, string defaultPath, string workCenterId)
+    {
+        if (overridePath is not null && !string.IsNullOrWhiteSpace(overridePath.ImagePath))
+        {
+            return await ResolveExistingPathAsync(overridePath.ImagePath, defaultPath, "work_center", workCenterId).ConfigureAwait(false);
+        }
+
+        return defaultPath;
     }
 
     /// <inheritdoc />
