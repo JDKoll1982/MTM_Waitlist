@@ -133,10 +133,6 @@ public sealed class GenericRequestDieData : IGenericRequestDieData
     }
 
     /// <summary>
-    /// The die number a bare term could be, or <see langword="null"/> when the term already names a family or is not
-    /// a number the plant's die numbering could produce.
-    /// </summary>
-    /// <summary>
     /// The part a die search names, or empty when the term is a die number rather than a part number. The plant's die
     /// numbers share one prefix, so a term that does not carry it — and answered dies of its own accord, without the
     /// bare-number retry — is the part those dies are for.
@@ -144,6 +140,10 @@ public sealed class GenericRequestDieData : IGenericRequestDieData
     private static string DieSearchPartNumber(string term) =>
         term.StartsWith(PartPictureLayout.DieFolder, StringComparison.OrdinalIgnoreCase) ? string.Empty : term;
 
+    /// <summary>
+    /// The die number a bare term could be, or <see langword="null"/> when the term already names a family or is not
+    /// a number the plant's die numbering could produce.
+    /// </summary>
     private static string? DieNumberCandidate(string term)
     {
         foreach (var prefix in PartPictureLayout.KnownPartNumberPrefixes)
