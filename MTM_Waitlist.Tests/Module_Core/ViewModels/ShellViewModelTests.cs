@@ -108,8 +108,8 @@ public sealed class ShellViewModelTests
             "return _signOutService.SignOutAsync(",
             "The sign-out path must hand the outcome back rather than discarding it, so a refused relaunch can be reported (FR-026).");
 
-        // The outcome is acted on where it can be shown: the shell's code-behind, over the message the service
-        // resolved through the resource mechanism.
+        // The outcome is acted on where it can be shown: the shell's chrome, over the message the service resolved
+        // through the resource mechanism.
         var codeBehind = ReadSource(ShellPageCodeBehindPath);
         StringAssert.Contains(
             codeBehind,
@@ -117,10 +117,16 @@ public sealed class ShellViewModelTests
             "The click must be handled in the shell's code-behind, which is where a refused relaunch can be shown (FR-026).");
         StringAssert.Contains(
             codeBehind,
+            "_chrome.SignOutAsync(",
+            "The click must hand the sign-out to the shell's chrome, which is where the outcome is read (FR-026).");
+
+        var chrome = ReadSource("Services/ShellChrome.cs");
+        StringAssert.Contains(
+            chrome,
             "result.Succeeded",
             "The shell must look at the outcome it was handed rather than assuming the sign-out worked (FR-026).");
         StringAssert.Contains(
-            codeBehind,
+            chrome,
             "result.Message",
             "A refused relaunch must be shown to the person in the language the service resolved (FR-022, FR-026).");
     }

@@ -36,37 +36,52 @@ public sealed class SetupWorkCenterGenericMarkupTests
     public void Audit_SetupWorkCenterGenericMarkupTests_TheDesignationIsOfferedInsideTheWorkCenterForm()
     {
         // FR-002 says the control must be absent, not disabled, for anyone without permission.setup.work_centers. The
-        // designation is now part of the Add / Edit work center dialog, and both handlers that build that dialog
-        // return before constructing it unless the permission is held — so the control is never created for someone
-        // who may not change it, which is the same guarantee the page-level visibility binding used to carry.
-        var code = Read(PageCodeBehindPath);
+        // designation is now part of the Add / Edit work center dialog, and the view model behind both handlers
+        // returns before it asks for the form unless the permission is held — so the control is never created for
+        // someone who may not change it, which is the same guarantee the page-level visibility binding used to carry.
+        const string ViewModelPath = "MTM_Waitlist.Setup/ViewModels/SetupWorkCenterViewModel.cs";
+
         var markup = Read(PagePath);
+        var page = Read(PageCodeBehindPath);
+        var viewModel = Read(ViewModelPath);
 
         Assert.IsFalse(
             markup.Contains("SetupWorkCenterPage_GenericToggle", StringComparison.Ordinal),
             "the page still carries a generic toggle beside the work center list");
 
-        foreach (var handler in new[] { "OnNewWorkCenterClick(object sender", "OnEditWorkCenterClick(object sender" })
+        foreach (var (handler, method, signature) in new[]
         {
-            var body = Method(code, handler);
-            var permission = body.IndexOf("!ViewModel.CanManageWorkCenters", StringComparison.Ordinal);
-            var control = body.IndexOf("CreateGenericInput(", StringComparison.Ordinal);
+            (
+                "OnNewWorkCenterClick",
+                "AddWorkCenterWithPromptAsync",
+                "public async Task AddWorkCenterWithPromptAsync(Func<Task<(string Name, string Building, bool IsGeneric)?>> ask)"),
+            ("OnEditWorkCenterClick", "EditWorkCenterWithPromptAsync", "public async Task EditWorkCenterWithPromptAsync("),
+        })
+        {
+            StringAssert.Contains(
+                page,
+                "ViewModel." + method + "(",
+                $"{handler} no longer hands the form question to the view model, which holds the permission check");
+
+            var body = Method(viewModel, signature);
+            var permission = body.IndexOf("!CanManageWorkCenters", StringComparison.Ordinal);
+            var control = body.IndexOf("ask(", StringComparison.Ordinal);
 
             Assert.IsTrue(
                 permission >= 0,
-                $"{handler} does not refuse before it builds the designation control");
+                $"{method} does not refuse before it builds the designation control");
 
             Assert.IsTrue(
                 control >= 0,
-                $"{handler} does not offer the designation when it saves a work center");
+                $"{method} does not offer the designation when it saves a work center");
 
             Assert.IsTrue(
                 permission < control,
-                $"{handler} builds the designation control before it checks the permission");
+                $"{method} builds the designation control before it checks the permission");
         }
 
         StringAssert.Contains(
-            Method(code, "CreateGenericInput(bool isGeneric)"),
+            Read("Services/WorkCenterEditorPrompt.cs"),
             "IsOn = isGeneric",
             "the designation control does not carry the value it is there to change");
     }
@@ -152,25 +167,41 @@ public sealed class SetupWorkCenterGenericMarkupTests
     {
         // A generic work centre raises requests without a work order, so the step after this screen has nothing to
         // read there. Both ways of moving on — the Continue button and a double-click on a card — have to ask the
-        // question, which is why Continue is held in a handler rather than bound straight to the command.
-        var code = Read(PageCodeBehindPath);
+        // question, which is why Continue is held in a handler rather than bound straight to the command, and why the
+        // view model the handlers call is the one that refuses before it continues.
+        const string ViewModelPath = "MTM_Waitlist.Setup/ViewModels/SetupWorkCenterViewModel.cs";
 
-        var refusal = Method(code, "RefuseGenericSetupAsync(SetupWorkCenter workCenter)");
+        var page = Read(PageCodeBehindPath);
+        var viewModel = Read(ViewModelPath);
+
+        var refusal = Method(viewModel, "private static async Task<bool> RefuseGenericSetupAsync(");
         StringAssert.Contains(refusal, "workCenter.IsGeneric", "the refusal never looks at the designation");
         StringAssert.Contains(refusal, "MessageKind.Acknowledge", "the refusal is not stated in a dialog window");
 
-        foreach (var handler in new[] { "OnContinueClick(object sender", "WorkCenterCard_DoubleTapped(object sender" })
+        foreach (var (handler, method) in new[]
         {
-            var body = Method(code, handler);
-            var refusalCall = body.IndexOf("RefuseGenericSetupAsync(", StringComparison.Ordinal);
-            var continuation = body.IndexOf("ContinueCommand.Execute(", StringComparison.Ordinal);
-
-            Assert.IsTrue(refusalCall >= 0, $"{handler} does not refuse a generic work center");
-            Assert.IsTrue(continuation >= 0, $"{handler} no longer moves the workflow on");
-            Assert.IsTrue(
-                refusalCall < continuation,
-                $"{handler} continues before it checks whether the work center is generic");
+            ("OnContinueClick", "ContinueWithGenericCheckAsync"),
+            ("WorkCenterCard_DoubleTapped", "ContinueFromCardAsync"),
+        })
+        {
+            StringAssert.Contains(
+                page,
+                "ViewModel." + method + "(",
+                $"{handler} no longer asks the view model whether the work center may be set up");
         }
+
+        var continueStep = Method(viewModel, "public async Task ContinueWithGenericCheckAsync(");
+        var refusalCall = continueStep.IndexOf("RefuseGenericSetupAsync(", StringComparison.Ordinal);
+        var continuation = continueStep.IndexOf("ContinueCommand.Execute(", StringComparison.Ordinal);
+
+        Assert.IsTrue(refusalCall >= 0, "ContinueWithGenericCheckAsync does not refuse a generic work center");
+        Assert.IsTrue(continuation >= 0, "ContinueWithGenericCheckAsync no longer moves the workflow on");
+        Assert.IsTrue(refusalCall < continuation, "ContinueWithGenericCheckAsync continues before it refuses");
+
+        StringAssert.Contains(
+            Method(viewModel, "public Task ContinueFromCardAsync("),
+            "ContinueWithGenericCheckAsync(acknowledge)",
+            "a double-click on a card no longer passes through the generic refusal");
 
         Assert.IsFalse(
             Read(PagePath).Contains("Command=\"{x:Bind ViewModel.ContinueCommand}", StringComparison.Ordinal),

@@ -70,8 +70,17 @@ public sealed class GenericRequestCategoryPageMarkupTests
 
         StringAssert.Contains(
             codeBehind,
-            "SelectCategoryCommand",
-            "the click must reach the view model's command, which marks the card and notifies Continue");
+            "ViewModel.SelectFromItem(",
+            "the click must reach the view model, which marks the card and notifies Continue");
+
+        var viewModel = File.ReadAllText(Path.Combine(
+            RepositoryPatternScan.FindRepositoryRoot(),
+            @"MTM_Waitlist.GenericRequest\ViewModels\GenericRequestCategoryViewModel.cs"));
+
+        StringAssert.Contains(
+            viewModel,
+            "private void SelectCategory(",
+            "choosing the category is the view model's, so the page only hands the clicked card over");
     }
 
     private static string ReadMarkup() =>

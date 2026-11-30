@@ -99,7 +99,10 @@ public sealed class SettingsPageMarkupTests
         Assert.IsTrue(File.Exists(codeBehindPath), $"The settings code-behind was not found at '{codeBehindPath}'.");
 
         var codeBehind = File.ReadAllText(codeBehindPath);
-        StringAssert.Contains(codeBehind, "new RequestItemImagesDialog(");
+        StringAssert.Contains(
+            codeBehind,
+            "RequestItemImagesDialog.ShowOverAsync(",
+            "The item-keyed picture screen is opened from here, over the page.");
         StringAssert.Contains(codeBehind, "App.GetService<RequestItemImagesDialogViewModel>()");
     }
 
@@ -503,7 +506,11 @@ public sealed class SettingsPageMarkupTests
 
         StringAssert.Contains(
             codeBehind,
-            "ViewModel.NoImagePathInput = file.Path;",
+            "PicturePicker.PickImageAsync(",
+            "The button beside that box opens the file dialog.");
+        StringAssert.Contains(
+            codeBehind,
+            "ViewModel.ApplyNoImagePick(",
             "The chosen file goes into the box that Save reads, rather than being stored on the spot.");
     }
 

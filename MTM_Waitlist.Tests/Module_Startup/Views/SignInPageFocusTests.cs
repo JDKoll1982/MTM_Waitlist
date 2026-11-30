@@ -59,10 +59,15 @@ public sealed class SignInPageFocusTests
         // the focus rule written for the stage covers both routes into it.
         StringAssert.Contains(
             page,
-            "ViewModel.ChoosePreviousPersonCommand.Execute(person)",
+            "ViewModel.ChoosePreviousPersonFrom(",
             "The remembered person is no longer the route that fills in the user name (FR-048).");
 
         var viewModel = Read("MTM_Waitlist.Startup", "ViewModels", "SignInViewModel.cs");
+
+        StringAssert.Contains(
+            viewModel,
+            "void ChoosePreviousPerson(",
+            "Choosing a remembered person is the view model's own command, not the page's (FR-048).");
 
         StringAssert.Contains(
             viewModel,
