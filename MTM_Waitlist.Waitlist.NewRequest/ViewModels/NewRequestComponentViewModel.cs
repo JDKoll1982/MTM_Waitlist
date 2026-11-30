@@ -177,6 +177,10 @@ public partial class NewRequestComponentViewModel : ObservableRecipient, INaviga
     /// Records the component on the card the operator clicked and moves on. The part number becomes the request's
     /// answer, which is what the card's second line reads back.
     /// </summary>
+    /// <summary>Choose the card that was clicked, when the click landed on one.</summary>
+    /// <param name="item">The item the grid reported as clicked.</param>
+    public void SelectFromItem(object? item) => SelectComponent(item as NewRequestComponentOption);
+
     [RelayCommand]
     private void SelectComponent(NewRequestComponentOption? option)
     {

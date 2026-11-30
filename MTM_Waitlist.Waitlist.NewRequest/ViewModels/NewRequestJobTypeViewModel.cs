@@ -156,6 +156,10 @@ public partial class NewRequestJobTypeViewModel : ObservableRecipient, INavigati
     /// Records the Category and moves to its Item step. Nothing is chosen on the requester's behalf: the Item is
     /// its own step, so an Item this job does not support can never be offered and then refused.
     /// </summary>
+    /// <summary>Choose the card that was clicked, when the click landed on one.</summary>
+    /// <param name="item">The item the grid reported as clicked.</param>
+    public void SelectFromItem(object? item) => SelectOption(item as NewRequestPickerTile);
+
     [RelayCommand]
     private void SelectOption(NewRequestPickerTile? tile)
     {

@@ -24,8 +24,7 @@ public partial class WaitlistViewDetailViewModel : ObservableRecipient, INavigat
     private readonly IWaitlistRequestService? _requestService;
     private readonly IWaitlistInventoryService? _inventoryService;
     private readonly IImageLocationService? _imageLocationService;
-    private readonly IRequestItemConfigurationService? _itemConfigurationService;
-    private readonly IRequestJobPartAvailabilityProvider? _jobAvailabilityProvider;
+    private readonly IRequestItemConfigurationService? _itemConfigurationService;    private readonly IRequestJobPartAvailabilityProvider? _jobAvailabilityProvider;
 
     /// <summary>
     /// The reader this page resolves the row's material picture through, so the request page and the list card
@@ -61,6 +60,19 @@ public partial class WaitlistViewDetailViewModel : ObservableRecipient, INavigat
     public partial SampleOrder? Item
     {
         get; set;
+    }
+
+    /// <summary>
+    /// Hands the row back to the list when the person leaves by going Back, so the card they came from animates into
+    /// place. Leaving any other way is not a return, so nothing is handed over.
+    /// </summary>
+    /// <param name="isGoingBack">Whether the navigation that is leaving is a back navigation.</param>
+    public void PrepareListReturnAnimation(bool isGoingBack)
+    {
+        if (isGoingBack && Item is not null)
+        {
+            _navigationService.SetListDataItemForNextConnectedAnimation(Item);
+        }
     }
 
     [ObservableProperty]
@@ -260,7 +272,9 @@ public partial class WaitlistViewDetailViewModel : ObservableRecipient, INavigat
 
     private void StopRefreshTimer() => _refreshTimer?.Stop();
 
-    private async void OnRefreshTick(DispatcherQueueTimer sender, object args)
+    private void OnRefreshTick(DispatcherQueueTimer sender, object args) => _ = RefreshQuietlyAsync();
+
+    private async Task RefreshQuietlyAsync()
     {
         try
         {

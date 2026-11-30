@@ -203,6 +203,10 @@ public partial class NewRequestDieViewModel : ObservableRecipient, INavigationAw
     /// Marks or un-marks the card the operator tapped. Choosing a die is never the way out of the step, because
     /// they are choosing which dies they need and there may be more than one.
     /// </summary>
+    /// <summary>Choose the card that was clicked, when the click landed on one.</summary>
+    /// <param name="item">The item the grid reported as clicked.</param>
+    public void SelectFromItem(object? item) => SelectDie(item as NewRequestDieOption);
+
     [RelayCommand]
     private void SelectDie(NewRequestDieOption? option)
     {

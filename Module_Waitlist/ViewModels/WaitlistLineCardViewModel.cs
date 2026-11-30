@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml.Media;
 
+using MTM_Waitlist.Module_Core.Contracts.Services;
 using MTM_Waitlist.Module_Core.Helpers;
 using MTM_Waitlist.Module_Waitlist.Converters;
 using MTM_Waitlist.Module_Waitlist.Helpers;
@@ -106,5 +107,52 @@ public sealed class WaitlistLineCardViewModel
 
         chosen = (row, condition);
         return true;
+    }
+
+    /// <summary>
+    /// Takes the condition a handler chose and reports it, when it is one of the four. The control hands it on.
+    /// </summary>
+    /// <param name="condition">The condition the flyout reported.</param>
+    public void AcceptCondition(string? condition)
+    {
+        if (TryAcceptCondition(condition, out var chosen))
+        {
+            ConditionAccepted?.Invoke(this, chosen);
+        }
+    }
+
+    /// <summary>
+    /// The row and the condition a handler chose, for the control to hand to its host unchanged.
+    /// </summary>
+    public event EventHandler<(SampleOrder Row, string Condition)>? ConditionAccepted;
+
+    /// <summary>
+    /// Opens the part's stock window for the row on screen, when it names a part to look up.
+    /// </summary>
+    /// <param name="show">Shows the stock window for one part number.</param>
+    /// <returns>A task that completes when the window has closed.</returns>
+    public async Task ShowPartStockAsync(Func<string, Task> show)
+    {
+        if (_order?.StockLookupPartNumber is not { Length: > 0 } part)
+        {
+            return;
+        }
+
+        await show(part).ConfigureAwait(true);
+    }
+
+    /// <summary>
+    /// Opens the request the row names, handing the row over first so the list's connected animation still runs.
+    /// </summary>
+    /// <param name="navigationService">The application's own navigation service.</param>
+    public void OpenDetails(INavigationService navigationService)
+    {
+        if (_order is not { } order)
+        {
+            return;
+        }
+
+        navigationService.SetListDataItemForNextConnectedAnimation(order);
+        navigationService.NavigateTo(typeof(WaitlistViewDetailViewModel).FullName!, order.Id);
     }
 }

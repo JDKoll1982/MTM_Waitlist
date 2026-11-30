@@ -53,20 +53,8 @@ public sealed partial class PartStockDialog : UserControl
             MessageDialogButton.Cancel);
 
         // The lookup runs while the window is open, so it appears at once with a progress ring.
-        _ = LoadAsync(partNumber);
+        _ = ViewModel.LoadAsync(partNumber);
 
         await host.ShowAsync();
-    }
-
-    private async Task LoadAsync(string partNumber)
-    {
-        try
-        {
-            await ViewModel.LoadAsync(partNumber);
-        }
-        catch (Exception ex)
-        {
-            AppLog.Error("PartStockDialog", ex, $"Loading part '{partNumber}' failed.");
-        }
     }
 }
