@@ -30,6 +30,7 @@ Repository-specific additions:
 
 ## Project Snapshot
 - WinUI 3 desktop app on .NET 10 (`MTM_Waitlist.csproj`) with per-module class libraries. Non-view code lives in `MTM_Waitlist.*` libraries (e.g. `MTM_Waitlist.Core` holds `PageService`, `NavigationService`); XAML Views stay in the app under `Module_*/Views` (composition root).
+   - **The library-hosted exception.** A view that already lives in a class library whose screens the application hosts is *not* moved into the app project. Ten pages of the generic request flow live in `MTM_Waitlist.GenericRequest/Views/` and one control in `Module_Shared/Controls/`, and that is where they belong: the library that owns the flow owns its screens, and the app reaches them as routes rather than by compiling them. Moving them would split one flow across two projects and change nothing a person sees, so the rule above is about *new* views, never a reason to relocate a correct one.
 - The app uses a single host-managed window and a Template Studio-style shell/navigation setup.
 
 ## Architecture to Preserve (DI & Routing)

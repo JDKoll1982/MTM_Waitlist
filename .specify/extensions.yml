@@ -7,7 +7,6 @@ installed:
 - review
 - spectest
 - token-budget
-- wireframe
 settings:
   auto_execute_hooks: true
 hooks:
@@ -36,15 +35,6 @@ hooks:
     priority: 10
     prompt: Scope a focused reading manifest for /speckit.plan?
     description: Scope reading manifest before planning
-    condition: null
-  - extension: wireframe
-    command: speckit.wireframe.review
-    enabled: true
-    optional: true
-    priority: 10
-    prompt: Review and sign off wireframes before planning? (signed-off wireframes
-      become spec constraints)
-    description: Ensure wireframes are reviewed and signed off before plan is written
     condition: null
   before_tasks:
   - extension: companion
@@ -104,14 +94,6 @@ hooks:
     priority: 10
     prompt: Set up a state-externalized research harness for this feature?
     description: Initialize harness state after specification
-    condition: null
-  - extension: wireframe
-    command: speckit.wireframe.generate
-    enabled: true
-    optional: true
-    priority: 10
-    prompt: Generate wireframes for this feature now?
-    description: Offer wireframe generation after spec creation
     condition: null
   after_plan:
   - extension: companion
@@ -179,14 +161,6 @@ hooks:
     priority: 10
     prompt: Check for untested spec requirements?
     description: Scan for spec requirements with no matching tests after implementation
-    condition: null
-  - extension: wireframe
-    command: speckit.wireframe.screenshots
-    enabled: true
-    optional: true
-    priority: 10
-    prompt: Capture implementation screenshots and compare to signed-off wireframes?
-    description: 'Regression check: compare implementation to approved wireframes'
     condition: null
   before_converge:
   - extension: companion
