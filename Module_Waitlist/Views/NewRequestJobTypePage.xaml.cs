@@ -1,6 +1,5 @@
 using Microsoft.UI.Xaml.Controls;
 
-using MTM_Waitlist.Module_Waitlist.Models;
 using MTM_Waitlist.Module_Waitlist.ViewModels;
 
 namespace MTM_Waitlist.Module_Waitlist.Views;
@@ -18,11 +17,5 @@ public sealed partial class NewRequestJobTypePage : Page
         InitializeComponent();
     }
 
-    private void JobTypeGridView_ItemClick(object sender, ItemClickEventArgs e)
-    {
-        if (e.ClickedItem is NewRequestPickerTile tile)
-        {
-            ViewModel.SelectOptionCommand.Execute(tile);
-        }
-    }
+    private void JobTypeGridView_ItemClick(object sender, ItemClickEventArgs e) => ViewModel.SelectFromItem(e.ClickedItem);
 }

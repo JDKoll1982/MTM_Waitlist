@@ -804,6 +804,23 @@ public partial class WaitlistViewViewModel : ObservableRecipient, INavigationAwa
 
     /// <summary>
     /// Records that the person closed one notice's bar, so it is not offered again for the rest of the session
+    /// (FR-036). Only the bar's own close button is a dismissal: a bar closed for any other reason — a reload, a
+    /// layout change — is not recorded against the person, so nothing is dismissed by accident (FR-034).
+    /// </summary>
+    /// <param name="notice">The bar's own data context, when it names a notice.</param>
+    /// <param name="raisedByCloseButton">Whether the bar's own close button raised the close.</param>
+    public void DismissLuggerNoticeFrom(object? notice, bool raisedByCloseButton)
+    {
+        if (!raisedByCloseButton || notice is not LuggerChangeNotice change)
+        {
+            return;
+        }
+
+        DismissLuggerChangeNoticeCommand.Execute(change);
+    }
+
+    /// <summary>
+    /// Records that the person closed one notice's bar, so it is not offered again for the rest of the session
     /// (FR-036). The page calls this only when the bar's own close button raised the close.
     /// </summary>
     [RelayCommand]

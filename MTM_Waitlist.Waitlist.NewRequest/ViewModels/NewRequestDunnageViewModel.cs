@@ -140,6 +140,10 @@ public partial class NewRequestDunnageViewModel : ObservableRecipient, INavigati
     /// Records the part on the card the operator clicked and moves on. The part becomes the request's answer, which
     /// is what the card's second line reads back.
     /// </summary>
+    /// <summary>Choose the card that was clicked, when the click landed on one.</summary>
+    /// <param name="item">The item the grid reported as clicked.</param>
+    public void SelectFromItem(object? item) => SelectPart(item as NewRequestDunnageOption);
+
     [RelayCommand]
     private void SelectPart(NewRequestDunnageOption? option)
     {

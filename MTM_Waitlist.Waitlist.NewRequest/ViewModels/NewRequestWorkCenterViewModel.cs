@@ -300,6 +300,10 @@ public partial class NewRequestWorkCenterViewModel : ObservableRecipient, INavig
     /// where the request would otherwise be created under their name, and a store that cannot be read is
     /// reported as the outage it is rather than as a refusal they did not earn (FR-026).
     /// </remarks>
+    /// <summary>Choose the work centre whose card was clicked, when the click landed on one.</summary>
+    /// <param name="item">The item the grid reported as clicked.</param>
+    public void SelectFromItem(object? item) => _ = SelectWorkCenterAsync(item as WorkCenterSelectionItem);
+
     [RelayCommand]
     private async Task SelectWorkCenterAsync(WorkCenterSelectionItem? workCenterItem)
     {

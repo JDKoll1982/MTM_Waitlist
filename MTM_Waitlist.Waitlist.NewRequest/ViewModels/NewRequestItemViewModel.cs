@@ -176,6 +176,10 @@ public partial class NewRequestItemViewModel : ObservableRecipient, INavigationA
     /// stops the flow here with the report the configuration reader produced (FR-014), which is why the choice is
     /// judged before anything is advanced.
     /// </summary>
+    /// <summary>Choose the card that was clicked, when the click landed on one.</summary>
+    /// <param name="item">The item the grid reported as clicked.</param>
+    public void SelectFromItem(object? item) => _ = SelectItemAsync(item as NewRequestItemOption);
+
     [RelayCommand]
     private async Task SelectItemAsync(NewRequestItemOption? option)
     {

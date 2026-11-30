@@ -22,7 +22,7 @@ namespace MTM_Waitlist.Module_Waitlist.Models;
 /// </summary>
 public static class WaitlistRequestTitles
 {
-    private static readonly RequestItemLine2Resolver Resolver = new();
+    private static readonly RequestItemLine2Resolver s_resolver = new();
 
     /// <summary>
     /// Card Line 1 — the umbrella phrase: the Category's own word, or the Item's own phrase where the Item defines
@@ -31,7 +31,7 @@ public static class WaitlistRequestTitles
     /// code is reported through Line 2 rather than papered over here.
     /// </summary>
     public static string ResolveLine1(RequestItemDefinition? item, RequestItemLine2Context? context = null)
-        => item is null ? string.Empty : Resolver.ResolveLine1(item, context);
+        => item is null ? string.Empty : s_resolver.ResolveLine1(item, context);
 
     /// <summary>
     /// Card Line 2 — the identifier, resolved from the Item's <see cref="RequestItemDefinition.CardLine2Template"/>
@@ -46,7 +46,7 @@ public static class WaitlistRequestTitles
                 false,
                 RequestItemLine2Resolver.ProblemKey,
                 RequestItemLine2Resolver.ResolveProblemMessage(null!, null))
-            : Resolver.Resolve(item, context ?? new RequestItemLine2Context());
+            : s_resolver.Resolve(item, context ?? new RequestItemLine2Context());
 
     /// <summary>
     /// The values the Item's templates resolve against, taken from what the request carries and from the

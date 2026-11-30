@@ -31,14 +31,8 @@ public sealed partial class WaitlistViewDetailPage : Page
     protected override void OnNavigatingFrom(NavigatingCancelEventArgs e)
     {
         base.OnNavigatingFrom(e);
-        if (e.NavigationMode == NavigationMode.Back)
-        {
-            var navigationService = App.GetService<INavigationService>();
 
-            if (ViewModel.Item != null)
-            {
-                navigationService.SetListDataItemForNextConnectedAnimation(ViewModel.Item);
-            }
-        }
+        // Going Back hands the row to the list, so the card the person came from can animate into place.
+        ViewModel.PrepareListReturnAnimation(e.NavigationMode == NavigationMode.Back);
     }
 }

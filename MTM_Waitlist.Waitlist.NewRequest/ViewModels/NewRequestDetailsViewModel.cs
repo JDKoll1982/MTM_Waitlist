@@ -128,6 +128,45 @@ public partial class NewRequestDetailsViewModel : ObservableRecipient, INavigati
         }
     }
 
+    /// <summary>
+    /// Chooses the answer whose card was clicked, then moves the flow on exactly as a drop-down selection did.
+    /// </summary>
+    /// <remarks>
+    /// Coming Back to this step restores the answer it was entered with, and that restore is drawn as the card
+    /// already chosen. Comparing against the answer recorded on the way in is what tells that apart from a pick —
+    /// the step must stand so the answer can be corrected.
+    /// </remarks>
+    /// <param name="item">The item the card list reported as clicked.</param>
+    public void PickAnswerCard(object? item)
+    {
+        if (item is not AnswerOptionCard card
+            || string.Equals(card.Answer, RestoredAnswer, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        SelectAnswer(card.Answer);
+        ContinueCommand.Execute(null);
+    }
+
+    /// <summary>
+    /// Moves the flow on when Enter was pressed in the answer box, and reports whether the key was consumed.
+    /// </summary>
+    /// <param name="isEnter">Whether the key was Enter.</param>
+    /// <param name="typed">What the answer box holds, read at the moment of the key.</param>
+    /// <returns>True when the key advanced the step, so the caller marks it handled and it is not also a line break.</returns>
+    public bool AdvanceOnEnter(bool isEnter, string typed)
+    {
+        if (!isEnter)
+        {
+            return false;
+        }
+
+        InputValue = typed;
+        ContinueCommand.Execute(null);
+        return true;
+    }
+
     partial void OnSelectedOptionChanged(string? value) => RefreshOptionCards();
 
     public int MinLength

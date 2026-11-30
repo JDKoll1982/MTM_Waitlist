@@ -1,4 +1,4 @@
-﻿using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 
@@ -8,6 +8,8 @@ using MTM_Waitlist.Module_Waitlist.Converters;
 using MTM_Waitlist.Module_Waitlist.Helpers;
 using MTM_Waitlist.Module_Waitlist.Models;
 using MTM_Waitlist.Module_Waitlist.ViewModels;
+
+using MTM_Waitlist.Services;
 
 using System.ComponentModel;
 
@@ -99,6 +101,14 @@ public partial class WaitlistLineCardView : UserControl
     {
         InitializeComponent();
 
+        // The view model reports a condition the moment it accepts one as one of the four; the card closes the
+        // flyout and hands the row and the condition to its host unchanged (FR-070, FR-074, FR-076).
+        ViewModel.ConditionAccepted += (_, selection) =>
+        {
+            StatusConditionFlyout.Hide();
+            StatusConditionChosen?.Invoke(this, selection);
+        };
+
         // The time-derived texts are recomputed once a minute while the row is on screen, so the ring and the
         // text inside it must follow the same tick. Re-subscribing on Loaded keeps that working when the list
         // recycles this container.
@@ -182,9 +192,9 @@ public partial class WaitlistLineCardView : UserControl
     /// </summary>
     public IReadOnlyList<string> ConditionOptions => HandlerStatusCatalog.Conditions;
 
-    private void OnCardLoaded(object sender, RoutedEventArgs e) => AttachOrder(Order);
+    private void OnCardLoaded(object sender, RoutedEventArgs e) => ShowOrder(Order);
 
-    private void OnCardUnloaded(object sender, RoutedEventArgs e) => DetachOrder(_subscribedOrder);
+    private void OnCardUnloaded(object sender, RoutedEventArgs e) => ShowOrder(null);
 
     /// <summary>
     /// The condition the row's own material handler chose from the status word's flyout, handed on with the row
@@ -201,102 +211,38 @@ public partial class WaitlistLineCardView : UserControl
     /// Closes the flyout on the choice (FR-074) and hands the row with the chosen condition to the list, which
     /// invokes the one command that stores it (FR-070, FR-076).
     /// </summary>
-    private void OnStatusConditionChosen(object? sender, string condition)
+    private void OnStatusConditionChosen(object? sender, string condition) => ViewModel.AcceptCondition(condition);
+
+    private async void OnPartLinkClick(object sender, RoutedEventArgs e) =>
+        await ViewModel.ShowPartStockAsync(part => PartStockWindow.ShowAsync(App.MainWindow, part));
+
+    private void OnOpenDetailsClick(object sender, RoutedEventArgs e) => ViewModel.OpenDetails(App.GetService<INavigationService>());
+
+    private static void OnOrderChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs args) =>
+        (dependencyObject as WaitlistLineCardView)?.ShowOrder(args.NewValue as SampleOrder);
+
+    /// <summary>
+    /// Takes the row's changes and brings everything the card works out for itself in step with it.
+    /// </summary>
+    /// <remarks>
+    /// The previous row is let go before the new one is taken, so a recycled container never repaints a row it no
+    /// longer shows, and one method serves the change callback, the load and the unload alike.
+    /// </remarks>
+    /// <param name="order">The row the card now holds, or null when it holds none.</param>
+    private void ShowOrder(SampleOrder? order)
     {
-        if (ViewModel.TryAcceptCondition(condition, out var chosen) is false)
-        {
-            return;
-        }
-
-        StatusConditionFlyout.Hide();
-        StatusConditionChosen?.Invoke(this, chosen);
-    }
-
-    private async void OnPartLinkClick(object sender, RoutedEventArgs e)
-    {
-        if (Order?.StockLookupPartNumber is not { Length: > 0 } part || App.MainWindow is not { } owner)
-        {
-            return;
-        }
-
-        try
-        {
-            var dialog = new MTM_Waitlist.Module_Waitlist.Views.PartStockDialog(App.GetService<PartStockDialogViewModel>());
-            await dialog.ShowWindowedAsync(part, owner);
-        }
-        catch (Exception ex)
-        {
-            AppLog.Error("WaitlistLineCard", ex, $"The stock window for part '{part}' could not be shown.");
-        }
-    }
-
-    private void OnOpenDetailsClick(object sender, RoutedEventArgs e)
-    {
-        // The one path that opens the request from the card (FR-068). It goes through the application's own
-        // navigation service, and it hands the row over first so the list's connected animation still runs.
-        if (Order is not { } order)
-        {
-            return;
-        }
-
-        var navigationService = App.GetService<INavigationService>();
-        navigationService.SetListDataItemForNextConnectedAnimation(order);
-        navigationService.NavigateTo(typeof(WaitlistViewDetailViewModel).FullName!, order.Id);
-    }
-
-    private static void OnOrderChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs args)
-    {
-        if (dependencyObject is WaitlistLineCardView control)
-        {
-            // Drop the previous row's subscription before taking the new one, or a recycled container would
-            // keep repainting a row it no longer shows.
-            control.DetachOrder(args.OldValue as SampleOrder);
-            control.AttachOrder(args.NewValue as SampleOrder);
-            control.ApplyOrderState();
-        }
-    }
-
-    private void AttachOrder(SampleOrder? order)
-    {
-        if (order is null || ReferenceEquals(_subscribedOrder, order))
-        {
-            return;
-        }
-
-        order.PropertyChanged += OnOrderPropertyChanged;
+        _subscribedOrder?.PropertyChanged -= OnOrderPropertyChanged;
+        order?.PropertyChanged += OnOrderPropertyChanged;
         _subscribedOrder = order;
+
+        ApplyOrderState();
     }
 
-    private void DetachOrder(SampleOrder? order)
-    {
-        if (order is null || !ReferenceEquals(_subscribedOrder, order))
-        {
-            return;
-        }
-
-        order.PropertyChanged -= OnOrderPropertyChanged;
-        _subscribedOrder = null;
-    }
-
-    private void OnOrderPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        var propertyName = e.PropertyName;
-
-        if (string.Equals(propertyName, nameof(SampleOrder.StatusWord), StringComparison.Ordinal))
-        {
-            HasStatusWord = !string.IsNullOrWhiteSpace(Order?.StatusWord);
-        }
-
-        if (string.Equals(propertyName, nameof(SampleOrder.StatusTheme), StringComparison.Ordinal))
-        {
-            UpdateStatusColumnBrush();
-        }
-
-        if (string.Equals(propertyName, nameof(SampleOrder.RingMeasure), StringComparison.Ordinal))
-        {
-            UpdateRingAccessibleName();
-        }
-    }
+    /// <summary>
+    /// Any change to the row redraws the card, which is what keeps a recycled container truthful about the row it
+    /// now holds. Every value the card derives is recomputed, so a change to one field cannot leave another stale.
+    /// </summary>
+    private void OnOrderPropertyChanged(object? sender, PropertyChangedEventArgs e) => ApplyOrderState();
 
     /// <summary>
     /// Brings everything the card works out for itself in step with the row it now holds.

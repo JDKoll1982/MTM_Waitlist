@@ -7,6 +7,8 @@ using MTM_Waitlist.Module_Core.Helpers;
 using MTM_Waitlist.Module_Waitlist.Helpers;
 using MTM_Waitlist.Module_Waitlist.ViewModels;
 
+using MTM_Waitlist.Services;
+
 using Windows.System;
 
 namespace MTM_Waitlist.Module_Waitlist.Controls;
@@ -34,7 +36,14 @@ public sealed partial class WaitlistStatusFlyout : UserControl
         typeof(WaitlistStatusFlyout),
         new PropertyMetadata(HandlerStatusCatalog.Conditions));
 
-    public WaitlistStatusFlyout() => InitializeComponent();
+    public WaitlistStatusFlyout()
+    {
+        InitializeComponent();
+
+        // The flyout's own report of a chosen condition is the control's event: the view model decides which values
+        // are reportable, and the control hands one on unchanged.
+        ViewModel.ConditionChosen += (_, condition) => ConditionChosen?.Invoke(this, condition);
+    }
 
     /// <summary>
     /// The conditions the flyout offers, in their settled order (FR-071).
@@ -63,65 +72,15 @@ public sealed partial class WaitlistStatusFlyout : UserControl
     /// Places focus on the first choice, so a handler who opened the flyout with the keyboard is already inside
     /// it and can reach the other three without a pointer (FR-075).
     /// </summary>
-    public void FocusFirstChoice() => FirstChoiceButton(ConditionChoices)?.Focus(FocusState.Programmatic);
+    public void FocusFirstChoice() => VisualTreeQuery.FindFirstDescendant<Button>(ConditionChoices)?.Focus(FocusState.Programmatic);
 
-    private void OnConditionChoiceClick(object sender, RoutedEventArgs e)
-    {
-        // Only the four conditions are ever reported: the vocabulary is closed at both ends, so a host cannot be
-        // handed a value the store would refuse (FR-071, FR-102).
-        if (sender is Button { Content: string condition } && ViewModel.IsOneOfTheFour(condition))
-        {
-            ConditionChosen?.Invoke(this, condition);
-        }
-    }
+    private void OnConditionChoiceClick(object sender, RoutedEventArgs e) => ViewModel.ChooseCondition(sender);
 
     /// <summary>
     /// Moves between the choices with the arrow keys, so the four can be read through without a pointer. The
     /// activation itself is the button's own Enter or Space, which raises the same Click the pointer raises
     /// (FR-075).
     /// </summary>
-    private void OnConditionChoiceKeyDown(object sender, KeyRoutedEventArgs e)
-    {
-        var direction = e.Key switch
-        {
-            VirtualKey.Down or VirtualKey.Right => FocusNavigationDirection.Down,
-            VirtualKey.Up or VirtualKey.Left => FocusNavigationDirection.Up,
-            _ => (FocusNavigationDirection?)null,
-        };
-
-        if (direction is { } move && FocusManager.TryMoveFocus(move))
-        {
-            e.Handled = true;
-        }
-    }
-
-    /// <summary>
-    /// The first realized choice, found through the visual tree because a templated item carries no name the
-    /// code-behind can read.
-    /// </summary>
-    private static Button? FirstChoiceButton(DependencyObject? root)
-    {
-        if (root is null)
-        {
-            return null;
-        }
-
-        var count = VisualTreeHelper.GetChildrenCount(root);
-        for (var index = 0; index < count; index++)
-        {
-            var child = VisualTreeHelper.GetChild(root, index);
-
-            if (child is Button button)
-            {
-                return button;
-            }
-
-            if (FirstChoiceButton(child) is { } nested)
-            {
-                return nested;
-            }
-        }
-
-        return null;
-    }
+    private void OnConditionChoiceKeyDown(object sender, KeyRoutedEventArgs e) =>
+        e.Handled = WaitlistStatusFlyoutViewModel.TryMoveFocusFrom(e.Key, FocusManager.TryMoveFocus);
 }

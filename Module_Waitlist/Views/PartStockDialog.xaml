@@ -98,7 +98,7 @@
                     ItemsSource="{x:Bind ViewModel.Locations}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:PartStockLocationItem">
-                            <Grid Padding="0,6" ColumnSpacing="12">
+                            <Grid Padding="0,4" ColumnSpacing="12">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="140" />
@@ -120,7 +120,7 @@
                 -->
                 <Border
                     x:Name="TotalRow"
-                    Padding="0,6"
+                    Padding="0,4"
                     BorderBrush="{ThemeResource SurfaceStrokeColorDefaultBrush}"
                     BorderThickness="0,1,0,0"
                     Visibility="{x:Bind ViewModel.HasTotal, Mode=OneWay}">

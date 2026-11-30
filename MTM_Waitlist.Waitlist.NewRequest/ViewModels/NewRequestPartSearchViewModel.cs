@@ -207,6 +207,10 @@ public partial class NewRequestPartSearchViewModel : ObservableRecipient, INavig
 
     /// <summary>Chooses one of the parts the search offered (FR-083).</summary>
     /// <param name="choice">The part whose row was clicked.</param>
+    /// <summary>Choose the card that was clicked, when the click landed on one.</summary>
+    /// <param name="item">The item the grid reported as clicked.</param>
+    public void SelectFromItem(object? item) => SelectMatch(item as PartMatchChoice);
+
     [RelayCommand]
     private void SelectMatch(PartMatchChoice? choice)
     {

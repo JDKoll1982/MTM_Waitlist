@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="MTM_Waitlist.Module_Waitlist.Views.WaitlistViewPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -42,7 +42,7 @@
                         <AdaptiveTrigger MinWindowWidth="0" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="WaitlistListView.Padding" Value="6,12,6,92" />
+                        <Setter Target="WaitlistListView.Padding" Value="{StaticResource WaitlistListPadding}" />
                         <Setter Target="WaitlistFab.Width" Value="56" />
                         <Setter Target="WaitlistFab.Height" Value="56" />
                         <Setter Target="WaitlistFab.CornerRadius" Value="28" />
@@ -55,7 +55,7 @@
                         <AdaptiveTrigger MinWindowWidth="900" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="WaitlistListView.Padding" Value="6,12,6,108" />
+                        <Setter Target="WaitlistListView.Padding" Value="{StaticResource WaitlistListPaddingWide}" />
                         <Setter Target="WaitlistFab.Width" Value="72" />
                         <Setter Target="WaitlistFab.Height" Value="72" />
                         <Setter Target="WaitlistFab.CornerRadius" Value="36" />
@@ -97,7 +97,7 @@
             AutomationProperties.AutomationId="WaitlistViewPage_CardList"
             x:Name="WaitlistListView"
             Grid.Row="1"
-            Padding="6,12,6,92"
+            Padding="{StaticResource WaitlistListPadding}"
             ItemTemplate="{StaticResource WaitlistLineCardTemplate}"
             ItemsSource="{x:Bind ViewModel.Source, Mode=OneWay}"
             SelectionMode="Single">
@@ -217,7 +217,7 @@
             Width="56"
             Height="56"
             Click="OnAddRequestClick"
-            Margin="36"
+            Margin="32"
             HorizontalAlignment="Right"
             VerticalAlignment="Bottom"
             AutomationProperties.Name="Add Waitlist Item"
@@ -228,7 +228,7 @@
             Style="{ThemeResource DefaultButtonStyle}" shared:TooltipBehavior.ResourceKey="Waitlist_WaitlistFab_Tooltip" shared:TooltipBehavior.AssociatedFiles="Module_Waitlist/Views/WaitlistViewPage.xaml|Module_Waitlist/Views/WaitlistViewPage.xaml.cs|Module_Waitlist/ViewModels/WaitlistViewViewModel.cs|Module_Shared/Services/TooltipBehavior.cs|Module_Shared/Services/TooltipService.cs|Module_Shared/Services/ControlInspectorService.cs|Module_Core/Helpers/ResourceExtensions.cs" shared:TooltipBehavior.FallbackText="Add Waitlist Item.">
             <FontIcon
                 x:Name="WaitlistFabIcon"
-                FontSize="24"
+                FontSize="{StaticResource LargeFontSize}"
                 Foreground="White"
                 Glyph="&#xE710;" />
         </Button>

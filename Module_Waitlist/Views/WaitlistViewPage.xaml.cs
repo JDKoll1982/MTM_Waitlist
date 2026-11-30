@@ -30,11 +30,6 @@ public sealed partial class WaitlistViewPage : Page
 
     private void SetEmptyStateImageSource()
     {
-        if (EmptyStateImage is null)
-        {
-            return;
-        }
-
         // The illustration is the app's own artwork, not a configured picture: it is drawn when it ships, and
         // falls back to the no-image placeholder only if the asset is missing from the deployment. The folder
         // this used to look in first (Assets/Images) has never existed in this repository.
@@ -54,18 +49,8 @@ public sealed partial class WaitlistViewPage : Page
     /// other reason — a reload, a layout change — is not recorded against the person, so nothing is dismissed by
     /// accident. No operating-system notification is raised for any of these changes (FR-034).
     /// </summary>
-    private void OnLuggerNoticeClosing(InfoBar sender, InfoBarClosingEventArgs args)
-    {
-        if (args.Reason != InfoBarCloseReason.CloseButton)
-        {
-            return;
-        }
-
-        if (sender.DataContext is LuggerChangeNotice notice)
-        {
-            ViewModel.DismissLuggerChangeNoticeCommand.Execute(notice);
-        }
-    }
+    private void OnLuggerNoticeClosing(InfoBar sender, InfoBarClosingEventArgs args) =>
+        ViewModel.DismissLuggerNoticeFrom(sender.DataContext, args.Reason == InfoBarCloseReason.CloseButton);
 
     // The card body no longer opens the request: the card's own `Open details` button is the one path that
     // does, through the navigation service. The list keeps its row selection so a Shift+click on the picture
