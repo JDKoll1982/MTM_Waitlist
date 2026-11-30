@@ -8,7 +8,7 @@
     <UserControl.Resources>
     </UserControl.Resources>
 
-    <StackPanel Spacing="14">
+    <StackPanel Spacing="12">
         <TextBox
             AutomationProperties.AutomationId="ComputerEditDialog_DisplayNameInput"
             Header="Display Name"

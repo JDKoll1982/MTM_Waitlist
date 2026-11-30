@@ -39,26 +39,14 @@ public sealed partial class SettingsPage : Page
     /// Only user input is answered: setting the box's text from a chosen suggestion also raises this event, and
     /// re-filtering on it would replace the list the reader is looking at with a single entry.
     /// </remarks>
-    private void OnSearchTextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
-    {
-        if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput)
-        {
-            return;
-        }
-
-        ViewModel.PageSearchQuery = sender.Text;
-        ViewModel.UpdatePageSearch(sender.Text);
-        sender.ItemsSource = ViewModel.PageSearchSuggestions;
-    }
+    private void OnSearchTextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) =>
+        sender.ItemsSource = ViewModel.SuggestForTyping(
+            args.Reason == AutoSuggestionBoxTextChangeReason.UserInput,
+            sender.Text) ?? sender.ItemsSource;
 
     /// <summary>Puts the chosen suggestion's own name in the box.</summary>
-    private void OnSearchSuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
-    {
-        if (args.SelectedItem is SettingsSearchTarget target)
-        {
-            sender.Text = target.Title;
-        }
-    }
+    private void OnSearchSuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args) =>
+        sender.Text = ViewModel.SuggestionTitleFor(args.SelectedItem) ?? sender.Text;
 
     /// <summary>
     /// Opens the setting the reader settled on.
@@ -67,15 +55,6 @@ public sealed partial class SettingsPage : Page
     /// Enter without picking a suggestion still works: the first match is taken, so the search does not require a
     /// second gesture to be useful.
     /// </remarks>
-    private void OnSearchQuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
-    {
-        var target = args.ChosenSuggestion as SettingsSearchTarget ?? ViewModel.FindPageSearch(args.QueryText);
-
-        if (target is null)
-        {
-            return;
-        }
-
-        ViewModel.OpenSearchTargetCommand.Execute(target);
-    }
+    private void OnSearchQuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args) =>
+        ViewModel.SubmitPageSearch(args.ChosenSuggestion, args.QueryText);
 }

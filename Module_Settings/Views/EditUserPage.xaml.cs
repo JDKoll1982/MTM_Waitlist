@@ -2,8 +2,10 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
 using MTM_Waitlist.Module_Core.Helpers;
+using MTM_Waitlist.Module_Settings.Models;
 using MTM_Waitlist.Module_Settings.ViewModels;
-using MTM_Waitlist.Module_Shared.Dialogs;
+
+using MTM_Waitlist.Services;
 
 namespace MTM_Waitlist.Module_Settings.Views;
 
@@ -37,65 +39,15 @@ public sealed partial class EditUserPage : Page
     /// Switches the person off, after a confirmation that names both halves of what that means. The same sentence
     /// stays on the page below the actions, so it is findable after the confirmation is gone.
     /// </summary>
-    private async void OnDeactivateClick(object sender, RoutedEventArgs e)
-    {
-        if (App.MainWindow is not { } owner)
-        {
-            return;
-        }
-
-        var outcome = await MessageDialogHost.AskAsync(owner, new MessageDialogRequest
-        {
-            Kind = MessageKind.DestructiveConfirm,
-            Title = ViewModel.DeactivateLabelText,
-            Message = ViewModel.DeactivateExplanationText,
-            ActLabel = ViewModel.DeactivateLabelText,
-            CancelLabel = ViewModel.BackLabelText,
-        });
-
-        if (!outcome.IsAct)
-        {
-            return;
-        }
-
-        await ViewModel.DeactivateAsync();
-    }
+    private async void OnDeactivateClick(object sender, RoutedEventArgs e) =>
+        await ViewModel.DeactivateWithConfirmationAsync(AppDialogs.AskForActAsync);
 
     /// <summary>
     /// Issues a fresh credential behind a confirmation, then hands it to the window that reveals it. The reveal
     /// window is the only place the credential exists in readable form, and it is dropped when that window closes.
     /// </summary>
-    private async void OnResetClick(object sender, RoutedEventArgs e)
-    {
-        if (App.MainWindow is not { } owner)
-        {
-            return;
-        }
-
-        var outcome = await MessageDialogHost.AskAsync(owner, new MessageDialogRequest
-        {
-            Kind = MessageKind.DestructiveConfirm,
-            Title = ViewModel.ResetPasswordLabelText,
-            Message = ViewModel.ResetConfirmationText,
-            ActLabel = ViewModel.ResetPasswordLabelText,
-            CancelLabel = ViewModel.BackLabelText,
-        });
-
-        if (!outcome.IsAct)
-        {
-            return;
-        }
-
-        await ViewModel.ResetPasswordAsync();
-
-        if (ViewModel.IssuedCredential is not { } credential)
-        {
-            return;
-        }
-
-        var dialog = new PinRevealDialog(App.GetService<PinRevealDialogViewModel>());
-        await dialog.ShowWindowedAsync(owner, credential);
-
-        ViewModel.DismissIssuedCredential();
-    }
+    private async void OnResetClick(object sender, RoutedEventArgs e) =>
+        await ViewModel.ResetPasswordWithRevealAsync(
+            AppDialogs.AskForActAsync,
+            credential => PinRevealDialog.ShowOverAsync(App.MainWindow, App.GetService<PinRevealDialogViewModel>(), credential));
 }

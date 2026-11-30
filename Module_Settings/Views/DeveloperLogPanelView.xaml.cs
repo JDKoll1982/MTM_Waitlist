@@ -53,11 +53,5 @@ public sealed partial class DeveloperLogPanelView : UserControl
     /// A card inside a list is outside the view model's binding scope, so the entry travels as the button's tag
     /// rather than through a second copy of the list the view model already holds.
     /// </remarks>
-    private void OnCopyEntryClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is FrameworkElement { Tag: LogPanelEntry entry })
-        {
-            ViewModel.CopyEntryCommand.Execute(entry);
-        }
-    }
+    private void OnCopyEntryClick(object sender, RoutedEventArgs e) => ViewModel.CopyEntryFromTag((sender as FrameworkElement)?.Tag);
 }

@@ -4,6 +4,8 @@ using Microsoft.UI.Xaml.Controls;
 using MTM_Waitlist.Module_Settings.ViewModels;
 using MTM_Waitlist.Module_Shared.Dialogs;
 
+using MTM_Waitlist.Services;
+
 namespace MTM_Waitlist.Module_Settings.Views;
 
 /// <summary>
@@ -68,33 +70,32 @@ public sealed partial class LuggerNameDialog : UserControl
 
         var result = await host.ShowAsync();
 
-        if (result != ContentDialogResult.Primary)
-        {
-            return;
-        }
-
-        while (true)
-        {
-            await _accept();
-
-            if (string.IsNullOrWhiteSpace(ViewModel.MessageText))
-            {
-                return;
-            }
-
-            var retry = await MessageDialogHost.AskAsync(owner, new MessageDialogRequest
-            {
-                Kind = MessageKind.Retry,
-                Title = HeaderText,
-                Message = ViewModel.MessageText,
-                ActLabel = AcceptText,
-                CancelLabel = "Close",
-            });
-
-            if (!retry.IsAct)
-            {
-                return;
-            }
-        }
+        await ViewModel
+            .CompleteNameEntryAsync(
+                result == ContentDialogResult.Primary,
+                HeaderText,
+                AcceptText,
+                _accept,
+                AppDialogs.AskForActAsync)
+            .ConfigureAwait(true);
     }
+
+    /// <summary>
+    /// Opens the question over the application's own window, when there is one to own it.
+    /// </summary>
+    /// <param name="owner">The application window, or null when there is none yet.</param>
+    /// <param name="viewModel">The arrangement the answer writes to.</param>
+    /// <param name="title">The question's title.</param>
+    /// <param name="acceptText">The affirmative button's text.</param>
+    /// <param name="accept">The write the answer carries.</param>
+    /// <returns>A task that completes when the question has closed.</returns>
+    public static Task ShowOverAsync(
+        Window? owner,
+        LuggerArrangementViewModel viewModel,
+        string title,
+        string acceptText,
+        Func<Task> accept) =>
+        owner is null
+            ? Task.CompletedTask
+            : new LuggerNameDialog(viewModel, title, acceptText, accept).ShowWindowedAsync(owner);
 }

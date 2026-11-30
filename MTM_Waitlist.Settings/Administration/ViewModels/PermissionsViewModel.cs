@@ -12,6 +12,7 @@ using MTM_Waitlist.Module_Core.Models;
 using MTM_Waitlist.Module_Core.Models.UserManagement;
 using MTM_Waitlist.Module_Core.Permissions;
 using MTM_Waitlist.Module_Settings.Models;
+using MTM_Waitlist.Module_Shared.Dialogs;
 
 namespace MTM_Waitlist.Module_Settings.ViewModels;
 
@@ -55,6 +56,9 @@ public partial class PermissionsViewModel : ObservableRecipient, INavigationAwar
 
     /// <summary>The person whose last save can be undone, or zero when there is nothing to undo.</summary>
     private long _undoUserId;
+
+    /// <summary>Whether a save's confirmation is already on screen, so one press of Save is one press.</summary>
+    private bool _isConfirming;
 
     public PermissionsViewModel(
         IPermissionAdministrationService permissionAdministrationService,
@@ -449,6 +453,54 @@ public partial class PermissionsViewModel : ObservableRecipient, INavigationAwar
 
     /// <summary>Opens a person's own page, which is where their account is changed (FR-077).</summary>
     [RelayCommand]
+    /// <summary>Open the person whose name was clicked, when the click landed on a row that names one (FR-077).</summary>
+    /// <param name="tag">The tag the clicked element carried.</param>
+    public void OpenPersonFrom(object? tag) => OpenPerson(tag as PermissionMatrixRow);
+
+    /// <summary>
+    /// One person's unsaved changes, written in one call once the reader has confirmed what changes and for whom.
+    /// </summary>
+    /// <remarks>
+    /// The sentences name the person and each cell, so the reader is never asked a bare "Save changes?" (FR-067). Only
+    /// one confirmation is on screen at a time: the dialog host cannot open a second while one is up, so a double
+    /// press of Save is one press.
+    /// </remarks>
+    /// <param name="row">The row whose Save was pressed, taken from the button's own tag.</param>
+    /// <param name="ask">Asks the reader one question and reports whether they took the act.</param>
+    /// <returns>A task that completes when the row has been written or the question was declined.</returns>
+    public async Task SaveRowWithConfirmationAsync(object? row, Func<MessageDialogRequest, Task<bool>> ask)
+    {
+        if (_isConfirming || row is not PermissionMatrixRow person)
+        {
+            return;
+        }
+
+        _isConfirming = true;
+
+        try
+        {
+            var confirmed = await ask(new MessageDialogRequest
+            {
+                Kind = MessageKind.Confirm,
+                Title = ConfirmTitleText,
+                Message = string.Join(Environment.NewLine, person.ConfirmationSentences),
+                ActLabel = SaveLabelText,
+                CancelLabel = CancelLabelText,
+            }).ConfigureAwait(true);
+
+            if (!confirmed)
+            {
+                return;
+            }
+
+            await SaveAsync(person).ConfigureAwait(true);
+        }
+        finally
+        {
+            _isConfirming = false;
+        }
+    }
+
     public void OpenPerson(PermissionMatrixRow? person)
     {
         if (person is null)

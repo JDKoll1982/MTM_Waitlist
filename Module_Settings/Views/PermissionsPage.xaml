@@ -133,13 +133,13 @@
                         <ItemsControl AutomationProperties.AutomationId="PermissionsPage_Pending" ItemsSource="{x:Bind ViewModel.PendingRows, Mode=OneWay}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="models:PermissionMatrixRow">
-                                    <Grid Padding="0,6" ColumnSpacing="12">
+                                    <Grid Padding="0,4" ColumnSpacing="12">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
 
-                                        <StackPanel Grid.Column="0" Spacing="2">
+                                        <StackPanel Grid.Column="0" Spacing="4">
                                             <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{x:Bind DisplayName}" />
                                             <!-- What is unsaved is drawn by the one-line scrolling control (009 B1/B2), so
                                                  a long list of pending changes scrolls its own line instead of wrapping.
@@ -147,7 +147,7 @@
                                                  cannot inherit a TextBlock style. -->
                                             <dev:AutoScrollView IsPlaying="True">
                                                 <TextBlock
-                                                    FontSize="12"
+                                                    Style="{ThemeResource CaptionTextBlockStyle}"
                                                     Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                                     Text="{x:Bind PendingText, Mode=OneWay}"
                                                     TextTrimming="CharacterEllipsis" />
@@ -202,7 +202,7 @@
                                                 Margin="0,0,4,8"
                                                 VerticalAlignment="Bottom">
                                                 <TextBlock
-                                                    FontSize="14"
+                                                    Style="{ThemeResource BodyStrongTextBlockStyle}"
                                                     FontWeight="SemiBold"
                                                     Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                                     Text="{x:Bind AreaHeadingText}"
@@ -218,7 +218,7 @@
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate x:DataType="models:PermissionColumn">
                                                         <!-- The permission's own words, and what it gates beneath them. -->
-                                                        <StackPanel Width="{StaticResource PermissionCellWidth}" Margin="4,0" Spacing="2">
+                                                        <StackPanel Width="{StaticResource PermissionCellWidth}" Margin="4,0" Spacing="4">
                                                             <!-- The permission's own words and what it gates are drawn by
                                                                  the one-line scrolling control (009 B1/B2): a cell is a
                                                                  fixed width, so a long label scrolls instead of wrapping
@@ -227,7 +227,7 @@
                                                                  TextBlock style. -->
                                                             <dev:AutoScrollView IsPlaying="True">
                                                                 <TextBlock
-                                                                    FontSize="14"
+                                                                    Style="{ThemeResource BodyStrongTextBlockStyle}"
                                                                     FontWeight="SemiBold"
                                                                     Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                                                     Text="{x:Bind LabelText}"
@@ -235,7 +235,7 @@
                                                             </dev:AutoScrollView>
                                                             <dev:AutoScrollView IsPlaying="True">
                                                                 <TextBlock
-                                                                    FontSize="12"
+                                                                    Style="{ThemeResource CaptionTextBlockStyle}"
                                                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                                     Text="{x:Bind GatesText}"
                                                                     TextTrimming="CharacterEllipsis" />
@@ -255,8 +255,8 @@
                                                     <StackPanel Orientation="Horizontal">
                                                         <StackPanel
                                                             Width="{StaticResource PermissionPersonColumnWidth}"
-                                                            Margin="0,6,4,6"
-                                                            Spacing="2">
+                                                            Margin="0,4,4,4"
+                                                            Spacing="4">
                                                             <HyperlinkButton
                                                                 Padding="0"
                                                                 AutomationProperties.Name="{x:Bind Person.AccountAnnouncement}"
@@ -266,14 +266,14 @@
                                                             <!-- The sign-in name, because a name is not an identity: two accounts can share one. -->
                                                             <dev:AutoScrollView IsPlaying="True">
                                                                 <TextBlock
-                                                                    FontSize="12"
+                                                                    Style="{ThemeResource CaptionTextBlockStyle}"
                                                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                                     Text="{x:Bind Person.SignInName}"
                                                                     TextTrimming="CharacterEllipsis" />
                                                             </dev:AutoScrollView>
                                                             <dev:AutoScrollView IsPlaying="True">
                                                                 <TextBlock
-                                                                    FontSize="12"
+                                                                    Style="{ThemeResource CaptionTextBlockStyle}"
                                                                     Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                                                     Text="{x:Bind Person.RoleText}"
                                                                     TextTrimming="CharacterEllipsis" />
@@ -282,7 +282,7 @@
                                                             <dev:AutoScrollView IsPlaying="True"
                                                                 Visibility="{x:Bind Person.HasPendingChanges, Mode=OneWay}">
                                                                 <TextBlock
-                                                                    FontSize="12"
+                                                                    Style="{ThemeResource CaptionTextBlockStyle}"
                                                                     Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                                                     Text="{x:Bind Person.PendingText, Mode=OneWay}"
                                                                     TextTrimming="CharacterEllipsis" />
@@ -291,7 +291,7 @@
                                                             <dev:AutoScrollView IsPlaying="True"
                                                                 Visibility="{x:Bind Person.IsLockedShape}">
                                                                 <TextBlock
-                                                                    FontSize="12"
+                                                                    Style="{ThemeResource CaptionTextBlockStyle}"
                                                                     Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                                                     Text="{x:Bind Person.LockReasonText}"
                                                                     TextTrimming="CharacterEllipsis" />
@@ -334,7 +334,7 @@
                                                                                 CornerRadius="3"
                                                                                 Visibility="{x:Bind IsChosenShape, Mode=OneWay}">
                                                                                 <FontIcon
-                                                                                    FontSize="12"
+                                                                                    FontSize="{StaticResource RampCaptionFontSize}"
                                                                                     Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
                                                                                     Glyph="&#xE73E;" />
                                                                             </Border>
@@ -348,7 +348,7 @@
                                                                                 CornerRadius="12"
                                                                                 Visibility="{x:Bind IsInheritedShape, Mode=OneWay}">
                                                                                 <FontIcon
-                                                                                    FontSize="12"
+                                                                                    FontSize="{StaticResource RampCaptionFontSize}"
                                                                                     Foreground="{ThemeResource AccentFillColorDefaultBrush}"
                                                                                     Glyph="&#xE73E;" />
                                                                             </Border>

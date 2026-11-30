@@ -363,6 +363,10 @@ public partial class DeveloperLogPanelViewModel : ObservableObject
     /// Copies one entry as text a developer can paste to somebody who has no access to the store.
     /// </summary>
     /// <param name="entry">The entry the reader pressed copy on.</param>
+    /// <summary>Copy the entry a row's button carried as its tag, when it carried one.</summary>
+    /// <param name="tag">The tag the clicked element carried.</param>
+    public void CopyEntryFromTag(object? tag) => CopyEntry(tag as LogPanelEntry);
+
     [RelayCommand]
     public void CopyEntry(LogPanelEntry? entry)
     {

@@ -57,4 +57,18 @@ public sealed partial class LuggerEditorDialog : UserControl
 
         return await dialog.ShowAsync();
     }
+
+    /// <summary>
+    /// Opens the editor over the application's own window, when there is one to own it.
+    /// </summary>
+    /// <param name="owner">The application window, or null when there is none yet.</param>
+    /// <param name="viewModel">The arrangement the editor edits.</param>
+    /// <param name="header">The window's title: the lugger this editor is about.</param>
+    /// <returns>A task that completes when the editor has closed.</returns>
+    public static Task ShowOverAsync(Window? owner, LuggerArrangementViewModel viewModel, string header) =>
+        owner is null
+            ? Task.CompletedTask
+            : ShowIgnoringResultAsync(new LuggerEditorDialog(viewModel).ShowWindowedAsync(header, owner));
+
+    private static async Task ShowIgnoringResultAsync(Task<ContentDialogResult> showing) => await showing.ConfigureAwait(true);
 }

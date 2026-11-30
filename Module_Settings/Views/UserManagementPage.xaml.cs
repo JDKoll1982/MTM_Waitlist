@@ -32,32 +32,15 @@ public sealed partial class UserManagementPage : Page
     }
 
     /// <summary>Back returns to the Settings screen this page was opened from.</summary>
-    private void OnBackClick(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack)
-        {
-            Frame.GoBack();
-        }
-    }
+    private void OnBackClick(object sender, RoutedEventArgs e) => Frame.GoBackIfPossible();
 
     /// <summary>Reaching a person's row opens that person: the row's whole job (FR-087).</summary>
-    private void OnPersonInvoked(object sender, ItemClickEventArgs e)
-    {
-        if (e.ClickedItem is UserSummary person)
-        {
-            ViewModel.OpenPersonCommand.Execute(person);
-        }
-    }
+    private void OnPersonInvoked(object sender, ItemClickEventArgs e) => ViewModel.OpenPersonFrom(e.ClickedItem);
 
     /// <summary>
     /// The same trip, for the reader who tabs to the person's name: the row is reachable with a mouse or a
     /// keyboard, and both go to the same place.
     /// </summary>
-    private void OnPersonLinkClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is HyperlinkButton { DataContext: UserSummary person })
-        {
-            ViewModel.OpenPersonCommand.Execute(person);
-        }
-    }
+    private void OnPersonLinkClick(object sender, RoutedEventArgs e) =>
+        ViewModel.OpenPersonFrom((sender as FrameworkElement)?.DataContext);
 }

@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using MTM_Waitlist.Module_Settings.Models;
 using MTM_Waitlist.Module_Settings.Services;
+using MTM_Waitlist.Module_Shared.Dialogs;
 
 namespace MTM_Waitlist.Module_Settings.ViewModels;
 
@@ -230,11 +231,99 @@ public abstract partial class ImageOverrideDialogViewModel : ObservableObject
         StatusMessage = string.Empty;
     }
 
+    /// <summary>
+    /// Finishes the screen once its window has closed: saves what was chosen, and reports a failure in the shared
+    /// message window afterwards.
+    /// </summary>
+    /// <remarks>
+    /// The windowed host reports its button press after it has closed and cannot refuse one, so a save that fails
+    /// reports itself through the message window rather than holding the screen open. The edits stay here, so the
+    /// screen is one press away and nothing typed is lost (014-adopt-lab-design-system, FR-001, FR-027).
+    /// </remarks>
+    /// <param name="accepted">Whether the reader took the affirmative button.</param>
+    /// <param name="ask">Asks the reader one question and reports whether they took the act.</param>
+    /// <param name="showAgain">Reopens the screen over the edits still held.</param>
+    /// <returns>True when the chosen pictures were saved.</returns>
+    public async Task<bool> CompleteAsync(
+        bool accepted,
+        Func<MessageDialogRequest, Task<bool>> ask,
+        Func<Task> showAgain,
+        bool reopenWhenTheReaderDeclines = false)
+    {
+        if (!accepted)
+        {
+            CancelEdits();
+            return false;
+        }
+
+        if (await SaveAsync().ConfigureAwait(true))
+        {
+            return true;
+        }
+
+        var retry = await ask(new MessageDialogRequest
+        {
+            Kind = MessageKind.Retry,
+            Title = "Request Item Images",
+            Message = string.IsNullOrWhiteSpace(ErrorMessage)
+                ? "The pictures could not be saved. Nothing was written."
+                : ErrorMessage,
+            ActLabel = "Try again",
+            CancelLabel = "Close",
+        }).ConfigureAwait(true);
+
+        if (retry || reopenWhenTheReaderDeclines)
+        {
+            await showAgain().ConfigureAwait(true);
+        }
+
+        return false;
+    }
+
     public void SetRowPath(ImageOverrideRow row, string path)
     {
         row.CustomPath = path;
         _ = RefreshRowPresentationAsync(row, CancellationToken.None);
         ApplyFilter();
+    }
+
+    /// <summary>Puts the picked file on the row whose own button asked for it, and ignores a cancelled pick.</summary>
+    /// <param name="tag">The tag the row's button carried.</param>
+    /// <param name="path">The chosen file's full path, or null when the reader cancelled.</param>
+    public void ApplyRowPick(object? tag, string? path)
+    {
+        if (tag is ImageOverrideRow row && !string.IsNullOrWhiteSpace(path))
+        {
+            SetRowPath(row, path);
+        }
+    }
+
+    /// <summary>Clears one row's override, when the action came from a row that names one.</summary>
+    /// <param name="tag">The tag the row's button carried.</param>
+    /// <returns>A task that completes when the row has been cleared.</returns>
+    public Task ResetRowFromTagAsync(object? tag) =>
+        ResetRowAsync(tag as ImageOverrideRow);
+
+    /// <summary>
+    /// Clears every custom image in the list, after a confirmation that says nothing is written until Save.
+    /// </summary>
+    /// <param name="ask">Asks the reader one question and reports whether they took the act.</param>
+    /// <returns>A task that completes when the list has been cleared or the question was declined.</returns>
+    public async Task ResetAllWithConfirmationAsync(Func<MessageDialogRequest, Task<bool>> ask)
+    {
+        var resetAll = await ask(new MessageDialogRequest
+        {
+            Kind = MessageKind.DestructiveConfirm,
+            Title = "Reset all overrides?",
+            Message = "Every custom image in this list will be cleared. Nothing is written until you choose Save.",
+            ActLabel = "Reset all",
+            CancelLabel = "Cancel",
+        }).ConfigureAwait(true);
+
+        if (resetAll)
+        {
+            await ResetAllAsync().ConfigureAwait(true);
+        }
     }
 
     /// <summary>

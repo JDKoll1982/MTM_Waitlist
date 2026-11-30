@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <UserControl
     x:Class="MTM_Waitlist.Module_Settings.Views.DeveloperLogPanelView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -68,7 +68,7 @@
             is the shape this file exists to keep out.
         -->
         <Border Style="{StaticResource LogPanelCardStyle}">
-            <Grid ColumnSpacing="12" RowSpacing="10">
+            <Grid ColumnSpacing="12" RowSpacing="8">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
@@ -246,7 +246,7 @@
                     <ListView.ItemTemplate>
                         <DataTemplate x:DataType="x:String">
                             <TextBlock
-                                Margin="0,0,0,6"
+                                Margin="0,0,0,4"
                                 Style="{ThemeResource CaptionTextBlockStyle}"
                                 IsTextSelectionEnabled="True"
                                 Text="{x:Bind}"
@@ -289,7 +289,7 @@
                                 total, so each cell wraps inside its share of the entry rather than asking for the
                                 width of its own text.
                             -->
-                            <Grid ColumnSpacing="12" RowSpacing="2">
+                            <Grid ColumnSpacing="12" RowSpacing="4">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="*" />
@@ -365,8 +365,8 @@
                                         TextWrapping="Wrap" />
                                 </Expander.Header>
 
-                                <StackPanel Spacing="10">
-                                    <StackPanel Spacing="2">
+                                <StackPanel Spacing="8">
+                                    <StackPanel Spacing="4">
                                         <TextBlock
                                             x:Uid="Settings_LogPanel_EntryErrorKind"
                                             Style="{ThemeResource CaptionTextBlockStyle}"
@@ -379,7 +379,7 @@
                                             TextWrapping="Wrap" />
                                     </StackPanel>
 
-                                    <StackPanel Spacing="2">
+                                    <StackPanel Spacing="4">
                                         <TextBlock
                                             x:Uid="Settings_LogPanel_EntryFingerprint"
                                             Style="{ThemeResource CaptionTextBlockStyle}"
@@ -394,7 +394,7 @@
 
                                     <!-- The chain link, so a support reader can check the entry against the one
                                          before it, which is the only way this chain is ever verified. -->
-                                    <StackPanel Spacing="2">
+                                    <StackPanel Spacing="4">
                                         <TextBlock
                                             x:Uid="Settings_LogPanel_EntryChain"
                                             Style="{ThemeResource CaptionTextBlockStyle}"
@@ -410,7 +410,7 @@
                                     <!-- The exception chain exactly as it was stored, never re-formatted and
                                          never summarized: the panel reads the evidence, it does not write a
                                          summary of it. -->
-                                    <StackPanel Spacing="2">
+                                    <StackPanel Spacing="4">
                                         <TextBlock
                                             x:Uid="Settings_LogPanel_EntryException"
                                             Style="{ThemeResource CaptionTextBlockStyle}"
@@ -423,7 +423,7 @@
                                             TextWrapping="Wrap" />
                                     </StackPanel>
 
-                                    <StackPanel Spacing="2">
+                                    <StackPanel Spacing="4">
                                         <TextBlock
                                             x:Uid="Settings_LogPanel_EntryPayload"
                                             Style="{ThemeResource CaptionTextBlockStyle}"

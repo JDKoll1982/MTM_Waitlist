@@ -66,8 +66,8 @@
         <Grid
             Padding="0,0,0,48"
             HorizontalAlignment="Stretch"
-            RowSpacing="28">
-            <StackPanel Spacing="10">
+            RowSpacing="24">
+            <StackPanel Spacing="8">
                 <TextBlock Style="{ThemeResource TitleTextBlockStyle}" Text="Operations" />
                 <TextBlock Style="{StaticResource SettingsDescriptionStyle}" Text="The settings a lead changes for the floor: work centres, dunnage visibility, hidden locations, session length and the minutes each item is allowed." />
 <TextBox
@@ -263,7 +263,7 @@
                             <FontIcon
                                 Grid.Column="0"
                                 VerticalAlignment="Center"
-                                FontSize="14"
+                                FontSize="{StaticResource RampBodyFontSize}"
                                 Glyph="&#xE707;"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <TextBlock
@@ -382,7 +382,7 @@
                                     <StackPanel
                                         Margin="0,0,0,8"
                                         HorizontalAlignment="Center"
-                                        Spacing="6">
+                                        Spacing="4">
                                         <ContentControl
                                             HorizontalContentAlignment="Stretch"
                                             Content="{Binding}"
@@ -422,7 +422,7 @@
                                     <StackPanel
                                         Margin="0,0,0,8"
                                         HorizontalAlignment="Center"
-                                        Spacing="6">
+                                        Spacing="4">
                                         <ContentControl
                                             HorizontalContentAlignment="Stretch"
                                             Content="{Binding}"
@@ -531,7 +531,7 @@
                                 <FontIcon
                                     Grid.Column="0"
                                     VerticalAlignment="Center"
-                                    FontSize="14"
+                                    FontSize="{StaticResource RampBodyFontSize}"
                                     Glyph="&#xE71E;"
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 <TextBlock

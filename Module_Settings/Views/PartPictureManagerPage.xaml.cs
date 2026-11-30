@@ -1,13 +1,13 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
+
 using MTM_Waitlist.Module_Core.Helpers;
 using MTM_Waitlist.Module_Settings.ViewModels;
 
+using MTM_Waitlist.Services;
+
 using SaveFilePicker = Microsoft.Windows.Storage.Pickers.FileSavePicker;
-using OpenFilePicker = Windows.Storage.Pickers.FileOpenPicker;
-using PickerLocationId = Windows.Storage.Pickers.PickerLocationId;
-using PickerViewMode = Windows.Storage.Pickers.PickerViewMode;
 
 namespace MTM_Waitlist.Module_Settings.Views;
 
@@ -17,6 +17,8 @@ namespace MTM_Waitlist.Module_Settings.Views;
 /// </summary>
 public sealed partial class PartPictureManagerPage : Page
 {
+    private static readonly string[] s_pickerExtensions = [".png", ".jpg", ".jpeg"];
+
     public PartPictureManagerViewModel ViewModel { get; }
 
     public PartPictureManagerPage()
@@ -41,30 +43,8 @@ public sealed partial class PartPictureManagerPage : Page
     /// One action rather than two: the person picks the file and the picture is saved, so "set" and "replace" are
     /// the same gesture and the button's own label says which one is about to happen.
     /// </remarks>
-    private async void ChoosePicture_Click(object sender, RoutedEventArgs e)
-    {
-        var picker = new OpenFilePicker
-        {
-            SuggestedStartLocation = PickerLocationId.PicturesLibrary,
-            ViewMode = PickerViewMode.Thumbnail,
-        };
-
-        foreach (var extension in new[] { ".png", ".jpg", ".jpeg" })
-        {
-            picker.FileTypeFilter.Add(extension);
-        }
-
-        // WinUI 3 pickers are unowned until associated with the app window.
-        WinRT.Interop.InitializeWithWindow.Initialize(
-            picker,
-            WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
-
-        var file = await picker.PickSingleFileAsync();
-        if (file is not null)
-        {
-            await ViewModel.ApplyPictureAsync(file.Path);
-        }
-    }
+    private async void ChoosePicture_Click(object sender, RoutedEventArgs e) =>
+        await ViewModel.ApplyPicturePickAsync(await PicturePicker.PickImageAsync(App.MainWindow, s_pickerExtensions));
 
     /// <summary>Writes the missing-picture list to the file the person chose.</summary>
     private async void Export_Click(object sender, RoutedEventArgs e)
@@ -77,26 +57,7 @@ public sealed partial class PartPictureManagerPage : Page
         };
 
         var result = await savePicker.PickSaveFileAsync();
-        if (result is null)
-        {
-            // A cancelled picker is not a failure: the person changed their mind about where it goes.
-            return;
-        }
 
-        try
-        {
-            File.WriteAllText(result.Path, ViewModel.ExportCsv);
-            ViewModel.NoteExportWritten(ViewModel.MissingParts.Count);
-        }
-        catch (IOException ex)
-        {
-            AppLog.Error("PartPictureManagerPage", ex, "The missing-picture list could not be written.");
-            ViewModel.ReportExportFailure(ex.Message);
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            AppLog.Error("PartPictureManagerPage", ex, "The missing-picture list could not be written.");
-            ViewModel.ReportExportFailure(ex.Message);
-        }
+        await ViewModel.WriteExportAsync(result?.Path);
     }
 }

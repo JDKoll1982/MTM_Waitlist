@@ -203,8 +203,7 @@ public partial class CreateUserViewModel : ObservableRecipient, INavigationAware
     /// </summary>
     [RelayCommand]
     public async Task CreateAsync(CancellationToken cancellationToken = default)
-    {
-        if (IsSaving || !IsEntitled)
+    {        if (IsSaving || !IsEntitled)
         {
             // One press creates one person. A press that arrives while a create is in flight is the same press.
             return;
@@ -263,6 +262,30 @@ public partial class CreateUserViewModel : ObservableRecipient, INavigationAware
     {
         IssuedCredential = null;
         AnnounceState();
+    }
+
+    /// <summary>
+    /// Creates the person and hands the issued credential to the window that reveals it.
+    /// </summary>
+    /// <remarks>
+    /// The credential exists in readable form only in that window, and it is dropped as soon as the window closes.
+    /// Showing the window is handed in because a window is something a view model must not open for itself.
+    /// </remarks>
+    /// <param name="reveal">Shows the issued credential in its own window.</param>
+    /// <returns>A task that completes when the credential has been revealed and released.</returns>
+    public async Task CreateWithRevealAsync(Func<IssuedCredential, Task> reveal)
+    {
+        ArgumentNullException.ThrowIfNull(reveal);
+
+        await CreateAsync().ConfigureAwait(true);
+
+        if (IssuedCredential is not { } credential)
+        {
+            return;
+        }
+
+        await reveal(credential).ConfigureAwait(true);
+        DismissIssuedCredential();
     }
 
     /// <summary>Returns to the list the reader came from.</summary>

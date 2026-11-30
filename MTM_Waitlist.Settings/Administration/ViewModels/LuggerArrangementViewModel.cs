@@ -11,6 +11,7 @@ using MTM_Waitlist.Module_Core.Permissions;
 using MTM_Waitlist.Module_Core.Services;
 using MTM_Waitlist.Module_Settings.Models;
 using MTM_Waitlist.Module_Settings.Services;
+using MTM_Waitlist.Module_Shared.Dialogs;
 using MTM_Waitlist.Module_Shared.Helpers;
 
 namespace MTM_Waitlist.Module_Settings.ViewModels;
@@ -46,6 +47,9 @@ public partial class LuggerArrangementViewModel : ObservableRecipient, INavigati
     private readonly ILuggerBackupPrompt? _backupPrompt;
 
     private LuggerArrangementSnapshot _snapshot = LuggerArrangementSnapshot.Empty;
+
+    /// <summary>True while a drag's new order is being written, so one drag is persisted once.</summary>
+    private bool _isPublishingOrder;
 
     public LuggerArrangementViewModel(
         ILuggerArrangementService arrangementService,
@@ -316,11 +320,139 @@ public partial class LuggerArrangementViewModel : ObservableRecipient, INavigati
     /// <param name="lugger">The lugger whose card was acted on.</param>
     public void BeginRename(LuggerArrangementRow lugger) => SelectLugger(lugger);
 
+    /// <summary>
+    /// Opens one lugger's editor, when the action came from a card that names one (FR-030).
+    /// </summary>
+    /// <param name="card">The row the card's own action was drawn from.</param>
+    /// <param name="showEditor">Opens the editor window for the lugger's name.</param>
+    /// <returns>A task that completes when the editor has closed.</returns>
+    public async Task EditLuggerFromAsync(object? card, Func<string, Task> showEditor)
+    {
+        if (card is not LuggerArrangementRow lugger)
+        {
+            return;
+        }
+
+        SelectLugger(lugger);
+        await showEditor(lugger.Name).ConfigureAwait(true);
+    }
+
+    /// <summary>Asks for one lugger's new name and renames it when the answer is accepted.</summary>
+    /// <param name="card">The row the card's own action was drawn from.</param>
+    /// <param name="ask">Asks the name question and runs the write it carries.</param>
+    /// <returns>A task that completes when the question has closed.</returns>
+    public async Task RenameLuggerFromAsync(object? card, Func<string, Func<Task>, Task> ask)
+    {
+        if (card is not LuggerArrangementRow lugger)
+        {
+            return;
+        }
+
+        BeginRename(lugger);
+        await ask(RenameActionText, () => RenameLuggerAsync()).ConfigureAwait(true);
+    }
+
+    /// <summary>Asks for a new lugger's name and adds it when the answer is accepted.</summary>
+    /// <param name="ask">Asks the name question and runs the write it carries.</param>
+    /// <returns>A task that completes when the question has closed.</returns>
+    public async Task AddLuggerWithQuestionAsync(Func<string, Func<Task>, Task> ask)
+    {
+        BeginAdd();
+        await ask(AddActionText, () => AddLuggerAsync()).ConfigureAwait(true);
+    }
+
     /// <summary>Clears the name field for a lugger that does not exist yet.</summary>
     public void BeginAdd()
     {
         LuggerNameInput = string.Empty;
         MessageText = string.Empty;
+    }
+
+    /// <summary>
+    /// Runs the name question's answer: the write it carries, and the retry it offers when that write was refused.
+    /// </summary>
+    /// <remarks>
+    /// A refused or unreachable write reports itself in the shared message window after the question has closed,
+    /// rather than holding that window open over the failure. The typed name is still here, so the question is one
+    /// press away and nothing is lost.
+    /// </remarks>
+    /// <param name="accepted">Whether the reader took the affirmative button of the name question.</param>
+    /// <param name="title">The question's own title, used for the retry it may offer.</param>
+    /// <param name="acceptLabel">The affirmative button's text.</param>
+    /// <param name="accept">The write the answer carries.</param>
+    /// <param name="ask">Asks the reader one question and reports whether they took the act.</param>
+    /// <returns>A task that completes when the write has landed or the reader has stopped asking.</returns>
+    public async Task CompleteNameEntryAsync(
+        bool accepted,
+        string title,
+        string acceptLabel,
+        Func<Task> accept,
+        Func<MessageDialogRequest, Task<bool>> ask)
+    {
+        if (!accepted)
+        {
+            return;
+        }
+
+        while (true)
+        {
+            await accept().ConfigureAwait(true);
+
+            if (string.IsNullOrWhiteSpace(MessageText))
+            {
+                return;
+            }
+
+            var retry = await ask(new MessageDialogRequest
+            {
+                Kind = MessageKind.Retry,
+                Title = title,
+                Message = MessageText,
+                ActLabel = acceptLabel,
+                CancelLabel = "Close",
+            }).ConfigureAwait(true);
+
+            if (!retry)
+            {
+                return;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Persists the order a drag left the cards in, once per drop.
+    /// </summary>
+    /// <remarks>
+    /// The card that moved is the one the store is told about; the store renumbers the rest, so one call is enough and
+    /// the page never rewrites the whole list. A drop that left the card where it was writes nothing, and a drop that
+    /// arrives while an earlier one is still being written is ignored rather than queued.
+    /// </remarks>
+    /// <param name="item">The card the drop reported as moved.</param>
+    /// <param name="position">The 1-based place it was dropped at, or a number below 1 when it is not there.</param>
+    /// <returns>A task that completes when the order has been written.</returns>
+    public async Task PublishDragOrderAsync(object? item, int position)
+    {
+        if (_isPublishingOrder || item is not LuggerArrangementRow moved)
+        {
+            return;
+        }
+
+        if (position <= 0 || position == moved.DisplayPosition)
+        {
+            // Dropped where it already was, so there is nothing to write and nothing to record.
+            return;
+        }
+
+        _isPublishingOrder = true;
+
+        try
+        {
+            await MoveLuggerAsync((moved.PublicId, position)).ConfigureAwait(true);
+        }
+        finally
+        {
+            _isPublishingOrder = false;
+        }
     }
 
     /// <summary>Adds a lugger after the ones already there (FR-003).</summary>

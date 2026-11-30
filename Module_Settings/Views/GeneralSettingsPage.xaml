@@ -66,8 +66,8 @@
         <Grid
             Padding="0,0,0,48"
             HorizontalAlignment="Stretch"
-            RowSpacing="28">
-            <StackPanel Spacing="10">
+            RowSpacing="24">
+            <StackPanel Spacing="8">
                 <TextBlock Style="{ThemeResource TitleTextBlockStyle}" Text="General" />
                 <TextBlock Style="{StaticResource SettingsDescriptionStyle}" Text="Settings every person may change for themselves: how the app looks, whether pictures enlarge, whether a new request announces itself, and which version is installed." />
 <TextBox

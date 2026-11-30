@@ -23,9 +23,6 @@ namespace MTM_Waitlist.Module_Settings.Views;
 /// </remarks>
 public sealed partial class PinRevealDialog : UserControl
 {
-    /// <summary>Whether the credential has already been released, so release happens once.</summary>
-    private bool _credentialReleased;
-
     public PinRevealDialogViewModel ViewModel
     {
         get;
@@ -47,7 +44,7 @@ public sealed partial class PinRevealDialog : UserControl
     /// </summary>
     /// <param name="owner">The application window the credential window is centred on and belongs to.</param>
     /// <param name="credential">The credential to reveal. It is released when the window closes.</param>
-    public async Task ShowWindowedAsync(Window owner, IssuedCredential credential)
+    public Task ShowWindowedAsync(Window owner, IssuedCredential credential)
     {
         ArgumentNullException.ThrowIfNull(credential);
 
@@ -64,24 +61,24 @@ public sealed partial class PinRevealDialog : UserControl
         // No title bar: the only way out is the Close button this window offers, which is the deliberate close.
         host.HasTitleBar = false;
 
-        try
-        {
-            await host.ShowAsync();
-        }
-        finally
-        {
-            ReleaseCredential();
-        }
+        return WindowedDialogHost.ShowAndReleaseAsync(host, ReleaseCredential);
     }
 
+    /// <summary>
+    /// Opens the window over the application's own window, when there is one to own it.
+    /// </summary>
+    /// <param name="owner">The application window, or null when the launch has not reached one.</param>
+    /// <param name="viewModel">The credential window's state.</param>
+    /// <param name="credential">The credential to reveal.</param>
+    /// <returns>A task that completes when the window has closed and the credential has been released.</returns>
+    public static Task ShowOverAsync(Window? owner, PinRevealDialogViewModel viewModel, IssuedCredential credential) =>
+        owner is null
+            ? Task.CompletedTask
+            : new PinRevealDialog(viewModel).ShowWindowedAsync(owner, credential);
+
+    /// <summary>The window has closed, so the credential is dropped and that is recorded once.</summary>
     private void ReleaseCredential()
     {
-        if (_credentialReleased)
-        {
-            return;
-        }
-
-        _credentialReleased = true;
         ViewModel.Closed();
 
         AppLog.Info("PinRevealDialog", "Closed; the credential has been released and is held nowhere.");

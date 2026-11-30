@@ -4,6 +4,8 @@ using Microsoft.UI.Xaml.Controls;
 using MTM_Waitlist.Module_Settings.ViewModels;
 using MTM_Waitlist.Module_Shared.Dialogs;
 
+using MTM_Waitlist.Services;
+
 namespace MTM_Waitlist.Module_Settings.Views;
 
 /// <summary>
@@ -37,7 +39,19 @@ public sealed partial class RequestItemImagesDialog : UserControl
     /// </summary>
     /// <param name="owner">The application window the screen is centred on and belongs to.</param>
     /// <returns><see langword="true"/> when the chosen pictures were saved.</returns>
-    public async Task<bool> ShowWindowedAsync(Window owner)
+    public Task<bool> ShowWindowedAsync(Window owner) =>
+        WindowedDialogHost.ReleaseAfterAsync(() => ShowAndSaveAsync(owner), Editor.Detach);
+
+    /// <summary>
+    /// Opens the screen over the application's own window, when there is one to own it.
+    /// </summary>
+    /// <param name="owner">The application window, or null when there is none yet.</param>
+    /// <param name="viewModel">The screen's state.</param>
+    /// <returns><see langword="true"/> when the chosen pictures were saved.</returns>
+    public static Task<bool> ShowOverAsync(Window? owner, RequestItemImagesDialogViewModel viewModel) =>
+        owner is null ? Task.FromResult(false) : new RequestItemImagesDialog(viewModel).ShowWindowedAsync(owner);
+
+    private async Task<bool> ShowAndSaveAsync(Window owner)
     {
         await _viewModel.LoadAsync();
 
@@ -54,44 +68,11 @@ public sealed partial class RequestItemImagesDialog : UserControl
 
         var result = await host.ShowAsync();
 
-        try
-        {
-            if (result != ContentDialogResult.Primary)
-            {
-                _viewModel.CancelEdits();
-                return false;
-            }
-
-            if (await _viewModel.SaveAsync())
-            {
-                return true;
-            }
-
-            await ReportFailureAsync(owner);
-            return false;
-        }
-        finally
-        {
-            Editor.Detach();
-        }
-    }
-
-    private async Task ReportFailureAsync(Window owner)
-    {
-        var message = string.IsNullOrWhiteSpace(_viewModel.ErrorMessage)
-            ? "The pictures could not be saved. Nothing was written."
-            : _viewModel.ErrorMessage;
-
-        await MessageDialogHost.AskAsync(owner, new MessageDialogRequest
-        {
-            Kind = MessageKind.Retry,
-            Title = "Request Item Images",
-            Message = message,
-            ActLabel = "Try again",
-            CancelLabel = "Close",
-        });
-
-        // "Try again" reopens the same screen over the edits the view model still holds.
-        await ShowWindowedAsync(owner);
+        return await _viewModel
+            .CompleteAsync(
+                result == ContentDialogResult.Primary,
+                AppDialogs.AskForActAsync,
+                () => ShowWindowedAsync(owner))
+            .ConfigureAwait(true);
     }
 }

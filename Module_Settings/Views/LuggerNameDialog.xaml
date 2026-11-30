@@ -10,7 +10,7 @@
         Adding a lugger and renaming one ask the same question — what is it called — so they are one window, opened
         with a different title and a different action behind its primary button (FR-003).
     -->
-    <StackPanel Spacing="14">
+    <StackPanel Spacing="12">
         <TextBlock
             Style="{ThemeResource BodyTextBlockStyle}"
             Text="{x:Bind ViewModel.MessageText, Mode=OneWay}"

@@ -25,8 +25,8 @@
         <Grid
             Padding="0,0,0,48"
             HorizontalAlignment="Stretch"
-            RowSpacing="28">
-            <StackPanel Spacing="10">
+            RowSpacing="24">
+            <StackPanel Spacing="8">
                 <TextBlock Style="{ThemeResource TitleTextBlockStyle}" Text="Settings" />
                 <TextBlock
                     Style="{ThemeResource BodyTextBlockStyle}"
