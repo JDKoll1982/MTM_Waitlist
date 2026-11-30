@@ -11,17 +11,17 @@ namespace MTM_Waitlist.Module_Shared.Dialogs;
 /// </remarks>
 public sealed class MessageKindSpec
 {
-    private static readonly MessageKindSpec AcknowledgeSpec = new(MessageKind.Acknowledge, null, "OK", MessageDialogButton.Cancel, MessageOutcome.Acknowledged, MessageOutcome.Acknowledged);
+    private static readonly MessageKindSpec s_acknowledgeSpec = new(MessageKind.Acknowledge, null, "OK", MessageDialogButton.Cancel, MessageOutcome.Acknowledged, MessageOutcome.Acknowledged);
 
-    private static readonly MessageKindSpec ConfirmSpec = new(MessageKind.Confirm, null, "Cancel", MessageDialogButton.Act, MessageOutcome.Act, MessageOutcome.Cancel);
+    private static readonly MessageKindSpec s_confirmSpec = new(MessageKind.Confirm, null, "Cancel", MessageDialogButton.Act, MessageOutcome.Act, MessageOutcome.Cancel);
 
-    private static readonly MessageKindSpec DecideSpec = new(MessageKind.Decide, "Yes", "No", MessageDialogButton.Act, MessageOutcome.Act, MessageOutcome.Cancel);
+    private static readonly MessageKindSpec s_decideSpec = new(MessageKind.Decide, "Yes", "No", MessageDialogButton.Act, MessageOutcome.Act, MessageOutcome.Cancel);
 
-    private static readonly MessageKindSpec DestructiveConfirmSpec = new(MessageKind.DestructiveConfirm, null, "Cancel", MessageDialogButton.Cancel, MessageOutcome.Act, MessageOutcome.Cancel);
+    private static readonly MessageKindSpec s_destructiveConfirmSpec = new(MessageKind.DestructiveConfirm, null, "Cancel", MessageDialogButton.Cancel, MessageOutcome.Act, MessageOutcome.Cancel);
 
-    private static readonly MessageKindSpec LeaveWithoutSavingSpec = new(MessageKind.LeaveWithoutSaving, "Leave", "Stay", MessageDialogButton.Cancel, MessageOutcome.Act, MessageOutcome.Cancel);
+    private static readonly MessageKindSpec s_leaveWithoutSavingSpec = new(MessageKind.LeaveWithoutSaving, "Leave", "Stay", MessageDialogButton.Cancel, MessageOutcome.Act, MessageOutcome.Cancel);
 
-    private static readonly MessageKindSpec RetrySpec = new(MessageKind.Retry, "Try again", "Cancel", MessageDialogButton.Act, MessageOutcome.Act, MessageOutcome.Cancel);
+    private static readonly MessageKindSpec s_retrySpec = new(MessageKind.Retry, "Try again", "Cancel", MessageDialogButton.Act, MessageOutcome.Act, MessageOutcome.Cancel);
 
     private MessageKindSpec(
         MessageKind kind,
@@ -66,12 +66,12 @@ public sealed class MessageKindSpec
     /// <summary>The fixed behaviour of <paramref name="kind"/>.</summary>
     public static MessageKindSpec For(MessageKind kind) => kind switch
     {
-        MessageKind.Acknowledge => AcknowledgeSpec,
-        MessageKind.Confirm => ConfirmSpec,
-        MessageKind.Decide => DecideSpec,
-        MessageKind.DestructiveConfirm => DestructiveConfirmSpec,
-        MessageKind.LeaveWithoutSaving => LeaveWithoutSavingSpec,
-        MessageKind.Retry => RetrySpec,
+        MessageKind.Acknowledge => s_acknowledgeSpec,
+        MessageKind.Confirm => s_confirmSpec,
+        MessageKind.Decide => s_decideSpec,
+        MessageKind.DestructiveConfirm => s_destructiveConfirmSpec,
+        MessageKind.LeaveWithoutSaving => s_leaveWithoutSavingSpec,
+        MessageKind.Retry => s_retrySpec,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not one of the six standard questions."),
     };
 

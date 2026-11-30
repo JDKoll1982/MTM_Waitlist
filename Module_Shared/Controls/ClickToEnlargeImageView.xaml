@@ -1,4 +1,4 @@
-<UserControl
+﻿<UserControl
     x:Class="MTM_Waitlist.Module_Shared.Controls.ClickToEnlargeImageView"
     x:Name="Root"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -78,7 +78,7 @@
                      of the picture. A tap on the picture is not a dismissal — only the backdrop is. -->
                 <Image
                     x:Name="EnlargedPicture"
-                    Margin="64"
+                    Margin="48"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     AutomationProperties.Name="{Binding Path=(AutomationProperties.Name), ElementName=Root}"
@@ -100,7 +100,7 @@
                     AutomationProperties.AutomationId="ClickToEnlargeImageView_CloseButton"
                     Click="OnCloseClicked"
                     CornerRadius="8">
-                    <FontIcon FontSize="16" Glyph="&#xE711;" />
+                    <FontIcon FontSize="{StaticResource MediumFontSize}" Glyph="&#xE711;" />
                 </Button>
             </Grid>
         </Popup>

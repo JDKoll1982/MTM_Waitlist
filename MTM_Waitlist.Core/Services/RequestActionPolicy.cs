@@ -24,9 +24,9 @@ using MTM_Waitlist.Module_Core.Permissions;
 /// </remarks>
 public static class RequestActionPolicy
 {
-    private static readonly string[] OpenStatuses = { "Pending", "Released" };
-    private static readonly string[] TakenStatuses = { "Accepted", "In Progress" };
-    private static readonly string[] DoneStatuses = { "Completed", "Done", "Canceled", "Cancelled" };
+    private static readonly string[] s_openStatuses = { "Pending", "Released" };
+    private static readonly string[] s_takenStatuses = { "Accepted", "In Progress" };
+    private static readonly string[] s_doneStatuses = { "Completed", "Done", "Canceled", "Cancelled" };
 
     /// <summary>
     /// The one permission that admits a viewer to the handler actions. Read from the declaration rather than
@@ -66,13 +66,13 @@ public static class RequestActionPolicy
     }
 
     /// <summary>True if the request has no assignee yet (open) and is not done.</summary>
-    public static bool IsAvailable(string? status) => In(OpenStatuses, status);
+    public static bool IsAvailable(string? status) => In(s_openStatuses, status);
 
     /// <summary>True if the request is currently claimed/taken.</summary>
-    public static bool IsTaken(string? status) => In(TakenStatuses, status);
+    public static bool IsTaken(string? status) => In(s_takenStatuses, status);
 
     /// <summary>True if the request reached a terminal state (done/cancelled).</summary>
-    public static bool IsDone(string? status) => In(DoneStatuses, status);
+    public static bool IsDone(string? status) => In(s_doneStatuses, status);
 
     /// <summary>
     /// A handler-or-above viewer may Accept an unaccepted (available) request.

@@ -33,13 +33,13 @@
                 AutomationProperties.Name="Close the control details"
                 Grid.Column="0"
                 Click="OnCloseClick">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                    <FontIcon FontSize="14" Glyph="&#xE711;" />
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <FontIcon FontSize="{StaticResource RampBodyFontSize}" Glyph="&#xE711;" />
                     <TextBlock Text="Close" />
                 </StackPanel>
             </Button>
 
-            <StackPanel Grid.Column="1" Spacing="6">
+            <StackPanel Grid.Column="1" Spacing="4">
                 <TextBlock
                     Style="{ThemeResource TitleTextBlockStyle}"
                     Text="{x:Bind ViewModel.Detail.Title, Mode=OneWay}"
@@ -73,8 +73,8 @@
                 Grid.Column="2"
                 VerticalAlignment="Top"
                 Click="OnPrintClick" shared:TooltipBehavior.ResourceKey="Shared_PrintButton_Tooltip" shared:TooltipBehavior.AssociatedFiles="Module_Shared/Views/ControlInspectorDetailWindow.xaml|Module_Shared/Views/ControlInspectorDetailWindow.xaml.cs|Module_Shared/ViewModels/ControlInspectorDetailViewModel.cs|Module_Shared/Services/TooltipBehavior.cs|Module_Shared/Services/TooltipService.cs|Module_Shared/Services/ControlInspectorService.cs|Module_Core/Helpers/ResourceExtensions.cs" shared:TooltipBehavior.FallbackText="Activate Print Button.">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                    <FontIcon FontSize="14" Glyph="&#xE749;" />
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <FontIcon FontSize="{StaticResource RampBodyFontSize}" Glyph="&#xE749;" />
                     <TextBlock Text="Print" />
                 </StackPanel>
             </Button>
@@ -87,7 +87,7 @@
                 <!-- Workflow chart -->
                 <Border Style="{StaticResource InspectorAccentCardStyle}">
                     <StackPanel Spacing="12">
-                        <StackPanel Spacing="2">
+                        <StackPanel Spacing="4">
                             <TextBlock
                                 Style="{StaticResource InspectorSectionTitleStyle}"
                                 Text="Control workflow" />
@@ -113,7 +113,7 @@
                                         <StackPanel Orientation="Horizontal" Spacing="8">
                                             <FontIcon
                                                 VerticalAlignment="Center"
-                                                FontSize="12"
+                                                FontSize="{StaticResource RampCaptionFontSize}"
                                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                 Glyph="&#xE76C;"
                                                 Visibility="{x:Bind models:ControlInspectorWorkflowStepView.ChevronVisibility(ShowChevron), Mode=OneTime}" />
@@ -143,7 +143,7 @@
                             <Border
                                 Margin="0,0,0,16"
                                 Style="{StaticResource InspectorCardStyle}">
-                                <StackPanel Spacing="10">
+                                <StackPanel Spacing="8">
                                     <TextBlock
                                         Style="{StaticResource InspectorSectionTitleStyle}"
                                         Text="{x:Bind Title}" />
@@ -151,7 +151,7 @@
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate x:DataType="models:ControlInspectorField">
                                                 <Grid
-                                                    Padding="0,10"
+                                                    Padding="0,8"
                                                     ColumnSpacing="16"
                                                     BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
                                                     BorderThickness="0,0,0,1">
@@ -186,7 +186,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0" Spacing="2">
+                            <StackPanel Grid.Column="0" Spacing="4">
                                 <TextBlock
                                     Style="{StaticResource InspectorSectionTitleStyle}"
                                     Text="Associated source files" />
@@ -206,14 +206,14 @@
                         <ItemsControl AutomationProperties.AutomationId="ControlInspectorDetailWindow_AssociatedFilesList" ItemsSource="{x:Bind ViewModel.VisibleAssociatedFiles, Mode=OneWay}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Padding="0,6" ColumnSpacing="8">
+                                    <Grid Padding="0,4" ColumnSpacing="8">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
                                         <FontIcon
                                             Grid.Column="0"
-                                            FontSize="12"
+                                            FontSize="{StaticResource RampCaptionFontSize}"
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                             Glyph="&#xE8A5;" />
                                         <TextBlock

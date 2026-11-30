@@ -3,6 +3,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MTM_Waitlist.Module_Core.Helpers;
+using MTM_Waitlist.Module_Shared.Dialogs;
 using MTM_Waitlist.Mock.Service.Api;
 using MTM_Waitlist.Mock.Service.Contracts;
 using MTM_Waitlist.Mock.Service.Models;
@@ -731,6 +732,34 @@ public sealed partial class ServiceSettingsViewModel : ObservableObject, IServic
     /// <param name="confirmed">
     /// The result of the confirmation dialog. A declined restore changes nothing and is reported as such.
     /// </param>
+    /// <summary>
+    /// Asks the operator to confirm the restore and then runs it, or reports that nothing was chosen.
+    /// </summary>
+    /// <remarks>
+    /// A restore replaces the mirror, so the dismissing answer is the default: a question that could not be asked at all
+    /// declines rather than proceeding.
+    /// </remarks>
+    /// <param name="ask">Asks the operator the confirmation and reports whether they took the act.</param>
+    /// <returns>A task that completes when the restore has run or the answer has been recorded.</returns>
+    public async Task RestoreFromConfirmationAsync(Func<MessageDialogRequest, Task<bool>> ask)
+    {
+        if (SelectedRestoreArtifact is null)
+        {
+            await RestoreSelectedAsync(false).ConfigureAwait(true);
+            return;
+        }
+
+        var confirmed = await ask(new MessageDialogRequest
+        {
+            Kind = MessageKind.DestructiveConfirm,
+            Title = RestoreConfirmTitleText,
+            Message = RestoreConfirmBodyText,
+            ActLabel = RestoreConfirmPrimaryText,
+            CancelLabel = RestoreConfirmCloseText,
+        }).ConfigureAwait(true);
+
+        await RestoreSelectedAsync(confirmed).ConfigureAwait(true);
+    }
     [RelayCommand]
     private async Task RestoreSelectedAsync(bool confirmed)
     {

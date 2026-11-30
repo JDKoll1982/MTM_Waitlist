@@ -53,14 +53,14 @@ public static class ImageCachePaths
         "MTM_Waitlist",
         CacheFolderName);
 
-    private static string? _configuredCacheRoot;
+    private static string? s_configuredCacheRoot;
 
     /// <summary>
     /// The root of the local cache: the configured folder when one has been set, and
     /// <see cref="DefaultCacheRoot"/> when none has.
     /// </summary>
     public static string LocalCacheRoot =>
-        string.IsNullOrWhiteSpace(_configuredCacheRoot) ? DefaultCacheRoot : _configuredCacheRoot!;
+        string.IsNullOrWhiteSpace(s_configuredCacheRoot) ? DefaultCacheRoot : s_configuredCacheRoot!;
 
     /// <summary>
     /// Adopts the configured cache folder, so every path this class builds agrees with the setting the IT
@@ -83,7 +83,7 @@ public static class ImageCachePaths
     /// </para>
     /// </remarks>
     public static void SetCacheRoot(string? configuredCacheRoot) =>
-        _configuredCacheRoot = string.IsNullOrWhiteSpace(configuredCacheRoot)
+        s_configuredCacheRoot = string.IsNullOrWhiteSpace(configuredCacheRoot)
             ? null
             : ExpandConfiguredCacheRoot(configuredCacheRoot);
 

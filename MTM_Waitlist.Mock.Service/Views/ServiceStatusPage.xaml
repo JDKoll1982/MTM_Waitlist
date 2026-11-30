@@ -100,7 +100,7 @@
                 </ItemsControl>
             </StackPanel>
 
-            <StackPanel Spacing="6" Visibility="{x:Bind ViewModel.IsShapesSectionVisible, Mode=OneWay}">
+            <StackPanel Spacing="4" Visibility="{x:Bind ViewModel.IsShapesSectionVisible, Mode=OneWay}">
                 <TextBlock Style="{ThemeResource SubtitleTextBlockStyle}" Text="{x:Bind ViewModel.ShapesHeaderText}" />
                 <TextBlock
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -114,13 +114,13 @@
                     <DataTemplate x:DataType="models:ShapeStatusRow">
                         <Border
                             AutomationProperties.Name="{x:Bind DisplayName}"
-                            Margin="0,0,0,10"
+                            Margin="0,0,0,8"
                             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                             BorderThickness="1"
                             CornerRadius="8"
-                            Padding="18">
-                            <StackPanel Spacing="14">
+                            Padding="16">
+                            <StackPanel Spacing="12">
 
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions>
@@ -128,7 +128,7 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
 
-                                    <StackPanel Grid.Column="0" Spacing="2">
+                                    <StackPanel Grid.Column="0" Spacing="4">
                                         <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{x:Bind DisplayName}" />
                                         <TextBlock
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -142,19 +142,19 @@
                                         VerticalAlignment="Top"
                                         Background="{ThemeResource SubtleFillColorSecondaryBrush}"
                                         CornerRadius="4"
-                                        Padding="8,2">
+                                        Padding="8,4">
                                         <TextBlock Style="{ThemeResource CaptionTextBlockStyle}" Text="{x:Bind OutcomeText}" />
                                     </Border>
                                 </Grid>
 
-                                <Grid ColumnSpacing="28" RowSpacing="4">
+                                <Grid ColumnSpacing="24" RowSpacing="4">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="2*" />
                                     </Grid.ColumnDefinitions>
 
-                                    <StackPanel Grid.Column="0" Spacing="2">
+                                    <StackPanel Grid.Column="0" Spacing="4">
                                         <TextBlock
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                             Style="{ThemeResource CaptionTextBlockStyle}"
@@ -162,7 +162,7 @@
                                         <TextBlock Text="{x:Bind LastRunText}" />
                                     </StackPanel>
 
-                                    <StackPanel Grid.Column="1" Spacing="2">
+                                    <StackPanel Grid.Column="1" Spacing="4">
                                         <TextBlock
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                             Style="{ThemeResource CaptionTextBlockStyle}"
@@ -170,7 +170,7 @@
                                         <TextBlock Text="{x:Bind RowCountText}" />
                                     </StackPanel>
 
-                                    <StackPanel Grid.Column="2" Spacing="2">
+                                    <StackPanel Grid.Column="2" Spacing="4">
                                         <TextBlock
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                             Style="{ThemeResource CaptionTextBlockStyle}"
@@ -201,7 +201,7 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <StackPanel Spacing="6" Visibility="{x:Bind ViewModel.IsBackupsSectionVisible, Mode=OneWay}">
+            <StackPanel Spacing="4" Visibility="{x:Bind ViewModel.IsBackupsSectionVisible, Mode=OneWay}">
                 <TextBlock Style="{ThemeResource SubtitleTextBlockStyle}" Text="{x:Bind ViewModel.BackupsHeaderText}" />
                 <TextBlock
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -215,13 +215,13 @@
                     <DataTemplate x:DataType="models:BackupStatusRow">
                         <Border
                             AutomationProperties.Name="{x:Bind DisplayName}"
-                            Margin="0,0,0,10"
+                            Margin="0,0,0,8"
                             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                             BorderThickness="1"
                             CornerRadius="8"
-                            Padding="18">
-                            <StackPanel Spacing="14">
+                            Padding="16">
+                            <StackPanel Spacing="12">
 
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions>
@@ -229,7 +229,7 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
 
-                                    <StackPanel Grid.Column="0" Spacing="2">
+                                    <StackPanel Grid.Column="0" Spacing="4">
                                         <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{x:Bind DisplayName}" />
                                         <TextBlock
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -243,12 +243,12 @@
                                         VerticalAlignment="Top"
                                         Background="{ThemeResource SubtleFillColorSecondaryBrush}"
                                         CornerRadius="4"
-                                        Padding="8,2">
+                                        Padding="8,4">
                                         <TextBlock Style="{ThemeResource CaptionTextBlockStyle}" Text="{x:Bind OutcomeText}" />
                                     </Border>
                                 </Grid>
 
-                                <Grid ColumnSpacing="28" RowSpacing="4">
+                                <Grid ColumnSpacing="24" RowSpacing="4">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="*" />
@@ -256,7 +256,7 @@
                                         <ColumnDefinition Width="2*" />
                                     </Grid.ColumnDefinitions>
 
-                                    <StackPanel Grid.Column="0" Spacing="2">
+                                    <StackPanel Grid.Column="0" Spacing="4">
                                         <TextBlock
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                             Style="{ThemeResource CaptionTextBlockStyle}"
@@ -264,7 +264,7 @@
                                         <TextBlock Text="{x:Bind LastRunText}" />
                                     </StackPanel>
 
-                                    <StackPanel Grid.Column="1" Spacing="2">
+                                    <StackPanel Grid.Column="1" Spacing="4">
                                         <TextBlock
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                             Style="{ThemeResource CaptionTextBlockStyle}"
@@ -272,7 +272,7 @@
                                         <TextBlock Text="{x:Bind ScheduleText}" />
                                     </StackPanel>
 
-                                    <StackPanel Grid.Column="2" Spacing="2">
+                                    <StackPanel Grid.Column="2" Spacing="4">
                                         <TextBlock
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                             Style="{ThemeResource CaptionTextBlockStyle}"
@@ -280,7 +280,7 @@
                                         <TextBlock Text="{x:Bind ArtifactCountText}" />
                                     </StackPanel>
 
-                                    <StackPanel Grid.Column="3" Spacing="2">
+                                    <StackPanel Grid.Column="3" Spacing="4">
                                         <TextBlock
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                             Style="{ThemeResource CaptionTextBlockStyle}"

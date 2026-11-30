@@ -515,7 +515,7 @@
                                     IsExpanded="False"
                                     Padding="0">
                                     <Expander.Header>
-                                        <StackPanel Padding="12,10,12,10" Spacing="2">
+                                        <StackPanel Padding="12,8,12,8" Spacing="4">
                                             <TextBlock FontWeight="SemiBold" Text="{x:Bind DisplayName}" />
                                             <TextBlock
                                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -717,7 +717,7 @@
                                     Click="OnRestoreClick"
                                     Content="{x:Bind ViewModel.RestoreText}"
                                     Style="{ThemeResource AccentButtonStyle}" />
-                                <StackPanel Spacing="2">
+                                <StackPanel Spacing="4">
                                     <TextBlock
                                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                         Style="{ThemeResource CaptionTextBlockStyle}"

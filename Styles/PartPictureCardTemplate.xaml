@@ -42,7 +42,7 @@
                 MinHeight="140"
                 MaxWidth="200"
                 MaxHeight="220"
-                Padding="10"
+                Padding="8"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
