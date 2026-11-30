@@ -35,6 +35,11 @@ the `WinRT.Runtime` 2.3.1.0 that `DevWinUI` 11.1.0 is compiled against.
 - `MTM_Waitlist.csproj` — app and composition root. XAML views live in `Module_*/Views/` and `.cs`
   beside them; SDK default globs include them, so **never add explicit `<Page>` items** (that is
   `NETSDK1022`).
+  A view that already lives in a class library whose screens the app hosts stays where it is. The ten
+  pages of the generic request flow (`MTM_Waitlist.GenericRequest/Views/`) and
+  `Module_Shared/Controls/DunnageCatalogueView` are correct in their library: the library that owns the
+  flow owns its screens, and the app reaches them as routes. Never move one into the app project to
+  satisfy the line above; it is about new views, not about relocating correct ones.
 - `MTM_Waitlist.Core` — `PageService`, `NavigationService`; `MTM_Waitlist.Shared`, `.Logging`,
   `.Settings`, `.Startup`, `.Setup`, `.Mock`, `.Mock.Service`, `.GenericRequest[.Data]`,
   `.Waitlist.Controls|View|NewRequest`.
