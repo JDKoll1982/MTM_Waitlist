@@ -31,22 +31,9 @@ public sealed partial class SetupWorkOrderPage : Page
         Unloaded -= OnUnloaded;
     }
 
-    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(SetupWorkOrderViewModel.StatusMessage)
-            && !string.IsNullOrWhiteSpace(ViewModel.StatusMessage))
-        {
-            _ = WorkOrderTextBox.Focus(Microsoft.UI.Xaml.FocusState.Programmatic);
-        }
-    }
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e) =>
+        _ = ViewModel.IsAttentionRequested(e.PropertyName) && WorkOrderTextBox.Focus(Microsoft.UI.Xaml.FocusState.Programmatic);
 
-    private async void OnWorkOrderTextBoxLostFocus(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
-    {
-        if (ViewModel.IsClosing)
-        {
-            return;
-        }
-
+    private async void OnWorkOrderTextBoxLostFocus(object sender, Microsoft.UI.Xaml.RoutedEventArgs e) =>
         await ViewModel.AutoSearchOnWorkOrderBlurAsync();
-    }
 }

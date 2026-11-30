@@ -26,7 +26,7 @@
         <ListView AutomationProperties.AutomationId="SetupSequenceSelectionPage_SequenceList" Grid.Row="1" ItemsSource="{x:Bind ViewModel.Sequences, Mode=OneWay}" SelectionMode="Single" SelectedItem="{x:Bind ViewModel.SelectedSequence, Mode=TwoWay}">
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="models:SetupSequenceResult">
-                    <StackPanel AutomationProperties.Name="{x:Bind SequenceNumber}" Padding="14" Spacing="6">
+                    <StackPanel AutomationProperties.Name="{x:Bind SequenceNumber}" Padding="12" Spacing="4">
                         <TextBlock Style="{ThemeResource BodyLargeTextBlockStyle}" Text="{x:Bind SequenceNumber}" />
                         <!-- The description is drawn by the one-line scrolling control (009 B1/B2): the list row has
                              no wrapping and no trimming, so a long description was simply cut off with no way to

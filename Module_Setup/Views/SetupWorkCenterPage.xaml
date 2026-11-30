@@ -117,7 +117,7 @@
                                         Grid.Column="0"
                                         Margin="0,0,0,8">
                                         <TextBlock
-                                            FontSize="20"
+                                            Style="{ThemeResource SubtitleTextBlockStyle}"
                                             FontWeight="SemiBold"
                                             Text="{x:Bind TitleDisplay}"
                                             TextTrimming="CharacterEllipsis" />
@@ -131,7 +131,7 @@
                                     <Border
                                         Grid.Row="0"
                                         Grid.Column="1"
-                                        Padding="8,2"
+                                        Padding="8,4"
                                         VerticalAlignment="Center"
                                         Background="{ThemeResource AccentFillColorSecondaryBrush}"
                                         CornerRadius="4"
@@ -156,7 +156,7 @@
                                         Tag="{x:Bind}"
                                         shared:TooltipBehavior.FallbackText="View this work center's setup history."
                                         shared:TooltipBehavior.ResourceKey="Setup_WorkCenterViewHistory.Tooltip">
-                                        <FontIcon FontSize="16" Glyph="&#xE81C;" />
+                                        <FontIcon FontSize="{StaticResource MediumFontSize}" Glyph="&#xE81C;" />
                                     </Button>
                                 </Grid>
                                 <Border Height="1" Margin="0,0,0,8" Background="{ThemeResource CardStrokeColorDefaultBrush}" />

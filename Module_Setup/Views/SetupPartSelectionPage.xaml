@@ -54,7 +54,7 @@
                                 Source="{x:Bind ImagePath, Converter={StaticResource ResolvedImagePathToSourceConverter}}"
                                 Stretch="Uniform" />
                         </Border>
-                        <StackPanel Grid.Column="1" Padding="0,6,0,6" Spacing="6">
+                        <StackPanel Grid.Column="1" Padding="0,4,0,4" Spacing="4">
                             <TextBlock Style="{ThemeResource BodyLargeTextBlockStyle}" Text="{x:Bind PartNumber}" />
                             <!-- The description is drawn by the one-line scrolling control (009 B1/B2): this row had
                                  neither wrapping nor trimming, so a long description was simply cut off. -->

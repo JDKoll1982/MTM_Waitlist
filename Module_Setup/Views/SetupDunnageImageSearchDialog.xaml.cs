@@ -31,6 +31,8 @@ namespace MTM_Waitlist.Module_Setup.Views;
 /// </remarks>
 public sealed partial class SetupDunnageImageSearchDialog : UserControl
 {
+    private DevWinUI.WindowedContentDialog? _host;
+
     public SetupDunnageImageSearchDialog(SetupDunnageImageSearchDialogViewModel viewModel)
     {
         InitializeComponent();
@@ -54,7 +56,7 @@ public sealed partial class SetupDunnageImageSearchDialog : UserControl
     /// <returns>The part chosen, or <c>null</c> when the window was dismissed without one.</returns>
     public async Task<SetupDunnagePart?> ShowWindowedAsync(Window owner)
     {
-        var host = WindowedDialogHost.Create(
+        _host = WindowedDialogHost.Create(
             owner,
             "Search Dunnage Parts by Image",
             this,
@@ -63,21 +65,21 @@ public sealed partial class SetupDunnageImageSearchDialog : UserControl
             MessageDialogButton.Act);
 
         // Nothing to accept until a card is chosen, and the host cannot refuse to close, so the button carries the rule.
-        host.IsPrimaryButtonEnabled = false;
-        ViewModel.PropertyChanged += (_, args) =>
-        {
-            if (args.PropertyName is nameof(SetupDunnageImageSearchDialogViewModel.SelectedPart))
-            {
-                host.IsPrimaryButtonEnabled = ViewModel.SelectedPart is not null;
-            }
-        };
+        _host.IsPrimaryButtonEnabled = ViewModel.SelectedPart is not null;
+        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
 
         await ViewModel.InitializeAsync();
 
-        var result = await host.ShowAsync();
+        var result = await _host.ShowAsync();
+
+        ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
 
         return result == ContentDialogResult.Primary ? SelectedPart : null;
     }
+
+    /// <summary>The accept button follows the chosen card, whenever the view model's own state changes.</summary>
+    private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) =>
+        _host?.IsPrimaryButtonEnabled = ViewModel.SelectedPart is not null;
 
     private static string LocalizeOrDefault(string key, string fallback)
     {
