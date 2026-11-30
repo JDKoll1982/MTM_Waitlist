@@ -498,7 +498,9 @@ function Get-MissingConfigurationParts {
     if ([string]::IsNullOrWhiteSpace($VisualUser)) { $missing.Add('Infor Visual user') }
     if ([string]::IsNullOrEmpty($VisualPassword)) { $missing.Add('Infor Visual password') }
 
-    return $missing
+    # A caller must collect this with @(): PowerShell unrolls a returned collection, so no missing parts arrives
+    # as $null and one arrives as a plain string, and .Count on either one throws under Set-StrictMode.
+    return $missing.ToArray()
 }
 
 function Resolve-RequiredConfiguration {
@@ -610,7 +612,7 @@ function Resolve-RequiredConfiguration {
     # for every non-secret field, so the only things that can still be absent are the two passwords - and a blank
     # one is not a smaller configuration, it is a store the service cannot sign in to.
     if (-not $SkipSecrets -and -not $NonInteractive -and $canPrompt) {
-        $stillMissing = Get-MissingConfigurationParts $mysqlServer $mysqlPort $mysqlUser $mysqlPassword $visualServer $visualUser $visualPassword
+        $stillMissing = @(Get-MissingConfigurationParts $mysqlServer $mysqlPort $mysqlUser $mysqlPassword $visualServer $visualUser $visualPassword)
         if ($stillMissing.Count -gt 0) {
             Write-Host ''
             Write-Host ('  Still needed for the secrets step: ' + ($stillMissing -join ', ')) -ForegroundColor Yellow
