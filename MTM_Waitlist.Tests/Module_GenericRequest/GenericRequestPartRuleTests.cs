@@ -193,6 +193,63 @@ public sealed class GenericRequestPartRuleTests
         Assert.IsTrue(viewModel.ContinueCommand.CanExecute(null), "the part alone is the step's answer");
     }
 
+    /// <summary>
+    /// A search that answers and matches nothing says so as it settles, rather than leaving the space under the box
+    /// blank — which is what made the step look as though it had not searched at all.
+    /// </summary>
+    [TestMethod]
+    public async Task ViewModel_GenericRequestPartRuleTests_ASearchThatMatchesNothing_SaysSoWithoutWaitingForASubmit()
+    {
+        var (viewModel, _) = Create(GenericRequestStepResult<GenericRequestPartOption>.Empty(DateTimeOffset.UtcNow));
+
+        await viewModel.LoadAsync();
+        await viewModel.RestartSearchAsync(isUserInput: true, text: "21-2884");
+
+        Assert.IsTrue(viewModel.HasNoMatch, "the step says the term matched nothing");
+        Assert.IsFalse(viewModel.HasCount, "and draws no match count");
+        Assert.AreEqual(0, viewModel.Completions.Count);
+    }
+
+    /// <summary>A search that matched parts counts them above the cards, as the die step counts its dies.</summary>
+    [TestMethod]
+    public async Task ViewModel_GenericRequestPartRuleTests_ASearchThatMatches_CountsThePartsAboveTheCards()
+    {
+        var (viewModel, _) = Create(GenericRequestStepResult<GenericRequestPartOption>.Populated(
+            s_completions,
+            DateTimeOffset.UtcNow));
+
+        await viewModel.LoadAsync();
+        await viewModel.RestartSearchAsync(isUserInput: true, text: "100");
+
+        Assert.IsFalse(viewModel.HasNoMatch);
+        Assert.IsTrue(viewModel.HasCount, "a term that matched draws its count");
+        Assert.AreEqual(2, viewModel.Completions.Count);
+    }
+
+    /// <summary>
+    /// Nothing about a sequence or a quantity is drawn until a part is stated: an empty heading over empty space is
+    /// what a screen looks like when it has nothing to say.
+    /// </summary>
+    [TestMethod]
+    public async Task ViewModel_GenericRequestPartRuleTests_NothingIsDrawnBeneathTheBoxUntilAPartIsStated()
+    {
+        var (viewModel, navigator) = Create(GenericRequestStepResult<GenericRequestPartOption>.Populated(
+            s_completions,
+            DateTimeOffset.UtcNow));
+        navigator.Draft.Category = "Pickup";
+
+        await viewModel.LoadAsync();
+
+        Assert.AreEqual(
+            Microsoft.UI.Xaml.Visibility.Collapsed,
+            viewModel.SequenceSectionVisibility,
+            "the sequence heading waits for a stated part");
+        Assert.AreEqual(
+            Microsoft.UI.Xaml.Visibility.Collapsed,
+            viewModel.QuantityHeadingVisibility,
+            "and so does the on-hand heading");
+    }
+
     private static (GenericRequestPartViewModel ViewModel, StubGenericRequestNavigator Navigator) Create(
         GenericRequestStepResult<GenericRequestPartOption> completions)
     {
