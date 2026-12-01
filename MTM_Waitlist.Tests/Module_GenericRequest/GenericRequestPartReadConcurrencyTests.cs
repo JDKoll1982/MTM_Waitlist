@@ -99,10 +99,12 @@ public sealed class GenericRequestPartReadConcurrencyTests
     }
 
     [TestMethod]
-    public async Task Service_GenericRequestPartReadConcurrencyTests_Completions_AReachableVisualReadOfZeroRowsIsAnAnswer()
+    public async Task Service_GenericRequestPartReadConcurrencyTests_Completions_AReachableEmptyAnswer_OffersTheOtherSystemRows()
     {
-        // The plant system answered, and its answer was that it knows no matching part. That is an answer, so the
-        // step must not fall through to the mirror and must not offer a retry.
+        // The system asked answered, and its answer was that it knows no matching part. That is not a failed read —
+        // the step must not offer a retry — but the number the requester is holding may still be one the other
+        // system carries, so the other system is asked before the step says nothing matched. This is the behaviour
+        // the die step already had: a term produces cards rather than an empty page (owner report, 2026-12-01).
         var service = CreateService(
             visual: () => Task.FromResult<IReadOnlyList<VisualPartMatchesRow>>(Array.Empty<VisualPartMatchesRow>()),
             floor: () => AnswerFloorAfterDelay("PART-2"));
@@ -113,8 +115,11 @@ public sealed class GenericRequestPartReadConcurrencyTests
             GenericRequestPresentation.Unavailable,
             result.Presentation,
             "An empty live answer is an answer, not a failed read (FR-009).");
-        Assert.AreEqual(GenericRequestPresentation.Empty, result.Presentation);
-        Assert.AreEqual(0, result.Count, "the floor's number is not offered when Visual was the system asked");
+        Assert.AreEqual(GenericRequestPresentation.Populated, result.Presentation);
+        Assert.AreEqual(
+            "PART-2",
+            result.Items.Single().PartNumber,
+            "the other system's number is offered rather than an empty page");
     }
 
     // ── Fixtures ────────────────────────────────────────────────────────────────────────────────────────────
