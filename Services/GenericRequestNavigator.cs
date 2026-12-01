@@ -2,6 +2,7 @@ using MTM_Waitlist.GenericRequest.Contracts;
 using MTM_Waitlist.GenericRequest.Models;
 using MTM_Waitlist.GenericRequest.ViewModels;
 using MTM_Waitlist.Module_Core.Contracts.Services;
+using MTM_Waitlist.Module_Waitlist.Models;
 using MTM_Waitlist.Module_Waitlist.Services;
 
 namespace MTM_Waitlist.Services;
@@ -62,7 +63,14 @@ public sealed class GenericRequestNavigator : IGenericRequestNavigator, IGeneric
         }
 
         CurrentStep = step;
-        _navigationService.NavigateTo(pageKey, Draft);
+
+        // The work centre is chosen on the wizard's own first step, which takes the wizard's state and refuses to
+        // load without it; every step of this flow takes the draft.
+        var parameter = step == GenericRequestStep.WorkCenter
+            ? new NewRequestFlowState { Building = Draft.Building }
+            : (object)Draft;
+
+        _navigationService.NavigateTo(pageKey, parameter);
     }
 
     /// <inheritdoc />
@@ -97,12 +105,21 @@ public sealed class GenericRequestNavigator : IGenericRequestNavigator, IGeneric
     /// The view model whose page draws <paramref name="step"/>, or null when the step has no screen.
     /// </summary>
     /// <remarks>
+    /// <para>
     /// The name is the page key <c>PageService</c> resolves, and it is deliberately the view model's full name so an
     /// unregistered step fails loudly at navigation rather than silently showing the previous screen.
+    /// </para>
+    /// <para>
+    /// <b>The work centre is the wizard's own screen, not one of this flow's.</b> Going Back from the first question
+    /// asks for a different work centre, and the wizard's step offers the cards, this computer's own work centres and
+    /// the search a person expects — and it already sends a generic work centre into this flow, so choosing one
+    /// arrives back at the same question. This flow's own plain list gave Back a second, poorer selection screen
+    /// (owner decision, 2026-12-01).
+    /// </para>
     /// </remarks>
     internal static string? PageKeyFor(GenericRequestStep step) => step switch
     {
-        GenericRequestStep.WorkCenter => typeof(GenericRequestWorkCenterViewModel).FullName,
+        GenericRequestStep.WorkCenter => NewRequestStepRoutes.WorkCenter,
         GenericRequestStep.Category => typeof(GenericRequestCategoryViewModel).FullName,
         GenericRequestStep.Item => typeof(GenericRequestItemViewModel).FullName,
         GenericRequestStep.Part => typeof(GenericRequestPartViewModel).FullName,
