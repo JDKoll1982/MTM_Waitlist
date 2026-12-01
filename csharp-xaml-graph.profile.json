@@ -78,13 +78,64 @@
         "namespaceSegments": [
           "Services"
         ]
+      },
+      {
+        "layer": "view",
+        "kinds": [
+          "class"
+        ],
+        "namespaceSegments": [
+          "Behaviors",
+          "Selectors"
+        ]
+      },
+      {
+        "layer": "viewmodel",
+        "namespaceSegments": [
+          "ViewModels"
+        ]
+      },
+      {
+        "layer": "model",
+        "namespaceSegments": [
+          "Models",
+          "Options"
+        ]
+      },
+      {
+        "layer": "model",
+        "nameSuffixes": [
+          "Result",
+          "Outcome",
+          "Row",
+          "Entry",
+          "Option",
+          "State",
+          "Kind",
+          "Payload",
+          "Request"
+        ]
+      },
+      {
+        "layer": "service",
+        "namespaceSegments": [
+          "Service",
+          "Api"
+        ]
+      },
+      {
+        "layer": "service",
+        "nameSuffixes": [
+          "Extensions"
+        ]
       }
     ],
     "default": "model"
   },
   "links": {
     "genericPairCalls": [
-      "Configure"
+      "Configure",
+      "AddScheme"
     ],
     "dependencyPropertyCall": [
       "Register",
@@ -110,7 +161,10 @@
       "Window",
       "Grid",
       "Panel",
-      "ObservableObject"
+      "ObservableObject",
+      "Application",
+      "Behavior",
+      "DataTemplateSelector"
     ],
     "generatedMembers": [
       {
