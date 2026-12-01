@@ -385,8 +385,15 @@ public sealed class DunnageWorkflowService : IDunnageWorkflowService
                 return value?.Trim() ?? string.Empty;
             }
         }
-        catch
+        catch (Exception exception)
         {
+            // A row whose shape does not match answers an empty string rather than throwing out of the reader:
+            // the caller is a projection over many rows, and one odd row must not hide the rest. Named so a
+            // cancellation is not swallowed with it.
+            AppLog.Warn(
+                "DunnageWorkflow",
+                $"A saved value could not be read as text: {exception.GetType().Name}: {exception.Message}");
+
             return string.Empty;
         }
 

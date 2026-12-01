@@ -61,8 +61,15 @@ public class AppNotificationService : IAppNotificationService
             AppNotificationManager.Default.Show(appNotification);
             return appNotification.Id != 0;
         }
-        catch
+        catch (Exception exception)
         {
+            // A notification that will not show is a missed message, not a fault worth ending the process over,
+            // so it is reported and answered with false. The type is named so a genuine programming fault is not
+            // hidden inside the same handler as an unpackaged-platform refusal.
+            AppLog.Warn(
+                "Notifications",
+                $"The notification could not be shown: {exception.GetType().Name}: {exception.Message}");
+
             return false;
         }
     }
@@ -81,9 +88,13 @@ public class AppNotificationService : IAppNotificationService
             {
                 AppNotificationManager.Default.Unregister();
             }
-            catch
+            catch (Exception exception)
             {
-                // Fail-safe pass-through
+                // Unregistration happens from a finalizer as well as from shutdown, so it may not throw: the
+                // line is the record, and the pass-through is deliberate.
+                AppLog.Warn(
+                    "Notifications",
+                    $"The notification registration could not be removed: {exception.GetType().Name}: {exception.Message}");
             }
         }
     }

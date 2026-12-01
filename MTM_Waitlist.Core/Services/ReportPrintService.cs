@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Printing;
 using MTM_Waitlist.Module_Core.Contracts.Services;
+using MTM_Waitlist.Module_Core.Helpers;
 using MTM_Waitlist.Module_Core.Models;
 using Windows.Foundation;
 using Windows.Graphics.Printing;
@@ -50,8 +51,15 @@ public sealed class ReportPrintService : IReportPrintService
 
             IsRegistered = true;
         }
-        catch
+        catch (Exception exception)
         {
+            // Printing is additive: a machine with no printer, or a window that cannot host the print manager,
+            // still has to open its screens. The failure is recorded so the absence of a print button is
+            // attributable rather than mysterious.
+            AppLog.Warn(
+                "Printing",
+                $"The print manager could not be registered: {exception.GetType().Name}: {exception.Message}");
+
             IsRegistered = false;
         }
     }
@@ -97,8 +105,12 @@ public sealed class ReportPrintService : IReportPrintService
             await PrintManagerInterop.ShowPrintUIForWindowAsync(hwnd);
             return true;
         }
-        catch
+        catch (Exception exception)
         {
+            AppLog.Warn(
+                "Printing",
+                $"The print dialog could not be shown: {exception.GetType().Name}: {exception.Message}");
+
             return false;
         }
     }

@@ -255,6 +255,8 @@ public partial class App : Application, IServiceRuntime
                     }
                     catch (OperationCanceledException)
                     {
+                        // The loop is cancelled when the service is shutting down, so this is the expected end of
+                        // the schedule rather than a fault: it is handled by being named.
                     }
                     catch (Exception exception)
                     {

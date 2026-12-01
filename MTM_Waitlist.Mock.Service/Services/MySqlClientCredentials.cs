@@ -103,8 +103,11 @@ internal sealed class MySqlClientCredentials : IDisposable
             // A file that cannot be deleted is not worth failing a completed backup over; it carries only a
             // password the account it belongs to already holds, in a per-user folder.
         }
-        catch (UnauthorizedAccessException)
+        catch (UnauthorizedAccessException exception)
         {
+            // Recorded for the same reason as the IO failure above: a option file that will not delete is a
+            // credential file left on disk, which somebody has to be able to find out about.
+            ServiceLog.Info("backup", $"A temporary option file could not be deleted: {exception.Message}");
         }
     }
 
