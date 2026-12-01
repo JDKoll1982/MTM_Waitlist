@@ -10,24 +10,7 @@ installed:
 settings:
   auto_execute_hooks: true
 hooks:
-  before_specify:
-  - extension: companion
-    command: speckit.companion.before-step
-    enabled: true
-    optional: false
-    priority: 10
-    prompt: Execute speckit.companion.before-step?
-    description: Save the specify start time until its folder exists
-    condition: null
   before_plan:
-  - extension: companion
-    command: speckit.companion.before-step
-    enabled: true
-    optional: false
-    priority: 10
-    prompt: Execute speckit.companion.before-step?
-    description: Record the plan start
-    condition: null
   - extension: token-budget
     command: speckit.token-budget.scope
     enabled: true
@@ -36,15 +19,15 @@ hooks:
     prompt: Scope a focused reading manifest for /speckit.plan?
     description: Scope reading manifest before planning
     condition: null
-  before_tasks:
   - extension: companion
     command: speckit.companion.before-step
     enabled: true
     optional: false
     priority: 10
     prompt: Execute speckit.companion.before-step?
-    description: Record the tasks start
+    description: Record the plan start
     condition: null
+  before_tasks:
   - extension: token-budget
     command: speckit.token-budget.scope
     enabled: true
@@ -53,15 +36,15 @@ hooks:
     prompt: Scope a focused reading manifest for /speckit.tasks?
     description: Scope reading manifest before task generation
     condition: null
-  before_implement:
   - extension: companion
     command: speckit.companion.before-step
     enabled: true
     optional: false
     priority: 10
     prompt: Execute speckit.companion.before-step?
-    description: Record the implement start
+    description: Record the tasks start
     condition: null
+  before_implement:
   - extension: token-budget
     command: speckit.token-budget.scope
     enabled: true
@@ -70,15 +53,15 @@ hooks:
     prompt: Scope a focused reading manifest for /speckit.implement?
     description: Scope reading manifest before implementation
     condition: null
-  after_specify:
   - extension: companion
-    command: speckit.companion.after-specify
+    command: speckit.companion.before-step
     enabled: true
     optional: false
     priority: 10
-    prompt: Execute speckit.companion.after-specify?
-    description: Record the specify start and finish
+    prompt: Execute speckit.companion.before-step?
+    description: Record the implement start
     condition: null
+  after_specify:
   - extension: token-budget
     command: speckit.token-budget.compact
     enabled: true
@@ -95,15 +78,15 @@ hooks:
     prompt: Set up a state-externalized research harness for this feature?
     description: Initialize harness state after specification
     condition: null
-  after_plan:
   - extension: companion
-    command: speckit.companion.after-plan
+    command: speckit.companion.after-specify
     enabled: true
     optional: false
     priority: 10
-    prompt: Execute speckit.companion.after-plan?
-    description: Record the plan finish
+    prompt: Execute speckit.companion.after-specify?
+    description: Record the specify start and finish
     condition: null
+  after_plan:
   - extension: token-budget
     command: speckit.token-budget.compact
     enabled: true
@@ -120,15 +103,15 @@ hooks:
     prompt: Verify plan claims against primary sources and the harness evidence base?
     description: Run claim verification after planning
     condition: null
-  after_tasks:
   - extension: companion
-    command: speckit.companion.after-tasks
+    command: speckit.companion.after-plan
     enabled: true
     optional: false
     priority: 10
-    prompt: Execute speckit.companion.after-tasks?
-    description: Record the tasks finish
+    prompt: Execute speckit.companion.after-plan?
+    description: Record the plan finish
     condition: null
+  after_tasks:
   - extension: token-budget
     command: speckit.token-budget.compact
     enabled: true
@@ -137,15 +120,15 @@ hooks:
     prompt: Compact tasks.md to reduce tokens for /speckit.implement?
     description: Compact tasks after task generation
     condition: null
-  after_implement:
   - extension: companion
-    command: speckit.companion.after-implement
+    command: speckit.companion.after-tasks
     enabled: true
     optional: false
     priority: 10
-    prompt: Execute speckit.companion.after-implement?
-    description: Sync implement progress from tasks.md
+    prompt: Execute speckit.companion.after-tasks?
+    description: Record the tasks finish
     condition: null
+  after_implement:
   - extension: review
     command: speckit.review.run
     enabled: true
@@ -161,6 +144,23 @@ hooks:
     priority: 10
     prompt: Check for untested spec requirements?
     description: Scan for spec requirements with no matching tests after implementation
+    condition: null
+  - extension: companion
+    command: speckit.companion.after-implement
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.companion.after-implement?
+    description: Sync implement progress from tasks.md
+    condition: null
+  before_specify:
+  - extension: companion
+    command: speckit.companion.before-step
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.companion.before-step?
+    description: Save the specify start time until its folder exists
     condition: null
   before_converge:
   - extension: companion
