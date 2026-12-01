@@ -30,6 +30,13 @@ public sealed partial class WorkCenterSelectionItem : ObservableObject
     /// </summary>
     public bool IsGeneric { get; init; }
 
+    /// <summary>
+    /// Whether the card draws the three job rows. A generic work centre raises requests without a work order, so
+    /// there is no job to report and the card says that once instead of printing "None" three times (owner
+    /// decision, 2026-12-01).
+    /// </summary>
+    public bool ShowsAssignedJob => !IsGeneric;
+
     public string CurrentWorkOrder { get; init; } = string.Empty;
 
     public string CurrentPartNumber { get; init; } = string.Empty;

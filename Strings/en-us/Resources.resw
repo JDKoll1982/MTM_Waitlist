@@ -823,6 +823,16 @@
     <value>Full size picture</value>
   </data>
 
+  <!-- The work-centre card's generic statement (016 FR-001). A work centre designated generic raises requests
+       without a work order, so the card draws this one sub-card in place of the job, part and last-updated rows
+       rather than three rows that all read "None". -->
+  <data name="Shared_WorkCenter_GenericNoJobTitle.Text" xml:space="preserve">
+    <value>Generic Work Center</value>
+  </data>
+  <data name="Shared_WorkCenter_GenericNoJobDetail.Text" xml:space="preserve">
+    <value>No job is assigned to this work center.</value>
+  </data>
+
   <!-- Module_Mock read-status indicator (FR-003/FR-005/FR-017/FR-022).
        The message keys are format strings: {0} the unreachable statement, {1} the cached-data-in-use
        statement, {2} the cached-data age for the AgeText key only. -->
