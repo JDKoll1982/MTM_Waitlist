@@ -168,13 +168,13 @@
                                      2026-12-01).
                                 -->
                                 <Border
-                                    Padding="12,10"
+                                    Padding="12,8"
                                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     BorderThickness="1"
                                     CornerRadius="8"
                                     Visibility="{x:Bind IsGeneric, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                                    <StackPanel Spacing="2">
+                                    <StackPanel Spacing="4">
                                         <TextBlock
                                             x:Uid="Shared_WorkCenter_GenericNoJobTitle"
                                             FontWeight="SemiBold"
