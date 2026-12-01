@@ -66,6 +66,7 @@ public sealed class GenericRequestJobFillSeedingTests
     {
         var partData = new StubPartData { Completions = (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[Part("PART-1")], Sequences = (MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20")] };
         var navigator = Draft(GenericRequestJobFill.FromJob("WO-9001", "PART-1", "20"));
+        navigator.Draft.Category = "Pickup";
         var viewModel = new GenericRequestPartViewModel(partData, navigator, new StubPartClassificationProvider());
 
         await viewModel.LoadAsync();

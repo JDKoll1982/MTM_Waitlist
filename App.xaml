@@ -16,6 +16,7 @@
                 <ResourceDictionary Source="/Styles/RequestDialogs.xaml" />
                 <ResourceDictionary Source="/Styles/Dialogs.xaml" />
                 <ResourceDictionary Source="/Styles/PartPictureCardTemplate.xaml" />
+                <ResourceDictionary Source="/Styles/GenericRequestCards.xaml" />
                 <!--
                     The waitlist card's per-Item detail templates: the card's detail column is resolved through
                     `WaitlistLineCardDetailTemplateSelector`, which looks a row's Item up in the application's

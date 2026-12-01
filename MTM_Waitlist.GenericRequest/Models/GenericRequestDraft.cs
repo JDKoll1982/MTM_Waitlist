@@ -73,6 +73,19 @@ public sealed class GenericRequestDraft
     public RequestPartType PartType { get; set; } = RequestPartType.Unknown;
 
     /// <summary>
+    /// Where the product is in the plant's flow, when the stated part is the job's own product. The part number says
+    /// what the part is; this says where it is, which is what the four finished-product pickups used to ask on a card
+    /// of their own.
+    /// </summary>
+    public GenericRequestProductState ProductState { get; set; } = GenericRequestProductState.Unknown;
+
+    /// <summary>
+    /// Whether the requester said the stock is non-conforming. It is a location state, so it is stated rather than
+    /// derived, and it outranks the product state when the request is a pickup.
+    /// </summary>
+    public bool IsNonConforming { get; set; }
+
+    /// <summary>
     /// Which plant system the part is looked up in, chosen on the item step, or null for an item that carries no part.
     /// </summary>
     /// <remarks>
