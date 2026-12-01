@@ -128,6 +128,15 @@ public sealed partial class ConnectionSetupViewModel : ObservableObject
     public bool CanEdit => !IsBusy;
 
     /// <summary>
+    /// Raised once the details are kept, which is the page's cue to carry the launch on.
+    /// </summary>
+    /// <remarks>
+    /// Resuming needs the launch pipeline the page was handed, so the view model reports what happened rather
+    /// than doing it.
+    /// </remarks>
+    public event EventHandler? DetailsKept;
+
+    /// <summary>
     /// Proves the details and keeps them when both systems answered.
     /// </summary>
     /// <param name="cancellationToken">Cancels a proof that is still running.</param>
@@ -207,6 +216,21 @@ public sealed partial class ConnectionSetupViewModel : ObservableObject
         finally
         {
             IsBusy = false;
+        }
+    }
+
+    /// <summary>
+    /// Proves the details and reports that they are kept, so the page can carry the launch on.
+    /// </summary>
+    /// <remarks>
+    /// The generator names this <c>ContinueCommand</c>: a trailing <c>Async</c> is stripped.
+    /// </remarks>
+    [RelayCommand]
+    private async Task ContinueAsync()
+    {
+        if (await ProveAndSaveAsync(CancellationToken.None))
+        {
+            DetailsKept?.Invoke(this, EventArgs.Empty);
         }
     }
 

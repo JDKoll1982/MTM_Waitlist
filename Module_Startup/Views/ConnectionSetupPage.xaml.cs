@@ -46,6 +46,9 @@ internal sealed partial class ConnectionSetupPage : Page, ILaunchStageSurface
         _pipeline = pipeline;
 
         InitializeComponent();
+
+        ViewModel.DetailsKept += OnDetailsKept;
+        Unloaded += OnUnloaded;
     }
 
     /// <summary>What the person is being asked for, and whether what they typed answered.</summary>
@@ -76,17 +79,24 @@ internal sealed partial class ConnectionSetupPage : Page, ILaunchStageSurface
     /// <summary>
     /// Proves the details and carries the launch on from the step that was waiting for them.
     /// </summary>
-    private async void OnContinueClick(object sender, RoutedEventArgs e)
-    {
-        if (!await ViewModel.ProveAndSaveAsync(CancellationToken.None))
-        {
-            return;
-        }
+    /// <remarks>
+    /// The decision to carry the launch on is the view model's; this handler only hands it the click.
+    /// </remarks>
+    private async void OnContinueClick(object sender, RoutedEventArgs e) =>
+        await ViewModel.ContinueCommand.ExecuteAsync(null).ConfigureAwait(true);
 
-        // The details are kept and applied to this process, so the step that failed can now read them. Retrying it
-        // resumes the launch exactly where it stopped: what happens next is the pipeline's answer, not this page's.
-        await LaunchResume.FromAsync(_pipeline, LocalSettingsStepId);
-    }
+    /// <summary>
+    /// Carries the launch on once the details are kept, resuming the step that was waiting for them.
+    /// </summary>
+    /// <remarks>
+    /// The details are kept and applied to this process, so the step that failed can now read them. Retrying it
+    /// resumes the launch exactly where it stopped: what happens next is the pipeline's answer, not this page's.
+    /// </remarks>
+    private void OnDetailsKept(object? sender, EventArgs args) =>
+        _ = LaunchResume.FromAsync(_pipeline, LocalSettingsStepId);
+
+    /// <summary>Stops listening once the stage is gone.</summary>
+    private void OnUnloaded(object sender, RoutedEventArgs e) => ViewModel.DetailsKept -= OnDetailsKept;
 
     private void EndWithReason() =>
         ProcessEnding.EndOnce(_pipeline, "The connection details were not supplied, so this computer cannot reach the records store.");
