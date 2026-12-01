@@ -96,6 +96,22 @@ reintroduce an allowance for one.
 `contracts/logging-contract.md` §6 is the authoritative list, and `ExceptionDetailSerializer.IsNeverWritten` is
 the check that enforces it.
 
+## Adding a debug trace line
+
+`StartupTrace` (`MTM_Waitlist.Core/Helpers/StartupTrace.cs`) is the verbose account of a launch, from the
+application object being constructed to the window showing the shell. It is the opposite kind of record to the
+seam: every write is inside `#if DEBUG`, so a Release build emits nothing, and it never stands in for a fault.
+
+- `Stage` and `Detail` record ordinary progress; `Gap` records something that could not be read while the launch
+  carried on. A fault still goes through `AppLog.Error` at the call site that caught it, so the store never holds
+  two accounts of the same fault.
+- Each line carries the wall clock, the time since process start, and the managed thread id — the thread id is
+  what makes a marshal onto the interface thread visible, which is the fault the hand-over used to hide.
+- The line reaches the debugger's output channel (VS Output window, or
+  `scripts/diagnostics/capture-debug-output.ps1`), and once the seam is attached the same text is recorded under
+  the `Startup/<stage>` module. Widen `LogStore:MinimumLevel` to `Info` to keep it in `ops_startup_logs`.
+- Never pass a credential, a token, a connection string or a PIN. State what the launch did, not what it was given.
+
 ## Adding a machine-configuration field
 
 `IMachineConfigurationService` is the **only** writer of this machine's own name, its location and the building it
