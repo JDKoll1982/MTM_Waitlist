@@ -115,4 +115,41 @@ public sealed class GenericRequestItemPageMarkupTests
             "ViewModel.AdvanceFromDoubleTap(",
             "the shortcut reaches the view model, which decides whether the step may move on");
     }
+
+    /// <summary>
+    /// Every card draws its glyph on the title's row, and the block beneath the title is drawn only when the card has a
+    /// subtitle or a badge — which is what keeps a card that names an item alone level with one that names a system too.
+    /// </summary>
+    [TestMethod]
+    public void UI_GenericRequestItemPageMarkupTests_EveryCard_PutsItsGlyphOnTheTitleRowAndCollapsesAnEmptySubtitle()
+    {
+        var document = XDocument.Load(Path.Combine(RepositoryPatternScan.FindRepositoryRoot(), ItemPagePath));
+        var elements = document.Descendants().ToList();
+
+        var glyph = elements.Single(element =>
+            element.Name.LocalName == "FontIcon"
+            && ((string?)element.Attribute("Glyph"))?.Contains("IconGlyph", StringComparison.Ordinal) == true);
+        var title = elements.Single(element =>
+            element.Name.LocalName == "TextBlock"
+            && (string?)element.Attribute("Text") == "{x:Bind Name}");
+
+        Assert.AreEqual("0", (string?)title.Attribute("Grid.Row"), "the name sits on the card's first row");
+        Assert.AreEqual(
+            "0",
+            (string?)glyph.Parent?.Attribute("Grid.Row"),
+            "the glyph sits on the same row as the name rather than in the card's corner");
+        Assert.AreEqual(
+            "Center",
+            (string?)glyph.Parent?.Attribute("VerticalAlignment"),
+            "and centres on that row");
+
+        var subtitle = elements.Single(element =>
+            element.Name.LocalName == "TextBlock"
+            && (string?)element.Attribute("Text") == "{x:Bind CardCaption}");
+
+        StringAssert.Contains(
+            (string?)subtitle.Parent?.Attribute("Visibility") ?? string.Empty,
+            "{x:Bind HasCardMetadata",
+            "the subtitle and badge block collapses when a card has neither, so the name centres in the card");
+    }
 }
