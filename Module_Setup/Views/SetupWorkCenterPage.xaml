@@ -161,7 +161,36 @@
                                 </Grid>
                                 <Border Height="1" Margin="0,0,0,8" Background="{ThemeResource CardStrokeColorDefaultBrush}" />
 
-                                <Grid ColumnSpacing="8" RowSpacing="4">
+                                <!--
+                                     A work centre designated generic raises requests without a work order, so the
+                                     three rows below would be three statements of "None". They are replaced, in the
+                                     same place, by one sub-card that says what the work centre is (owner decision,
+                                     2026-12-01).
+                                -->
+                                <Border
+                                    Padding="12,10"
+                                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Visibility="{x:Bind IsGeneric, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock
+                                            x:Uid="Shared_WorkCenter_GenericNoJobTitle"
+                                            FontWeight="SemiBold"
+                                            Text="Generic Work Center" />
+                                        <TextBlock
+                                            x:Uid="Shared_WorkCenter_GenericNoJobDetail"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            Text="No job is assigned to this work center." />
+                                    </StackPanel>
+                                </Border>
+
+                                <Grid
+                                    ColumnSpacing="8"
+                                    RowSpacing="4"
+                                    Visibility="{x:Bind ShowsAssignedJob, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
@@ -202,7 +231,8 @@
                                             Text="{x:Bind LastUpdatedDisplay}"
                                             TextTrimming="CharacterEllipsis" />
                                     </dev:AutoScrollView>
-                                </Grid>                            </StackPanel>
+                                </Grid>
+                            </StackPanel>
                         </Border>
                     </Grid>
                 </Border>

@@ -1,5 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
+using MTM_Waitlist.Module_Setup.Models;
 using MTM_Waitlist.Module_Shared.Models;
 using MTM_Waitlist.Tests.Module_Mock;
 
@@ -54,5 +55,57 @@ public sealed class WorkCenterGenericDesignationTests
     {
         Assert.IsTrue(new WorkCenterDetail { IsGeneric = true }.IsGeneric);
         Assert.IsTrue(new WorkCenterSelectionItem { IsGeneric = true }.IsGeneric);
+    }
+
+    [TestMethod]
+    public void Audit_WorkCenterGenericDesignationTests_AGenericCardHidesTheThreeJobRows()
+    {
+        // A generic work centre raises requests without a work order, so its card has no job, part or update to
+        // report and must not print three rows of "None" (owner decision, 2026-12-01).
+        Assert.IsTrue(new WorkCenterSelectionItem().ShowsAssignedJob, "an ordinary work centre still shows its job rows");
+        Assert.IsFalse(new WorkCenterSelectionItem { IsGeneric = true }.ShowsAssignedJob);
+
+        Assert.IsTrue(new SetupWorkCenter().ShowsAssignedJob, "an ordinary work centre still shows its job rows");
+        Assert.IsFalse(new SetupWorkCenter { IsGeneric = true }.ShowsAssignedJob);
+    }
+
+    [TestMethod]
+    public void Audit_WorkCenterGenericDesignationTests_ClearingTheDesignationAnnouncesTheCardChange()
+    {
+        // The designation is changed from the Add / Edit form on the same screen, so the card has to swap back to
+        // its job rows without a reload (FR-004).
+        var workCenter = new SetupWorkCenter { IsGeneric = true };
+        var announced = new List<string?>();
+
+        workCenter.PropertyChanged += (_, args) => announced.Add(args.PropertyName);
+        workCenter.IsGeneric = false;
+
+        CollectionAssert.Contains(
+            announced,
+            nameof(SetupWorkCenter.ShowsAssignedJob),
+            "the card was not told that its job rows have come back");
+    }
+
+    [TestMethod]
+    public void Audit_WorkCenterGenericDesignationTests_BothCardsDrawTheGenericStatementInPlaceOfTheRows()
+    {
+        foreach (var relativePath in new[]
+        {
+            "Module_Waitlist/Views/NewRequestWorkCenterPage.xaml",
+            "Module_Setup/Views/SetupWorkCenterPage.xaml",
+        })
+        {
+            var markup = File.ReadAllText(Path.Combine(Root, relativePath.Replace('/', Path.DirectorySeparatorChar)));
+
+            StringAssert.Contains(
+                markup,
+                "Visibility=\"{x:Bind ShowsAssignedJob, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}\"",
+                $"{relativePath} still draws the job, part and last-updated rows at a generic work centre");
+
+            StringAssert.Contains(
+                markup,
+                "x:Uid=\"Shared_WorkCenter_GenericNoJobTitle\"",
+                $"{relativePath} draws no generic statement where the rows were");
+        }
     }
 }

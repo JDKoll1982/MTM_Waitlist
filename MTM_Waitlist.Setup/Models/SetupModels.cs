@@ -204,8 +204,23 @@ public sealed class SetupWorkCenter : ObservableObject
     public bool IsGeneric
     {
         get => _isGeneric;
-        set => SetProperty(ref _isGeneric, value);
+        set
+        {
+            if (SetProperty(ref _isGeneric, value))
+            {
+                // The card swaps its three job rows for the generic statement on this figure, so clearing the mark
+                // has to redraw it without a reload (FR-004).
+                OnPropertyChanged(nameof(ShowsAssignedJob));
+            }
+        }
     }
+
+    /// <summary>
+    /// Whether the card draws the three job rows. A generic work centre raises requests without a work order, so
+    /// there is no job to report and the card says that once instead of printing "None" three times (owner
+    /// decision, 2026-12-01).
+    /// </summary>
+    public bool ShowsAssignedJob => !IsGeneric;
 
     /// <summary>
     /// Resolved image path for the workstation's work center. Populated by the
