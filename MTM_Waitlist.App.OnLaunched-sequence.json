@@ -1,0 +1,1012 @@
+{
+  "entry": {
+    "type": "MTM_Waitlist.App",
+    "method": "OnLaunched",
+    "file": "App.xaml.cs",
+    "line": 843,
+    "kind": "Lifecycle",
+    "evidence": "lifecycle-override",
+    "label": "MTM_Waitlist.App.OnLaunched"
+  },
+  "steps": [
+    {
+      "id": "step-0",
+      "label": "Info",
+      "type": "step",
+      "method": "Info",
+      "file": "App.xaml.cs",
+      "line": 845,
+      "boundary": false,
+      "unresolved": true,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": [
+        "workflow.async-void"
+      ]
+    },
+    {
+      "id": "step-1",
+      "label": "OnLaunched",
+      "type": "step",
+      "method": "OnLaunched",
+      "file": "App.xaml.cs",
+      "line": 846,
+      "boundary": false,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-2",
+      "label": "Info",
+      "type": "step",
+      "method": "Info",
+      "file": "App.xaml.cs",
+      "line": 845,
+      "boundary": false,
+      "unresolved": true,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-3",
+      "label": "OnLaunched",
+      "type": "step",
+      "method": "OnLaunched",
+      "file": "App.xaml.cs",
+      "line": 846,
+      "boundary": false,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-4",
+      "label": "Info",
+      "type": "step",
+      "method": "Info",
+      "file": "App.xaml.cs",
+      "line": 845,
+      "boundary": false,
+      "unresolved": true,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-5",
+      "label": "OnLaunched",
+      "type": "step",
+      "method": "OnLaunched",
+      "file": "App.xaml.cs",
+      "line": 846,
+      "boundary": false,
+      "unresolved": false,
+      "repeats": true,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-6",
+      "label": "StartAsync",
+      "type": "step",
+      "method": "StartAsync",
+      "file": "App.xaml.cs",
+      "line": 851,
+      "boundary": false,
+      "unresolved": true,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-7",
+      "label": "Info",
+      "type": "step",
+      "method": "Info",
+      "file": "App.xaml.cs",
+      "line": 852,
+      "boundary": false,
+      "unresolved": true,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-8",
+      "label": "ApplyStoredProfile",
+      "type": "step",
+      "method": "ApplyStoredProfile",
+      "file": "App.xaml.cs",
+      "line": 857,
+      "boundary": false,
+      "unresolved": true,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-9",
+      "label": "GetService<IConnectionProfileStore>",
+      "type": "step",
+      "method": "GetService<IConnectionProfileStore>",
+      "file": "App.xaml.cs",
+      "line": 857,
+      "boundary": true,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-10",
+      "label": "ShowLaunchWindow",
+      "type": "step",
+      "method": "ShowLaunchWindow",
+      "file": "App.xaml.cs",
+      "line": 861,
+      "boundary": false,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 3,
+      "riskIds": []
+    },
+    {
+      "id": "step-11",
+      "label": "ShowLaunchStage",
+      "type": "step",
+      "method": "ShowLaunchStage",
+      "file": "App.xaml.cs",
+      "line": 273,
+      "boundary": false,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-12",
+      "label": "ShowStage",
+      "type": "step",
+      "method": "ShowStage",
+      "file": "App.xaml.cs",
+      "line": 290,
+      "boundary": false,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-13",
+      "label": "ThrowIfNull",
+      "type": "step",
+      "method": "ThrowIfNull",
+      "file": "MainWindow.xaml.cs",
+      "line": 87,
+      "boundary": true,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-14",
+      "label": "Maximise",
+      "type": "step",
+      "method": "Maximise",
+      "file": "MainWindow.xaml.cs",
+      "line": 95,
+      "boundary": false,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-15",
+      "label": "ThrowIfNull",
+      "type": "step",
+      "method": "ThrowIfNull",
+      "file": "MTM_Waitlist.Startup/Services/WindowPlacementService.cs",
+      "line": 115,
+      "boundary": true,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-16",
+      "label": "Maximize",
+      "type": "step",
+      "method": "Maximize",
+      "file": "MTM_Waitlist.Startup/Services/WindowPlacementService.cs",
+      "line": 119,
+      "boundary": true,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-17",
+      "label": "Error",
+      "type": "step",
+      "method": "Error",
+      "file": "MainWindow.xaml.cs",
+      "line": 101,
+      "boundary": false,
+      "unresolved": true,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-18",
+      "label": "ResizeFor",
+      "type": "step",
+      "method": "ResizeFor",
+      "file": "MainWindow.xaml.cs",
+      "line": 110,
+      "boundary": false,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-19",
+      "label": "Resize",
+      "type": "step",
+      "method": "Resize",
+      "file": "MainWindow.xaml.cs",
+      "line": 122,
+      "boundary": true,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-20",
+      "label": "SizeFor",
+      "type": "step",
+      "method": "SizeFor",
+      "file": "MainWindow.xaml.cs",
+      "line": 122,
+      "boundary": false,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-21",
+      "label": "SizeInt32",
+      "type": "step",
+      "method": "SizeInt32",
+      "file": "MainWindow.xaml.cs",
+      "line": 142,
+      "boundary": true,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-22",
+      "label": "SizeInt32",
+      "type": "step",
+      "method": "SizeInt32",
+      "file": "MainWindow.xaml.cs",
+      "line": 143,
+      "boundary": true,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-23",
+      "label": "SizeInt32",
+      "type": "step",
+      "method": "SizeInt32",
+      "file": "MainWindow.xaml.cs",
+      "line": 144,
+      "boundary": true,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-24",
+      "label": "ConfiguredLaunchSize",
+      "type": "step",
+      "method": "ConfiguredLaunchSize",
+      "file": "MainWindow.xaml.cs",
+      "line": 145,
+      "boundary": false,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-25",
+      "label": "SizeInt32",
+      "type": "step",
+      "method": "SizeInt32",
+      "file": "MainWindow.xaml.cs",
+      "line": 160,
+      "boundary": true,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": [
+        "workflow.catch-all"
+      ]
+    },
+    {
+      "id": "step-26",
+      "label": "Error",
+      "type": "step",
+      "method": "Error",
+      "file": "MainWindow.xaml.cs",
+      "line": 126,
+      "boundary": false,
+      "unresolved": true,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-27",
+      "label": "Centre",
+      "type": "step",
+      "method": "Centre",
+      "file": "MainWindow.xaml.cs",
+      "line": 111,
+      "boundary": false,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-28",
+      "label": "ThrowIfNull",
+      "type": "step",
+      "method": "ThrowIfNull",
+      "file": "MTM_Waitlist.Startup/Services/WindowPlacementService.cs",
+      "line": 89,
+      "boundary": true,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-29",
+      "label": "GetFromWindowId",
+      "type": "step",
+      "method": "GetFromWindowId",
+      "file": "MTM_Waitlist.Startup/Services/WindowPlacementService.cs",
+      "line": 91,
+      "boundary": true,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-30",
+      "label": "CentreWithin",
+      "type": "step",
+      "method": "CentreWithin",
+      "file": "MTM_Waitlist.Startup/Services/WindowPlacementService.cs",
+      "line": 103,
+      "boundary": false,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-31",
+      "label": "Min",
+      "type": "step",
+      "method": "Min",
+      "file": "MTM_Waitlist.Startup/Services/WindowPlacementService.cs",
+      "line": 75,
+      "boundary": true,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-32",
+      "label": "Min",
+      "type": "step",
+      "method": "Min",
+      "file": "MTM_Waitlist.Startup/Services/WindowPlacementService.cs",
+      "line": 76,
+      "boundary": true,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-33",
+      "label": "WindowRect",
+      "type": "step",
+      "method": "WindowRect",
+      "file": "MTM_Waitlist.Startup/Services/WindowPlacementService.cs",
+      "line": 81,
+      "boundary": true,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-34",
+      "label": "WindowRect",
+      "type": "step",
+      "method": "WindowRect",
+      "file": "MTM_Waitlist.Startup/Services/WindowPlacementService.cs",
+      "line": 104,
+      "boundary": true,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-35",
+      "label": "ToWindowRect",
+      "type": "step",
+      "method": "ToWindowRect",
+      "file": "MTM_Waitlist.Startup/Services/WindowPlacementService.cs",
+      "line": 105,
+      "boundary": false,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-36",
+      "label": "Move",
+      "type": "step",
+      "method": "Move",
+      "file": "MTM_Waitlist.Startup/Services/WindowPlacementService.cs",
+      "line": 107,
+      "boundary": true,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-37",
+      "label": "PointInt32",
+      "type": "step",
+      "method": "PointInt32",
+      "file": "MTM_Waitlist.Startup/Services/WindowPlacementService.cs",
+      "line": 107,
+      "boundary": true,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-38",
+      "label": "Activate",
+      "type": "step",
+      "method": "Activate",
+      "file": "App.xaml.cs",
+      "line": 291,
+      "boundary": true,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-39",
+      "label": "SplashPage",
+      "type": "step",
+      "method": "SplashPage",
+      "file": "App.xaml.cs",
+      "line": 275,
+      "boundary": true,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-40",
+      "label": "GetService<SplashViewModel>",
+      "type": "step",
+      "method": "GetService<SplashViewModel>",
+      "file": "App.xaml.cs",
+      "line": 275,
+      "boundary": true,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-41",
+      "label": "GetService<IPictureCopyHold>",
+      "type": "step",
+      "method": "GetService<IPictureCopyHold>",
+      "file": "App.xaml.cs",
+      "line": 275,
+      "boundary": true,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-42",
+      "label": "GetService",
+      "type": "step",
+      "method": "GetService",
+      "file": "App.xaml.cs",
+      "line": 866,
+      "boundary": false,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 3,
+      "riskIds": []
+    },
+    {
+      "id": "step-43",
+      "label": "ArgumentException",
+      "type": "step",
+      "method": "ArgumentException",
+      "file": "App.xaml.cs",
+      "line": 51,
+      "boundary": true,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-44",
+      "label": "pipeline.ShellReady → OnLaunchShellReady",
+      "type": "on",
+      "method": "OnLaunchShellReady",
+      "file": "App.xaml.cs",
+      "line": 867,
+      "boundary": false,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-45",
+      "label": "pipeline.ProcessEnding → OnLaunchProcessEnding",
+      "type": "on",
+      "method": "OnLaunchProcessEnding",
+      "file": "App.xaml.cs",
+      "line": 868,
+      "boundary": false,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-46",
+      "label": "RunAsync",
+      "type": "step",
+      "method": "RunAsync",
+      "file": "App.xaml.cs",
+      "line": 870,
+      "boundary": false,
+      "unresolved": true,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-47",
+      "label": "Info",
+      "type": "step",
+      "method": "Info",
+      "file": "App.xaml.cs",
+      "line": 871,
+      "boundary": false,
+      "unresolved": true,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-48",
+      "label": "Error",
+      "type": "step",
+      "method": "Error",
+      "file": "App.xaml.cs",
+      "line": 875,
+      "boundary": false,
+      "unresolved": true,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-49",
+      "label": "StartAsync",
+      "type": "step",
+      "method": "StartAsync",
+      "file": "App.xaml.cs",
+      "line": 851,
+      "boundary": false,
+      "unresolved": true,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-50",
+      "label": "Info",
+      "type": "step",
+      "method": "Info",
+      "file": "App.xaml.cs",
+      "line": 852,
+      "boundary": false,
+      "unresolved": true,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-51",
+      "label": "ApplyStoredProfile",
+      "type": "step",
+      "method": "ApplyStoredProfile",
+      "file": "App.xaml.cs",
+      "line": 857,
+      "boundary": false,
+      "unresolved": true,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-52",
+      "label": "GetService<IConnectionProfileStore>",
+      "type": "step",
+      "method": "GetService<IConnectionProfileStore>",
+      "file": "App.xaml.cs",
+      "line": 857,
+      "boundary": true,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-53",
+      "label": "pipeline.ShellReady → OnLaunchShellReady",
+      "type": "on",
+      "method": "OnLaunchShellReady",
+      "file": "App.xaml.cs",
+      "line": 867,
+      "boundary": false,
+      "unresolved": false,
+      "repeats": true,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-54",
+      "label": "pipeline.ProcessEnding → OnLaunchProcessEnding",
+      "type": "on",
+      "method": "OnLaunchProcessEnding",
+      "file": "App.xaml.cs",
+      "line": 868,
+      "boundary": false,
+      "unresolved": false,
+      "repeats": true,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-55",
+      "label": "RunAsync",
+      "type": "step",
+      "method": "RunAsync",
+      "file": "App.xaml.cs",
+      "line": 870,
+      "boundary": false,
+      "unresolved": true,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-56",
+      "label": "Info",
+      "type": "step",
+      "method": "Info",
+      "file": "App.xaml.cs",
+      "line": 871,
+      "boundary": false,
+      "unresolved": true,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-57",
+      "label": "Error",
+      "type": "step",
+      "method": "Error",
+      "file": "App.xaml.cs",
+      "line": 875,
+      "boundary": false,
+      "unresolved": true,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-58",
+      "label": "StartAsync",
+      "type": "step",
+      "method": "StartAsync",
+      "file": "App.xaml.cs",
+      "line": 851,
+      "boundary": false,
+      "unresolved": true,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-59",
+      "label": "Info",
+      "type": "step",
+      "method": "Info",
+      "file": "App.xaml.cs",
+      "line": 852,
+      "boundary": false,
+      "unresolved": true,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-60",
+      "label": "ApplyStoredProfile",
+      "type": "step",
+      "method": "ApplyStoredProfile",
+      "file": "App.xaml.cs",
+      "line": 857,
+      "boundary": false,
+      "unresolved": true,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-61",
+      "label": "GetService<IConnectionProfileStore>",
+      "type": "step",
+      "method": "GetService<IConnectionProfileStore>",
+      "file": "App.xaml.cs",
+      "line": 857,
+      "boundary": true,
+      "unresolved": false,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-62",
+      "label": "pipeline.ShellReady → OnLaunchShellReady",
+      "type": "on",
+      "method": "OnLaunchShellReady",
+      "file": "App.xaml.cs",
+      "line": 867,
+      "boundary": false,
+      "unresolved": false,
+      "repeats": true,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-63",
+      "label": "pipeline.ProcessEnding → OnLaunchProcessEnding",
+      "type": "on",
+      "method": "OnLaunchProcessEnding",
+      "file": "App.xaml.cs",
+      "line": 868,
+      "boundary": false,
+      "unresolved": false,
+      "repeats": true,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-64",
+      "label": "RunAsync",
+      "type": "step",
+      "method": "RunAsync",
+      "file": "App.xaml.cs",
+      "line": 870,
+      "boundary": false,
+      "unresolved": true,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-65",
+      "label": "Info",
+      "type": "step",
+      "method": "Info",
+      "file": "App.xaml.cs",
+      "line": 871,
+      "boundary": false,
+      "unresolved": true,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    },
+    {
+      "id": "step-66",
+      "label": "Error",
+      "type": "step",
+      "method": "Error",
+      "file": "App.xaml.cs",
+      "line": 875,
+      "boundary": false,
+      "unresolved": true,
+      "repeats": false,
+      "callerCount": 1,
+      "riskIds": []
+    }
+  ],
+  "forks": [
+    {
+      "id": "fork-0",
+      "guard": "LaunchStageSelection.Maximises(stage)",
+      "file": "MainWindow.xaml.cs",
+      "line": 91,
+      "arms": [
+        {
+          "label": "LaunchStageSelection.Maximises(stage)",
+          "targetStepId": "step-14",
+          "rejoins": false
+        }
+      ]
+    },
+    {
+      "id": "fork-1",
+      "guard": "appWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter presenter",
+      "file": "MTM_Waitlist.Startup/Services/WindowPlacementService.cs",
+      "line": 117,
+      "arms": [
+        {
+          "label": "appWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter presenter",
+          "targetStepId": "step-16",
+          "rejoins": true
+        }
+      ]
+    },
+    {
+      "id": "fork-2",
+      "guard": "try",
+      "file": "MainWindow.xaml.cs",
+      "line": 93,
+      "arms": [
+        {
+          "label": "Exception",
+          "targetStepId": "step-17",
+          "rejoins": true
+        }
+      ]
+    },
+    {
+      "id": "fork-4",
+      "guard": "try",
+      "file": "MainWindow.xaml.cs",
+      "line": 120,
+      "arms": [
+        {
+          "label": "Exception",
+          "targetStepId": "step-26",
+          "rejoins": true
+        }
+      ]
+    },
+    {
+      "id": "fork-7",
+      "guard": "(App.Current as App)!.Host.Services.GetService(typeof(T)) is not T service",
+      "file": "App.xaml.cs",
+      "line": 49,
+      "arms": [
+        {
+          "label": "(App.Current as App)!.Host.Services.GetService(typeof(T)) is not T service",
+          "targetStepId": "step-43",
+          "rejoins": false
+        }
+      ]
+    },
+    {
+      "id": "fork-22",
+      "guard": "try",
+      "file": "App.xaml.cs",
+      "line": 848,
+      "arms": [
+        {
+          "label": "Exception",
+          "targetStepId": "step-48",
+          "rejoins": false
+        }
+      ]
+    },
+    {
+      "id": "fork-23",
+      "guard": "try",
+      "file": "App.xaml.cs",
+      "line": 848,
+      "arms": [
+        {
+          "label": "Exception",
+          "targetStepId": "step-57",
+          "rejoins": false
+        }
+      ]
+    },
+    {
+      "id": "fork-24",
+      "guard": "try",
+      "file": "App.xaml.cs",
+      "line": 848,
+      "arms": [
+        {
+          "label": "Exception",
+          "targetStepId": "step-66",
+          "rejoins": false
+        }
+      ]
+    }
+  ],
+  "truncated": false,
+  "truncatedAt": null,
+  "riskSpots": [
+    {
+      "ruleId": "workflow.async-void",
+      "stepId": "step-0",
+      "file": "App.xaml.cs",
+      "line": 843,
+      "detail": "This async method returns void and is not an event handler."
+    },
+    {
+      "ruleId": "workflow.catch-all",
+      "stepId": "step-25",
+      "file": "MainWindow.xaml.cs",
+      "line": 224,
+      "detail": "This catch names no exception type, so it catches everything."
+    }
+  ]
+}
