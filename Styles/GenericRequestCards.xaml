@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The one card every list in the generic request flow draws: a DevWinUI GlowingBorder in Spin mode around the
+    card's surface, with the accent border on the chosen card and the hover and pressed tints inside it.
+
+    It lives in one dictionary because four lists wear it — the item step, the category step, the die results and
+    the part results with their sequence cards — and four copies of a card is how the flow's looks drift apart.
+    A list that needs a different column count or card width sets it on its own grid; the card itself is shared.
+-->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dev="using:DevWinUI">
+
+    <!--
+        The glow's three colours: the reference screen's steel-blue card edge, the teal its system pills were tinted
+        with, and a deeper blue between them. Named colours rather than hex, so the palette stays theme-friendly and
+        the scaling audit has nothing to report.
+    -->
+    <SolidColorBrush x:Key="GenericRequestCardGlowEdgeBrush" Color="LightSteelBlue" />
+    <SolidColorBrush x:Key="GenericRequestCardGlowAccentBrush" Color="MediumTurquoise" />
+    <SolidColorBrush x:Key="GenericRequestCardGlowDepthBrush" Color="CornflowerBlue" />
+
+    <Style x:Key="GenericRequestCardItemStyle" TargetType="GridViewItem">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="GridViewItem">
+                    <dev:GlowingBorder
+                        Margin="8"
+                        Padding="4"
+                        Duration="6"
+                        Glow="0.6"
+                        GlowBrush1="{StaticResource GenericRequestCardGlowEdgeBrush}"
+                        GlowBrush2="{StaticResource GenericRequestCardGlowAccentBrush}"
+                        GlowBrush3="{StaticResource GenericRequestCardGlowDepthBrush}"
+                        GlowSize="8"
+                        InnerGlow="0.3"
+                        Kind="Spin"
+                        Radius="8">
+                        <Border
+                            x:Name="CardRoot"
+                            MinHeight="120"
+                            Padding="16"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            CornerRadius="8">
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal" />
+                                    <VisualState x:Name="PointerOver">
+                                        <VisualState.Setters>
+                                            <Setter Target="CardRoot.Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Pressed">
+                                        <VisualState.Setters>
+                                            <Setter Target="CardRoot.Background" Value="{ThemeResource SubtleFillColorTertiaryBrush}" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Selected">
+                                        <VisualState.Setters>
+                                            <Setter Target="CardRoot.BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+                                            <Setter Target="CardRoot.BorderThickness" Value="2" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="PointerOverSelected">
+                                        <VisualState.Setters>
+                                            <Setter Target="CardRoot.Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+                                            <Setter Target="CardRoot.BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+                                            <Setter Target="CardRoot.BorderThickness" Value="2" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="PressedSelected">
+                                        <VisualState.Setters>
+                                            <Setter Target="CardRoot.Background" Value="{ThemeResource SubtleFillColorTertiaryBrush}" />
+                                            <Setter Target="CardRoot.BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+                                            <Setter Target="CardRoot.BorderThickness" Value="2" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+
+                            <ContentPresenter
+                                Padding="0"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                ContentTransitions="{TemplateBinding ContentTransitions}" />
+                        </Border>
+                    </dev:GlowingBorder>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--
+        A list whose cards are chosen by clicking the card rather than by the grid's selection keeps the grid out of
+        the way: the card draws its own outline and tick, and the container draws only the glow and the surface.
+    -->
+    <Style x:Key="GenericRequestCardClickItemStyle" BasedOn="{StaticResource GenericRequestCardItemStyle}" TargetType="GridViewItem" />
+</ResourceDictionary>

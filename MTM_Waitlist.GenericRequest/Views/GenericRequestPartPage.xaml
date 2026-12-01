@@ -12,34 +12,6 @@
 
     <Page.Resources>
         <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
-
-        <!--
-            The card is the clickable thing, so the item container draws nothing of its own: the border, the accent
-            outline and the tick all live in the item template, as on every other card list in this flow.
-        -->
-        <Style x:Key="SequenceCardItemContainerStyle" TargetType="GridViewItem">
-            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-            <Setter Property="VerticalContentAlignment" Value="Stretch" />
-            <Setter Property="Margin" Value="0" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="GridViewItem">
-                        <ListViewItemPresenter
-                            ContentMargin="0"
-                            ContentTransitions="{TemplateBinding ContentTransitions}"
-                            PointerOverBackground="Transparent"
-                            PressedBackground="Transparent"
-                            SelectedBackground="Transparent"
-                            SelectedPointerOverBackground="Transparent"
-                            SelectedPressedBackground="Transparent"
-                            SelectedBorderThickness="0"
-                            RevealBorderThickness="0"
-                            SelectionCheckMarkVisualEnabled="False" />
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
     </Page.Resources>
 
     <controls:GenericRequestStepFrame
@@ -52,39 +24,23 @@
         RetryCommand="{x:Bind ViewModel.RetryCommand}"
         TitleKey="{x:Bind ViewModel.TitleKey}">
         <controls:GenericRequestStepFrame.Body>
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ScrollViewer
+                HorizontalScrollBarVisibility="Disabled"
+                HorizontalScrollMode="Disabled"
+                VerticalScrollBarVisibility="Auto">
                 <StackPanel Spacing="16">
 
+                    <!--
+                        The search box reads as the die step's does: what is typed is searched from the first
+                        character, and the matches are drawn as cards beneath it rather than in a dropdown, so a part
+                        is chosen by clicking the card that names it.
+                    -->
                     <AutoSuggestBox
                         x:Uid="GenericRequest_Part_Search"
                         AutomationProperties.Name="{x:Bind ViewModel.Title}"
-                        ItemsSource="{x:Bind ViewModel.Completions}"
-                        QuerySubmitted="OnQuerySubmitted"
-                        SuggestionChosen="OnSuggestionChosen"
-                        Text="{x:Bind ViewModel.SearchText, Mode=TwoWay}"
-                        TextChanged="OnSearchTextChanged"
-                        TextMemberPath="PartNumber">
-                        <AutoSuggestBox.ItemTemplate>
-                            <DataTemplate x:DataType="models:GenericRequestPartOption">
-                                <StackPanel Padding="0,4" Spacing="4">
-                                    <TextBlock
-                                        Text="{x:Bind PartNumber}"
-                                        TextTrimming="CharacterEllipsis"
-                                        Style="{StaticResource BodyStrongTextBlockStyle}" />
-                                    <TextBlock
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        Text="{x:Bind Description}"
-                                        TextTrimming="CharacterEllipsis"
-                                        Style="{StaticResource CaptionTextBlockStyle}" />
-                                    <TextBlock
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        Text="{x:Bind SourceDisplay}"
-                                        TextTrimming="CharacterEllipsis"
-                                        Style="{StaticResource CaptionTextBlockStyle}" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </AutoSuggestBox.ItemTemplate>
-                    </AutoSuggestBox>
+                        QueryIcon="Find"
+                        Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        TextChanged="OnSearchTextChanged" />
 
                     <TextBlock
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -99,6 +55,96 @@
                         TextWrapping="Wrap"
                         Visibility="{x:Bind ViewModel.NoMatchVisibility, Mode=OneWay}"
                         Style="{StaticResource BodyTextBlockStyle}" />
+
+                    <!--  One card per match, drawn on the flow's shared glowing card.  -->
+                    <GridView
+                        AutomationProperties.Name="{x:Bind ViewModel.Title}"
+                        IsItemClickEnabled="True"
+                        ItemClick="OnPartClicked"
+                        ItemContainerStyle="{StaticResource GenericRequestCardClickItemStyle}"
+                        ItemsSource="{x:Bind ViewModel.Completions}"
+                        SelectionMode="None"
+                        shared:CardGridSizing.MaximumColumns="3"
+                        shared:CardGridSizing.MinimumCardWidth="280">
+                        <GridView.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <ItemsWrapGrid HorizontalAlignment="Stretch" Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </GridView.ItemsPanel>
+                        <GridView.ItemTemplate>
+                            <DataTemplate x:DataType="models:GenericRequestPartOption">
+                                <Grid
+                                    AutomationProperties.Name="{x:Bind PartNumber}"
+                                    VerticalAlignment="Center">
+                                    <Grid ColumnSpacing="12" RowSpacing="4">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock
+                                            Grid.Row="0"
+                                            Grid.Column="0"
+                                            VerticalAlignment="Center"
+                                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                                            Text="{x:Bind PartNumber}"
+                                            TextWrapping="Wrap" />
+
+                                        <!--  The system that supplied the row, as a compact pill.  -->
+                                        <Border
+                                            Grid.Row="0"
+                                            Grid.Column="1"
+                                            Padding="8,4"
+                                            VerticalAlignment="Center"
+                                            Background="{ThemeResource SubtleFillColorTertiaryBrush}"
+                                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="12">
+                                            <TextBlock
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Style="{StaticResource CaptionTextBlockStyle}"
+                                                Text="{x:Bind SourceDisplay}" />
+                                        </Border>
+
+                                        <TextBlock
+                                            Grid.Row="1"
+                                            Grid.Column="0"
+                                            Grid.ColumnSpan="2"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            Text="{x:Bind Description}"
+                                            TextWrapping="Wrap" />
+                                    </Grid>
+                                </Grid>
+                            </DataTemplate>
+                        </GridView.ItemTemplate>
+                    </GridView>
+
+                    <!--
+                        What the stated part is, and the two things its number cannot say: where the product is in the
+                        plant's flow, and whether the stock sits at a non-conforming location.
+                    -->
+                    <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.NonConformingVisibility, Mode=OneWay}">
+                        <StackPanel Spacing="4" Visibility="{x:Bind ViewModel.ProductStateVisibility, Mode=OneWay}">
+                            <TextBlock
+                                x:Uid="GenericRequest_Part_ProductState_Title"
+                                Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <ComboBox
+                                AutomationProperties.Name="{x:Bind ViewModel.Title}"
+                                HorizontalAlignment="Stretch"
+                                ItemsSource="{x:Bind ViewModel.ProductStateChoices}"
+                                SelectedItem="{x:Bind ViewModel.ProductStateChoice, Mode=TwoWay}" />
+                        </StackPanel>
+
+                        <CheckBox
+                            x:Uid="GenericRequest_Part_Ncm"
+                            AutomationProperties.Name="{x:Bind ViewModel.Title}"
+                            IsChecked="{x:Bind ViewModel.IsNonConforming, Mode=TwoWay}" />
+                    </StackPanel>
 
                     <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.SequenceSectionVisibility, Mode=OneWay}">
                         <TextBlock
@@ -130,16 +176,11 @@
                             </StackPanel>
                         </StackPanel>
 
-                        <!--
-                            One card per sequence, beneath the part number box, so the sequences the part stands at are
-                            read as a set of choices rather than as a list beside the search. A card is chosen by
-                            clicking it, which is what reads that sequence's quantity.
-                        -->
                         <GridView
                             AutomationProperties.Name="{x:Bind ViewModel.Title}"
                             IsItemClickEnabled="True"
                             ItemClick="OnSequenceClicked"
-                            ItemContainerStyle="{StaticResource SequenceCardItemContainerStyle}"
+                            ItemContainerStyle="{StaticResource GenericRequestCardClickItemStyle}"
                             ItemsSource="{x:Bind ViewModel.Sequences}"
                             ScrollViewer.VerticalScrollBarVisibility="Disabled"
                             ScrollViewer.VerticalScrollMode="Disabled"
@@ -154,52 +195,51 @@
                             </GridView.ItemsPanel>
                             <GridView.ItemTemplate>
                                 <DataTemplate x:DataType="models:GenericRequestSequenceOption">
-                                    <Grid
-                                        Margin="8"
-                                        AutomationProperties.Name="{x:Bind Sequence}">
-                                        <Border
-                                            MinHeight="132"
-                                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="12">
-                                            <StackPanel Padding="16" Spacing="8">
-                                                <Grid ColumnSpacing="8">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBlock
-                                                        Style="{ThemeResource SubtitleTextBlockStyle}"
-                                                        Text="{x:Bind Sequence}" />
-                                                    <SymbolIcon
-                                                        Grid.Column="1"
-                                                        VerticalAlignment="Top"
-                                                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                                        Symbol="Accept"
-                                                        Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                                                </Grid>
-                                                <Border Height="1" Background="{ThemeResource CardStrokeColorDefaultBrush}" />
-                                                <TextBlock
-                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                    Text="{x:Bind Description}"
-                                                    TextWrapping="Wrap"
-                                                    Style="{StaticResource BodyTextBlockStyle}" />
-                                                <TextBlock
-                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                    Text="{x:Bind InventoriedWith}"
-                                                    TextWrapping="Wrap"
-                                                    Style="{StaticResource CaptionTextBlockStyle}" />
-                                            </StackPanel>
-                                        </Border>
+                                    <Grid AutomationProperties.Name="{x:Bind Sequence}">
+                                        <Grid ColumnSpacing="12" RowSpacing="4">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
 
-                                        <!-- The chosen card's outline, drawn on the card border like the other steps'. -->
-                                        <Border
-                                            BorderBrush="{ThemeResource SystemControlHighlightAccentBrush}"
-                                            BorderThickness="2"
-                                            CornerRadius="12"
-                                            IsHitTestVisible="False"
-                                            Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                            <TextBlock
+                                                Grid.Row="0"
+                                                Grid.Column="0"
+                                                Style="{StaticResource BodyStrongTextBlockStyle}"
+                                                Text="{x:Bind Sequence}" />
+
+                                            <FontIcon
+                                                Grid.Row="0"
+                                                Grid.Column="1"
+                                                VerticalAlignment="Center"
+                                                FontSize="{StaticResource RampCaptionFontSize}"
+                                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                Glyph="&#xE73E;"
+                                                Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                                            <TextBlock
+                                                Grid.Row="1"
+                                                Grid.Column="0"
+                                                Grid.ColumnSpan="2"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Text="{x:Bind Description}"
+                                                TextWrapping="Wrap"
+                                                Style="{StaticResource CaptionTextBlockStyle}" />
+
+                                            <TextBlock
+                                                Grid.Row="2"
+                                                Grid.Column="0"
+                                                Grid.ColumnSpan="2"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Text="{x:Bind InventoriedWith}"
+                                                TextWrapping="Wrap"
+                                                Style="{StaticResource CaptionTextBlockStyle}" />
+                                        </Grid>
                                     </Grid>
                                 </DataTemplate>
                             </GridView.ItemTemplate>
@@ -217,12 +257,13 @@
                             Style="{StaticResource BodyStrongTextBlockStyle}" />
 
                         <Border
-                            MinHeight="132"
+                            MinHeight="120"
+                            Padding="16"
                             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                             BorderThickness="1"
-                            CornerRadius="12">
-                            <StackPanel Padding="16" Spacing="8">
+                            CornerRadius="8">
+                            <StackPanel Spacing="8">
                                 <TextBlock
                                     Style="{ThemeResource SubtitleTextBlockStyle}"
                                     Text="{x:Bind ViewModel.DetailPartNumber, Mode=OneWay}"

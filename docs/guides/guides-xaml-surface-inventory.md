@@ -128,6 +128,8 @@ Paths are relative to the repository root. *Modal* says whether the surface open
 | ResourceDictionary | Styles | FontSizes.xaml | `Styles/FontSizes.xaml` | no |
 | ResourceDictionary | Styles | ModuleSetup.xaml | `Styles/ModuleSetup.xaml` | no |
 | ResourceDictionary | Styles | PartPictureCardTemplate.xaml | `Styles/PartPictureCardTemplate.xaml` | no |
+| ResourceDictionary | Styles | GenericRequestCards.xaml | `Styles/GenericRequestCards.xaml` | no |
+| ResourceDictionary | Styles | PartPictureCardTemplate.xaml | `Styles/PartPictureCardTemplate.xaml` | no |
 | ResourceDictionary | Styles | RequestDialogs.xaml | `Styles/RequestDialogs.xaml` | no |
 | ResourceDictionary | Styles | TextBlock.xaml | `Styles/TextBlock.xaml` | no |
 | ResourceDictionary | Styles | Thickness.xaml | `Styles/Thickness.xaml` | no |

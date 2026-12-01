@@ -388,5 +388,20 @@
   </data>
   <data name="GenericRequest_Part_System_Wip.Text" xml:space="preserve">
     <value>WIP Application</value>
+  <data name="GenericRequest_Part_ProductState_Title.Text" xml:space="preserve">
+    <value>Where is the product?</value>
+  </data>
+  <data name="GenericRequest_Part_ProductState_Finished.Text" xml:space="preserve">
+    <value>Finished product</value>
+  </data>
+  <data name="GenericRequest_Part_ProductState_InProcess.Text" xml:space="preserve">
+    <value>Work in process</value>
+  </data>
+  <data name="GenericRequest_Part_ProductState_OutsideService.Text" xml:space="preserve">
+    <value>At outside service</value>
+  </data>
+  <data name="GenericRequest_Part_Ncm.Content" xml:space="preserve">
+    <value>This stock is non-conforming (NCM)</value>
+  </data>
   </data>
 </root>

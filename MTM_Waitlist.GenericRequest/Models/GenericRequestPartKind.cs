@@ -69,18 +69,53 @@ public static class GenericRequestPartKind
     }
 
     /// <summary>
+    /// Whether the plant's classification calls the part a product the job makes, rather than material or tooling. Only
+    /// a product has a state to state — a finished good, work in process, or work at a subcontractor — because only a
+    /// product is something the plant makes and then moves.
+    /// </summary>
+    public static bool IsProductPart(RequestPartType partType) =>
+        partType is RequestPartType.StampedPart or RequestPartType.Assembly or RequestPartType.MachinedPart;
+
+    /// <summary>
     /// The catalogue item a part of <paramref name="partType"/> becomes in <paramref name="category"/>, or null when
     /// the category has no item for that kind.
     /// </summary>
     /// <param name="category">The umbrella category the request was raised under, e.g. <c>Pickup</c>.</param>
     /// <param name="partType">What kind of part the plant says the stated number is.</param>
-    public static string? ItemCodeFor(string? category, RequestPartType partType)
+    /// <param name="productState">
+    /// Where the product is, when the part is the job's own product. It separates the three product pickups that used
+    /// to be separate cards; a material or a component ignores it.
+    /// </param>
+    /// <param name="isNonConforming">
+    /// Whether the stock sits at a non-conforming location. It outranks the product state for a pickup, because
+    /// quarantined stock is never reported as finished goods or work in process.
+    /// </param>
+    public static string? ItemCodeFor(
+        string? category,
+        RequestPartType partType,
+        GenericRequestProductState productState = GenericRequestProductState.Unknown,
+        bool isNonConforming = false)
     {
         var name = (category ?? string.Empty).Trim();
         var isCoilOrFlatstock = partType is RequestPartType.Coil or RequestPartType.Flatstock;
 
         if (string.Equals(name, RequestCategory.Pickup.ToString(), StringComparison.OrdinalIgnoreCase))
         {
+            if (isNonConforming)
+            {
+                return "pickup-ncm";
+            }
+
+            if (IsProductPart(partType))
+            {
+                return productState switch
+                {
+                    GenericRequestProductState.InProcess => "pickup-wip",
+                    GenericRequestProductState.OutsideService => "pickup-outside-service",
+                    _ => "pickup-fg",
+                };
+            }
+
             // Pickup's one material item covers both materials, which is exactly what a request raised from the
             // inventoried-goods card is about.
             return isCoilOrFlatstock ? "pickup-coil" : "pickup-component";

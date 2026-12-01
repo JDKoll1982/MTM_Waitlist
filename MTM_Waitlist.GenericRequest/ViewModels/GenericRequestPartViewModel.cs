@@ -44,10 +44,11 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     private long _searchGeneration;
 
     /// <summary>
-    /// How many characters the requester has to type before both plant systems are asked. A read per keystroke would
-    /// be a plant-system connection per letter.
+    /// How many characters the requester has to type before the plant system is asked. One: the die search reads from
+    /// the first character, and a part number is no different — a term the requester is still typing simply matches
+    /// fewer rows.
     /// </summary>
-    private const int MinimumSearchLength = 2;
+    private const int MinimumSearchLength = 1;
 
     /// <summary>
     /// How long typing has to stop before the term is read. Short enough that a pause reads as the requester
@@ -70,6 +71,11 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         _classifications = classifications;
         RetrySequencesCommand = new AsyncRelayCommand(LoadSequencesAsync);
         RetryQuantityCommand = new AsyncRelayCommand(RetryQuantityAsync);
+
+        foreach (var state in GenericRequestProductStateNames.Choices)
+        {
+            ProductStateChoices.Add(GenericRequestProductStateNames.Of(state));
+        }
     }
 
     public override GenericRequestStep Step => GenericRequestStep.Part;
@@ -135,6 +141,35 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     /// <summary>True when the typed number is one neither system knows (FR-002).</summary>
     [ObservableProperty]
     public partial bool HasNoMatch { get; set; }
+
+    /// <summary>
+    /// Where the product is, as the requester chose it. Only a product part asks, and only a pickup uses the answer;
+    /// the choices are the three the finished-product cards used to be.
+    /// </summary>
+    [ObservableProperty]
+    public partial string ProductStateChoice { get; set; } = string.Empty;
+
+    /// <summary>Whether the requester said the stock is at a non-conforming location.</summary>
+    [ObservableProperty]
+    public partial bool IsNonConforming { get; set; }
+
+    /// <summary>The product states a requester may choose, in the order the step offers them.</summary>
+    public ObservableCollection<string> ProductStateChoices { get; } = new();
+
+    /// <summary>
+    /// Whether the state question is drawn: a product part on a pickup. A delivery carries no product row, so the
+    /// question would have nowhere to go, and material or tooling has no state to state.
+    /// </summary>
+    public Visibility ProductStateVisibility =>
+        IsProductPart && IsPickup ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>
+    /// Whether the non-conforming checkbox is drawn: any product part, in either category. Non-conforming stock is a
+    /// location state, so it is always the requester's to state; a delivery has no non-conforming row of its own and
+    /// keeps the item it would otherwise have.
+    /// </summary>
+    public Visibility NonConformingVisibility =>
+        IsProductPart ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>True when the part is known and no sequence can be attributed to it (FR-003).</summary>
     [ObservableProperty]
@@ -202,8 +237,28 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     public bool IsCoilOrFlatstock =>
         Draft.PartType is RequestPartType.Coil or RequestPartType.Flatstock;
 
-    /// <summary>Whether the sequence choices are drawn. A coil or flatstock has none.</summary>
-    public Visibility SequenceSectionVisibility => IsCoilOrFlatstock ? Visibility.Collapsed : Visibility.Visible;
+    /// <summary>Whether the request is a pickup, which is the only category that asks for a sequence.</summary>
+    /// <remarks>
+    /// A sequence places the part in this plant's own build order, so it means something for stock the floor is
+    /// collecting. A delivery is a statement about where a part goes, and the part alone names it, so the step asks no
+    /// sequence and reads no quantity for those requests.
+    /// </remarks>
+    public bool IsPickup => string.Equals(
+        Draft.Category?.Trim(),
+        RequestCategory.Pickup.ToString(),
+        StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Whether the step asks which sequence the part stands at.</summary>
+    public bool NeedsSequence => IsPickup && !IsCoilOrFlatstock;
+
+    /// <summary>Whether the step reads a quantity at all, either at a sequence or across the whole part.</summary>
+    public bool ReadsQuantity => IsCoilOrFlatstock || NeedsSequence;
+
+    /// <summary>Whether the accepted part is one the plant makes, which is the part that has a state to state.</summary>
+    public bool IsProductPart => GenericRequestPartKind.IsProductPart(Draft.PartType);
+
+    /// <summary>Whether the sequence choices are drawn. A coil or flatstock has none, and a delivery asks none.</summary>
+    public Visibility SequenceSectionVisibility => NeedsSequence ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>Whether the one detail card is drawn in place of the sequence choices.</summary>
     public Visibility PartDetailVisibility => IsCoilOrFlatstock ? Visibility.Visible : Visibility.Collapsed;
@@ -246,15 +301,31 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     public string QuantityAttemptedAtDisplay => FormatAttempt(QuantityAttemptedAtUtc);
 
     /// <summary>
-    /// What decides this: an accepted part and a quantity that was actually read. A coil or a flatstock has no
-    /// sequence to choose, so only the other parts also require one. A figure of zero and a not-inventoried part
-    /// both count as read, because the requester may still raise the request after being warned (FR-014, FR-015,
-    /// FR-017).
+    /// What decides this: an accepted part and, where the step reads one, a quantity that was actually read. A coil or
+    /// a flatstock has no sequence to choose, so only the other pickups also require one. A figure of zero and a
+    /// not-inventoried part both count as read, because the requester may still raise the request after being warned
+    /// (FR-014, FR-015, FR-017).
     /// </summary>
     protected override bool CanAnswer =>
         AcceptedPart is not null
-        && (IsCoilOrFlatstock || SelectedSequence is not null)
-        && QuantityReading is { Presentation: GenericRequestPresentation.Populated };
+        && (!NeedsSequence || SelectedSequence is not null)
+        && (!ReadsQuantity || QuantityReading is { Presentation: GenericRequestPresentation.Populated });
+
+    /// <summary>
+    /// The product state the requester chose, read back from the choice they made. An unreadable choice answers
+    /// <see cref="GenericRequestProductState.Unknown"/> rather than a default that would silently pick a row.
+    /// </summary>
+    private GenericRequestProductState ChosenProductState
+    {
+        get
+        {
+            var index = ProductStateChoices.IndexOf(ProductStateChoice);
+
+            return index >= 0 && index < GenericRequestProductStateNames.Choices.Count
+                ? GenericRequestProductStateNames.Choices[index]
+                : GenericRequestProductState.Unknown;
+        }
+    }
 
     /// <summary>
     /// Read the completions for the current term. Called as the requester types and when they submit.
@@ -337,6 +408,12 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
             return;
         }
 
+        // The box reports its own text as the requester types, and the read is driven from what the step holds. Taking
+        // the text here is what makes typing search at all: the box's binding alone only writes back when focus
+        // leaves it, so a read started before that would ask about the previous term — an empty one, on the first
+        // keystroke. Setting it also withdraws an accepted part the term no longer names.
+        SearchText = text;
+
         if (text.Length < MinimumSearchLength)
         {
             // Nothing to read yet, and anything already in flight is about a term the requester has just erased.
@@ -381,6 +458,13 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         ChooseSequenceAsync(item as GenericRequestSequenceOption);
 
     /// <summary>
+    /// Accept the part card the requester clicked, exactly as submitting the number would.
+    /// </summary>
+    /// <param name="item">The card the grid reported as clicked.</param>
+    /// <returns>A task that completes when the part has been taken and its sequences read.</returns>
+    public Task SelectPartFromItemAsync(object? item) => AcceptPartAsync(item as GenericRequestPartOption);
+
+    /// <summary>
     /// Accept the part the requester picked. A different part clears the sequence and the reading it produced
     /// (FR-008).
     /// </summary>
@@ -423,11 +507,25 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
 
         Draft.PartNumber = part.PartNumber;
 
+        // A product is the one kind of part whose state the number cannot carry: the same number is a finished good,
+        // work in process, or work at a vendor. The step asks, and the card the requester clicked no longer does.
+        if (IsProductPart && ProductStateChoice.Length == 0)
+        {
+            ProductStateChoice = ProductStateChoices.Count > 0 ? ProductStateChoices[0] : string.Empty;
+        }
+
         // A coil or a flatstock states the part alone: there is no sequence to list, so the step reads what is on
         // hand across the whole part and draws it on the detail card instead (owner decision, 2026-11-23).
         if (IsCoilOrFlatstock)
         {
             await LoadPartDetailAsync();
+            return;
+        }
+
+        // A delivery names where the part goes and not where it stands, so no sequence is read for it.
+        if (!NeedsSequence)
+        {
+            ClearSequenceAndReading();
             return;
         }
 
@@ -593,6 +691,18 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         Draft.PartNumber = restored.PartNumber;
         Draft.PartType = PartTypeOf(restored);
 
+        // The state and the non-conforming statement are the requester's, so returning to the step shows what they
+        // said rather than resetting the question.
+        var chosen = GenericRequestProductStateNames.Choices
+            .Select((state, index) => (state, index))
+            .FirstOrDefault(pair => pair.state == Draft.ProductState);
+        if (chosen.state is not GenericRequestProductState.Unknown && chosen.index < ProductStateChoices.Count)
+        {
+            ProductStateChoice = ProductStateChoices[chosen.index];
+        }
+
+        IsNonConforming = Draft.IsNonConforming;
+
         if (_pendingJobSequence.Length > 0 && Draft.Sequence.Length == 0)
         {
             Draft.Sequence = _pendingJobSequence;
@@ -601,7 +711,10 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         _pendingJobPart = string.Empty;
         _pendingJobSequence = string.Empty;
 
-        await LoadSequencesAsync();
+        if (NeedsSequence)
+        {
+            await LoadSequencesAsync();
+        }
     }
 
     protected override void CommitToDraft()
@@ -612,12 +725,17 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
             Draft.PartType = PartTypeOf(part);
         }
 
+        // What the requester said about the product's state, recorded even for a category that has nothing to do
+        // with it, so the request carries the statement the person made rather than a default.
+        Draft.ProductState = ChosenProductState;
+        Draft.IsNonConforming = IsNonConforming;
+
         // A card that named no item — the inventoried-goods card — takes the catalogue item the plant's own
-        // classification of the number selects, so the request the store receives is the request the old
-        // per-material cards raised.
+        // classification of the number selects, and for a product the state the requester stated selects which of
+        // the four product pickups the request becomes. The four used to be cards of their own on the item step.
         if (AcceptedPart is not null
             && string.IsNullOrWhiteSpace(Draft.ItemCode)
-            && GenericRequestPartKind.ItemCodeFor(Draft.Category, Draft.PartType) is { } itemCode)
+            && GenericRequestPartKind.ItemCodeFor(Draft.Category, Draft.PartType, Draft.ProductState, Draft.IsNonConforming) is { } itemCode)
         {
             Draft.ItemCode = itemCode;
             Draft.ItemName = RequestItemCatalog.ResolveCatalogItemName(itemCode);
@@ -721,8 +839,12 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     partial void OnAcceptedPartChanged(GenericRequestPartOption? value)
     {
         OnPropertyChanged(nameof(IsCoilOrFlatstock));
+        OnPropertyChanged(nameof(IsProductPart));
+        OnPropertyChanged(nameof(NeedsSequence));
         OnPropertyChanged(nameof(SequenceSectionVisibility));
         OnPropertyChanged(nameof(PartDetailVisibility));
+        OnPropertyChanged(nameof(ProductStateVisibility));
+        OnPropertyChanged(nameof(NonConformingVisibility));
         OnPropertyChanged(nameof(QuantityHeadingVisibility));
         OnPropertyChanged(nameof(DetailPartNumber));
         OnPropertyChanged(nameof(DetailDescription));

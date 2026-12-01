@@ -3,6 +3,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using MTM_Waitlist.GenericRequest.Contracts;
 using MTM_Waitlist.GenericRequest.Models;
 using MTM_Waitlist.GenericRequest.ViewModels;
+using MTM_Waitlist.Module_Settings.Models;
 
 namespace MTM_Waitlist.Tests.Module_GenericRequest;
 
@@ -102,6 +103,94 @@ public sealed class GenericRequestPartRuleTests
 
         Assert.AreEqual("100-AAA-01", viewModel.AcceptedPart?.PartNumber, "picking a suggestion accepts that suggestion");
         Assert.AreEqual("100-AAA-01", navigator.Draft.PartNumber);
+    }
+
+    /// <summary>
+    /// A product part is the one kind whose state the number cannot carry, so the four product pickups are chosen from
+    /// what the part is and what the requester said about where it is — the cards those pickups used to be are gone.
+    /// </summary>
+    [TestMethod]
+    public void Unit_GenericRequestPartRuleTests_AProductPart_BecomesTheProductPickupForItsStatedState()
+    {
+        Assert.AreEqual(
+            "pickup-fg",
+            GenericRequestPartKind.ItemCodeFor("Pickup", RequestPartType.StampedPart, GenericRequestProductState.Finished));
+        Assert.AreEqual(
+            "pickup-wip",
+            GenericRequestPartKind.ItemCodeFor("Pickup", RequestPartType.StampedPart, GenericRequestProductState.InProcess));
+        Assert.AreEqual(
+            "pickup-outside-service",
+            GenericRequestPartKind.ItemCodeFor("Pickup", RequestPartType.StampedPart, GenericRequestProductState.OutsideService));
+        Assert.AreEqual(
+            "pickup-fg",
+            GenericRequestPartKind.ItemCodeFor("Pickup", RequestPartType.StampedPart),
+            "a product with no state stated is a finished good, which is what the old card assumed");
+    }
+
+    /// <summary>Non-conforming stock outranks the state, because quarantined stock is never a finished good.</summary>
+    [TestMethod]
+    public void Unit_GenericRequestPartRuleTests_ANonConformingPickup_BecomesTheNcmItem()
+    {
+        Assert.AreEqual(
+            "pickup-ncm",
+            GenericRequestPartKind.ItemCodeFor(
+                "Pickup",
+                RequestPartType.StampedPart,
+                GenericRequestProductState.InProcess,
+                isNonConforming: true));
+    }
+
+    /// <summary>A delivery has no non-conforming row of its own, so the statement leaves its item alone.</summary>
+    [TestMethod]
+    public void Unit_GenericRequestPartRuleTests_ANonConformingDelivery_KeepsItsDeliverItem()
+    {
+        Assert.AreEqual(
+            "deliver-component",
+            GenericRequestPartKind.ItemCodeFor(
+                "Deliver",
+                RequestPartType.StampedPart,
+                GenericRequestProductState.Finished,
+                isNonConforming: true));
+    }
+
+    /// <summary>
+    /// The box's own report is what drives the read: typing reaches the search without the box having to lose focus
+    /// first, which is what used to leave the screen showing nothing however much was typed.
+    /// </summary>
+    [TestMethod]
+    public async Task ViewModel_GenericRequestPartRuleTests_TypingReachesTheSearchWithoutLeavingTheBox()
+    {
+        var (viewModel, _) = Create(GenericRequestStepResult<GenericRequestPartOption>.Populated(
+            s_completions,
+            DateTimeOffset.UtcNow));
+
+        await viewModel.RestartSearchAsync(isUserInput: true, text: "1");
+
+        Assert.AreEqual("1", viewModel.SearchText, "the typed term is the term the step holds");
+        Assert.AreEqual(2, viewModel.Completions.Count, "and the matches for it are drawn as cards");
+    }
+
+    /// <summary>
+    /// A delivery names where the part goes and not where it stands, so its part is accepted with no sequence to
+    /// choose and no quantity to read.
+    /// </summary>
+    [TestMethod]
+    public async Task ViewModel_GenericRequestPartRuleTests_ADeliveryAcceptsThePartWithoutASequence()
+    {
+        var (viewModel, navigator) = Create(GenericRequestStepResult<GenericRequestPartOption>.Populated(
+            s_completions,
+            DateTimeOffset.UtcNow));
+        navigator.Draft.Category = "Deliver";
+
+        await viewModel.LoadAsync();
+        await viewModel.SelectPartFromItemAsync(s_completions[0]);
+
+        Assert.IsFalse(viewModel.NeedsSequence, "a delivery asks for no sequence");
+        Assert.AreEqual(
+            Microsoft.UI.Xaml.Visibility.Collapsed,
+            viewModel.SequenceSectionVisibility,
+            "and the sequence list is not drawn at all");
+        Assert.IsTrue(viewModel.ContinueCommand.CanExecute(null), "the part alone is the step's answer");
     }
 
     private static (GenericRequestPartViewModel ViewModel, StubGenericRequestNavigator Navigator) Create(

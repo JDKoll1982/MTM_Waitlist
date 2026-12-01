@@ -7,103 +7,11 @@
     xmlns:converters="using:MTM_Waitlist.Module_Settings.Converters"
     xmlns:models="using:MTM_Waitlist.GenericRequest.Models"
     xmlns:shared="using:MTM_Waitlist.Module_Shared.Services"
-    xmlns:dev="using:DevWinUI"
     HorizontalAlignment="Stretch"
     VerticalAlignment="Stretch">
 
     <Page.Resources>
         <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
-
-        <!--
-            The glow's three colours are the reference screen's: the steel blue its card edge was drawn in, the teal its
-            system pills were tinted with, and a deeper blue between them. They are named colours rather than hex
-            literals so the card stays on the theme's palette and the scaling audit has nothing to report.
-        -->
-        <SolidColorBrush x:Key="ItemCardGlowEdgeBrush" Color="LightSteelBlue" />
-        <SolidColorBrush x:Key="ItemCardGlowAccentBrush" Color="MediumTurquoise" />
-        <SolidColorBrush x:Key="ItemCardGlowDepthBrush" Color="CornflowerBlue" />
-
-        <!--
-            The container draws the card: a spinning glow around it, the surface inside the glow, its hover and pressed
-            tints, and the accent border on the chosen card. A custom template is what makes all of that drawable — the
-            presenter the item used before honoured the item's own visuals, so a card surface set on it never appeared.
-            The glow's eight-pixel margin is what leaves the gap between two cards.
-        -->
-        <Style x:Key="ItemCardContainerStyle" TargetType="GridViewItem">
-            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-            <Setter Property="VerticalContentAlignment" Value="Stretch" />
-            <Setter Property="Margin" Value="0" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="GridViewItem">
-                        <dev:GlowingBorder
-                            Margin="8"
-                            Padding="4"
-                            Duration="6"
-                            Glow="0.6"
-                            GlowBrush1="{StaticResource ItemCardGlowEdgeBrush}"
-                            GlowBrush2="{StaticResource ItemCardGlowAccentBrush}"
-                            GlowBrush3="{StaticResource ItemCardGlowDepthBrush}"
-                            GlowSize="8"
-                            InnerGlow="0.3"
-                            Kind="Spin"
-                            Radius="8">
-                            <Border
-                                x:Name="CardRoot"
-                                MinHeight="120"
-                                Padding="16"
-                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                CornerRadius="8">
-                                <VisualStateManager.VisualStateGroups>
-                                    <VisualStateGroup x:Name="CommonStates">
-                                        <VisualState x:Name="Normal" />
-                                        <VisualState x:Name="PointerOver">
-                                            <VisualState.Setters>
-                                                <Setter Target="CardRoot.Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
-                                            </VisualState.Setters>
-                                        </VisualState>
-                                        <VisualState x:Name="Pressed">
-                                            <VisualState.Setters>
-                                                <Setter Target="CardRoot.Background" Value="{ThemeResource SubtleFillColorTertiaryBrush}" />
-                                            </VisualState.Setters>
-                                        </VisualState>
-                                        <VisualState x:Name="Selected">
-                                            <VisualState.Setters>
-                                                <Setter Target="CardRoot.BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
-                                                <Setter Target="CardRoot.BorderThickness" Value="2" />
-                                            </VisualState.Setters>
-                                        </VisualState>
-                                        <VisualState x:Name="PointerOverSelected">
-                                            <VisualState.Setters>
-                                                <Setter Target="CardRoot.Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
-                                                <Setter Target="CardRoot.BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
-                                                <Setter Target="CardRoot.BorderThickness" Value="2" />
-                                            </VisualState.Setters>
-                                        </VisualState>
-                                        <VisualState x:Name="PressedSelected">
-                                            <VisualState.Setters>
-                                                <Setter Target="CardRoot.Background" Value="{ThemeResource SubtleFillColorTertiaryBrush}" />
-                                                <Setter Target="CardRoot.BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
-                                                <Setter Target="CardRoot.BorderThickness" Value="2" />
-                                            </VisualState.Setters>
-                                        </VisualState>
-                                    </VisualStateGroup>
-                                </VisualStateManager.VisualStateGroups>
-
-                                <ContentPresenter
-                                    Padding="0"
-                                    HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                    Content="{TemplateBinding Content}"
-                                    ContentTemplate="{TemplateBinding ContentTemplate}"
-                                    ContentTransitions="{TemplateBinding ContentTransitions}" />
-                            </Border>
-                        </dev:GlowingBorder>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
     </Page.Resources>
 
     <controls:GenericRequestStepFrame
@@ -137,7 +45,7 @@
                 <GridView
                     AutomationProperties.Name="{x:Bind ViewModel.Title}"
                     DoubleTapped="ItemGridView_DoubleTapped"
-                    ItemContainerStyle="{StaticResource ItemCardContainerStyle}"
+                    ItemContainerStyle="{StaticResource GenericRequestCardItemStyle}"
                     ItemsSource="{x:Bind ViewModel.Options}"
                     SelectedItem="{x:Bind ViewModel.Selected, Mode=TwoWay}"
                     SelectionMode="Single"

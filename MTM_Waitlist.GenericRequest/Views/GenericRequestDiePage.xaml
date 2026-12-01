@@ -12,35 +12,6 @@
 
     <Page.Resources>
         <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
-
-        <!--
-            The card is the clickable thing, so the item container draws nothing of its own: the border, the accent
-            outline and the tick all live in the item template, exactly as the category and work center cards carry
-            their own look.
-        -->
-        <Style x:Key="DieCardItemContainerStyle" TargetType="GridViewItem">
-            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-            <Setter Property="VerticalContentAlignment" Value="Stretch" />
-            <Setter Property="Margin" Value="0" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="GridViewItem">
-                        <ListViewItemPresenter
-                            ContentMargin="0"
-                            ContentTransitions="{TemplateBinding ContentTransitions}"
-                            PointerOverBackground="Transparent"
-                            PressedBackground="Transparent"
-                            SelectedBackground="Transparent"
-                            SelectedPointerOverBackground="Transparent"
-                            SelectedPressedBackground="Transparent"
-                            SelectedBorderThickness="0"
-                            RevealBorderThickness="0"
-                            SelectionCheckMarkVisualEnabled="False" />
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
     </Page.Resources>
 
     <controls:GenericRequestStepFrame
@@ -91,17 +62,17 @@
                     Visibility="{x:Bind ViewModel.HasNoMatch, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
                 <!--
-                    Every match is a card, drawn the way the work center and category cards are: a bordered surface,
-                    a title, a divider and the details beneath it, with an accent outline and a tick on the chosen
-                    card. The click is the choice, so the grid keeps no selection of its own and the outline follows
-                    the card's own flag (FR-008, FR-010).
+                    Every match is a card, drawn on the flow's shared glowing card: the container draws the glow and the
+                    surface, and the card adds the die number, a divider and its details beneath, with a tick and an
+                    accent outline on the chosen card. The click is the choice, so the grid keeps no selection of its
+                    own (FR-008, FR-010).
                 -->
                 <GridView
                     Grid.Row="2"
                     AutomationProperties.Name="{x:Bind ViewModel.Title}"
                     IsItemClickEnabled="True"
                     ItemClick="DieGridView_ItemClick"
-                    ItemContainerStyle="{StaticResource DieCardItemContainerStyle}"
+                    ItemContainerStyle="{StaticResource GenericRequestCardClickItemStyle}"
                     ItemsSource="{x:Bind ViewModel.Options}"
                     SelectionMode="None"
                     shared:CardGridSizing.MaximumColumns="3"
@@ -113,57 +84,51 @@
                     </GridView.ItemsPanel>
                     <GridView.ItemTemplate>
                         <DataTemplate x:DataType="models:GenericRequestDieOption">
-                            <Grid Margin="8" AutomationProperties.Name="{x:Bind CardName}">
-                                <Border
-                                    MinHeight="132"
-                                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="12">
-                                    <StackPanel Padding="16" Spacing="8">
-                                        <Grid ColumnSpacing="8">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock
-                                                Style="{ThemeResource SubtitleTextBlockStyle}"
-                                                Text="{x:Bind DieNumber}"
-                                                TextTrimming="CharacterEllipsis" />
-                                            <SymbolIcon
-                                                Grid.Column="1"
-                                                VerticalAlignment="Top"
-                                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                                Symbol="Accept"
-                                                Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                                        </Grid>
-                                        <Border Height="1" Background="{ThemeResource CardStrokeColorDefaultBrush}" />
+                            <Grid AutomationProperties.Name="{x:Bind CardName}">
+                                <StackPanel Spacing="8">
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock
+                                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                                            Text="{x:Bind DieNumber}"
+                                            TextTrimming="CharacterEllipsis" />
+                                        <FontIcon
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            FontSize="{StaticResource RampCaptionFontSize}"
+                                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                            Glyph="&#xE73E;"
+                                            Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                    </Grid>
+                                    <Border Height="1" Background="{ThemeResource CardStrokeColorDefaultBrush}" />
+                                    <TextBlock
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        MaxLines="2"
+                                        Text="{x:Bind Description}"
+                                        TextTrimming="CharacterEllipsis"
+                                        TextWrapping="Wrap"
+                                        Style="{StaticResource CaptionTextBlockStyle}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <SymbolIcon
+                                            VerticalAlignment="Center"
+                                            Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                            Symbol="MapPin" />
                                         <TextBlock
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                            MaxLines="2"
-                                            Text="{x:Bind Description}"
+                                            Text="{x:Bind LocationText}"
                                             TextTrimming="CharacterEllipsis"
-                                            TextWrapping="Wrap"
-                                            Style="{StaticResource BodyTextBlockStyle}" />
-                                        <StackPanel Orientation="Horizontal" Spacing="4">
-                                            <SymbolIcon
-                                                VerticalAlignment="Center"
-                                                Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                                                Symbol="MapPin" />
-                                            <TextBlock
-                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                Text="{x:Bind LocationText}"
-                                                TextTrimming="CharacterEllipsis"
-                                                Style="{StaticResource CaptionTextBlockStyle}" />
-                                        </StackPanel>
+                                            Style="{StaticResource CaptionTextBlockStyle}" />
                                     </StackPanel>
-                                </Border>
+                                </StackPanel>
 
-                                <!-- The chosen card's outline, drawn on the card border like the other steps'. -->
+                                <!-- The chosen card's outline, drawn on the card's edge like the other steps'. -->
                                 <Border
                                     BorderBrush="{ThemeResource SystemControlHighlightAccentBrush}"
                                     BorderThickness="2"
-                                    CornerRadius="12"
+                                    CornerRadius="8"
                                     IsHitTestVisible="False"
                                     Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                             </Grid>

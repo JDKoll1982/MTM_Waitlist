@@ -31,9 +31,10 @@ public sealed class GenericRequestPartViewModelTests
     [TestMethod]
     public async Task Audit_GenericRequestPartViewModelTests_APartWithNoSequenceCannotAdvance()
     {
-        var (viewModel, _) = Create(
+        var (viewModel, navigator) = Create(
             completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[Part("100-AAA")],
             sequences: GenericRequestStepResult<GenericRequestSequenceOption>.Empty(DateTimeOffset.UtcNow));
+        navigator.Draft.Category = "Pickup";
 
         await viewModel.LoadAsync();
         await viewModel.AcceptPartAsync(Part("100-AAA"));
@@ -68,11 +69,12 @@ public sealed class GenericRequestPartViewModelTests
     [TestMethod]
     public async Task Audit_GenericRequestPartViewModelTests_TheStepDoesNotAdvanceWithoutAChosenSequence()
     {
-        var (viewModel, _) = Create(
+        var (viewModel, navigator) = Create(
             completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[Part("100-AAA")],
             sequences: GenericRequestStepResult<GenericRequestSequenceOption>.Populated(
                 (MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20")],
                 DateTimeOffset.UtcNow));
+        navigator.Draft.Category = "Pickup";
 
         await viewModel.LoadAsync();
         await viewModel.AcceptPartAsync(Part("100-AAA"));
@@ -128,10 +130,11 @@ public sealed class GenericRequestPartViewModelTests
     [TestMethod]
     public async Task Audit_GenericRequestPartViewModelTests_AnUnreadQuantityKeepsTheStep()
     {
-        var (viewModel, _) = Create(
+        var (viewModel, navigator) = Create(
             completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[Part("100-AAA")],
             sequences: GenericRequestStepResult<GenericRequestSequenceOption>.Populated((MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20")], DateTimeOffset.UtcNow),
             reading: GenericRequestQuantityReading.Unavailable(DateTimeOffset.UtcNow));
+        navigator.Draft.Category = "Pickup";
 
         await viewModel.LoadAsync();
         await viewModel.AcceptPartAsync(Part("100-AAA"));
@@ -394,9 +397,9 @@ public sealed class GenericRequestPartViewModelTests
         await viewModel.ContinueCommand.ExecuteAsync(null);
 
         Assert.AreEqual(
-            "pickup-component",
+            "pickup-fg",
             navigator.Draft.ItemCode,
-            "a stamped part is not coil or flatstock, so the Pickup component item is the one it becomes");
+            "a stamped part is the product the job makes, so the finished-product item is the one it becomes");
         Assert.AreEqual(RequestPartType.StampedPart, navigator.Draft.PartType);
     }
 
