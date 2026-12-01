@@ -1,3 +1,5 @@
+using System.ComponentModel;
+
 namespace MTM_Waitlist.GenericRequest.Models;
 
 /// <summary>
@@ -38,8 +40,13 @@ public sealed record GenericRequestItemOption(
     IReadOnlyList<string> AnswerOptions,
     int MinLength,
     int MaxLength,
-    int? AllottedMinutes)
+    int? AllottedMinutes) : INotifyPropertyChanged
 {
+    private bool _isSelected;
+
+    /// <inheritdoc />
+    public event PropertyChangedEventHandler? PropertyChanged;
+
     /// <summary>
     /// The code the finished-product cards carry. It is never written to a request: the page behind the card names
     /// the item that is.
@@ -71,6 +78,34 @@ public sealed record GenericRequestItemOption(
 
     /// <summary>Whether the card prints its third line.</summary>
     public bool HasCardDetail => CardDetail.Length > 0;
+
+    /// <summary>
+    /// The Fluent glyph this card draws beside its name, so a goods card, a tooling card and a waste card can be told
+    /// apart before the words are read.
+    /// </summary>
+    public string IconGlyph => GenericRequestItemGlyphs.For(Code);
+
+    /// <summary>
+    /// Whether this card is the one the requester chose, which is what draws its accent outline and its check.
+    /// </summary>
+    /// <remarks>
+    /// The choice is held on the card rather than read from the grid's own selection so a reloaded step keeps drawing
+    /// the same card as chosen, exactly as the category and work center cards do.
+    /// </remarks>
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set
+        {
+            if (_isSelected == value)
+            {
+                return;
+            }
+
+            _isSelected = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
+        }
+    }
 
     /// <summary>Whether this card stands for every finished-product pickup of one system rather than naming one item.</summary>
     public bool IsFinishedProductGroup =>
