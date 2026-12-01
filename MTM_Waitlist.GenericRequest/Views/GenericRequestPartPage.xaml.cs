@@ -22,6 +22,17 @@ public sealed partial class GenericRequestPartPage : Page
         => _ = ViewModel.RestartSearchAsync(args.Reason == AutoSuggestionBoxTextChangeReason.UserInput, sender.Text);
 
     /// <summary>
+    /// Put the part number in the box as the requester moves through the suggestions; the acceptance is the card or
+    /// the submit, so arrowing through the list never starts a sequence read under them.
+    /// </summary>
+    private void OnSuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
+        => sender.Text = ViewModel.SuggestionTextFor(args.SelectedItem) ?? sender.Text;
+
+    /// <summary>Take what the requester submitted, whether they picked a suggestion or typed the number.</summary>
+    private void OnQuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+        => _ = ViewModel.SubmitSearchAsync(args.ChosenSuggestion, sender.Text);
+
+    /// <summary>
     /// Choosing a match is the acceptance: the card the requester clicked names the part the request is about.
     /// </summary>
     private void OnPartClicked(object sender, ItemClickEventArgs e)
