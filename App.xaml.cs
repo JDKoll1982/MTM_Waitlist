@@ -275,6 +275,39 @@ public partial class App : Application, IApplicationHost
             new SplashPage(GetService<SplashViewModel>(), GetService<IPictureCopyHold>(), ApplicationHost));
 
     /// <summary>
+    /// Shows the launch surface again while a launch that waited for a person finishes the steps that remain.
+    /// </summary>
+    /// <param name="resumeAtStepId">The step the launch is about to resume at.</param>
+    /// <remarks>
+    /// <para>
+    /// <b>A stage that carries a launch on is not the end of the launch.</b> Sign-in exists to hand the launch
+    /// something it cannot work out by itself, and once it has that the steps after it still run against the store.
+    /// Leaving the form on screen while those steps run says nothing about them, so the launch surface comes back
+    /// and states the work rather than letting the window jump from a form to the shell.
+    /// </para>
+    /// <para>
+    /// <b>Nothing is shown when there is nothing left to watch.</b> A resume at the last step has no remaining work,
+    /// and a surface that appeared only for the hand-over to replace it would flash for no reason. The shell is
+    /// never covered: once the window belongs to it a resume cannot take it back.
+    /// </para>
+    /// </remarks>
+    internal static void ShowLaunchSurfaceForResume(string resumeAtStepId) =>
+        RunOnUiThread(() =>
+        {
+            if (s_launchHandedOver)
+            {
+                return;
+            }
+
+            if (!GetService<LaunchStepCatalog>().HasStepsAfter(resumeAtStepId))
+            {
+                return;
+            }
+
+            ShowLaunchWindow();
+        });
+
+    /// <summary>
     /// Shows one launch stage as the whole content of the one window, and remembers it so the window's close box
     /// can be answered by the stage that is showing (`contracts/window-stage-contract.md` §§1-2; FR-016, FR-022).
     /// </summary>

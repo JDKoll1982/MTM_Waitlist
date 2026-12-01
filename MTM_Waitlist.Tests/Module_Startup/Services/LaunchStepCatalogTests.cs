@@ -269,6 +269,22 @@ public sealed class LaunchStepCatalogTests
     }
 
     [TestMethod]
+    public void Service_LaunchStepCatalogTests_HasStepsAfter_IsTrueForAStepWithAnotherAfterIt()
+    {
+        // The sign-in hands the launch back at the identity step, and the checks that follow it still run against
+        // the store, so there is work left to show on the launch surface.
+        Assert.IsTrue(_catalog.HasStepsAfter("resolve-person"));
+    }
+
+    [TestMethod]
+    public void Service_LaunchStepCatalogTests_HasStepsAfter_IsFalseForTheLastStepAndForAnIdItDoesNotHold()
+    {
+        Assert.IsFalse(_catalog.HasStepsAfter(_catalog.Steps[^1].Id), "the last step leaves nothing left to watch");
+        Assert.IsFalse(_catalog.HasStepsAfter("not-a-step"));
+        Assert.IsFalse(_catalog.HasStepsAfter(null));
+    }
+
+    [TestMethod]
     public void Service_LaunchStepCatalogTests_CompletedCount_CountsEachStepThatReachedAnEndOnce()
     {
         // Arrange: two steps have ended, one of them through a failure, and a third has only been announced.

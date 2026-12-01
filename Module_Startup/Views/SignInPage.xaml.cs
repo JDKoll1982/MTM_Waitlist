@@ -173,8 +173,20 @@ internal sealed partial class SignInPage : Page, ILaunchStageSurface
     /// </remarks>
     private void OnAccepted(object? sender, EventArgs args) => _ = ResumeLaunchAsync();
 
-    /// <summary>Resumes the launch at the identity step and records a resume that could not be started.</summary>
-    private Task ResumeLaunchAsync() => LaunchResume.FromAsync(_pipeline, SignInViewModel.ResumeAtStepId);
+    /// <summary>
+    /// Resumes the launch at the identity step, with the launch surface back in place for the steps still to run.
+    /// </summary>
+    /// <remarks>
+    /// The steps after the identity check — the roles, the credential, the session and this computer's gate — are
+    /// still launch work, so the window goes back to stating it rather than sitting on a form whose button has
+    /// already been pressed and then jumping to the main screens.
+    /// </remarks>
+    private Task ResumeLaunchAsync()
+    {
+        App.ShowLaunchSurfaceForResume(SignInViewModel.ResumeAtStepId);
+
+        return LaunchResume.FromAsync(_pipeline, SignInViewModel.ResumeAtStepId);
+    }
 
     /// <summary>
     /// States why the process is ending when the one window is closed before anybody signed in, and states it

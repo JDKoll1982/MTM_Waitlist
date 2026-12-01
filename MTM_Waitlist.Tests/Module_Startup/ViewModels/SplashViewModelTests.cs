@@ -101,6 +101,74 @@ public sealed class SplashViewModelTests
     }
 
     [TestMethod]
+    public void ViewModel_SplashViewModelTests_DuringConcurrentSteps_NamesTheOneStillRunningRatherThanTheOneThatStartedLast()
+    {
+        // Arrange: the first-contact group starts the picture refresh, the machine's identity and the store contact
+        // together. The two quick members finish and the picture walk is still going, which is the run that read as
+        // "hangs on contacting the store" (owner report, 2026-12-01).
+        var feed = new LaunchActivityFeed();
+        var viewModel = new SplashViewModel(new LaunchStepCatalog(), feed);
+
+        feed.Append(Line("picture-cache", LaunchFeedEntryKind.StepStarted, "Refreshing the picture copies", "the picture share", null));
+        feed.Append(Line("read-hardware-identity", LaunchFeedEntryKind.StepStarted, "Reading this computer's identity", null, null));
+        feed.Append(Line("store-reachability", LaunchFeedEntryKind.StepStarted, "Contacting the store", "the store", null));
+
+        // Act: the store answered at once, so it is no longer what the launch is waiting on.
+        feed.Append(Line("read-hardware-identity", LaunchFeedEntryKind.StepCompleted, "Read.", null, true));
+        feed.Append(Line("store-reachability", LaunchFeedEntryKind.StepCompleted, "The store answered.", "the store", true));
+
+        // Assert: the surface names the work that is actually still running, and the bar keeps moving for it.
+        Assert.AreEqual(
+            "Refreshing the picture copies",
+            viewModel.CurrentStep,
+            "the surface named a step that had already finished, so a slow picture walk reads as a store that will not answer");
+        Assert.IsTrue(
+            viewModel.IsWaitingOnSomethingRemote,
+            "the picture walk is still waiting on the share, so the bar has to keep moving");
+    }
+
+    [TestMethod]
+    public void ViewModel_SplashViewModelTests_DuringConcurrentSteps_ShowsWhatARunningStepReportsEvenWhenAnotherStepStartedAfterIt()
+    {
+        // Arrange: two members of one group are in flight, and the earlier one is the one that reports as it goes.
+        var feed = new LaunchActivityFeed();
+        var viewModel = new SplashViewModel(new LaunchStepCatalog(), feed);
+
+        feed.Append(Line("picture-cache", LaunchFeedEntryKind.StepStarted, "Refreshing the picture copies", "the picture share", null));
+        feed.Append(Line("store-reachability", LaunchFeedEntryKind.StepStarted, "Contacting the store", "the store", null));
+
+        // Act
+        feed.Append(Line("picture-cache", LaunchFeedEntryKind.SubOperation, "dunnage pictures: 24 copied, 174 checked", "the picture share", null));
+
+        // Assert: the count belongs to a step that is still running, so the surface must not withhold it.
+        Assert.AreEqual("dunnage pictures: 24 copied, 174 checked", viewModel.ProgressDetail);
+    }
+
+    [TestMethod]
+    public void ViewModel_SplashViewModelTests_WhenTheStepBeingNamedEnds_MovesToTheOneStillInFlight()
+    {
+        // Arrange
+        var feed = new LaunchActivityFeed();
+        var viewModel = new SplashViewModel(new LaunchStepCatalog(), feed);
+
+        feed.Append(Line("picture-cache", LaunchFeedEntryKind.StepStarted, "Refreshing the picture copies", "the picture share", null));
+        feed.Append(Line("store-reachability", LaunchFeedEntryKind.StepStarted, "Contacting the store", "the store", null));
+
+        // Act: the picture walk ends first, so the store contact is what the launch is waiting on now.
+        feed.Append(Line("picture-cache", LaunchFeedEntryKind.StepCompleted, "The picture copies were refreshed.", "the picture share", true));
+
+        // Assert
+        Assert.AreEqual("Contacting the store", viewModel.CurrentStep);
+        Assert.IsTrue(viewModel.IsWaitingOnSomethingRemote);
+
+        // Act: the last member ends, and the name stays rather than blanking between one step and the next.
+        feed.Append(Line("store-reachability", LaunchFeedEntryKind.StepCompleted, "The store answered.", "the store", true));
+
+        Assert.AreEqual("Contacting the store", viewModel.CurrentStep);
+        Assert.IsFalse(viewModel.IsWaitingOnSomethingRemote);
+    }
+
+    [TestMethod]
     public void ViewModel_SplashViewModelTests_Progress_IsDerivedSoItCannotDisagreeWithTheLinesBesideIt()
     {
         // Arrange
