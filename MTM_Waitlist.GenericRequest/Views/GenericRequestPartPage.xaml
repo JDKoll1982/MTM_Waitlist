@@ -31,16 +31,42 @@
                 <StackPanel Spacing="16">
 
                     <!--
-                        The search box reads as the die step's does: what is typed is searched from the first
-                        character, and the matches are drawn as cards beneath it rather than in a dropdown, so a part
-                        is chosen by clicking the card that names it.
+                        The search box suggests as the requester types, as the box on the die step does, and the same
+                        matches are drawn as cards beneath it. A suggestion fills the box with the part number; the
+                        cards and a submitted number both accept the part.
                     -->
                     <AutoSuggestBox
                         x:Uid="GenericRequest_Part_Search"
                         AutomationProperties.Name="{x:Bind ViewModel.Title}"
+                        ItemsSource="{x:Bind ViewModel.Completions}"
+                        PlaceholderText="{x:Bind ViewModel.Title}"
                         QueryIcon="Find"
-                        Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                        TextChanged="OnSearchTextChanged" />
+                        QuerySubmitted="OnQuerySubmitted"
+                        SuggestionChosen="OnSuggestionChosen"
+                        Text="{x:Bind ViewModel.SearchText, Mode=TwoWay}"
+                        TextChanged="OnSearchTextChanged"
+                        TextMemberPath="PartNumber">
+                        <AutoSuggestBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:GenericRequestPartOption">
+                                <StackPanel Padding="0,4" Spacing="4">
+                                    <TextBlock
+                                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                                        Text="{x:Bind PartNumber}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <TextBlock
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="{x:Bind Description}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <TextBlock
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="{x:Bind SourceDisplay}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </AutoSuggestBox.ItemTemplate>
+                    </AutoSuggestBox>
 
                     <TextBlock
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"

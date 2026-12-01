@@ -46,11 +46,12 @@ public static class GenericRequestProductStateNames
 
     /// <summary>Every state a requester may choose, in the order the step offers them.</summary>
     public static IReadOnlyList<GenericRequestProductState> Choices { get; } =
-    [
-        GenericRequestProductState.Finished,
-        GenericRequestProductState.InProcess,
-        GenericRequestProductState.OutsideService,
-    ];
+        new GenericRequestProductState[]
+        {
+            GenericRequestProductState.Finished,
+            GenericRequestProductState.InProcess,
+            GenericRequestProductState.OutsideService,
+        };
 
     private static string Resolve(string key, string fallback)
     {

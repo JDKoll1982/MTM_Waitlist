@@ -150,6 +150,23 @@ public sealed partial class SplashViewModel : ObservableObject
     public Visibility ProgressDetailVisibility =>
         ProgressDetail.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
 
+    /// <summary>
+    /// The line under the overall bar naming the step that is running and what it says it is doing, laid out as the
+    /// plant's other application lays out its own smaller bar.
+    /// </summary>
+    public string StepStatusMessage =>
+        ProgressDetail.Length > 0 ? ProgressDetail : CurrentStep;
+
+    /// <summary>Whether a step is in flight, which is when its own bar is drawn.</summary>
+    public bool IsStepVisible => _inFlight.Count > 0;
+
+    /// <summary>
+    /// Whether the step's own bar sweeps rather than filling. No step reports a proportion — a share walk knows its
+    /// total only once it has finished — so the honest bar is the moving one, as the plant's other application uses
+    /// for its indeterminate work.
+    /// </summary>
+    public bool StepProgressIsIndeterminate => IsStepVisible;
+
     /// <summary>How many steps have finished, which is the progress bar's position.</summary>
     [ObservableProperty]
     public partial double ProgressValue { get; set; }
@@ -273,7 +290,16 @@ public sealed partial class SplashViewModel : ObservableObject
     partial void OnProgressMaximumChanged(double value) => OnPropertyChanged(nameof(ProgressPercentText));
 
     /// <inheritdoc cref="OnProgressValueChanged" />
-    partial void OnProgressDetailChanged(string value) => OnPropertyChanged(nameof(ProgressDetailVisibility));
+    partial void OnProgressDetailChanged(string value)
+    {
+        OnPropertyChanged(nameof(ProgressDetailVisibility));
+        OnPropertyChanged(nameof(StepStatusMessage));
+    }
+
+    partial void OnCurrentStepChanged(string value) => OnPropertyChanged(nameof(StepStatusMessage));
+
+    partial void OnIsWaitingOnSomethingRemoteChanged(bool value) =>
+        OnPropertyChanged(nameof(StepProgressIsIndeterminate));
 
     /// <summary>Adds the row and refreshes everything the surface reads from it.</summary>
     /// <param name="entry">The line the launch wrote.</param>
@@ -403,6 +429,10 @@ public sealed partial class SplashViewModel : ObservableObject
         }
 
         IsWaitingOnSomethingRemote = _inFlight.Exists(step => step.Target is not null);
+
+        OnPropertyChanged(nameof(IsStepVisible));
+        OnPropertyChanged(nameof(StepProgressIsIndeterminate));
+        OnPropertyChanged(nameof(StepStatusMessage));
     }
 
     /// <summary>Whether the step with this id has started and not yet reported an end.</summary>
