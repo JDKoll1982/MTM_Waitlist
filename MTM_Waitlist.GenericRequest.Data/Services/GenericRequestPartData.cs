@@ -90,13 +90,27 @@ public sealed class GenericRequestPartData : IGenericRequestPartData
             return GenericRequestStepResult<GenericRequestPartOption>.Empty(attemptedAtUtc);
         }
 
-        // One system, because the item step asked which one: the requester looks the number up where they know it,
-        // and a number from the other system that happens to read the same is not what they meant. An empty answer
-        // from the system asked is still an answer, so it is reported rather than replaced with the other system's
-        // rows (FR-009).
-        return system == GenericRequestPartSystem.Wip
+        // The system the item step asked is read first, because that is where the requester expects their number to
+        // be. It is not the only one read: a term the chosen system has never heard of is asked of the other one
+        // before the step says nothing matched, because the number in the requester's hand is still the part they
+        // are collecting, and a card for it is what the die step already gives them. The chosen system's rows are
+        // always offered first, so a number both systems know is not reordered under the reader.
+        var chosen = system == GenericRequestPartSystem.Wip
             ? await ReadFloorCompletionsAsync(normalized, attemptedAtUtc, cancellationToken).ConfigureAwait(false)
             : await ReadVisualCompletionsAsync(normalized, attemptedAtUtc, cancellationToken).ConfigureAwait(false);
+
+        if (chosen.Presentation != GenericRequestPresentation.Empty)
+        {
+            return chosen;
+        }
+
+        var other = system == GenericRequestPartSystem.Wip
+            ? await ReadVisualCompletionsAsync(normalized, attemptedAtUtc, cancellationToken).ConfigureAwait(false)
+            : await ReadFloorCompletionsAsync(normalized, attemptedAtUtc, cancellationToken).ConfigureAwait(false);
+
+        // A failed second read is not a reason to hide the answer that worked: the chosen system answered, and its
+        // answer was that it knows nothing. Only the other system's rows are offered when it has any.
+        return other.Presentation == GenericRequestPresentation.Populated ? other : chosen;
     }
 
     /// <summary>The completions Infor Visual answers, carrying the plant's classification of each part.</summary>

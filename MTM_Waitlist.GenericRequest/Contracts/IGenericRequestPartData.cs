@@ -22,13 +22,15 @@ public interface IGenericRequestPartData
 {
     /// <summary>
     /// The parts a typed term completes to, drawn from <paramref name="system"/> and named with the system that
-    /// supplied each row (FR-001).
+    /// supplied each row (FR-001). A term that system does not hold is asked of the other one before the answer is
+    /// that nothing matched.
     /// </summary>
     /// <param name="term">What the requester typed.</param>
     /// <param name="system">
-    /// Which plant system to search. The item step asked it, so the part step asks one system rather than both: a
-    /// requester working from the floor looks the number up where they know it, and a number from the other system
-    /// that happens to read the same is not what they meant.
+    /// Which plant system to search first. The item step asked it, so it is the one the requester's own number is
+    /// expected to be in, and its rows are always offered first. It is not the only system read: a term it has never
+    /// heard of is asked of the other one before the step says nothing matched, because the number in the
+    /// requester's hand is still the part they are collecting.
     /// </param>
     /// <param name="cancellationToken">A token to cancel the read.</param>
     /// <remarks>
