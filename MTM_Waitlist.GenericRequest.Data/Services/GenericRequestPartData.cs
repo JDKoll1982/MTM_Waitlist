@@ -91,8 +91,9 @@ public sealed class GenericRequestPartData : IGenericRequestPartData
         }
 
         // One system, because the item step asked which one: the requester looks the number up where they know it,
-        // and a number from the other system that happens to read the same is not what they meant. Asking the whole
-        // plant twice per keystroke would also be twice the connection for an answer half of which is thrown away.
+        // and a number from the other system that happens to read the same is not what they meant. An empty answer
+        // from the system asked is still an answer, so it is reported rather than replaced with the other system's
+        // rows (FR-009).
         return system == GenericRequestPartSystem.Wip
             ? await ReadFloorCompletionsAsync(normalized, attemptedAtUtc, cancellationToken).ConfigureAwait(false)
             : await ReadVisualCompletionsAsync(normalized, attemptedAtUtc, cancellationToken).ConfigureAwait(false);
