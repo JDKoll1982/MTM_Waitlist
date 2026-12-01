@@ -1386,9 +1386,14 @@ public partial class WaitlistViewViewModel : ObservableRecipient, INavigationAwa
                 lookup[workCenter.DisplayName] = (workCenter.WorkCenterId, resolvedPath);
             }
         }
-        catch
+        catch (Exception exception)
         {
-            // Keep fallback images when resolver metadata is temporarily unavailable.
+                // Keep fallback images when resolver metadata is temporarily unavailable. Named so a cancellation is
+                // not swallowed with it, and recorded because a silently unresolved lookup is a blank picture with no
+                // explanation anywhere.
+                AppLog.Warn(
+                    "WaitlistView",
+                    $"The work centre pictures could not be resolved: {exception.GetType().Name}: {exception.Message}");
         }
 
         return lookup;

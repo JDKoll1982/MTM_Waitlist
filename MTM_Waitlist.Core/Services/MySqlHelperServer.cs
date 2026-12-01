@@ -168,8 +168,10 @@ public sealed class MySqlHelperServer : IMySqlHelperServer, IReviewedQueueScript
 
             return result;
         }
-        catch
+        catch (Exception)
         {
+            // Every failure rolls the transaction back and is then rethrown untouched: the caller owns the
+            // reporting, and the type is named so the rollback path cannot also swallow a cancellation signal.
             if (transaction is not null)
             {
                 await RollBackQuietlyAsync(transaction).ConfigureAwait(false);

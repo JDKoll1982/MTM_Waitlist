@@ -515,11 +515,13 @@ public sealed class BackupEngine
                 File.Delete(path);
             }
         }
-        catch (IOException)
+        catch (IOException exception)
         {
+            ServiceLog.Info("backup", $"A partial backup file could not be deleted: {Path.GetFileName(path)}: {exception.Message}");
         }
-        catch (UnauthorizedAccessException)
+        catch (UnauthorizedAccessException exception)
         {
+            ServiceLog.Info("backup", $"A partial backup file could not be deleted: {Path.GetFileName(path)}: {exception.Message}");
         }
     }
 
@@ -602,11 +604,15 @@ public sealed class BackupEngine
                 process.Kill(entireProcessTree: true);
             }
         }
-        catch (InvalidOperationException)
+        catch (InvalidOperationException exception)
         {
+            // The process had already gone between the check and the kill. Nothing to stop, and nothing to do
+            // about it; recorded so a kill that never happened is visible in the log.
+            ServiceLog.Info("backup", $"A tool process was already gone before it could be stopped: {exception.Message}");
         }
-        catch (System.ComponentModel.Win32Exception)
+        catch (System.ComponentModel.Win32Exception exception)
         {
+            ServiceLog.Info("backup", $"A tool process could not be stopped: {exception.Message}");
         }
     }
 }

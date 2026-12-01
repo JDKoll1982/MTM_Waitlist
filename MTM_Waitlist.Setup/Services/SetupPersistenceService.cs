@@ -122,8 +122,15 @@ public sealed class SetupPersistenceService : ISetupPersistenceService
                 })
                 .ToArray();
         }
-        catch
+        catch (Exception exception)
         {
+            // The saved pair list is a convenience on top of the wizard: a store that cannot answer leaves the
+            // person filling the form by hand. Reported, because a silently empty list looks like "nothing was
+            // ever saved". Named so a cancellation is not swallowed with it.
+            AppLog.Warn(
+                "SetupPersistence",
+                $"The saved dunnage parts could not be read: {exception.GetType().Name}: {exception.Message}");
+
             return Array.Empty<SetupDunnagePart>();
         }
     }

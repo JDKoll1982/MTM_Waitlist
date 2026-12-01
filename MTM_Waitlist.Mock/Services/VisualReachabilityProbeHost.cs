@@ -118,6 +118,8 @@ public sealed class VisualReachabilityProbeHost : IVisualReachabilityProbeHost, 
             }
             catch (OperationCanceledException)
             {
+                // Cancelling the loop is how this host is stopped, so the cancellation is the expected end of the
+                // loop rather than a failure: it is handled by being named, and there is nothing to report.
             }
         }
 

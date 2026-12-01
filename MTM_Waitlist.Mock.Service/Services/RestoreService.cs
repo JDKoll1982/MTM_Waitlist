@@ -424,8 +424,11 @@ public sealed class RestoreService
                     return candidate;
                 }
             }
-            catch (ArgumentException)
+            catch (ArgumentException exception)
             {
+                // A configured tool directory that is not a valid path simply has no tool in it. Recorded so a
+                // restore that finds nothing says why the folder was not searched.
+                ServiceLog.Info("restore", $"A configured tool directory is not a usable path: {exception.Message}");
             }
         }
 
@@ -531,11 +534,14 @@ public sealed class RestoreService
         {
             File.Delete(path);
         }
-        catch (IOException)
+        catch (IOException exception)
         {
+            // A script left behind is untidy, not dangerous; recorded so a folder that keeps filling says why.
+            ServiceLog.Info("restore", $"A temporary restore script could not be deleted: {exception.Message}");
         }
-        catch (UnauthorizedAccessException)
+        catch (UnauthorizedAccessException exception)
         {
+            ServiceLog.Info("restore", $"A temporary restore script could not be deleted: {exception.Message}");
         }
     }
 
@@ -706,11 +712,14 @@ public sealed class RestoreService
                 process.Kill(entireProcessTree: true);
             }
         }
-        catch (InvalidOperationException)
+        catch (InvalidOperationException exception)
         {
+            // The client had already exited between the check and the kill: nothing to stop, recorded anyway.
+            ServiceLog.Info("restore", $"A client process was already gone before it could be stopped: {exception.Message}");
         }
-        catch (System.ComponentModel.Win32Exception)
+        catch (System.ComponentModel.Win32Exception exception)
         {
+            ServiceLog.Info("restore", $"A client process could not be stopped: {exception.Message}");
         }
     }
 }

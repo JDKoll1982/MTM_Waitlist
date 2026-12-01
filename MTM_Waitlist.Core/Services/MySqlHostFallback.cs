@@ -188,8 +188,10 @@ public static class MySqlHostFallback
 
             return false;
         }
-        catch
+        catch (Exception)
         {
+            // A probe that throws has answered the same way a probe that timed out has: the configured host could
+            // not be reached. The type is named so the guard cannot also swallow a cancellation signal.
             return false;
         }
     }

@@ -225,8 +225,14 @@ public sealed class BackupArtifactStore
             // A locked file stays on disk; the record still marks it pruned so retention is honoured
             // logically and the next run can remove it.
         }
-        catch (UnauthorizedAccessException)
+        catch (UnauthorizedAccessException exception)
         {
+            // A locked or protected file stays on disk and its record is already marked pruned, so retention is
+            // honoured logically and the next run can remove it. Recorded, because a file that will not delete is
+            // what an operator finds when the folder keeps growing.
+            ServiceLog.Info(
+                "backup",
+                $"A pruned backup artifact could not be removed and stays on disk: {Path.GetFileName(path)}: {exception.Message}");
         }
     }
 

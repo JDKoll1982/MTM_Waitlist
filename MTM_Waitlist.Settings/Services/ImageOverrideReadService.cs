@@ -405,8 +405,15 @@ public sealed class ImageOverrideReadService : IImageOverrideReadService
 
             return rows.Count > 0;
         }
-        catch
+        catch (Exception exception)
         {
+            // A work center that cannot be proved is treated as absent, so an unreadable store leaves the
+            // placeholder rather than a broken picture. Reported so the reason is on record.
+            _logger.LogWarning(
+                exception,
+                "Could not confirm that work center {WorkCenterId} exists; treating it as absent.",
+                workCenterId);
+
             return false;
         }
     }
