@@ -389,13 +389,4 @@
   <data name="GenericRequest_Part_System_Wip.Text" xml:space="preserve">
     <value>WIP Application</value>
   </data>
-  <data name="GenericRequest_ProductPickup_Title.Text" xml:space="preserve">
-    <value>Which finished product?</value>
-  </data>
-  <data name="GenericRequest_ProductPickup_Intro.Text" xml:space="preserve">
-    <value>Finished goods, non-conforming stock, work in process and outside service are all picked up the same way. Say which one this request is for.</value>
-  </data>
-  <data name="GenericRequest_ProductPickup_Empty.Text" xml:space="preserve">
-    <value>This category has no finished-product pickups.</value>
-  </data>
 </root>
