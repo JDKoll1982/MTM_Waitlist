@@ -1,6 +1,4 @@
 ---
-name: speckit.companion.after-implement
-
 description: Record implement progress from tasks.md in .spec-context.json for the Companion GUI
 ---
 

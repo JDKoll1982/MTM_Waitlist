@@ -1,6 +1,4 @@
 ---
-name: speckit.companion.classify
-
 description: Classify the change size (simple | normal | oversized) so the Companion workflow can right-size the pipeline
 ---
 

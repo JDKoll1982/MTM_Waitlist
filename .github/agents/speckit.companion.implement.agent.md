@@ -1,6 +1,4 @@
 ---
-name: speckit.companion.implement
-
 description: Companion implement — execute tasks.md in dependency order, then converge
 ---
 

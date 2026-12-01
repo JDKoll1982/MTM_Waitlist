@@ -1,6 +1,4 @@
 ---
-name: speckit.companion.mark-complete
-
 description: 'Mark the active spec completed by hand (writes status: completed)'
 ---
 

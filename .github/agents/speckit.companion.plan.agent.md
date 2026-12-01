@@ -1,6 +1,4 @@
 ---
-name: speckit.companion.plan
-
 description: Companion plan — implementation plan with research & design artifacts
 ---
 

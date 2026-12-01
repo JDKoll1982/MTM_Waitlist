@@ -1,6 +1,4 @@
 ---
-name: speckit.companion.before-bug
-
 description: Record a spec-kit bug stage's start in the bug's .spec-context.json for the Companion GUI
 ---
 
