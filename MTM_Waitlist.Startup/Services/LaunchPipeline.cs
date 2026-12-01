@@ -151,7 +151,12 @@ internal sealed class LaunchPipeline : ILaunchPipeline
     public event EventHandler<string>? ProcessEnding;
 
     /// <inheritdoc />
-    public Task<LaunchOutcome> RunAsync(CancellationToken cancellationToken) => Enter(0, cancellationToken);
+    public Task<LaunchOutcome> RunAsync(CancellationToken cancellationToken)
+    {
+        StartupTrace.Stage(LogModule, $"A launch was started over {_catalog.Steps.Count} catalogued step(s).");
+
+        return Enter(0, cancellationToken);
+    }
 
     /// <inheritdoc />
     public Task<LaunchOutcome> RetryFromAsync(string failedStepId, CancellationToken cancellationToken)
@@ -166,6 +171,8 @@ internal sealed class LaunchPipeline : ILaunchPipeline
                 "The launch declares no step with that id, so there is nothing to resume at (FR-020).");
         }
 
+        StartupTrace.Stage(LogModule, $"The launch is resuming at '{failedStepId}' (position {index}).");
+
         return Enter(index, cancellationToken);
     }
 
@@ -173,6 +180,8 @@ internal sealed class LaunchPipeline : ILaunchPipeline
     public LaunchOutcome End(string reason)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(reason);
+
+        StartupTrace.Stage(LogModule, $"The launch is being ended by a surface: {reason}");
 
         // The reason is stated before the process goes, and it is stated through the one event the host listens
         // on, so an abort reaches the person as a reason rather than as a crash (FR-008).
@@ -196,12 +205,15 @@ internal sealed class LaunchPipeline : ILaunchPipeline
         {
             if (_inFlight is not null)
             {
+                StartupTrace.Detail(LogModule, "A second entry joined the run already in flight, so nothing new was started.");
                 return _inFlight;
             }
 
             run = RunSequenceAsync(startIndex, cancellationToken);
             _inFlight = run;
         }
+
+        StartupTrace.Detail(LogModule, $"The sequence is walking from position {startIndex}.");
 
         // Cleared as soon as it finishes, so the next launch — after a retry, or the next time the surface is
         // entered — starts a sequence of its own rather than joining one that has already ended.
@@ -240,6 +252,8 @@ internal sealed class LaunchPipeline : ILaunchPipeline
 
         using var budget = new LaunchBudget(cancellationToken);
 
+        StartupTrace.Stage(LogModule, $"The launch sequence is running from position {startIndex} of {descriptors.Count}.");
+
         // The positions a group has already consumed, so a member is never run a second time by the walk that
         // follows its group.
         var handled = new HashSet<int>();
@@ -268,6 +282,7 @@ internal sealed class LaunchPipeline : ILaunchPipeline
                     && !_person.IsSignedIn
                     && !_pendingSignIn.HasSignInToPresent)
                 {
+                    StartupTrace.Stage(LogModule, "Nobody is signed in and no sign-in is held, so the launch is handed to the sign-in surface.");
                     return HandOver(LaunchOutcome.SignIn);
                 }
 
@@ -275,6 +290,7 @@ internal sealed class LaunchPipeline : ILaunchPipeline
                 // this, and a launch that reached here without a person is handed to the sign-in surface instead.
                 if (string.Equals(descriptor.Id, ShellStepId, StringComparison.Ordinal) && !_person.IsSignedIn)
                 {
+                    StartupTrace.Stage(LogModule, "The shell was reached with nobody signed in, so the launch is handed to the sign-in surface.");
                     return HandOver(LaunchOutcome.SignIn);
                 }
 
@@ -294,6 +310,7 @@ internal sealed class LaunchPipeline : ILaunchPipeline
                 if (!_steps.TryGetValue(descriptor.Id, out var step))
                 {
                     // Not built yet. The entry stays in the count so the surface shows the sequence honestly.
+                    StartupTrace.Detail(LogModule, $"'{descriptor.Id}' has no implementation, so it is passed over.");
                     continue;
                 }
 
@@ -308,9 +325,11 @@ internal sealed class LaunchPipeline : ILaunchPipeline
                     // sign-in once the details are in (FR-001, FR-019).
                     if (string.Equals(descriptor.Id, LocalSettingsStepId, StringComparison.Ordinal))
                     {
+                        StartupTrace.Stage(LogModule, "'read-local-settings' failed, which is the first-run state, so the launch is handed to the connection surface.");
                         return HandOver(LaunchOutcome.ConnectionSetup);
                     }
 
+                    StartupTrace.Stage(LogModule, $"'{descriptor.Id}' failed, so the launch is stopping at a stated stop.");
                     return HandOver(LaunchOutcome.Blocked);
                 }
 
@@ -322,6 +341,7 @@ internal sealed class LaunchPipeline : ILaunchPipeline
                     && stepOutcome.Status is LaunchStepStatus.Succeeded
                     && StartAgainAfterTheNewPin())
                 {
+                    StartupTrace.Stage(LogModule, "The new PIN is in the store and a replacement instance is starting, so this launch ends.");
                     return End("The new PIN has been set, so the application is starting again on it.");
                 }
 
@@ -333,12 +353,16 @@ internal sealed class LaunchPipeline : ILaunchPipeline
                     {
                         // The verdict could not be read within the step's own bound, so the machine cannot be shown
                         // to be configured and the launch may not carry on as though it were (FR-006, FR-009).
+                        StartupTrace.Gap(LogModule, "This computer's configuration could not be confirmed, so the launch cannot carry on.");
                         return budget.IsReached ? StopForBudget(budget) : HandOver(LaunchOutcome.Blocked);
                     }
+
+                    StartupTrace.Detail(LogModule, $"This computer reports IsConfigured={state.IsConfigured}.");
 
                     if (!state.IsConfigured)
                     {
                         // The pipeline, not a screen, is what refuses to continue here (FR-006, S10.1).
+                        StartupTrace.Stage(LogModule, "This computer is not configured, so the launch is handed to machine setup.");
                         return HandOver(LaunchOutcome.MachineSetup);
                     }
                 }
@@ -347,6 +371,7 @@ internal sealed class LaunchPipeline : ILaunchPipeline
                 {
                     budget.MarkCompleted();
 
+                    StartupTrace.Stage(LogModule, "Every step before the shell is done, so the launch is handed to the main screens.");
                     return HandOver(LaunchOutcome.MainScreens);
                 }
             }
@@ -359,6 +384,8 @@ internal sealed class LaunchPipeline : ILaunchPipeline
         }
 
         budget.MarkCompleted();
+
+        StartupTrace.Detail(LogModule, "The walk reached the end of the catalogue without a hand-over.");
 
         // The sequence ended without reaching its hand-over, which means the entries after the last one built
         // are still to come. A signed-in person is handed to the main screens; anybody else is asked to sign in.
@@ -402,8 +429,11 @@ internal sealed class LaunchPipeline : ILaunchPipeline
 
         if (members.Count == 0)
         {
+            StartupTrace.Detail(LogModule, $"The {group.Id} group has no implementations, so nothing ran.");
             return null;
         }
+
+        StartupTrace.Stage(LogModule, $"The {group.Id} group is running {members.Count} step(s) at once: {string.Join(", ", members.Select(member => member.Descriptor.Id))}.");
 
         var work = new List<Task<LaunchStepOutcome>>(members.Count);
         var context = BuildContext();
@@ -418,6 +448,8 @@ internal sealed class LaunchPipeline : ILaunchPipeline
         var outcomes = await Task.WhenAll(work).ConfigureAwait(false);
 
         cancellationToken.ThrowIfCancellationRequested();
+
+        StartupTrace.Detail(LogModule, $"The {group.Id} group finished; its outcomes are {string.Join(", ", outcomes.Select(outcome => outcome.Status))}.");
 
         for (var index = 0; index < outcomes.Length; index++)
         {
@@ -456,6 +488,8 @@ internal sealed class LaunchPipeline : ILaunchPipeline
         var diagnosis = budget.Overrun.Diagnosis
             ?? "The launch did not reach a first screen within the budget it is allowed.";
 
+        StartupTrace.Gap(LogModule, $"The launch-wide budget was passed: {diagnosis}");
+
         _feed.Append(new LaunchFeedEntry(
             DateTimeOffset.UtcNow,
             "launch-budget",
@@ -480,6 +514,8 @@ internal sealed class LaunchPipeline : ILaunchPipeline
     /// </remarks>
     private LaunchOutcome HandOver(LaunchOutcome outcome)
     {
+        StartupTrace.Stage(LogModule, $"The launch is handing {outcome} to the host on thread {Environment.CurrentManagedThreadId}.");
+
         ShellReady?.Invoke(this, outcome);
 
         return outcome;

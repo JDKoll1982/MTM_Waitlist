@@ -33,12 +33,17 @@ public sealed partial class MainWindow : WindowEx
     {
         ArgumentNullException.ThrowIfNull(host);
 
+        StartupTrace.Stage("Window", "The one window is being constructed.");
+
         _host = host;
         _launchWindowOptions = launchWindowOptions;
 
         InitializeComponent();
+        StartupTrace.Detail("Window", "MainWindow.xaml is loaded (Mica backdrop, minimum size and the stage host).");
+
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets/Packaging/window-icon.ico"));
         Title = "AppDisplayName".GetLocalized();
+        StartupTrace.Detail("Window", $"The window's icon and title are set ('{Title}').");
 
         _dispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
 
@@ -51,13 +56,17 @@ public sealed partial class MainWindow : WindowEx
         {
             _settings = new UISettings();
             _settings.ColorValuesChanged += Settings_ColorValuesChanged;
+            StartupTrace.Detail("Window", "The system colour hook is installed, so the caption buttons follow the theme.");
         }
-        catch (Exception)
+        catch (Exception exception)
         {
             _settings = null;
+            StartupTrace.Gap("Window", $"The system colour hook could not be installed ({exception.GetType().Name}), so the caption buttons keep their first appearance.");
         }
 
         Closed += MainWindow_Closed;
+
+        StartupTrace.Stage("Window", "The one window is constructed and ready to show a stage.");
     }
 
     /// <summary>
@@ -86,6 +95,8 @@ public sealed partial class MainWindow : WindowEx
     {
         ArgumentNullException.ThrowIfNull(content);
 
+        StartupTrace.Stage("Window", $"The {stage} stage is being shown ({content.GetType().Name}).");
+
         StageHost.Content = content;
 
         if (LaunchStageSelection.Maximises(stage))
@@ -93,6 +104,7 @@ public sealed partial class MainWindow : WindowEx
             try
             {
                 _placement.Maximise(AppWindow);
+                StartupTrace.Detail("Window", "The window is maximised for the shell.");
             }
             catch (Exception exception)
             {
@@ -109,6 +121,8 @@ public sealed partial class MainWindow : WindowEx
 
         ResizeFor(stage);
         _placement.Centre(AppWindow);
+
+        StartupTrace.Detail("Window", $"The window is placed for the {stage} stage.");
     }
 
     /// <summary>
@@ -117,9 +131,13 @@ public sealed partial class MainWindow : WindowEx
     /// </summary>
     private void ResizeFor(LaunchStage stage)
     {
+        var size = SizeFor(stage);
+
+        StartupTrace.Detail("Window", $"The {stage} stage is being sized to {size.Width}x{size.Height}.");
+
         try
         {
-            AppWindow.Resize(SizeFor(stage));
+            AppWindow.Resize(size);
         }
         catch (Exception exception)
         {
@@ -160,8 +178,9 @@ public sealed partial class MainWindow : WindowEx
                 ? new SizeInt32(options.Width, options.Height)
                 : s_defaultLaunchSize;
         }
-        catch (Exception)
+        catch (Exception exception)
         {
+            StartupTrace.Gap("Window", $"The configured launch size could not be read ({exception.GetType().Name}), so the default is used.");
             return s_defaultLaunchSize;
         }
     }
@@ -179,10 +198,13 @@ public sealed partial class MainWindow : WindowEx
     {
         if (_host.HasHandedOverToShell || _host.IsExitRequested)
         {
+            StartupTrace.Detail("Window", $"The close is being left alone: HandedOver={_host.HasHandedOverToShell}, ExitRequested={_host.IsExitRequested}.");
             return;
         }
 
         args.Cancel = true;
+
+        StartupTrace.Detail("Window", "The close was cancelled so the stage showing can state why the launch ends.");
 
         _host.OnWindowClosingDuringLaunch();
     }
@@ -212,6 +234,8 @@ public sealed partial class MainWindow : WindowEx
 
     private void MainWindow_Closed(object sender, Microsoft.UI.Xaml.WindowEventArgs args)
     {
+        StartupTrace.Stage("Window", "The one window is closing.");
+
         // FIX 2: Set the disposal barrier flag first before anything else executes
         _isDisposed = true;
 
@@ -221,9 +245,10 @@ public sealed partial class MainWindow : WindowEx
             {
                 _settings.ColorValuesChanged -= Settings_ColorValuesChanged;
             }
-            catch
+            catch (Exception exception)
             {
                 // Guard against native shell registration crashes during rapid app exit routines
+                StartupTrace.Gap("Window", $"The system colour hook could not be detached ({exception.GetType().Name}); the window is closing anyway.");
             }
         }
 
