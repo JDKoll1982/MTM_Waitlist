@@ -1,0 +1,97 @@
+{
+  "exportedAt": "2026-12-01T15:29:55.180Z",
+  "report": "conventions",
+  "workspace": "c:\\Users\\jkoll\\source\\repos\\MTM_Waitlist",
+  "generatedAt": "2026-12-01T15:12:07.454Z",
+  "rules": [
+    {
+      "rule": "xaml.spacing-scale",
+      "title": "Spacing is on the 4 epx scale",
+      "category": "XAML",
+      "severity": "medium",
+      "sources": "Microsoft Learn (https://learn.microsoft.com/windows/apps/design/layout/alignment-margin-padding)",
+      "count": 4,
+      "statement": "Every margin, padding, spacing and size is 0 or one of 4, 8, 12, 16, 24, 32, 40, 48."
+    },
+    {
+      "rule": "data.no-credentials",
+      "title": "No credentials or connection strings in source",
+      "category": "Data access",
+      "severity": "high",
+      "sources": "Microsoft Learn (https://learn.microsoft.com/aspnet/core/security/app-secrets)",
+      "count": 1,
+      "statement": "A credential, token, salt, key or connection string is never written into source."
+    },
+    {
+      "rule": "mvvm.thin-codebehind",
+      "title": "Code-behind is UI lifecycle only",
+      "category": "MVVM",
+      "severity": "high",
+      "sources": "Microsoft Learn (https://learn.microsoft.com/dotnet/architecture/maui/mvvm)",
+      "count": 1,
+      "statement": "A page's `.xaml.cs` holds lifecycle boilerplate; a branch, a loop, a `try`, a `catch` or a data call in one is a defect. The application and the shell window are the composition root, not a page behind markup, and are out of scope."
+    }
+  ],
+  "violations": [
+    {
+      "id": "xaml.spacing-scale:Module_Setup/Views/SetupWorkCenterPage.xaml:171:Padding",
+      "rule": "xaml.spacing-scale",
+      "category": "xaml",
+      "severity": "medium",
+      "title": "Spacing is on the 4 epx scale",
+      "detail": "`Padding=\"12,10\"` uses 10, which is off the 4 epx scale.",
+      "file": "Module_Setup/Views/SetupWorkCenterPage.xaml",
+      "line": 171
+    },
+    {
+      "id": "xaml.spacing-scale:Module_Setup/Views/SetupWorkCenterPage.xaml:177:Spacing",
+      "rule": "xaml.spacing-scale",
+      "category": "xaml",
+      "severity": "medium",
+      "title": "Spacing is on the 4 epx scale",
+      "detail": "`Spacing=\"2\"` uses 2, which is off the 4 epx scale.",
+      "file": "Module_Setup/Views/SetupWorkCenterPage.xaml",
+      "line": 177
+    },
+    {
+      "id": "mvvm.thin-codebehind:Module_Startup/Views/ConnectionSetupPage.xaml.cs:81",
+      "rule": "mvvm.thin-codebehind",
+      "category": "mvvm",
+      "severity": "high",
+      "title": "Code-behind is UI lifecycle only",
+      "detail": "1 statement of logic in the code-behind, first at line 81.",
+      "file": "Module_Startup/Views/ConnectionSetupPage.xaml.cs",
+      "line": 81
+    },
+    {
+      "id": "xaml.spacing-scale:Module_Waitlist/Views/NewRequestWorkCenterPage.xaml:116:Padding",
+      "rule": "xaml.spacing-scale",
+      "category": "xaml",
+      "severity": "medium",
+      "title": "Spacing is on the 4 epx scale",
+      "detail": "`Padding=\"12,10\"` uses 10, which is off the 4 epx scale.",
+      "file": "Module_Waitlist/Views/NewRequestWorkCenterPage.xaml",
+      "line": 116
+    },
+    {
+      "id": "xaml.spacing-scale:Module_Waitlist/Views/NewRequestWorkCenterPage.xaml:122:Spacing",
+      "rule": "xaml.spacing-scale",
+      "category": "xaml",
+      "severity": "medium",
+      "title": "Spacing is on the 4 epx scale",
+      "detail": "`Spacing=\"2\"` uses 2, which is off the 4 epx scale.",
+      "file": "Module_Waitlist/Views/NewRequestWorkCenterPage.xaml",
+      "line": 122
+    },
+    {
+      "id": "data.no-credentials:MTM_Waitlist.Startup/Models/ConnectionProfile.cs:90",
+      "rule": "data.no-credentials",
+      "category": "data",
+      "severity": "high",
+      "title": "No credentials or connection strings in source",
+      "detail": "A connection string is written into source.",
+      "file": "MTM_Waitlist.Startup/Models/ConnectionProfile.cs",
+      "line": 90
+    }
+  ]
+}
