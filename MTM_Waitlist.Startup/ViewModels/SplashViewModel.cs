@@ -18,8 +18,8 @@ namespace MTM_Waitlist.Module_Startup.ViewModels;
 /// <remarks>
 /// <para>
 /// <b>It reads the feed; it never writes to it.</b> Lines arrive through <see cref="ILaunchActivityFeed.EntryAppended"/>
-/// in the order the launch wrote them, and each one moves the surface on: the step under way takes the single
-/// line, and the count asks the catalogue how many steps have ended. Nothing is accumulated for display, because
+/// in the order the launch wrote them, and each one moves the surface on: a start joins the steps in flight, an end
+/// leaves it, and the count asks the catalogue how many steps have ended. Nothing is accumulated for display, because
 /// the surface states the work under way rather than a history of the launch (FR-039).
 /// </para>
 /// <para>
@@ -46,10 +46,19 @@ public sealed partial class SplashViewModel : ObservableObject
     private readonly IPictureCopyHold? _pictureCopyHold;
 
     /// <summary>
-    /// The step whose work waits on something outside this computer and is therefore still in flight, or
-    /// <c>null</c> when the step under way has nothing to wait for.
+    /// The steps that have named themselves and have not yet reported an end, in the order they started.
     /// </summary>
-    private string? _waitingStepId;
+    /// <remarks>
+    /// A launch runs several operations at the same time on purpose, so "the step under way" is not one step: the
+    /// first-contact group starts the picture refresh, the local read, the machine's identity and the store contact
+    /// together. Keeping every one of them means the surface can name the operation that is actually still running
+    /// rather than whichever one happened to start last — which is how a thirteen-second picture walk came to be
+    /// reported as "Contacting the store" (owner report, 2026-12-01).
+    /// </remarks>
+    private readonly List<SplashFeedLine> _inFlight = [];
+
+    /// <summary>The step that last reported what it is doing, or <c>null</c> when none has.</summary>
+    private string? _detailStepId;
 
     /// <summary>Creates the launch window's state over the sequence and the lines the launch writes.</summary>
     /// <param name="catalog">The sequence the launch walks, which is where the total comes from.</param>
@@ -102,19 +111,24 @@ public sealed partial class SplashViewModel : ObservableObject
     /// progress bar. It is the step's own name rather than a step number, so a stall has something to attribute
     /// itself to (FR-002).
     /// </summary>
+    /// <remarks>
+    /// When several steps are in flight at once this is the one that has been running longest, because that is the
+    /// one the launch is waiting on: a member of a group that started later is usually already finished.
+    /// </remarks>
     [ObservableProperty]
     public partial string CurrentStep { get; set; } = string.Empty;
 
     /// <summary>
-    /// Whether the step under way is reaching for something this computer does not hold — the store, a share, the
-    /// external system — so the surface shows movement rather than a proportion.
+    /// Whether a step still in flight is reaching for something this computer does not hold — the store, a share,
+    /// the external system — so the surface shows movement rather than a proportion.
     /// </summary>
     /// <remarks>
-    /// <b>Derived from the catalogue, never listed here.</b> A step declares what it is about, and a step that
-    /// names a target is one that waits on something outside this machine and can therefore stall without any
-    /// progress to report. A step that names nothing is reading this computer and finishes at once. Writing the
-    /// waiting steps out as a list would be a second account of the catalogue that could drift from it, so the
-    /// target the step already declares is what decides this.
+    /// <b>Derived from the target each step declares, never listed here.</b> A step that names a target is one that
+    /// waits on something outside this machine and can therefore stall without any progress to report. A step that
+    /// names nothing is reading this computer and finishes at once. Writing the waiting steps out as a list would be
+    /// a second account of the catalogue that could drift from it, so the target the step already declares is what
+    /// decides this. It stays true while <b>any</b> such step is still running, so a bar stops sweeping only when
+    /// the last wait of a group has ended rather than when the first one does.
     /// </remarks>
     [ObservableProperty]
     public partial bool IsWaitingOnSomethingRemote { get; set; }
@@ -293,31 +307,29 @@ public sealed partial class SplashViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Moves the status line to the step that just started, and decides whether that step is one the surface
-    /// should show movement for rather than a proportion.
+    /// Follows which steps are in flight and what the one being waited on says it is doing.
     /// </summary>
     /// <param name="entry">The line the launch wrote.</param>
     /// <remarks>
-    /// The flag is cleared when the step that raised it ends, so a bar left sweeping after its step has finished
-    /// cannot be read as a step that is still running. Only the step that is actually in flight can clear it, so a
-    /// completion line for an earlier step cannot end a later one's wait.
+    /// A group starts several steps at once, so a start is one more line in flight rather than a replacement of the
+    /// one before it, and an end takes only its own line away. What the surface then names is the step that has been
+    /// running longest among those left, which is the one the launch is waiting on.
     /// </remarks>
     private void ApplyStepState(LaunchFeedEntry entry)
     {
         switch (entry.Kind)
         {
             case LaunchFeedEntryKind.StepStarted:
-                CurrentStep = entry.Text;
-                ProgressDetail = string.Empty;
-                _waitingStepId = entry.Target is null ? null : entry.StepId;
-                IsWaitingOnSomethingRemote = _waitingStepId is not null;
+                RecordStarted(entry);
                 break;
 
             case LaunchFeedEntryKind.SubOperation:
-                // The step says what it is doing right now, beneath its name rather than in place of it. Only the
-                // step under way can speak for the surface, so a late line for an earlier step is ignored.
-                if (string.Equals(entry.StepId, _waitingStepId, StringComparison.Ordinal))
+                // The step says what it is doing right now, beneath its name rather than in place of it. A step that
+                // is no longer in flight has already ended, so a late line cannot rewrite what the surface says
+                // about the work under way.
+                if (IsInFlight(entry.StepId))
                 {
+                    _detailStepId = entry.StepId;
                     ProgressDetail = entry.Text;
                 }
 
@@ -325,13 +337,7 @@ public sealed partial class SplashViewModel : ObservableObject
 
             case LaunchFeedEntryKind.StepCompleted:
             case LaunchFeedEntryKind.StepFailed:
-                if (string.Equals(entry.StepId, _waitingStepId, StringComparison.Ordinal))
-                {
-                    _waitingStepId = null;
-                    IsWaitingOnSomethingRemote = false;
-                }
-
-                ProgressDetail = string.Empty;
+                RecordEnded(entry.StepId);
                 break;
 
             default:
@@ -339,4 +345,68 @@ public sealed partial class SplashViewModel : ObservableObject
                 break;
         }
     }
+
+    /// <summary>Puts a step in flight, replacing any earlier line for the same step, and redraws the surface.</summary>
+    /// <param name="entry">The announcement the step wrote.</param>
+    private void RecordStarted(LaunchFeedEntry entry)
+    {
+        _inFlight.RemoveAll(step => string.Equals(step.StepId, entry.StepId, StringComparison.Ordinal));
+        _inFlight.Add(SplashFeedLine.From(entry));
+
+        // A step's own detail stops being true once that step is named again; another step's detail is kept,
+        // because that step is still running beside this one.
+        if (_detailStepId is null || string.Equals(_detailStepId, entry.StepId, StringComparison.Ordinal))
+        {
+            _detailStepId = null;
+            ProgressDetail = string.Empty;
+        }
+
+        ShowTheWorkUnderWay();
+    }
+
+    /// <summary>
+    /// Takes a step out of flight, drops the detail that belonged to it, and redraws the surface.
+    /// </summary>
+    /// <param name="stepId">The step that reported its end.</param>
+    /// <remarks>
+    /// An end for a step this surface never saw start — a late line, or a retry of a step that had already ended —
+    /// changes nothing, so it cannot end another step's wait or clear another step's detail.
+    /// </remarks>
+    private void RecordEnded(string stepId)
+    {
+        _inFlight.RemoveAll(step => string.Equals(step.StepId, stepId, StringComparison.Ordinal));
+
+        if (string.Equals(_detailStepId, stepId, StringComparison.Ordinal))
+        {
+            _detailStepId = null;
+            ProgressDetail = string.Empty;
+        }
+
+        ShowTheWorkUnderWay();
+    }
+
+    /// <summary>
+    /// Names the step the launch is waiting on, and keeps the bar sweeping while any step in flight is waiting on
+    /// something outside this computer.
+    /// </summary>
+    /// <remarks>
+    /// The name is kept once the last step of a group ends, so the surface does not blank between one step and the
+    /// next; only a later start replaces it.
+    /// </remarks>
+    private void ShowTheWorkUnderWay()
+    {
+        var showing = _inFlight.FirstOrDefault(step => step.Target is not null) ?? _inFlight.FirstOrDefault();
+
+        if (showing is not null)
+        {
+            CurrentStep = showing.Text;
+        }
+
+        IsWaitingOnSomethingRemote = _inFlight.Exists(step => step.Target is not null);
+    }
+
+    /// <summary>Whether the step with this id has started and not yet reported an end.</summary>
+    /// <param name="stepId">The step id the line belongs to.</param>
+    private bool IsInFlight(string stepId) =>
+        _inFlight.Exists(step => string.Equals(step.StepId, stepId, StringComparison.Ordinal));
 }

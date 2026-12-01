@@ -221,20 +221,28 @@ public sealed class LaunchStepCatalog
     /// <param name="id">The step id a retry resumes at (FR-020).</param>
     public LaunchStep? Find(string? id)
     {
-        if (string.IsNullOrWhiteSpace(id))
-        {
-            return null;
-        }
+        var index = IndexOf(id);
 
-        foreach (var step in Steps)
-        {
-            if (string.Equals(step.Id, id, StringComparison.Ordinal))
-            {
-                return step;
-            }
-        }
+        return index < 0 ? null : Steps[index];
+    }
 
-        return null;
+    /// <summary>
+    /// Whether the sequence holds a step after the one with this id.
+    /// </summary>
+    /// <param name="id">The step id a resume starts at (FR-020).</param>
+    /// <returns>
+    /// <c>true</c> when the sequence holds at least one step after that id; <c>false</c> when it is the last entry,
+    /// or when the sequence does not hold it at all.
+    /// </returns>
+    /// <remarks>
+    /// A resume is not the end of a launch: the host asks this so it shows the launch surface again only when there
+    /// is work left to watch, rather than flashing a splash that has nothing to report.
+    /// </remarks>
+    public bool HasStepsAfter(string? id)
+    {
+        var index = IndexOf(id);
+
+        return index >= 0 && index < Steps.Count - 1;
     }
 
     /// <summary>
@@ -263,6 +271,26 @@ public sealed class LaunchStepCatalog
         }
 
         return ended.Count;
+    }
+
+    /// <summary>The position of the step with this id, or <c>-1</c> when the sequence holds none.</summary>
+    /// <param name="id">The step id to look for.</param>
+    private int IndexOf(string? id)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            return -1;
+        }
+
+        for (var index = 0; index < Steps.Count; index++)
+        {
+            if (string.Equals(Steps[index].Id, id, StringComparison.Ordinal))
+            {
+                return index;
+            }
+        }
+
+        return -1;
     }
 
     /// <summary>
