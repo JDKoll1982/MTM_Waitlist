@@ -6,11 +6,23 @@
     xmlns:controls="using:MTM_Waitlist.GenericRequest.Controls"
     xmlns:converters="using:MTM_Waitlist.Module_Settings.Converters"
     xmlns:models="using:MTM_Waitlist.GenericRequest.Models"
+    xmlns:shared="using:MTM_Waitlist.Module_Shared.Services"
     HorizontalAlignment="Stretch"
     VerticalAlignment="Stretch">
 
     <Page.Resources>
         <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+
+        <!--
+            The card draws its own surface, outline and check, so the item container adds no padding of its own and no
+            second highlight behind the card.
+        -->
+        <Style x:Key="ItemCardContainerStyle" TargetType="GridViewItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
     </Page.Resources>
 
     <controls:GenericRequestStepFrame
@@ -23,7 +35,9 @@
         RetryCommand="{x:Bind ViewModel.RetryCommand}"
         TitleKey="{x:Bind ViewModel.TitleKey}">
         <controls:GenericRequestStepFrame.Body>
-            <Grid>
+            <Grid
+                MaxWidth="1000"
+                HorizontalAlignment="Stretch">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
@@ -31,51 +45,105 @@
                 </Grid.RowDefinitions>
                 <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
                 <!--
-                    One card per item, carrying nothing but the item's name. The one finished-product card opens the
-                    page that asks which kind it is, so a click on it is the way to that page rather than a choice.
+                    One card per item. The one finished-product card opens the page that asks which kind it is, so a
+                    click on it is the way to that page rather than a choice.
+
+                    The column count and the card width come from the container through the shared sizing behaviour, so
+                    the cards fill the window they are given instead of clustering in one corner, and the three-column
+                    ceiling keeps every tile wide enough to read at a glance on a plant-floor screen. Every card is the
+                    same height, so a card with a system badge sits level with one that has none.
                 -->
                 <GridView
                     AutomationProperties.Name="{x:Bind ViewModel.Title}"
+                    DoubleTapped="ItemGridView_DoubleTapped"
                     IsItemClickEnabled="True"
                     ItemClick="ItemGridView_ItemClick"
+                    ItemContainerStyle="{StaticResource ItemCardContainerStyle}"
                     ItemsSource="{x:Bind ViewModel.Options}"
                     SelectedItem="{x:Bind ViewModel.Selected, Mode=TwoWay}"
-                    SelectionMode="Single">
+                    SelectionMode="Single"
+                    shared:CardGridSizing.MaximumColumns="3"
+                    shared:CardGridSizing.MinimumCardWidth="280">
+                    <GridView.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <ItemsWrapGrid HorizontalAlignment="Stretch" Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </GridView.ItemsPanel>
                     <GridView.ItemTemplate>
                         <DataTemplate x:DataType="models:GenericRequestItemOption">
-                            <Border
-                                MinWidth="220"
-                                Padding="16"
-                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8">
-                                <StackPanel Spacing="4">
-                                    <TextBlock
-                                        Text="{x:Bind Name}"
-                                        TextTrimming="CharacterEllipsis"
-                                        TextWrapping="Wrap"
-                                        Style="{StaticResource BodyStrongTextBlockStyle}" />
-                                    <!--
-                                        A card that stands for a family says what the family is inventoried with: the
-                                        smaller caption, then the system's name. A card that names one item draws
-                                        neither.
-                                    -->
-                                    <TextBlock
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        Text="{x:Bind CardCaption}"
-                                        TextTrimming="CharacterEllipsis"
-                                        TextWrapping="Wrap"
-                                        Visibility="{x:Bind HasCardCaption, Converter={StaticResource BoolToVisibilityConverter}}"
-                                        Style="{StaticResource CaptionTextBlockStyle}" />
-                                    <TextBlock
-                                        Text="{x:Bind CardDetail}"
-                                        TextTrimming="CharacterEllipsis"
-                                        TextWrapping="Wrap"
-                                        Visibility="{x:Bind HasCardDetail, Converter={StaticResource BoolToVisibilityConverter}}"
-                                        Style="{StaticResource BodyTextBlockStyle}" />
-                                </StackPanel>
-                            </Border>
+                            <Grid Margin="8" AutomationProperties.Name="{x:Bind Name}">
+                                <Border
+                                    MinHeight="104"
+                                    Padding="16"
+                                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="12">
+                                    <Grid ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <!--  The glyph says goods, tooling or waste before the name is read.  -->
+                                        <Border
+                                            Padding="8"
+                                            VerticalAlignment="Top"
+                                            Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                                            CornerRadius="8">
+                                            <FontIcon
+                                                FontSize="{StaticResource MediumFontSize}"
+                                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                Glyph="{x:Bind IconGlyph}" />
+                                        </Border>
+
+                                        <StackPanel
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Spacing="4">
+                                            <TextBlock
+                                                Style="{StaticResource BodyStrongTextBlockStyle}"
+                                                Text="{x:Bind Name}"
+                                                TextWrapping="Wrap" />
+                                            <TextBlock
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Style="{StaticResource CaptionTextBlockStyle}"
+                                                Text="{x:Bind CardCaption}"
+                                                TextWrapping="Wrap"
+                                                Visibility="{x:Bind HasCardCaption, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                            <!--  A card that stands for a family says which plant system it is inventoried with.  -->
+                                            <Border
+                                                HorizontalAlignment="Left"
+                                                Padding="8,4"
+                                                Background="{ThemeResource SubtleFillColorTertiaryBrush}"
+                                                CornerRadius="4"
+                                                Visibility="{x:Bind HasCardDetail, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                <TextBlock
+                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                                    Text="{x:Bind CardDetail}" />
+                                            </Border>
+                                        </StackPanel>
+
+                                        <FontIcon
+                                            Grid.Column="2"
+                                            VerticalAlignment="Top"
+                                            FontSize="{StaticResource RampCaptionFontSize}"
+                                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                            Glyph="&#xE73E;"
+                                            Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                    </Grid>
+                                </Border>
+
+                                <!--  The chosen card's outline, drawn on the card border like the category cards'.  -->
+                                <Border
+                                    BorderBrush="{ThemeResource SystemControlHighlightAccentBrush}"
+                                    BorderThickness="2"
+                                    CornerRadius="12"
+                                    IsHitTestVisible="False"
+                                    Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                            </Grid>
                         </DataTemplate>
                     </GridView.ItemTemplate>
                 </GridView>

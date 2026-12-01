@@ -84,4 +84,35 @@ public sealed class GenericRequestItemPageMarkupTests
         StringAssert.Contains(markup, "{x:Bind ViewModel.ContinueCommand}", "answering the page is how the flow moves on");
         StringAssert.Contains(markup, "{x:Bind ViewModel.BackCommand}", "and Back returns to the item step");
     }
+
+    [TestMethod]
+    public void UI_GenericRequestItemPageMarkupTests_TheCards_SizeThemselvesLikeTheCategoryGrid()
+    {
+        var markup = File.ReadAllText(Path.Combine(RepositoryPatternScan.FindRepositoryRoot(), ItemPagePath));
+
+        StringAssert.Contains(
+            markup,
+            "shared:CardGridSizing.MinimumCardWidth",
+            "the cards fill the container they are given instead of clustering in one corner");
+        StringAssert.Contains(markup, "<ItemsWrapGrid", "the cards wrap rather than forming one column");
+        StringAssert.Contains(markup, @"MaximumColumns=""3""", "a tile stays wide enough to read at a glance");
+    }
+
+    [TestMethod]
+    public void UI_GenericRequestItemPageMarkupTests_ADoubleTapOnACard_ReachesTheShortcutOnThePageCodeBehind()
+    {
+        var markup = File.ReadAllText(Path.Combine(RepositoryPatternScan.FindRepositoryRoot(), ItemPagePath));
+
+        StringAssert.Contains(
+            markup,
+            @"DoubleTapped=""ItemGridView_DoubleTapped""",
+            "a double tap on a card is handled, or the shortcut does nothing");
+
+        var codeBehind = File.ReadAllText(Path.Combine(RepositoryPatternScan.FindRepositoryRoot(), ItemCodeBehindPath));
+
+        StringAssert.Contains(
+            codeBehind,
+            "ViewModel.AdvanceFromDoubleTap(",
+            "the shortcut reaches the view model, which decides whether the step may move on");
+    }
 }

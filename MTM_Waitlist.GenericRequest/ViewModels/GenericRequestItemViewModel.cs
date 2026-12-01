@@ -157,6 +157,26 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
         }
     }
 
+    /// <summary>
+    /// Move on when the card the requester double-tapped is the one already chosen.
+    /// </summary>
+    /// <remarks>
+    /// A double tap is a shortcut for choosing a card and pressing Continue, so it is refused wherever Continue is:
+    /// a card that names no item of its own still needs the page behind it, and a question left unanswered still needs
+    /// its answer. A double tap on a card that is not the chosen one chooses nothing, because the first tap has not
+    /// moved the choice yet.
+    /// </remarks>
+    /// <param name="item">The card the grid reported as double-tapped.</param>
+    public void AdvanceFromDoubleTap(object? item)
+    {
+        if (item is GenericRequestItemOption option
+            && ReferenceEquals(option, Selected)
+            && ContinueCommand.CanExecute(null))
+        {
+            ContinueCommand.Execute(null);
+        }
+    }
+
     protected override async Task LoadCoreAsync()
     {
         var result = await _data.ReadItemsAsync(Draft.Category);
@@ -327,6 +347,13 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
 
     partial void OnSelectedChanged(GenericRequestItemOption? value)
     {
+        // The cards draw their own outline and check, so the cards themselves say which one is chosen rather than the
+        // grid's selection, which is lost when the step reloads.
+        foreach (var option in Options)
+        {
+            option.IsSelected = ReferenceEquals(option, value);
+        }
+
         AnswerOptions.Clear();
         foreach (var option in value?.AnswerOptions ?? Array.Empty<string>())
         {

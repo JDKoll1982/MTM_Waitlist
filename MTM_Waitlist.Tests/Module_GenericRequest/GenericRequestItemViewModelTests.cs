@@ -2,6 +2,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using MTM_Waitlist.GenericRequest.Contracts;
 using MTM_Waitlist.GenericRequest.Models;
+using MTM_Waitlist.GenericRequest.Services;
 using MTM_Waitlist.GenericRequest.ViewModels;
 using MTM_Waitlist.Module_Settings.Models;
 
@@ -302,6 +303,72 @@ public sealed class GenericRequestItemViewModelTests
             "a number proved in one system is not a number proved in the other");
         Assert.AreEqual(RequestPartType.Unknown, navigator.Draft.PartType);
         Assert.AreEqual(string.Empty, navigator.Draft.Sequence);
+    }
+
+    /// <summary>
+    /// The cards draw their own outline and check, so the chosen card is the only one marked chosen — including after
+    /// the requester moves the choice from one card to another.
+    /// </summary>
+    [TestMethod]
+    public async Task Unit_GenericRequestItemViewModelTests_TheChosenCard_IsTheOnlyOneMarkedChosen()
+    {
+        var (viewModel, _) = Create(TextAnswerItem(), ItemThatAsksNothing());
+        await viewModel.LoadAsync();
+
+        viewModel.Selected = viewModel.Options[1];
+
+        Assert.IsFalse(viewModel.Options[0].IsSelected, "a card that was not chosen draws no outline");
+        Assert.IsTrue(viewModel.Options[1].IsSelected, "the chosen card draws the outline and the check");
+
+        viewModel.Selected = viewModel.Options[0];
+
+        Assert.IsTrue(viewModel.Options[0].IsSelected, "the card the requester moved to draws the outline");
+        Assert.IsFalse(viewModel.Options[1].IsSelected, "and the card left behind stops drawing it");
+    }
+
+    /// <summary>A double tap on the chosen card is the shortcut past Continue, and leaves exactly as Continue does.</summary>
+    [TestMethod]
+    public async Task Unit_GenericRequestItemViewModelTests_ADoubleTapOnTheChosenCard_AdvancesTheStep()
+    {
+        var (viewModel, navigator) = Create(ItemThatAsksNothing());
+        await viewModel.LoadAsync();
+        viewModel.Selected = viewModel.Options[0];
+
+        viewModel.AdvanceFromDoubleTap(viewModel.Options[0]);
+
+        Assert.AreEqual(1, navigator.Visited.Count, "the step moves on once");
+        Assert.AreEqual(
+            GenericRequestFlowRules.NextStep(navigator.Draft, GenericRequestStep.Item),
+            navigator.CurrentStep,
+            "the shortcut takes the same step Continue would");
+    }
+
+    /// <summary>A double tap on a card that is not the chosen one chooses nothing: the first tap has not moved yet.</summary>
+    [TestMethod]
+    public async Task Unit_GenericRequestItemViewModelTests_ADoubleTapOnACardThatIsNotChosen_LeavesTheStep()
+    {
+        var (viewModel, navigator) = Create(TextAnswerItem(), ItemThatAsksNothing());
+        await viewModel.LoadAsync();
+        viewModel.Selected = viewModel.Options[0];
+        viewModel.Answer = "a qualified answer";
+
+        viewModel.AdvanceFromDoubleTap(viewModel.Options[1]);
+
+        Assert.AreEqual(0, navigator.Visited.Count, "only the card already chosen is the shortcut");
+    }
+
+    /// <summary>The shortcut is refused wherever Continue is, so an unanswered question still needs its answer.</summary>
+    [TestMethod]
+    public async Task Unit_GenericRequestItemViewModelTests_ADoubleTapOnAChosenCardWithAnIncompleteAnswer_LeavesTheStep()
+    {
+        var (viewModel, navigator) = Create(TextAnswerItem(minLength: 10));
+        await viewModel.LoadAsync();
+        viewModel.Selected = viewModel.Options[0];
+        viewModel.Answer = "short";
+
+        viewModel.AdvanceFromDoubleTap(viewModel.Options[0]);
+
+        Assert.AreEqual(0, navigator.Visited.Count, "a question left unanswered keeps the requester on the step");
     }
 
     /// <summary>A catalogue item the inventoried-goods cards stand for.</summary>
