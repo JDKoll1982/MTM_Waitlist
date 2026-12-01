@@ -65,15 +65,18 @@ public partial class App : Application, IApplicationHost
     /// </remarks>
     private static MainWindow CreateMainWindow()
     {
+        StartupTrace.Stage("App", "The one window is being built.");
+
         IOptions<LaunchWindowOptions>? launchWindowOptions = null;
 
         try
         {
             launchWindowOptions = GetService<IOptions<LaunchWindowOptions>>();
         }
-        catch (Exception)
+        catch (Exception exception)
         {
             // No usable setting was supplied, so the window opens at the launch surface's own default.
+            StartupTrace.Gap("App", $"No launch size could be resolved, so the surface's own default is used ({exception.GetType().Name}).");
         }
 
         var window = new MainWindow(ApplicationHost, launchWindowOptions);
@@ -82,6 +85,8 @@ public partial class App : Application, IApplicationHost
         // once, here. Asked for by the helper itself instead, that reference closed a cycle: App names the blocked
         // stage, the stage asks AppDialogs, and AppDialogs named App.
         AppDialogs.OwnerWindow = window;
+
+        StartupTrace.Stage("App", "The one window is built.");
 
         return window;
     }
@@ -159,6 +164,7 @@ public partial class App : Application, IApplicationHost
         AppLog.Info(
             "App",
             "The process is ending: the lines already raised, including the reason, are being written to the store first.");
+        StartupTrace.Stage("App", $"The process was asked to end (thread {Environment.CurrentManagedThreadId}).");
 
         _ = LeaveAsync();
     }
@@ -173,7 +179,9 @@ public partial class App : Application, IApplicationHost
         {
             if ((Current as App)?.Host.Services.GetService<ILogService>() is { } log)
             {
+                StartupTrace.Detail("App", "The lines already raised are being flushed to the store before the process goes.");
                 await log.FlushAsync(CancellationToken.None).ConfigureAwait(false);
+                StartupTrace.Detail("App", "The flush the ending waits on has finished.");
             }
         }
         catch (Exception exception)
@@ -188,18 +196,26 @@ public partial class App : Application, IApplicationHost
 
     public App()
     {
+        StartupTrace.Stage("App", "The application object is being constructed.");
+
         AppLog.Info("App", "App constructor started.");
 
         // Captured here, on the UI thread, so a caller on any other thread can still end the session.
         s_uiDispatcher = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
 
+        StartupTrace.Detail("App", "The interface thread's dispatcher was captured.");
+
         InitializeComponent();
+
+        StartupTrace.Detail("App", "App.xaml and its merged resource dictionaries are loaded.");
 
         Host = Microsoft.Extensions.Hosting.Host.
         CreateDefaultBuilder().
         UseContentRoot(AppContext.BaseDirectory).
         ConfigureServices((context, services) => services.AddAppServices(context)).
         Build();
+
+        StartupTrace.Stage("App", "The dependency-injection host is built.");
 
         AppServiceLocator.NavigationService = Host.Services.GetService<INavigationService>();
         SharedServiceLocator.TooltipService = Host.Services.GetService<ITooltipService>();
@@ -211,6 +227,8 @@ public partial class App : Application, IApplicationHost
 
         AppLog.Configure(Host.Services.GetService<ILogService>());
         AppLog.Info("App", "Host built.");
+
+        StartupTrace.Detail("App", "The logging seam is attached, so every line from here also reaches the store.");
 
         // How much the store keeps is a plant-wide setting, so it is applied here rather than only when somebody
         // opens Settings: a machine has to keep what the plant decided from its first entry, not from its first
@@ -257,6 +275,8 @@ public partial class App : Application, IApplicationHost
     #if DEBUG
         AppDomain.CurrentDomain.FirstChanceException += CurrentDomain_FirstChanceException;
     #endif
+
+        StartupTrace.Stage("App", "The application object is constructed; the platform activates it next.");
     }
 
     /// <summary>
@@ -294,13 +314,17 @@ public partial class App : Application, IApplicationHost
     internal static void ShowLaunchSurfaceForResume(string resumeAtStepId) =>
         RunOnUiThread(() =>
         {
+            StartupTrace.Detail("Launch", $"The launch is resuming at '{resumeAtStepId}'.");
+
             if (s_launchHandedOver)
             {
+                StartupTrace.Detail("Launch", "The resume is showing nothing, because the shell already owns the window.");
                 return;
             }
 
             if (!GetService<LaunchStepCatalog>().HasStepsAfter(resumeAtStepId))
             {
+                StartupTrace.Detail("Launch", "The resume is showing nothing, because no step follows the one it resumes at.");
                 return;
             }
 
@@ -317,11 +341,16 @@ public partial class App : Application, IApplicationHost
     private static void ShowLaunchStage<T>(LaunchStage stage, T surface)
         where T : UIElement, ILaunchStageSurface
     {
+        StartupTrace.Stage("Window", $"Showing the {stage} stage as the whole content of the one window.");
+
         s_launchStageSurface = surface;
         s_launchStage = stage;
 
         MainWindow.ShowStage(stage, surface);
+        StartupTrace.Detail("Window", $"The {stage} stage is the window's content.");
+
         MainWindow.Activate();
+        StartupTrace.Detail("Window", $"The one window is activated on the {stage} stage.");
     }
 
     /// <summary>
@@ -348,7 +377,11 @@ public partial class App : Application, IApplicationHost
     /// </remarks>
     private static void ShowLaunchSurface(LaunchOutcome outcome)
     {
-        switch (LaunchStageSelection.For(outcome))
+        var stage = LaunchStageSelection.For(outcome);
+
+        StartupTrace.Stage("Launch", $"The launch ended at {outcome}, so the {stage} stage is being shown.");
+
+        switch (stage)
         {
             case LaunchStage.Shell:
                 HandOverToShell();
@@ -411,6 +444,8 @@ public partial class App : Application, IApplicationHost
     /// </remarks>
     private static void ShowBlockedStateStage()
     {
+        StartupTrace.Stage("Launch", "The stopped-launch stage is being built and offered to the repair policy.");
+
         var page = new BlockedStatePage(
             GetService<BlockedStateViewModel>(),
             GetService<ILaunchPipeline>(),
@@ -440,6 +475,8 @@ public partial class App : Application, IApplicationHost
     /// </remarks>
     private static void HandOverToShell()
     {
+        StartupTrace.Stage("Shell", "The launch handed over to the shell.");
+
         s_launchHandedOver = true;
 
         ShowShellContent();
@@ -447,7 +484,10 @@ public partial class App : Application, IApplicationHost
         s_launchStageSurface = null;
 
         MainWindow.ShowStage(LaunchStage.Shell, s_shellContent!);
+        StartupTrace.Detail("Shell", "The shell is the whole content of the one window.");
+
         MainWindow.Activate();
+        StartupTrace.Stage("Shell", "The one window is activated on the shell, so the startup sequence is complete.");
     }
 
     /// <summary>
@@ -456,7 +496,21 @@ public partial class App : Application, IApplicationHost
     /// still completes the hand-over at the size it opened at (FR-019).
     /// </summary>
     private static void ShowShellContent()
-        => s_shellContent ??= App.GetService<IShellContentProvider>().CreateShellContent();
+    {
+        if (s_shellContent is not null)
+        {
+            StartupTrace.Detail("Shell", "The shell built by an earlier hand-over is being reused, so it keeps the person's place.");
+            return;
+        }
+
+        StartupTrace.Stage("Shell", "The shell is being built for the first time: page service, navigation and first page.");
+
+        var started = System.Diagnostics.Stopwatch.StartNew();
+
+        s_shellContent = App.GetService<IShellContentProvider>().CreateShellContent();
+
+        StartupTrace.Stage("Shell", $"The shell is built, in {started.ElapsedMilliseconds} ms.");
+    }
 
     /// <summary>
     /// Answers the one window's close box while a launch stage is showing, by asking the stage what closing it
@@ -470,6 +524,8 @@ public partial class App : Application, IApplicationHost
     /// </remarks>
     internal static void OnMainWindowClosingDuringLaunch()
     {
+        StartupTrace.Detail("Window", $"The close box was pressed while the {s_launchStage} stage was showing.");
+
         if (s_launchStageSurface is { } surface)
         {
             _ = surface.RequestCloseAsync();
@@ -487,6 +543,8 @@ public partial class App : Application, IApplicationHost
     /// <param name="reason">Why the process is ending, in the reader's words.</param>
     private static void EndLaunch(string reason)
     {
+        StartupTrace.Stage("Launch", $"The process is being asked to end: {reason}");
+
         try
         {
             App.GetService<ILaunchPipeline>().End(reason);
@@ -505,6 +563,7 @@ public partial class App : Application, IApplicationHost
     /// </summary>
     private static void OnLaunchProcessEnding(object? sender, string reason)
     {
+        StartupTrace.Stage("Launch", $"The launch is ending: {reason}");
         AppLog.Info("Launch", $"The launch is ending: {reason}");
         ExitApplication();
     }
@@ -547,12 +606,16 @@ public partial class App : Application, IApplicationHost
     /// </remarks>
     private static async Task HoldThenHandOverToSurfaceAsync(LaunchOutcome outcome)
     {
+        StartupTrace.Stage("Launch", $"The launch raised its outcome ({outcome}) on thread {Environment.CurrentManagedThreadId}.");
+
         try
         {
             AppLog.Info("Launch", $"The launch ended at {outcome}.");
 
             if (PictureCopyHoldPolicy.HoldsFor(outcome, LaunchWindowIsStillTheSurface))
             {
+                StartupTrace.Detail("Launch", "The picture-copy statement may hold this outcome, so the refresh result is being read.");
+
                 var hold = GetService<IPictureCopyHold>();
 
                 if (hold.HoldIfTheRefreshFailed(GetService<ILaunchActivityFeed>().Entries))
@@ -560,7 +623,9 @@ public partial class App : Application, IApplicationHost
                     AppLog.Info(
                         "Launch",
                         "The picture copies could not be refreshed, so the launch window is holding until that is read.");
+                    StartupTrace.Detail("Launch", "The launch window is holding for the picture-copy statement to be acknowledged.");
                     await hold.WaitAsync().ConfigureAwait(false);
+                    StartupTrace.Detail("Launch", "The picture-copy statement was acknowledged, so the hand-over continues.");
                 }
             }
         }
@@ -573,6 +638,7 @@ public partial class App : Application, IApplicationHost
 
         try
         {
+            StartupTrace.Detail("Launch", "The surface for the outcome is being marshalled onto the interface thread.");
             RunOnUiThread(() => HandOverToSurface(outcome));
         }
         catch (Exception exception)
@@ -597,11 +663,14 @@ public partial class App : Application, IApplicationHost
     {
         try
         {
+            StartupTrace.Detail("Launch", $"The surface for {outcome} is being built on thread {Environment.CurrentManagedThreadId}.");
+
             ShowLaunchSurface(outcome);
         }
         catch (Exception exception)
         {
             AppLog.Error("Launch", exception, $"The surface for {outcome} could not be shown, so the launch window is staying.");
+            StartupTrace.Detail("Launch", $"The launch window is being put back after the {outcome} surface failed.");
             ShowLaunchWindow();
         }
     }
@@ -616,11 +685,17 @@ public partial class App : Application, IApplicationHost
 
         if (dispatcher is null || dispatcher.HasThreadAccess)
         {
+            StartupTrace.Detail("Threading", $"Work ran on the interface thread already (thread {Environment.CurrentManagedThreadId}).");
             work();
             return;
         }
 
-        _ = dispatcher.TryEnqueue(() => work());
+        StartupTrace.Detail("Threading", $"Work was marshalled from thread {Environment.CurrentManagedThreadId} onto the interface thread.");
+
+        if (!dispatcher.TryEnqueue(() => work()))
+        {
+            StartupTrace.Gap("Threading", "The interface thread's queue would not take the work.");
+        }
     }
 
     /// <summary>
@@ -787,6 +862,7 @@ public partial class App : Application, IApplicationHost
                 var applied = await levels.ApplyStoredLevelAsync().ConfigureAwait(false);
 
                 AppLog.Info("LogStore", $"The log store keeps entries at '{applied}' and above.");
+                StartupTrace.Detail("LogStore", $"The plant-wide level is applied: entries at '{applied}' and above are kept.");
             }
             catch (Exception exception)
             {
@@ -875,6 +951,8 @@ public partial class App : Application, IApplicationHost
 
     protected async override void OnLaunched(LaunchActivatedEventArgs args)
     {
+        StartupTrace.Stage("Launch", "The platform activated the application object.");
+
         AppLog.Info("Launch", "OnLaunched started.");
         base.OnLaunched(args);
 
@@ -883,11 +961,13 @@ public partial class App : Application, IApplicationHost
             // Starts the generic background thread host runtime manager engine
             await Host.StartAsync();
             AppLog.Info("Launch", "Host started.");
+            StartupTrace.Stage("Launch", "The host's background services are started, including the store log writer.");
 
             // A connection this computer was given once is applied here, before the launch reads anything: the
             // launch, the store seam and the Visual provider all read the process environment, so a profile kept on
             // an earlier run has to be in place before the sequence starts rather than when a step asks for it.
             GetService<IConnectionProfileStore>().ApplyStoredProfile();
+            StartupTrace.Detail("Launch", "This computer's stored connection profile is applied to the process.");
 
             // The launch surface is shown before the sequence starts, so a person watches the launch rather than
             // waiting on a window that has not appeared yet (US1).
@@ -899,13 +979,16 @@ public partial class App : Application, IApplicationHost
             var pipeline = App.GetService<ILaunchPipeline>();
             pipeline.ShellReady += OnLaunchShellReady;
             pipeline.ProcessEnding += OnLaunchProcessEnding;
+            StartupTrace.Detail("Launch", $"The launch pipeline is resolved and both of its events are wired ({pipeline.GetType().Name}).");
 
             _ = pipeline.RunAsync(CancellationToken.None);
             AppLog.Info("Launch", "The launch was started.");
+            StartupTrace.Stage("Launch", "The launch sequence is running; this method returns while it works.");
         }
         catch (Exception ex)
         {
             AppLog.Error("Launch", ex, "Unhandled exception during launch pipeline.");
+            StartupTrace.Detail("Launch", "The launch could not be started at all, so the fault is being rethrown.");
             throw;
         }
     }

@@ -1,3 +1,4 @@
+using MTM_Waitlist.Module_Core.Helpers;
 using MTM_Waitlist.Module_Startup.Models;
 
 namespace MTM_Waitlist.Module_Startup.Services;
@@ -86,6 +87,12 @@ public sealed class LaunchStepRunner
         // The step is named before its work begins, so a stall has a name attached to it (FR-002, US1 scenario 1).
         Append(descriptor, LaunchFeedEntryKind.StepStarted, descriptor.Name, succeeded: null);
 
+        var started = System.Diagnostics.Stopwatch.StartNew();
+
+        StartupTrace.Detail(
+            "Step",
+            $"'{descriptor.Id}' is starting; it is allowed {DescribeMaximum(descriptor.MaximumWait)}.");
+
         using var bound = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         var work = StartWork(step, context, bound.Token);
 
@@ -99,10 +106,23 @@ public sealed class LaunchStepRunner
             bound.Cancel();
             ObserveFaults(work);
             cancellationToken.ThrowIfCancellationRequested();
-            return RecordOverrun(descriptor);
+
+            var overrun = RecordOverrun(descriptor);
+
+            StartupTrace.Gap(
+                "Step",
+                $"'{descriptor.Id}' passed its {DescribeMaximum(descriptor.MaximumWait)} bound and was stopped after {started.ElapsedMilliseconds} ms.");
+
+            return overrun;
         }
 
-        return await ReportAsync(descriptor, work, cancellationToken).ConfigureAwait(false);
+        var outcome = await ReportAsync(descriptor, work, cancellationToken).ConfigureAwait(false);
+
+        StartupTrace.Detail(
+            "Step",
+            $"'{descriptor.Id}' ended as {outcome.Status} after {started.ElapsedMilliseconds} ms.");
+
+        return outcome;
     }
 
     /// <summary>
