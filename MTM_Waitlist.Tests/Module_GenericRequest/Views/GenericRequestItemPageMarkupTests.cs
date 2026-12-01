@@ -40,49 +40,29 @@ public sealed class GenericRequestItemPageMarkupTests
             "the smaller line under the name is gone: a person choosing an item is not reading catalogue codes");
     }
 
+    /// <summary>
+    /// The finished-product cards are gone: the inventoried-goods card is the only card that names no item, so no card
+    /// on this step opens a page of its own.
+    /// </summary>
     [TestMethod]
-    public void UI_GenericRequestItemPageMarkupTests_AClickOnTheFinishedProductCard_ReachesTheChosenPage()
+    public void UI_GenericRequestItemPageMarkupTests_NoCardOpensAChooserOfItsOwn()
     {
         var markup = File.ReadAllText(Path.Combine(RepositoryPatternScan.FindRepositoryRoot(), ItemPagePath));
 
-        StringAssert.Contains(markup, @"IsItemClickEnabled=""True""", "a click is how the one card opens its page");
-        StringAssert.Contains(
-            markup,
-            @"ItemClick=""ItemGridView_ItemClick""",
-            "the click is handled, or the finished-product card has no way forward");
-
-        var codeBehind = File.ReadAllText(Path.Combine(RepositoryPatternScan.FindRepositoryRoot(), ItemCodeBehindPath));
-
-        StringAssert.Contains(
-            codeBehind,
-            "ViewModel.OpenFinishedProductChooserFor(",
-            "the click reaches the view model, which is where the card's kind is read");
+        Assert.IsFalse(
+            markup.Contains("ItemClick=", StringComparison.Ordinal),
+            "nothing on this step is a click that goes somewhere else; choosing a card is the grid's own selection");
 
         var viewModel = File.ReadAllText(Path.Combine(
             RepositoryPatternScan.FindRepositoryRoot(),
             @"MTM_Waitlist.GenericRequest\ViewModels\GenericRequestItemViewModel.cs"));
 
-        StringAssert.Contains(viewModel, "IsFinishedProductGroup", "only the finished-product card opens a page");
-        StringAssert.Contains(viewModel, "OpenFinishedProductChooser();", "the click reaches the chooser");
-    }
-
-    [TestMethod]
-    public void UI_GenericRequestItemPageMarkupTests_TheFinishedProductPage_AsksTheKindAndBindsItsAnswer()
-    {
-        var path = Path.Combine(RepositoryPatternScan.FindRepositoryRoot(), ProductPickupPagePath);
-
-        Assert.IsTrue(File.Exists(path), "the page the one card opens must exist.");
-
-        var markup = File.ReadAllText(path);
-
-        StringAssert.Contains(markup, "GenericRequestStepFrame", "the page is drawn by the same frame every step uses");
-        StringAssert.Contains(markup, "{x:Bind ViewModel.Options}", "it lists the kinds to choose from");
-        StringAssert.Contains(
-            markup,
-            @"{x:Bind ViewModel.Selected, Mode=TwoWay}",
-            "the kind chosen is the page's answer");
-        StringAssert.Contains(markup, "{x:Bind ViewModel.ContinueCommand}", "answering the page is how the flow moves on");
-        StringAssert.Contains(markup, "{x:Bind ViewModel.BackCommand}", "and Back returns to the item step");
+        Assert.IsFalse(
+            viewModel.Contains("FinishedProduct", StringComparison.Ordinal),
+            "the step no longer folds four product pickups into a card of their own");
+        Assert.IsFalse(
+            File.Exists(Path.Combine(RepositoryPatternScan.FindRepositoryRoot(), ProductPickupPagePath)),
+            "and the page behind that card is gone with it");
     }
 
     [TestMethod]

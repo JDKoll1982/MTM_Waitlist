@@ -48,12 +48,6 @@ public sealed record GenericRequestItemOption(
     public event PropertyChangedEventHandler? PropertyChanged;
 
     /// <summary>
-    /// The code the finished-product cards carry. It is never written to a request: the page behind the card names
-    /// the item that is.
-    /// </summary>
-    public const string FinishedProductGroupCode = "finished-product";
-
-    /// <summary>
     /// The code the inventoried-goods cards carry. It is never written to a request either: the part number the
     /// requester states decides which catalogue item the request becomes.
     /// </summary>
@@ -113,50 +107,15 @@ public sealed record GenericRequestItemOption(
         }
     }
 
-    /// <summary>Whether this card stands for every finished-product pickup of one system rather than naming one item.</summary>
-    public bool IsFinishedProductGroup =>
-        Code.StartsWith(FinishedProductGroupCode, StringComparison.OrdinalIgnoreCase);
-
     /// <summary>Whether this card stands for the category's inventoried goods rather than naming one item.</summary>
     public bool IsInventoriedGoodsGroup =>
         Code.StartsWith(InventoriedGoodsGroupCode, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Whether this card names no item of its own, so the step behind it decides which one it is.</summary>
-    public bool IsGroup => IsFinishedProductGroup || IsInventoriedGoodsGroup;
+    public bool IsGroup => IsInventoriedGoodsGroup;
 
     /// <summary>Whether answering this item's question is required before the flow continues.</summary>
     public bool RequiresAnswer => AnswerKind != GenericRequestAnswerKind.None;
-
-    /// <summary>
-    /// The card that stands for every finished-product pickup of one system. Choosing it opens the page that asks
-    /// which kind, so the card itself asks nothing and needs nothing.
-    /// </summary>
-    /// <param name="name">The name the card prints.</param>
-    /// <param name="system">Which plant system the product's part numbers are looked up in.</param>
-    /// <param name="caption">The card's smaller line, e.g. <c>Inventoried with:</c>.</param>
-    /// <param name="detail">The card's third line, e.g. <c>VISUAL</c>.</param>
-    public static GenericRequestItemOption FinishedProductGroup(
-        string name,
-        GenericRequestPartSystem system,
-        string caption,
-        string detail) => new(
-        Code: $"{FinishedProductGroupCode}-{system.ToString().ToLowerInvariant()}",
-        Name: name,
-        NeedsPart: false,
-        NeedsDunnage: false,
-        NeedsScrap: false,
-        NeedsDie: false,
-        PromptText: string.Empty,
-        AnswerKind: GenericRequestAnswerKind.None,
-        AnswerOptions: Array.Empty<string>(),
-        MinLength: 0,
-        MaxLength: 0,
-        AllottedMinutes: null)
-    {
-        CardCaption = caption,
-        CardDetail = detail,
-        PartSystem = system,
-    };
 
     /// <summary>
     /// The card that stands for a category's inventoried goods looked up in one system. It names no item: the part

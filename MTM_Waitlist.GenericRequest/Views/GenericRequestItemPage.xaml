@@ -137,8 +137,6 @@
                 <GridView
                     AutomationProperties.Name="{x:Bind ViewModel.Title}"
                     DoubleTapped="ItemGridView_DoubleTapped"
-                    IsItemClickEnabled="True"
-                    ItemClick="ItemGridView_ItemClick"
                     ItemContainerStyle="{StaticResource ItemCardContainerStyle}"
                     ItemsSource="{x:Bind ViewModel.Options}"
                     SelectedItem="{x:Bind ViewModel.Selected, Mode=TwoWay}"

@@ -99,14 +99,12 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
 
     /// <summary>
     /// A question that does not apply is answered, so the step can be left. A card that names no item of its own can
-    /// only be left once the thing behind it has named one: the finished-product cards once the page behind them has
-    /// named the kind, and the inventoried-goods cards once the part step has stated the number that decides which
-    /// item the request is.
+    /// only be left once the thing behind it has named one: the inventoried-goods cards once the part step has stated
+    /// the number that decides which item the request is.
     /// </summary>
     protected override bool CanAnswer =>
         Selected switch
         {
-            { IsFinishedProductGroup: true } => RequestItemCatalog.IsFinishedProductPickup(Draft.ItemCode),
             { IsInventoriedGoodsGroup: true } => true,
             null => false,
             _ => IsAnswerComplete,
@@ -127,33 +125,6 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
                 GenericRequestAnswerKind.Choice => !string.IsNullOrWhiteSpace(Answer),
                 _ => IsTextAnswerWithinLimits(selected),
             };
-        }
-    }
-
-    /// <summary>
-    /// Show the page that asks which kind of finished product this request is picking up.
-    /// </summary>
-    /// <remarks>
-    /// The four finished-product pickups are one card here, because a person collecting the product is not choosing
-    /// between finished goods, non-conforming stock, work in process and outside service by name — they know which
-    /// one it is, and the page behind the card asks them. Clicking the card never selects it, so the item is only
-    /// ever named by that page (FR-007).
-    /// </remarks>
-    [RelayCommand]
-    private void OpenFinishedProductChooser() => Navigator.ShowFinishedProductChooser();
-
-    /// <summary>
-    /// Show the finished-product chooser when the card that was clicked is one of the finished-product cards.
-    /// </summary>
-    /// <remarks>
-    /// Choosing any other card is the grid's own selection, so a click on one is not this step's to act on.
-    /// </remarks>
-    /// <param name="item">The item the grid reported as clicked.</param>
-    public void OpenFinishedProductChooserFor(object? item)
-    {
-        if (item is GenericRequestItemOption { IsFinishedProductGroup: true })
-        {
-            OpenFinishedProductChooser();
         }
     }
 
@@ -182,27 +153,13 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
         var result = await _data.ReadItemsAsync(Draft.Category);
 
         Options.Clear();
-        var finishedProductCardsAdded = false;
         var inventoriedGoodsCardsAdded = false;
 
         foreach (var option in result.Items)
         {
-            if (RequestItemCatalog.IsFinishedProductPickup(option.Code))
-            {
-                // The four pickups are one card per plant system, and the rest are folded into it, so the card keeps
-                // the place in the list the catalog gave that family.
-                if (!finishedProductCardsAdded)
-                {
-                    finishedProductCardsAdded = true;
-                    AddFinishedProductCards();
-                }
-
-                continue;
-            }
-
             if (GenericRequestPartKind.IsInventoriedItem(option.Code))
             {
-                // The material items are one card per plant system as well: the requester knows the number they are
+                // The material items are one card per plant system: the requester knows the number they are
                 // collecting, and the number decides which of these items the request becomes.
                 if (!inventoriedGoodsCardsAdded)
                 {
@@ -224,10 +181,6 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
             ?? Options.FirstOrDefault(option =>
                 option.IsInventoriedGoodsGroup
                 && GenericRequestPartKind.IsInventoriedItem(Draft.ItemCode)
-                && (Draft.PartSystem is null || option.PartSystem == Draft.PartSystem))
-            ?? Options.FirstOrDefault(option =>
-                option.IsFinishedProductGroup
-                && RequestItemCatalog.IsFinishedProductPickup(Draft.ItemCode)
                 && (Draft.PartSystem is null || option.PartSystem == Draft.PartSystem));
 
         if (Selected is not null && string.Equals(Selected.Code, Draft.ItemCode, StringComparison.OrdinalIgnoreCase))
@@ -239,28 +192,9 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
     }
 
     /// <summary>
-    /// Adds the two finished-product cards, one per plant system, each of which opens the page that asks which kind
-    /// of product is being collected.
-    /// </summary>
-    private void AddFinishedProductCards()
-    {
-        var name = RequestItemCatalog.ResolveFinishedProductPickupLabel();
-        var caption = GenericRequestItemCardText.InventoriedWith;
-
-        foreach (var system in s_partSystems)
-        {
-            Options.Add(GenericRequestItemOption.FinishedProductGroup(
-                name,
-                system,
-                caption,
-                GenericRequestPartSystemNames.CardNameOf(system)));
-        }
-    }
-
-    /// <summary>
     /// Adds the two inventoried-goods cards, one per plant system, each of which replaces that category's per-material
-    /// items: the part number stated on the next step decides whether the request is about a coil, a flatstock or a
-    /// component.
+    /// items: the part number stated on the next step decides whether the request is about a coil, a flatstock, a
+    /// component or the job's own product.
     /// </summary>
     private void AddInventoriedGoodsCards()
     {
