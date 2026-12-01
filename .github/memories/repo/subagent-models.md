@@ -53,3 +53,23 @@ table above is here rather than a one-line rule.
 `.github/copilot-instructions.md` carries the shorter operative rule under **"Subagent Model"**, including the
 same model table; this file carries the rationale and the naming history. Keep the two consistent if either
 changes.
+
+## Enforcement — `.github/hooks/subagent-model-guard.json`
+
+The rule is no longer instruction-only. A repository hook enforces it (added 2026-12-01):
+
+- `.github/hooks/subagent-model-guard.json` registers four events and runs
+  `.github/hooks/subagent-model-guard.py`:
+  - `sessionStart`, `subagentStart` and `userPromptSubmitted` inject the policy as `additionalContext`.
+    (The Copilot harness drops `userPromptSubmitted` context, so `sessionStart` is what actually reaches the
+    parent model; `subagentStart` puts the rule inside every subagent.)
+  - `preToolUse`, matched to `task` / `Task` / `Agent` / `runSubagent`, **denies** a launch whose `model` is
+    not one of the models the installed `vizards.deepseek-v4-for-copilot` extension contributes, and denies a
+    launch with no `model` at all (the runtime would otherwise pick another provider).
+- The allowed list is read from the installed extension's `package.json`
+  (`contributes.configuration.properties."deepseek-copilot.modelIdOverrides".default`), with the four ids in
+  the table above as the fallback when the extension is not found.
+- The hook is fail-open by design: only a confirmed policy violation is denied, so a Python fault or a missing
+  interpreter never blocks tool use.
+- `deepseek/deepseek-flash` (V4.1 Flash) stays the required default in the injected text; the other three
+  models are permitted but are not a substitute for it.
