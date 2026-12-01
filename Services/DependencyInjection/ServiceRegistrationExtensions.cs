@@ -398,6 +398,14 @@ public static partial class ServiceRegistrationExtensions
                 var storageConfiguration = provider
                     .GetRequiredService<MTM_Waitlist.Module_Settings.Services.IImageStorageConfigurationResolver>();
 
+                // One resolution, not a dozen, because this delegate is the first thing a launch asks and each of
+                // these settings is a separate round-trip to the store — which the picture step was paying, one
+                // sequential read after another, before it had compared a single picture. The resolver caches each
+                // key it has read, so asking it once for the whole set is the whole of the store's cost here.
+                var storage = await storageConfiguration
+                    .GetEffectiveConfigurationAsync()
+                    .ConfigureAwait(false);
+
                 // The dunnage root is a plant-wide setting like the picture folder, adopted before anything
                 // resolves a dunnage path, so the folder the copy is written into and the folder the screens look
                 // in are the same one (FR-040).
@@ -406,16 +414,14 @@ public static partial class ServiceRegistrationExtensions
 
                 // Adopted before anything reads a cached path, so the folder the copy is written into and the
                 // folder the screens look in are the same one.
-                MTM_Waitlist.Module_Shared.Helpers.ImageCachePaths.SetCacheRoot(
-                    await storageConfiguration.GetImageCacheFolderPathAsync().ConfigureAwait(false));
+                MTM_Waitlist.Module_Shared.Helpers.ImageCachePaths.SetCacheRoot(storage.CacheFolderPath);
 
                 // Adopted here, beside the other plant-wide picture settings, so the artwork a surface draws for
                 // "no picture" is the plant's own from the first card of the run rather than from the first visit
                 // to the settings screen (FR-040).
-                MTM_Waitlist.Module_Shared.Helpers.ImagePicturePolicy.SetNoImageOverride(
-                    await storageConfiguration.GetNoImagePathAsync().ConfigureAwait(false));
+                MTM_Waitlist.Module_Shared.Helpers.ImagePicturePolicy.SetNoImageOverride(storage.NoImagePath);
 
-                if (await storageConfiguration.GetImageCacheEnabledAsync().ConfigureAwait(false) is false)
+                if (storage.CacheEnabled is false)
                 {
                     // No sources means nothing is copied and nothing is removed: a machine with caching switched
                     // off keeps whatever it already had and reads every picture from the share.
@@ -444,7 +450,7 @@ public static partial class ServiceRegistrationExtensions
                         0,
                         new MTM_Waitlist.Module_Shared.Services.ImageCacheSource(
                             "waitlist pictures",
-                            await imageLocationService.GetSharedFolderPathAsync().ConfigureAwait(false),
+                            storage.SharedFolderPath,
                             Path.Combine(
                                 MTM_Waitlist.Module_Shared.Helpers.ImageCachePaths.LocalCacheRoot,
                                 MTM_Waitlist.Module_Shared.Helpers.ImageCachePaths.WaitlistFolderName),
@@ -454,8 +460,8 @@ public static partial class ServiceRegistrationExtensions
                             MTM_Waitlist.Module_Shared.Helpers.PartPictureLayout.PartCollectionFolders,
 
                             // The same walk cleans up the pictures a replace has archived, once their retention
-                            // period has passed: the period is the store's setting and is read here, per run.
-                            await storageConfiguration.GetArchiveKeepDaysAsync().ConfigureAwait(false)));
+                            // period has passed: the period is the store's setting, read with the rest of them.
+                            storage.ArchiveKeepDays));
                 }
                 else
                 {

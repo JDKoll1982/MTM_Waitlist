@@ -35,9 +35,12 @@ public sealed class LaunchStepCatalogTests
     /// </summary>
     private static readonly string[] s_individualOperations =
     [
-        "picture-cache",
         "read-local-settings",
         "store-reachability",
+
+        // The picture refresh reads its settings from the store, so it runs once the store has answered rather
+        // than before the launch has contacted it: the first cold round-trip belongs to the step named for it.
+        "picture-cache",
         "read-hardware-identity",
         "read-computer-record",
         "read-machine-configuration",

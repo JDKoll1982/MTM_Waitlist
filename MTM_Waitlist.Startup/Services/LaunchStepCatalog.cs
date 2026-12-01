@@ -58,21 +58,21 @@ public sealed class LaunchStepCatalog
     /// configuration", "working out who is signed in" — that bundled several operations, each operation now holds
     /// its own entry, so a person watching the launch window sees every one of them progress rather than a single
     /// line standing for a group. The order is the launch order, and the straight runs are: what this computer
-    /// keeps; whether the store answers; this computer's identity and its record; this computer's configuration
-    /// and the save that sets it; who is signing in and the roles they hold; the credential, the session, the
-    /// machine gate and a temporary credential's replacement; the picture copies and the external-system verdict,
-    /// both best effort; and the hand-over to the first screen.
+    /// keeps; whether the store answers and, once it does, the picture copies, which read their settings from it;
+    /// this computer's identity and its record; this computer's configuration and the save that sets it; who is
+    /// signing in and the roles they hold; the credential, the session, the machine gate and a temporary
+    /// credential's replacement; the external-system verdict, also best effort; and the hand-over to the first
+    /// screen.
+    /// <para>
+    /// <b>The picture copies run after the store answers, not before.</b> The refresh reads the image settings from
+    /// the store, so putting it first made the launch's very first act a chain of remote reads on a cold
+    /// connection — seconds of waiting, all of it shown under a step named for copying pictures. Running it after
+    /// the store has been contacted charges that cost to the step that is named for the store, and the refresh then
+    /// compares the pictures on a connection that is already open.
+    /// </para>
     /// </remarks>
     private static readonly LaunchStep[] s_steps =
     [
-        new(
-            "picture-cache",
-            "Refreshing the picture copies",
-            "Copies the shared pictures this computer keeps. Recorded, never blocking.",
-            LaunchStepCategory.Pictures,
-            TimeSpan.FromSeconds(30),
-            true,
-            "the picture share"),
         new(
             "read-local-settings",
             "Reading this computer's saved settings",
@@ -88,6 +88,14 @@ public sealed class LaunchStepCatalog
             TimeSpan.FromSeconds(15),
             false,
             "the store"),
+        new(
+            "picture-cache",
+            "Refreshing the picture copies",
+            "Copies the shared pictures this computer keeps. Recorded, never blocking.",
+            LaunchStepCategory.Pictures,
+            TimeSpan.FromSeconds(30),
+            true,
+            "the picture share"),
         new(
             "read-hardware-identity",
             "Reading this computer's identity",
