@@ -80,6 +80,12 @@ public sealed record GenericRequestItemOption(
     public bool HasCardDetail => CardDetail.Length > 0;
 
     /// <summary>
+    /// Whether the card prints anything under its name — a subtitle, a system badge, or both — which is what decides
+    /// whether the block beneath the title row is drawn at all.
+    /// </summary>
+    public bool HasCardMetadata => HasCardCaption || HasCardDetail;
+
+    /// <summary>
     /// The Fluent glyph this card draws beside its name, so a goods card, a tooling card and a waste card can be told
     /// apart before the words are read.
     /// </summary>

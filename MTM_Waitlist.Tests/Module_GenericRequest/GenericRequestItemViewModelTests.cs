@@ -371,6 +371,20 @@ public sealed class GenericRequestItemViewModelTests
         Assert.AreEqual(0, navigator.Visited.Count, "a question left unanswered keeps the requester on the step");
     }
 
+    /// <summary>
+    /// A card with no subtitle and no badge draws no block beneath its title, which is what lets its icon and name
+    /// centre in the card rather than sit under empty rows.
+    /// </summary>
+    [TestMethod]
+    public async Task Unit_GenericRequestItemViewModelTests_ACardWithNoSubtitleOrBadge_PrintsNothingBeneathItsName()
+    {
+        var (viewModel, _) = Create(ItemThatAsksNothing(), FinishedProductPickup("pickup-fg"));
+        await viewModel.LoadAsync();
+
+        Assert.IsFalse(viewModel.Options[0].HasCardMetadata, "an item that names itself and its system draws no second block");
+        Assert.IsTrue(viewModel.Options[1].HasCardMetadata, "a finished-product card carries its system beneath the name");
+    }
+
     /// <summary>A catalogue item the inventoried-goods cards stand for.</summary>
     private static GenericRequestItemOption MaterialItem(string code, string name) => new(
         Code: code,
