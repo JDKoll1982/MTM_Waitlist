@@ -85,10 +85,19 @@ public sealed class ConnectionProfile
     {
         get
         {
-            var password = string.IsNullOrEmpty(MySqlPassword) ? string.Empty : $"Password={MySqlPassword};";
+            // Built through the builder rather than by hand: a password containing ';' or '=' would otherwise
+            // land in the string as another keyword and break the connection it is meant to open.
+            var builder = new MySqlConnector.MySqlConnectionStringBuilder
+            {
+                Server = MySqlServer.Trim(),
+                Port = (uint)MySqlPort,
+                Database = RecordsDatabase,
+                UserID = MySqlUser.Trim(),
+                Password = MySqlPassword,
+                AllowPublicKeyRetrieval = true
+            };
 
-            return $"Server={MySqlServer.Trim()};Port={MySqlPort};Database={RecordsDatabase};"
-                + $"User ID={MySqlUser.Trim()};{password}AllowPublicKeyRetrieval=True;";
+            return builder.ConnectionString;
         }
     }
 

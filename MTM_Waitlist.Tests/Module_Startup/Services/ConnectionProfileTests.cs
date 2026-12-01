@@ -1,5 +1,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
+using MySqlConnector;
+
 using MTM_Waitlist.Module_Startup.Models;
 using MTM_Waitlist.Module_Startup.Services;
 
@@ -64,7 +66,33 @@ public sealed class ConnectionProfileTests
         StringAssert.Contains(connection, "Database=mtm_waitlist");
         StringAssert.Contains(connection, "User ID=root");
         StringAssert.Contains(connection, "Password=secret", "the password has to reach the store or it cannot sign in");
-        StringAssert.Contains(connection, "AllowPublicKeyRetrieval=True");
+        Assert.IsTrue(
+            new MySqlConnectionStringBuilder(connection).AllowPublicKeyRetrieval,
+            "the seam reads the string back, so the option has to survive its own rendering");
+    }
+
+    /// <summary>
+    /// A password is never allowed to become another keyword in the string it is written into.
+    /// </summary>
+    /// <remarks>
+    /// Composing the string by hand put whatever was typed straight after `Password=`, so a password containing
+    /// `;` or `=` silently changed the connection — the store then refused a login whose password was correct.
+    /// </remarks>
+    [TestMethod]
+    public void Service_ConnectionProfileTests_APasswordWithSeparators_IsReadBackUnchanged()
+    {
+        var profile = new ConnectionProfile
+        {
+            MySqlServer = "172.16.1.104",
+            MySqlPort = 3306,
+            MySqlUser = "root",
+            MySqlPassword = "a;b=c;Server=hijacked",
+        };
+
+        var readBack = new MySqlConnectionStringBuilder(profile.RecordsConnectionString);
+
+        Assert.AreEqual("a;b=c;Server=hijacked", readBack.Password);
+        Assert.AreEqual("172.16.1.104", readBack.Server);
     }
 
     [TestMethod]
