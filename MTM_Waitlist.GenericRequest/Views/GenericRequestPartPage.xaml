@@ -56,6 +56,13 @@
                         Visibility="{x:Bind ViewModel.NoMatchVisibility, Mode=OneWay}"
                         Style="{StaticResource BodyTextBlockStyle}" />
 
+                    <!--  How many parts the term matched, drawn before the cards as the die step draws its count.  -->
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="{x:Bind ViewModel.CountText, Mode=OneWay}"
+                        Visibility="{x:Bind ViewModel.HasCount, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
                     <!--  One card per match, drawn on the flow's shared glowing card.  -->
                     <GridView
                         AutomationProperties.Name="{x:Bind ViewModel.Title}"

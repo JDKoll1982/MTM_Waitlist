@@ -143,6 +143,16 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     public partial bool HasNoMatch { get; set; }
 
     /// <summary>
+    /// How many parts the term matched, as the die step counts its matches. Empty while nothing has been searched, so
+    /// the line is drawn only when there is a count to read.
+    /// </summary>
+    [ObservableProperty]
+    public partial string CountText { get; set; } = string.Empty;
+
+    /// <summary>Whether the match count is drawn.</summary>
+    public bool HasCount => CountText.Length > 0;
+
+    /// <summary>
     /// Where the product is, as the requester chose it. Only a product part asks, and only a pickup uses the answer;
     /// the choices are the three the finished-product cards used to be.
     /// </summary>
@@ -257,8 +267,9 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     /// <summary>Whether the accepted part is one the plant makes, which is the part that has a state to state.</summary>
     public bool IsProductPart => GenericRequestPartKind.IsProductPart(Draft.PartType);
 
-    /// <summary>Whether the sequence choices are drawn. A coil or flatstock has none, and a delivery asks none.</summary>
-    public Visibility SequenceSectionVisibility => NeedsSequence ? Visibility.Visible : Visibility.Collapsed;
+    /// <summary>Whether the sequence choices are drawn. None is drawn until a part is stated.</summary>
+    public Visibility SequenceSectionVisibility =>
+        NeedsSequence && AcceptedPart is not null ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>Whether the one detail card is drawn in place of the sequence choices.</summary>
     public Visibility PartDetailVisibility => IsCoilOrFlatstock ? Visibility.Visible : Visibility.Collapsed;
@@ -268,7 +279,9 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     /// only stays for a read that failed and still needs its retry.
     /// </summary>
     public Visibility QuantityHeadingVisibility =>
-        IsCoilOrFlatstock && !IsQuantityUnavailable ? Visibility.Collapsed : Visibility.Visible;
+        AcceptedPart is not null && (!IsCoilOrFlatstock || IsQuantityUnavailable)
+            ? Visibility.Visible
+            : Visibility.Collapsed;
 
     /// <summary>The part the detail card names.</summary>
     public string DetailPartNumber => AcceptedPart?.PartNumber ?? string.Empty;
@@ -346,6 +359,7 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     public async Task SearchAsync(long attempt = 0, CancellationToken cancellationToken = default)
     {
         HasNoMatch = false;
+        CountText = string.Empty;
 
         var term = SearchText.Trim();
         if (term.Length == 0)
@@ -386,6 +400,20 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         var failed = result.Presentation == GenericRequestPresentation.Unavailable;
         Presentation = failed ? GenericRequestPresentation.Unavailable : GenericRequestPresentation.Populated;
         AttemptedAtUtc = failed ? result.AttemptedAtUtc : null;
+
+        // A search that answered and matched nothing says so now, as the die step does, rather than leaving the
+        // requester looking at a blank space under the box and wondering whether it searched at all.
+        if (!failed)
+        {
+            HasNoMatch = Completions.Count == 0;
+
+            CountText = Completions.Count > 0
+                ? string.Format(
+                    CultureInfo.CurrentCulture,
+                    "GenericRequest_Part_Count.Text".GetLocalized(),
+                    Completions.Count)
+                : string.Empty;
+        }
 
         NotifyAnswerChanged();
     }
@@ -857,6 +885,8 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         OnPropertyChanged(nameof(DetailQuantityOnHand));
 
     partial void OnHasNoMatchChanged(bool value) => OnPropertyChanged(nameof(NoMatchVisibility));
+
+    partial void OnCountTextChanged(string value) => OnPropertyChanged(nameof(HasCount));
 
     partial void OnHasNoSequenceChanged(bool value) => OnPropertyChanged(nameof(NoSequenceVisibility));
 

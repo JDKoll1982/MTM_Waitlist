@@ -248,6 +248,9 @@
   <data name="GenericRequest_Part_Stage_Unknown.Content" xml:space="preserve">
     <value>Not recorded</value>
   </data>
+  <data name="GenericRequest_Part_Count.Text" xml:space="preserve">
+    <value>{0} parts match</value>
+  </data>
   <data name="GenericRequest_Part_NoMatch.Text" xml:space="preserve">
     <value>Neither Infor Visual nor the WIP floor knows this part number. Check the number and try again.</value>
   </data>
