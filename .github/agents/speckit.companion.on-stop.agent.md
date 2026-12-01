@@ -1,6 +1,4 @@
 ---
-name: speckit.companion.on-stop
-
 description: Record a step's finish from spec-kit's turn-ended event
 ---
 

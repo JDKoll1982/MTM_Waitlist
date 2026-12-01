@@ -1,6 +1,4 @@
 ---
-name: speckit.companion.before-step
-
 description: Capture a spec-kit step's start into .spec-context.json for the Companion GUI
 ---
 

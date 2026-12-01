@@ -1,6 +1,4 @@
 ---
-name: speckit.companion.after-plan
-
 description: Record the plan finish in .spec-context.json for the Companion GUI
 ---
 

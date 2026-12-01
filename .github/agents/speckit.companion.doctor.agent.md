@@ -1,6 +1,4 @@
 ---
-name: speckit.companion.doctor
-
 description: Report on a spec's run health — unfinished steps, unjournaled tasks, step bleed, a step that closed having verified nothing, a step that closed without the file it promised, and why completion did not land (read-only, retroactive, never halts)
 ---
 
