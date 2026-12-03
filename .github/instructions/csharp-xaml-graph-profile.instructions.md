@@ -92,6 +92,9 @@ In findings, which changes what the cleanup report counts:
 - findings.transparentBases (a list of text, optional)
   Base type names that add no bindable members, so a binding to a member they do not declare is genuinely missing.
   If absent: The built-in transparent base names apply.
+- findings.exemptions (a list of exceptions, optional)
+  Findings this repository documents as deliberate. Each suppressed finding is still listed, marked with the reason.
+  If absent: Nothing is suppressed.
 - findings.generatedMembers (a list of generated-member rules, optional)
   Members the compiler generates from an attribute, so a binding to one is not a dead binding.
   If absent: The built-in generated-member rules apply.
@@ -108,6 +111,20 @@ Inside each entry of findings.generatedMembers:
   How the generated member is named. commandSuffix yields NameCommand, and StemCommand for a name ending in Async. pascalCaseWithoutPrefix strips leading underscores and upper-cases the first letter.
   One of: commandSuffix, pascalCaseWithoutPrefix.
   If absent: A rule without it states nothing, so it is skipped.
+
+Inside each entry of findings.exemptions:
+- findings.exemptions[].rule (text, optional)
+  The finding kind or convention rule id the exception answers.
+  If absent: An exception with no rule is skipped and named.
+- findings.exemptions[].file (text, optional)
+  The workspace-relative file the exception applies to.
+  If absent: An exception with no file is skipped and named.
+- findings.exemptions[].line (a whole number, optional)
+  The line to suppress. Absent suppresses every finding of that rule in that file.
+  If absent: Every finding of that rule in that file is suppressed.
+- findings.exemptions[].reason (text, optional)
+  Why the deviation is deliberate, so the report carries an audit trail.
+  If absent: An exception with no reason is skipped and named.
 
 In files, which decides which files are read:
 - files.include (a list of text, optional)

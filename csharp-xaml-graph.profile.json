@@ -24,6 +24,24 @@
         ]
       },
       {
+        "layer": "view",
+        "kinds": [
+          "class"
+        ],
+        "nameSuffixes": [
+          "Converter"
+        ]
+      },
+      {
+        "layer": "view",
+        "kinds": [
+          "class"
+        ],
+        "namespaceSegments": [
+          "Converters"
+        ]
+      },
+      {
         "layer": "viewmodel",
         "nameSuffixes": [
           "ViewModel"
@@ -113,7 +131,8 @@
           "State",
           "Kind",
           "Payload",
-          "Request"
+          "Request",
+          "Step"
         ]
       },
       {
