@@ -133,10 +133,10 @@ public partial class CreateUserViewModel : ObservableRecipient, INavigationAware
     /// The credential a successful create issued, or <c>null</c>. The page opens the reveal window from this and
     /// then clears it, which is the whole of the credential's life in readable form.
     /// </summary>
-    public IssuedCredential? IssuedCredential { get; private set; }
+    public IssuedPin? IssuedPin { get; private set; }
 
     /// <summary>Whether a credential is waiting to be handed over.</summary>
-    public bool HasIssuedCredential => IssuedCredential is not null;
+    public bool HasIssuedPin => IssuedPin is not null;
 
     /// <summary>Whether the last save happened, so the page can decide what to do next.</summary>
     public bool LastSaveSucceeded { get; private set; }
@@ -211,7 +211,7 @@ public partial class CreateUserViewModel : ObservableRecipient, INavigationAware
 
         IsSaving = true;
         LastSaveSucceeded = false;
-        IssuedCredential = null;
+        IssuedPin = null;
         MessageText = string.Empty;
         AnnounceState();
 
@@ -230,7 +230,7 @@ public partial class CreateUserViewModel : ObservableRecipient, INavigationAware
             }
 
             LastSaveSucceeded = true;
-            IssuedCredential = new IssuedCredential(
+            IssuedPin = new IssuedPin(
                 result.TemporaryPin,
                 DeriveDisplayName(request.FirstName, request.LastName),
                 request.Username.ToUpperInvariant(),
@@ -258,9 +258,9 @@ public partial class CreateUserViewModel : ObservableRecipient, INavigationAware
     }
 
     /// <summary>Drops the credential once the window that revealed it has closed.</summary>
-    public void DismissIssuedCredential()
+    public void DismissIssuedPin()
     {
-        IssuedCredential = null;
+        IssuedPin = null;
         AnnounceState();
     }
 
@@ -273,19 +273,19 @@ public partial class CreateUserViewModel : ObservableRecipient, INavigationAware
     /// </remarks>
     /// <param name="reveal">Shows the issued credential in its own window.</param>
     /// <returns>A task that completes when the credential has been revealed and released.</returns>
-    public async Task CreateWithRevealAsync(Func<IssuedCredential, Task> reveal)
+    public async Task CreateWithRevealAsync(Func<IssuedPin, Task> reveal)
     {
         ArgumentNullException.ThrowIfNull(reveal);
 
         await CreateAsync().ConfigureAwait(true);
 
-        if (IssuedCredential is not { } credential)
+        if (IssuedPin is not { } credential)
         {
             return;
         }
 
         await reveal(credential).ConfigureAwait(true);
-        DismissIssuedCredential();
+        DismissIssuedPin();
     }
 
     /// <summary>Returns to the list the reader came from.</summary>
@@ -336,7 +336,7 @@ public partial class CreateUserViewModel : ObservableRecipient, INavigationAware
     private void AnnounceState()
     {
         OnPropertyChanged(nameof(NotEntitled));
-        OnPropertyChanged(nameof(HasIssuedCredential));
+        OnPropertyChanged(nameof(HasIssuedPin));
         OnPropertyChanged(nameof(CanSave));
     }
 }

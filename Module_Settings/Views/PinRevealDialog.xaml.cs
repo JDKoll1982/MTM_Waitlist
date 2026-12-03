@@ -43,12 +43,12 @@ public sealed partial class PinRevealDialog : UserControl
     /// Opens the window on a freshly issued credential, in its own window owned by <paramref name="owner"/>.
     /// </summary>
     /// <param name="owner">The application window the credential window is centred on and belongs to.</param>
-    /// <param name="credential">The credential to reveal. It is released when the window closes.</param>
-    public Task ShowWindowedAsync(Window owner, IssuedCredential credential)
+    /// <param name="issuedPin">The credential to reveal. It is released when the window closes.</param>
+    public Task ShowWindowedAsync(Window owner, IssuedPin issuedPin)
     {
-        ArgumentNullException.ThrowIfNull(credential);
+        ArgumentNullException.ThrowIfNull(issuedPin);
 
-        ViewModel.Show(credential);
+        ViewModel.Show(issuedPin);
 
         var host = WindowedDialogHost.Create(
             owner,
@@ -69,12 +69,12 @@ public sealed partial class PinRevealDialog : UserControl
     /// </summary>
     /// <param name="owner">The application window, or null when the launch has not reached one.</param>
     /// <param name="viewModel">The credential window's state.</param>
-    /// <param name="credential">The credential to reveal.</param>
+    /// <param name="issuedPin">The credential to reveal.</param>
     /// <returns>A task that completes when the window has closed and the credential has been released.</returns>
-    public static Task ShowOverAsync(Window? owner, PinRevealDialogViewModel viewModel, IssuedCredential credential) =>
+    public static Task ShowOverAsync(Window? owner, PinRevealDialogViewModel viewModel, IssuedPin issuedPin) =>
         owner is null
             ? Task.CompletedTask
-            : new PinRevealDialog(viewModel).ShowWindowedAsync(owner, credential);
+            : new PinRevealDialog(viewModel).ShowWindowedAsync(owner, issuedPin);
 
     /// <summary>The window has closed, so the credential is dropped and that is recorded once.</summary>
     private void ReleaseCredential()

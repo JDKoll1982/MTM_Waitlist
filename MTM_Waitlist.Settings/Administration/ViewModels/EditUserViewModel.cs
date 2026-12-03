@@ -210,10 +210,10 @@ public partial class EditUserViewModel : ObservableRecipient, INavigationAware
     public bool CanSave => IsEditable && !IsSaving;
 
     /// <summary>The credential a successful reset issued, or <c>null</c>. Cleared once the window has shown it.</summary>
-    public IssuedCredential? IssuedCredential { get; private set; }
+    public IssuedPin? IssuedPin { get; private set; }
 
     /// <summary>Whether a credential is waiting to be handed over.</summary>
-    public bool HasIssuedCredential => IssuedCredential is not null;
+    public bool HasIssuedPin => IssuedPin is not null;
 
     public string TitleText => "EditUser_Title.Title".GetLocalized();
 
@@ -290,7 +290,7 @@ public partial class EditUserViewModel : ObservableRecipient, INavigationAware
         IsBusy = true;
         IsMissing = false;
         MessageText = string.Empty;
-        IssuedCredential = null;
+        IssuedPin = null;
 
         try
         {
@@ -462,7 +462,7 @@ public partial class EditUserViewModel : ObservableRecipient, INavigationAware
     /// <returns>A task that completes when the credential has been revealed and released, or the question was declined.</returns>
     public async Task ResetPasswordWithRevealAsync(
         Func<MessageDialogRequest, Task<bool>> ask,
-        Func<IssuedCredential, Task> reveal)
+        Func<IssuedPin, Task> reveal)
     {
         var confirmed = await ask(new MessageDialogRequest
         {
@@ -480,13 +480,13 @@ public partial class EditUserViewModel : ObservableRecipient, INavigationAware
 
         await ResetPasswordAsync().ConfigureAwait(true);
 
-        if (IssuedCredential is not { } credential)
+        if (IssuedPin is not { } credential)
         {
             return;
         }
 
         await reveal(credential).ConfigureAwait(true);
-        DismissIssuedCredential();
+        DismissIssuedPin();
     }
 
     /// <summary>Switches the person back on, or reports why nothing happened (FR-102).</summary>
@@ -545,7 +545,7 @@ public partial class EditUserViewModel : ObservableRecipient, INavigationAware
                 return;
             }
 
-            IssuedCredential = new IssuedCredential(
+            IssuedPin = new IssuedPin(
                 result.TemporaryPin,
                 Person.DisplayName,
                 Person.UsernameNormalized,
@@ -565,9 +565,9 @@ public partial class EditUserViewModel : ObservableRecipient, INavigationAware
     }
 
     /// <summary>Drops the credential once the window that revealed it has closed.</summary>
-    public void DismissIssuedCredential()
+    public void DismissIssuedPin()
     {
-        IssuedCredential = null;
+        IssuedPin = null;
         AnnounceState();
     }
 
@@ -706,7 +706,7 @@ public partial class EditUserViewModel : ObservableRecipient, INavigationAware
         OnPropertyChanged(nameof(HasUnsavedChanges));
         OnPropertyChanged(nameof(ActionNeedsSave));
         OnPropertyChanged(nameof(CanSave));
-        OnPropertyChanged(nameof(HasIssuedCredential));
+        OnPropertyChanged(nameof(HasIssuedPin));
         OnPropertyChanged(nameof(ReadOnlyReasonText));
     }
 }

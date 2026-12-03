@@ -119,7 +119,7 @@ public sealed class EditUserViewModelTests
             viewModel.MessageText,
             "The action is refused in the same words the control's absence states (FR-028).");
         Assert.AreEqual(0, service.Resets, "No credential is issued for the account the reader is signed in as.");
-        Assert.IsNull(viewModel.IssuedCredential, "And no window is raised for one.");
+        Assert.IsNull(viewModel.IssuedPin, "And no window is raised for one.");
     }
 
     [TestMethod]
@@ -268,13 +268,13 @@ public sealed class EditUserViewModelTests
 
         await viewModel.ResetPasswordAsync();
 
-        Assert.IsNotNull(viewModel.IssuedCredential);
-        Assert.AreEqual(4, viewModel.IssuedCredential!.Pin.Length, "The credential is exactly four digits.");
-        Assert.AreEqual("Sam Lead", viewModel.IssuedCredential.PersonName);
-        Assert.AreEqual("SLEAD", viewModel.IssuedCredential.SignInName);
+        Assert.IsNotNull(viewModel.IssuedPin);
+        Assert.AreEqual(4, viewModel.IssuedPin!.Pin.Length, "The credential is exactly four digits.");
+        Assert.AreEqual("Sam Lead", viewModel.IssuedPin.PersonName);
+        Assert.AreEqual("SLEAD", viewModel.IssuedPin.SignInName);
 
-        viewModel.DismissIssuedCredential();
-        Assert.IsNull(viewModel.IssuedCredential, "After the window closes the credential is held nowhere (SC-007).");
+        viewModel.DismissIssuedPin();
+        Assert.IsNull(viewModel.IssuedPin, "After the window closes the credential is held nowhere (SC-007).");
     }
 
     [TestMethod]

@@ -50,7 +50,7 @@ public sealed class PinRevealDialogViewModelTests
         viewModel.Closed();
 
         Assert.IsFalse(viewModel.IsOpen);
-        Assert.IsNull(viewModel.Credential, "The credential is held nowhere once the window has closed (FR-030, SC-007).");
+        Assert.IsNull(viewModel.IssuedPin, "The credential is held nowhere once the window has closed (FR-030, SC-007).");
         Assert.AreEqual(string.Empty, viewModel.Pin);
         Assert.AreEqual(string.Empty, viewModel.SignInName);
         Assert.IsFalse(viewModel.IsCloseRequested, "The next window opened starts with the refusal in force again.");
@@ -148,7 +148,7 @@ public sealed class PinRevealDialogViewModelTests
         }
     }
 
-    private static IssuedCredential Issued() => new(
+    private static IssuedPin Issued() => new(
         "1234",
         "Sam Lead",
         "SLEAD",

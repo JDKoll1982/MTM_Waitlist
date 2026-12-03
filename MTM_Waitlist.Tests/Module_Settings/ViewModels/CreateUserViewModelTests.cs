@@ -178,15 +178,15 @@ public sealed class CreateUserViewModelTests
 
         await viewModel.CreateAsync();
 
-        Assert.IsNotNull(viewModel.IssuedCredential, "A create issues a one-time credential (FR-028).");
-        Assert.AreEqual(4, viewModel.IssuedCredential!.Pin.Length, "The credential is exactly four digits.");
-        Assert.IsTrue(viewModel.IssuedCredential.Pin.All(char.IsAsciiDigit));
-        Assert.AreEqual("JSMITH", viewModel.IssuedCredential.SignInName, "The window names the sign-in name as stored.");
+        Assert.IsNotNull(viewModel.IssuedPin, "A create issues a one-time credential (FR-028).");
+        Assert.AreEqual(4, viewModel.IssuedPin!.Pin.Length, "The credential is exactly four digits.");
+        Assert.IsTrue(viewModel.IssuedPin.Pin.All(char.IsAsciiDigit));
+        Assert.AreEqual("JSMITH", viewModel.IssuedPin.SignInName, "The window names the sign-in name as stored.");
 
-        viewModel.DismissIssuedCredential();
+        viewModel.DismissIssuedPin();
 
-        Assert.IsNull(viewModel.IssuedCredential, "Once the window has shown it, the credential is held nowhere.");
-        Assert.IsFalse(viewModel.HasIssuedCredential);
+        Assert.IsNull(viewModel.IssuedPin, "Once the window has shown it, the credential is held nowhere.");
+        Assert.IsFalse(viewModel.HasIssuedPin);
     }
 
     [TestMethod]
