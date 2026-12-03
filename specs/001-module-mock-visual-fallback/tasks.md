@@ -2430,7 +2430,7 @@ until someone takes it a fresh install still serves an empty set for an employee
   `_configurationAccessor().MySqlConnection` — the same defect T158 fixed in `BackupEngine` — so on this host a restore
   connected to `localhost` with no login and failed with `Access denied for user 'ODBC'@'localhost'`, while the safety
   snapshot that precedes it succeeded (that path had already been fixed). It now resolves the connection per store
-  through `MySqlConnectionStringResolver` and shares one `MySqlClientCredentials` file across its three invocations.
+  through `MySqlConnectionStringResolver` and shares one `MySqlClientOptionFile` file across its three invocations.
 ## Phase 25 — T147/T148(c) host verification (2026-09-12, `/speckit.implement`)
 
 Appended by `/speckit.implement`. No earlier task, ID, or phase was modified. T147 and T148 remain **resolved**. The
@@ -2757,7 +2757,7 @@ unfinished wiring rather than a design choice.
 
 | Artifact | Change |
 |---|---|
-| `Services/MySqlClientCredentials.cs` (**new**) | Produces the `--defaults-extra-file` argument for one client invocation: the operator's configured option file when there is one, otherwise a single-use file containing **only the password**, written into the service's own app-data root and deleted on `Dispose`. |
+| `Services/MySqlClientOptionFile.cs` (**new**) | Produces the `--defaults-extra-file` argument for one client invocation: the operator's configured option file when there is one, otherwise a single-use file containing **only the password**, written into the service's own app-data root and deleted on `Dispose`. |
 | `Services/BackupEngine.cs` | Resolves the connection per store (through the store's own environment variable, then the shared fallback, exactly as a read of that store does); records `Failed` with the resolver's `NotConfiguredMessage` when nothing resolves, instead of dumping against defaults; and builds the command line from the resolved connection. `BuildArguments` became `internal static` so the command line can be asserted directly. |
 
 **The password still never touches a command line** (FR-026): it travels in an option file, which is what `mysqldump`
@@ -2829,7 +2829,7 @@ designed: `FailedDrop` is reported, and nothing was lost.
 
 | Artifact | Change |
 |---|---|
-| `Services/RestoreService.cs` | Injects `MySqlConnectionStringResolver`; resolves the store's connection **before any destructive step** and reports "No MySQL connection is configured for '<store>', so nothing was changed." when it cannot; shares one `MySqlClientCredentials` file across the replace, reload and verify invocations; `BuildConnectionArguments`/`BuildReloadArguments` are now static and take the resolved connection. |
+| `Services/RestoreService.cs` | Injects `MySqlConnectionStringResolver`; resolves the store's connection **before any destructive step** and reports "No MySQL connection is configured for '<store>', so nothing was changed." when it cannot; shares one `MySqlClientOptionFile` file across the replace, reload and verify invocations; `BuildConnectionArguments`/`BuildReloadArguments` are now static and take the resolved connection. |
 | `Models/BackupStoreExtensions.cs` | New `ToConnectionStringEnvironmentVariable()`, so a store resolves its target the same way when read, backed up **and** restored. `BackupEngine`'s private copy of that mapping was removed in favour of it. |
 | `Services/ServiceHostBuilder.cs` | Passes the resolver to `RestoreService`. |
 

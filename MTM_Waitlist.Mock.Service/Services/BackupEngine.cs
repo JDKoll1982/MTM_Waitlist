@@ -316,12 +316,12 @@ public sealed class BackupEngine
             BuildFileName(database, startedUtc, isSafetySnapshot));
 
         // The password travels in a file, never on this command line (FR-026, research.md R7).
-        using var credentials = MySqlClientCredentials.Create(
+        using var optionFile = MySqlClientOptionFile.Create(
             configuration.MySqlConnection.PasswordFilePath,
             connectionString,
             CredentialsDirectory);
 
-        var arguments = BuildArguments(database, artifactPath, connectionString, credentials.Argument);
+        var arguments = BuildArguments(database, artifactPath, connectionString, optionFile.Argument);
 
         try
         {

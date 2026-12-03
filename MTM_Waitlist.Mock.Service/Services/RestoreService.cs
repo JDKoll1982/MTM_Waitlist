@@ -197,12 +197,12 @@ public sealed class RestoreService
 
         // One credentials file for the whole restore: the replace, reload and verify invocations all use it, and
         // the password never reaches a command line (FR-026).
-        using var credentials = MySqlClientCredentials.Create(
+        using var optionFile = MySqlClientOptionFile.Create(
             _configurationAccessor().MySqlConnection.PasswordFilePath,
             connectionString,
             CredentialsDirectory);
 
-        var clientConnection = new ClientConnection(connectionString, credentials.Argument);
+        var clientConnection = new ClientConnection(connectionString, optionFile.Argument);
 
         _logger.LogWarning(
             "Restore confirmed for {Database} from {ArtifactPath}.",

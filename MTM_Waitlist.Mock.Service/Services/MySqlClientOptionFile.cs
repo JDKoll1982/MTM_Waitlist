@@ -27,11 +27,11 @@ namespace MTM_Waitlist.Mock.Service.Services;
 /// nothing about which server or account it belongs to.
 /// </para>
 /// </remarks>
-internal sealed class MySqlClientCredentials : IDisposable
+internal sealed class MySqlClientOptionFile : IDisposable
 {
     private readonly string? _temporaryPath;
 
-    private MySqlClientCredentials(string? argument, string? temporaryPath)
+    private MySqlClientOptionFile(string? argument, string? temporaryPath)
     {
         Argument = argument;
         _temporaryPath = temporaryPath;
@@ -53,7 +53,7 @@ internal sealed class MySqlClientCredentials : IDisposable
     /// service's own app-data root for that reason.
     /// </param>
     /// <returns>The credentials argument, which is <see cref="Dispose"/>d after the invocation.</returns>
-    public static MySqlClientCredentials Create(
+    public static MySqlClientOptionFile Create(
         string? configuredPasswordFilePath,
         string connectionString,
         string directory)
@@ -64,7 +64,7 @@ internal sealed class MySqlClientCredentials : IDisposable
         // writes nothing to disk.
         if (!string.IsNullOrWhiteSpace(configuredPasswordFilePath))
         {
-            return new MySqlClientCredentials(
+            return new MySqlClientOptionFile(
                 $"--defaults-extra-file={configuredPasswordFilePath.Trim()}",
                 temporaryPath: null);
         }
@@ -75,7 +75,7 @@ internal sealed class MySqlClientCredentials : IDisposable
         // which is what a passwordless login expects.
         if (string.IsNullOrEmpty(password))
         {
-            return new MySqlClientCredentials(argument: null, temporaryPath: null);
+            return new MySqlClientOptionFile(argument: null, temporaryPath: null);
         }
 
         Directory.CreateDirectory(directory);
@@ -83,7 +83,7 @@ internal sealed class MySqlClientCredentials : IDisposable
         var path = Path.Combine(directory, $"mysql-client-{Guid.NewGuid():N}.cnf");
         File.WriteAllText(path, BuildOptionFile(password), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
 
-        return new MySqlClientCredentials($"--defaults-extra-file={path}", path);
+        return new MySqlClientOptionFile($"--defaults-extra-file={path}", path);
     }
 
     /// <summary>Deletes a generated file. An operator-provisioned file is never touched.</summary>

@@ -41,7 +41,7 @@ public partial class PinRevealDialogViewModel : ObservableObject
     }
 
     /// <summary>The credential, or <c>null</c> when no window is open or the window has closed.</summary>
-    public IssuedCredential? Credential { get; private set; }
+    public IssuedPin? IssuedPin { get; private set; }
 
     /// <summary>Whether the window is showing a credential.</summary>
     public bool IsOpen { get; private set; }
@@ -68,20 +68,20 @@ public partial class PinRevealDialogViewModel : ObservableObject
     public bool HasMessage => !string.IsNullOrWhiteSpace(MessageText);
 
     /// <summary>The credential itself. Empty once the window has closed, because it is held nowhere else.</summary>
-    public string Pin => Credential?.Pin ?? string.Empty;
+    public string Pin => IssuedPin?.Pin ?? string.Empty;
 
-    public string PersonName => Credential?.PersonName ?? string.Empty;
+    public string PersonName => IssuedPin?.PersonName ?? string.Empty;
 
-    public string SignInName => Credential?.SignInName ?? string.Empty;
+    public string SignInName => IssuedPin?.SignInName ?? string.Empty;
 
     /// <summary>When the credential was issued, written the way the person's own culture writes a time.</summary>
-    public string IssuedAtText => Credential is null
+    public string IssuedAtText => IssuedPin is null
         ? string.Empty
-        : Credential.IssuedAtUtc.ToLocalTime().ToString(
+        : IssuedPin.IssuedAtUtc.ToLocalTime().ToString(
             "g",
             System.Globalization.CultureInfo.CurrentCulture);
 
-    public string IssuedByText => Credential?.IssuedBy ?? string.Empty;
+    public string IssuedByText => IssuedPin?.IssuedBy ?? string.Empty;
 
     public string TitleText => "PinReveal_Title.Title".GetLocalized();
 
@@ -111,11 +111,11 @@ public partial class PinRevealDialogViewModel : ObservableObject
     /// <summary>
     /// Opens the window on a freshly issued credential. Called once per issue, so the window never shows two.
     /// </summary>
-    public void Show(IssuedCredential credential)
+    public void Show(IssuedPin issuedPin)
     {
-        ArgumentNullException.ThrowIfNull(credential);
+        ArgumentNullException.ThrowIfNull(issuedPin);
 
-        Credential = credential;
+        IssuedPin = issuedPin;
         IsOpen = true;
         IsCloseRequested = false;
         MessageText = string.Empty;
@@ -191,7 +191,7 @@ public partial class PinRevealDialogViewModel : ObservableObject
     /// </summary>
     public void Closed()
     {
-        Credential = null;
+        IssuedPin = null;
         IsOpen = false;
         IsCloseRequested = false;
         MessageText = string.Empty;
@@ -226,7 +226,7 @@ public partial class PinRevealDialogViewModel : ObservableObject
 
     private void AnnounceAll()
     {
-        OnPropertyChanged(nameof(Credential));
+        OnPropertyChanged(nameof(IssuedPin));
         OnPropertyChanged(nameof(IsOpen));
         OnPropertyChanged(nameof(HasMessage));
         OnPropertyChanged(nameof(Pin));

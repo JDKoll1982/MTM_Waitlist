@@ -8,7 +8,7 @@ namespace MTM_Waitlist.Module_Settings.Models;
 /// is written nowhere, logged nowhere and recorded in no audit row, and after the window closes the value is not
 /// held anywhere in the application.
 /// </remarks>
-public sealed record IssuedCredential(
+public sealed record IssuedPin(
     string Pin,
     string PersonName,
     string SignInName,
