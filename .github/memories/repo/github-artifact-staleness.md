@@ -38,13 +38,15 @@ and the annotations already neutralise the risk the deletion was meant to remove
   `dotnet build MTM_Waitlist.sln -p:Configuration=Debug -p:Platform=x64 /m:1 /nodeReuse:false`.
   Re-measured on this workstation 2026-11-26; both figures were `10.0.401` / `2.3.1` when the audit
   recorded them (the SDK has since moved to `10.0.404` and the platform to `2.7.0`).
-- **MCP tool scopes.** Workspace `.vscode/mcp.json`: `csv-mcp-server`, `xamlmcp`. User
-  `%APPDATA%\Code\User\mcp.json`: `io.github.upstash/context7`, `microsoftdocs/mcp`,
-  `microsoft/playwright-mcp`. (The workspace and user files were trimmed again on 2026-10-17 when the
-  MCP-based code-exploration server was retired.) **`mcp_context7/*`, `mcp_microsoft_lea/*`, `context7/*` and
-  `microsoft-learn/*` match no registered server** — they are not valid scopes.
-- **`XamlMcp` is not wired**: no `.cs`/`.xaml` reference, no `PackageReference`. The `xamlmcp` MCP server is
-  registered but has nothing to attach to.
+- **MCP tool scopes.** The repository `.mcp.json` registers `microsoft-learn` (http), and `context7`,
+  `winapp` and `serena` (stdio). There is no `.vscode/mcp.json`, and both user-scope files
+  (`%APPDATA%\Code\User\mcp.json` and `%USERPROFILE%\.copilot\mcp-config.json`) are empty. Re-read this
+  bullet before auditing an MCP claim: the registry changed twice, on 2026-11-26 (the CSV and Playwright
+  servers retired) and on 2026-12-04 (winapp and Serena added). The tool ids a session lists are the
+  authority — `context7-*`, `microsoft-learn-*`, `winapp-*` and `serena-*` are the live scopes, and
+  `mcp_context7/*`, `mcp_microsoft_lea/*`, `csv-mcp-server/*` and `xamlmcp/*` match nothing.
+- **`XamlMcp` is not wired**: no `.cs`/`.xaml` reference, no `PackageReference`, and `xamlmcp` is not
+  registered either — it returns in the same change that adds the in-process agent it attaches to.
 - **No AI integration exists.** `Foundry` / `phi-4-mini` / `localhost:5272` appear only in docs;
   `Azure.AI.OpenAI` is not a `PackageReference`.
 - **DB layout is file-per-artifact**: `Database/<Artifact>/<NN_name>/{create,rollback}.sql`,
