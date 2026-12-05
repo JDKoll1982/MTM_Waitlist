@@ -293,8 +293,11 @@ prompt in this workspace, so the audit must **not** duplicate that journaling an
 | [winui3-scaling-audit](../winui3-scaling-audit/SKILL.md) | XAML layout, DPI or responsiveness is in scope | `scripts/audit-scaling.ps1` produces the evidence |
 | [winui3-dpi-checklist](../winui3-dpi-checklist/SKILL.md) | A display-scaling finding needs confirmation | Prints the display scale and the manual checklist |
 | [qol-ui-design](../qol-ui-design/SKILL.md) | Any `UX-` proposal in this app | A UX proposal needs a rendered BEFORE/AFTER design |
-| [winui-agent](../winui-agent/SKILL.md) | The user later asks to implement a WinUI change | Manual invocation only |
 | [workflow-edgecase-inspection](../workflow-edgecase-inspection/SKILL.md) | Stability findings need a stress pass | Manual invocation only |
+
+Implementation after an approved proposal is ordinary repository work: it runs through the normal
+instructions, the `module-create` agent for a new module, and `/speckit.implement` for a feature. There is no
+dedicated implementation skill.
 
 Skills marked `disable-model-invocation: true` cannot be auto-loaded. Name them in the report so the
 user can run them; never fabricate what they would have found.
@@ -306,17 +309,11 @@ serves: [audit-scopes.md](./references/audit-scopes.md#6-mcp-grounding).
 
 ## Project-specific guards
 
-Findings that look reasonable elsewhere are wrong here:
+Read `AGENTS.md` and `.github/copilot-instructions.md` before writing a proposal: their layout, data and
+build rules decide which findings are valid here. Two that contradict generic advice often enough to restate:
 
-* Internal stores are always read and written live — no demo or mock mode, no toggle that substitutes
+* Internal stores are always read and written live — no demo or mock mode, and no toggle that substitutes
   sample data.
-* Every data operation goes through a stored procedure; schema artifacts ship `create.sql` with
-  `rollback.sql`.
-* Views in the app project are included by SDK defaults; never add explicit `<Page>` items.
-* XAML views stay in the app; non-view code lives in the `MTM_Waitlist.*` libraries; services and view
-  models are registered in `Services/DependencyInjection/ServiceRegistrationExtensions.cs`.
-* The `MTM_Waitlist.Mock.Service` deployment script refuses to run off its own server host — do not
-  propose bypassing that guard.
 * Warnings are not errors and there is no CI workflow; do not propose enforcement the build lacks.
 
 ## If no question tool exists
