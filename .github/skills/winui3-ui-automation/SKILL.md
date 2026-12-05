@@ -10,7 +10,7 @@ The running app exposes a full UI Automation tree, and Windows PowerShell alread
 
 **Read [references/procedure.md](references/procedure.md)** for the recipe: launch, connect to the
 window, read the page, read window placement, navigate, close, plus the anchors for this app, what the
-technique catches, its verification log and the nine roadblocks that stopped driven runs.
+technique catches, its verification log and the roadblocks that stopped driven runs.
 
 `scripts/ui-automation/` holds the runnable helpers, and `docs/scripts/scripts-automation-ui-automation.md`
 section 11 carries the same recipe in long form.
