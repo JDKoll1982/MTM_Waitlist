@@ -5,7 +5,8 @@ description: Use an existing workflow diagram as implementation context when pla
 
 # Workflow diagram context
 
-`docs/diagrams/` maps five workflows, each in an engineer version and a plain-language version. The
+`docs/diagrams/` declares five workflows, each in an engineer version and a plain-language version; this
+checkout carries only `startup-launch`, and `--list` reports what is actually present. The
 engineer version names the views, view models, commands, services and stored procedures behind each
 step. Use it to understand the current behaviour of a workflow before proposing or making a UI/UX
 change to it.

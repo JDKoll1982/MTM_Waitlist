@@ -53,8 +53,8 @@ Create a changelog for all commits between March 1 and March 15
 ### With Custom Guidelines
 
 ```
-Create a changelog for commits since v2.4.0, using my changelog 
-guidelines from CHANGELOG_STYLE.md
+Create a changelog for commits since v2.4.0, matching the style and
+sections already used in CHANGELOG.md
 ```
 
 ## Example
@@ -91,9 +91,9 @@ guidelines from CHANGELOG_STYLE.md
 
 - Run from your git repository root
 - Specify date ranges for focused changelogs
-- Use your CHANGELOG_STYLE.md for consistent formatting
+- Follow the headings and wording already used in this repo's `CHANGELOG.md`
 - Review and adjust the generated changelog before publishing
-- Save output directly to CHANGELOG.md
+- Append to `CHANGELOG.md` at the repository root
 
 ## Related Use Cases
 
