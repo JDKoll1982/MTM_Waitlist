@@ -1,23 +1,30 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: 1.2.1 → 2.0.0 (MAJOR — Principle IV redefined: the mandated MCP-based code-exploration
-tool is removed from the required toolchain, and with it the mandatory self-healing procedure for that tool).
-The documentation-grounding obligations (Context7, Microsoft Learn, no decisions from model memory) are
-unchanged and remain NON-NEGOTIABLE.
-Rationale: the owner retired the MCP-based code-exploration server on 2026-10-17. Repository facts are now
-grounded in the code itself — code intelligence, `grep`/`glob`/`view` — rather than in an index that had to be
-repaired before it could be trusted.
+Version change: 2.0.0 → 2.1.0 (MINOR — Principle IV expands the code-exploration route: the declared
+code-exploration server (Serena) is available again for symbol discovery, cross-file navigation and
+symbol-level edits, and the built-in tools become the mandated fallback rather than the only route).
+No obligation is removed or weakened: repository facts still MUST come from the source, never from
+recollection, and the documentation-grounding duty (Context7, Microsoft Learn, no decision from model
+memory) is unchanged and remains NON-NEGOTIABLE.
+Rationale: the owner had Serena declared in `.mcp.json` on 2026-12-04, reversing the 2026-10-17 "no
+MCP-based code-exploration server" decision. It reads the working tree locally through its LSP backend and
+is configured as its two-tool REPL interface, so the 128-tool ceiling this repository protects is
+unaffected.
 Modified principles: IV. Added sections: none. Removed sections: none.
 Propagated: `.github/instructions/mcp-doc-research.instructions.md`, `.github/copilot-instructions.md`,
-`.github/agents/module-create.agent.md`, `.github/agents/module-setup.agent.md`,
-`.github/skills/winui-agent/SKILL.md`, `.github/copilot-startup-steps.yaml`,
-`.github/instructions/winui3-ui-automation.instructions.md`,
-`.github/memories/repo/tool-budget.md`, `.github/memories/repo/github-artifact-staleness.md`, and
-`.github/instructions/spec-kit.instructions.md` (constitution version citation).
+`.github/memories/repo/tool-budget.md`, `.github/memories/repo/mcp-tooling.md`, `.mcp.json`, `.gitignore`,
+and `.github/instructions/spec-kit.instructions.md` (constitution version citation).
 Deferred: none.
 
 Prior report (retained):
+  1.2.1 → 2.0.0 (2026-10-17) — MAJOR — Principle IV redefined: the mandated MCP-based code-exploration
+  tool left the required toolchain, with its mandatory self-healing procedure and its configuration notes.
+  The documentation-grounding obligations were unchanged. Propagated to the MCP research instructions,
+  `copilot-instructions.md`, both module agents, the then-existing `winui-agent` skill,
+  `copilot-startup-steps.yaml`, the UI-automation instructions, the tool-budget and artifact-staleness
+  memories, and the spec-kit constitution citation.
+
   1.2.1 restoration (2026-10-17) — no amendment; content restored verbatim after loss.
   `.specify/memory/constitution.md` had been overwritten with the unmodified template, and
   `.specify/memory/constitution-history.md` deleted, by the Spec Kit re-initialization in commit 3b5e12ec.
@@ -85,8 +92,12 @@ schema discoverable; ad-hoc inline SQL bypasses both.
 
 Before writing or changing code, decisions MUST be grounded in authoritative sources: Context7 for
 library/framework documentation and Microsoft Learn for Windows / WinUI / Windows App SDK guidance.
-Repository facts MUST come from the code itself — code intelligence, `grep`/`glob`, and direct reads —
-never from recollection of an earlier session.
+Repository facts MUST come from the source itself — the code, its XAML and its data artifacts — never
+from recollection of an earlier session. Symbol discovery, cross-file navigation and symbol-level edits
+MUST use the declared code-exploration server (Serena, registered in `.mcp.json`) when it is available,
+and MUST fall back to the editor's code intelligence when it is not; ordinary text search and file
+reading MUST use `grep`/`glob` and `view`. A missing, stale or misconfigured exploration server MUST be
+reported and MUST NOT block the work, because the fallback reads the same source.
 
 When the agent is unsure about anything code-related, consulting Context7 and Microsoft Learn is
 NON-NEGOTIABLE: documentation MUST be preferred over model memory, model memory alone MUST NOT be
@@ -99,10 +110,12 @@ Workarounds that deviate from documented guidance MUST be recorded as such.
 Config-file locations, the profile-path procedure, and the repo-specific focus list are in
 `.github/instructions/mcp-doc-research.instructions.md`.
 
-Rationale: platform and library surfaces evolve, and the servers this repo relies on are registered with
-workstation-absolute paths that break when the machine's user profile changes; grounding decisions in
-retrieved documentation — and grounding repository facts in current source instead of recall — prevents
-regressions that stem from stale assumptions.
+Rationale: platform and library surfaces evolve, and a registration can break — a server fails to launch,
+a session holds a stale tool snapshot, or a workstation-absolute path stops resolving when the machine's
+user profile changes; grounding decisions in retrieved documentation — and grounding repository facts in
+current source instead of recall — prevents regressions that stem from stale assumptions. An exploration
+server changes which tool reads that source, never whether it is read, so no obligation depends on it
+staying healthy.
 
 ### V. WinUI 3 Platform Conformance
 
@@ -212,4 +225,4 @@ ticked; unjustified violations block completion.
 Runtime development guidance remains in the repo instruction files, which MUST stay consistent with
 this constitution.
 
-**Version**: 2.0.0 | **Ratified**: 2026-09-09 | **Last Amended**: 2026-10-17
+**Version**: 2.1.0 | **Ratified**: 2026-09-09 | **Last Amended**: 2026-12-04

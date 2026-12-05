@@ -56,7 +56,7 @@ Run the core sequence in order; `specify` must precede `plan`, which must preced
   "running scripts is disabled on this system" before any logic runs.
 - `tasks.md` is an **executable checklist**: mark `- [x]` only when the work is implemented and verified —
   mirror the `.github/skills/checklist-execution` rule (never tick unverified tasks).
-- The project constitution (`.specify/memory/constitution.md`) is **ratified at v2.0.0 (last amended 2026-10-17)**
+- The project constitution (`.specify/memory/constitution.md`) is **ratified at v2.1.0 (last amended 2026-12-04)**
   and governs this repo. Amend it only via `/speckit.constitution`, which must propagate to dependent
   artifacts and emit a Sync Impact Report.
 - Do **not** duplicate existing repo checklists: `.github/skills/checklist-creation` / `checklist-execution`

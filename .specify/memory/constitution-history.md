@@ -241,3 +241,56 @@ Templates & dependent artifacts:
 Follow-up TODOs:
   • T137 — align `plan.md` with the current constitution version.
   • Restart the editor / start a new chat session so the tool list refreshes without the retired server.
+
+## 2.0.0 → 2.1.0 (2026-12-04) — MINOR
+
+Bump rationale: MINOR — **Principle IV materially expanded**, not redefined. The declared code-exploration
+server is named again as the tool symbol-level work MUST use when it is available, and the built-in
+tools become its mandated fallback. No principle was removed or weakened, no obligation now depends on a
+server being healthy, and every reference to "constitution Principle IV" still points at the same
+documentation-grounding rule.
+
+What prompted it: on 2026-12-04 the owner had **Serena** declared in `.mcp.json` (`uvx --from
+serena-agent serena start-mcp-server --context claude-code --project-from-cwd`) together with `winapp`,
+which reversed the 2026-10-17 "no MCP-based code-exploration server" decision that version 2.0.0 was built
+on. The instruction files were already updated to the new arrangement, so the constitution was the last
+artifact still asserting the retirement — a direct contradiction with `.github/copilot-instructions.md`,
+`.github/instructions/mcp-doc-research.instructions.md` and `.github/memories/repo/tool-budget.md`.
+
+Why it stays inside the 128-tool ceiling: Serena's global config on this workstation selects the **REPL**
+agent interface, which exposes **2 tools** (`initial_instructions`, `serena_repl`) rather than the 53 the
+`tools` interface would expose. Switching it to `tools` requires re-measuring the total first; that
+instruction lives in `tool-budget.md`, not in the constitution.
+
+Both servers that were retired on 2026-11-26 stay retired, and CodeGraphy stays retired (2026-10-11): it
+contributed a skill, not MCP tools, and reviving it frees and costs nothing at the tool ceiling.
+
+Applied:
+  ✅ Principle IV — the repository-facts paragraph now names Serena for symbol discovery, cross-file
+     navigation and symbol-level edits, keeps the editor's code intelligence and `grep`/`glob`/`view` as
+     the fallback, and states that an unavailable, stale or misconfigured server is reported rather than
+     blocking the work.
+  ✅ Principle IV — Rationale restated: a registration can break (failed launch, stale tool snapshot,
+     profile-path change), and an exploration server changes which tool reads the source, never whether
+     it is read.
+
+Propagated:
+  ✅ `.github/instructions/mcp-doc-research.instructions.md` — Serena recorded for symbol work with the
+     built-in fallback, and the registration table corrected to the four repository servers.
+  ✅ `.github/copilot-instructions.md` — the code-exploration section replaced the built-in-tools-only
+     decision of 2026-10-17 with the Serena declaration and the fallback.
+  ✅ `.github/memories/repo/tool-budget.md` — the reversal recorded, the 2-tool versus 53-tool accounting
+     written down, and CodeGraphy's separate retirement kept distinct.
+  ✅ `.github/memories/repo/mcp-tooling.md` — both new servers, their probes and their known faults.
+  ✅ `.mcp.json` and `.gitignore` — the declarations and the ignored `.serena/` project data.
+  ✅ `.github/instructions/spec-kit.instructions.md` — constitution citation now v2.1.0 / 2026-12-04.
+
+Templates & dependent artifacts:
+  ✅ .specify/templates/* — no template enumerates principles or tools; unaffected.
+  ⚠ specs/001-module-mock-visual-fallback/plan.md — still cites v1.1.1 (the pre-existing T137 follow-up,
+     unchanged by this amendment).
+
+Follow-up TODOs:
+  • T137 — align `specs/001-module-mock-visual-fallback/plan.md` with the current constitution version.
+  • `Dependency_Assessment/` still lists the deleted `winui-agent` skill; it is a historical audit
+    deliverable and was left as written.
