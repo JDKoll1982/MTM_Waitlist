@@ -8,12 +8,38 @@
       "type": "stdio",
       "command": "npx",
       "args": ["-y", "@upstash/context7-mcp"]
+    },
+    "winapp": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "winapp-mcp"]
+    },
+    "serena": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--from",
+        "serena-agent",
+        "serena",
+        "start-mcp-server",
+        "--context",
+        "claude-code",
+        "--project-from-cwd",
+        "--transport",
+        "stdio",
+        "--enable-web-dashboard",
+        "false",
+        "--open-web-dashboard",
+        "false",
+        "--enable-gui-log-window",
+        "false"
+      ]
     }
   },
   "prerequisites": {
-    "runtime": "Node.js with npx is required for context7; the server is launched as `npx @upstash/context7-mcp` on this machine rather than installed.",
-    "network": "Outbound HTTPS to learn.microsoft.com (microsoft-learn), registry.npmjs.org (the context7 package download) and the Context7 service endpoint.",
-    "data": "Neither server reads this repository. Both answer documentation questions from public sources, and neither is given file-system access, credentials or a connection string.",
-    "note": "Both servers are declared together or not at all: a declaration whose runtime is missing costs a failed launch on every session."
+    "runtime": "Node.js with npx is required for context7 and winapp; both are launched from the registry as `npx @upstash/context7-mcp` and `npx -y winapp-mcp` rather than installed. winapp is wrapped in `cmd /c` because `npx` is a `.cmd` shim on Windows, and its package (`winapp-mcp` v2.0.0) requires Node >= 18. That Node shim is all npx does: it spawns a bundled, self-contained `server/WinAppMCP.exe` (.NET 10, `win32` only), so no .NET runtime or SDK is needed and 145 MB is downloaded once into `%LOCALAPPDATA%\\npm-cache\\_npx\\`. `uv`/`uvx` is required for serena; it runs the `serena-agent` package (v2.0.0 installed here) and creates its environment on first launch.",
+    "network": "Outbound HTTPS to learn.microsoft.com (microsoft-learn), registry.npmjs.org (the context7 and winapp package downloads) and the Context7 service endpoint. winapp only needs the registry on first launch. Serena needs network only for the first package download; runtime indexing backends are the installed .NET/C# tooling.",
+    "data": "microsoft-learn and context7 answer documentation questions from public sources and are given no file-system access, credentials or connection string. winapp drives native Windows apps on this machine through UI Automation (WinUI 3, WPF, WinForms and Win32), so it can read and act on any window it is pointed at; it is given no credentials. Two of its tools act on the machine rather than the app: `get_clipboard` reads the desktop clipboard and `release_all` releases every modifier key and mouse button. Serena reads this repository locally through its LSP backend, so the client must start it with the repository as the working directory: `--project-from-cwd` auto-detects the project from that directory and creates `.serena/project.yml` on first launch. Its cache stays under `.serena/` (untracked) and its global config and memories under `%USERPROFILE%\\.serena\\`.",
+    "note": "The documentation servers are declared together or not at all: a declaration whose runtime is missing costs a failed launch on every session. Serena and winapp are independent of them."
   }
 }

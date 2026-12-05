@@ -44,6 +44,11 @@ Start there for `uia-common.ps1`, `ui-drive.ps1`, `uia-surface-audit.ps1`, `uia-
 `uia-invoke.ps1`, `ui-settings-drive.ps1`, `capture_app_window.ps1`, `capture_app_region.ps1`, `ocr_png.ps1` and
 `measure-ui-responsiveness.ps1`, all in `scripts/ui-automation/`.
 
+A second way to drive the same window exists: the `winapp` MCP server declared in `.mcp.json`, which an AI
+session calls directly. It complements the scripts rather than replacing them — it has annotated screenshots
+and pixel diffs the scripts lack, and it has nothing equivalent to the surface walk or the frozen-thread
+measurement. What works, what does not, and the traps: [guides-winapp-mcp.md](../guides/guides-winapp-mcp.md).
+
 ## Build and test — `scripts/build/`
 
 | Script | What it does |

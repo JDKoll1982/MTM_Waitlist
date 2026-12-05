@@ -47,9 +47,55 @@ through `npx @upstash/context7-mcp`. The file records their prerequisites beside
 outbound HTTPS to `learn.microsoft.com`, `registry.npmjs.org` and the Context7 service, and the fact that
 neither server reads this repository. Both were probed on 2026-11-27 and answered a documentation query.
 
-`.vscode/mcp.json` is gone. Microsoft Learn, Context7 and Playwright are also registered at user scope in
-`%APPDATA%\Code\User\mcp.json` and `%USERPROFILE%\.copilot\mcp-config.json`, which is why a session can have a
-working Learn tool before the repository declaration is loaded.
+`serena` was added on **2026-12-04** — the owner's override of the 2026-10-17 "no code-exploration server"
+decision, recorded in `tool-budget.md`. It runs over stdio through `uvx --from serena-agent serena
+start-mcp-server --context claude-code --project-from-cwd`, reads this repository locally through its LSP
+backend, and generates `.serena/` in the working tree (git-ignored) plus `%USERPROFILE%\.serena\` for global
+config, logs and memories. Probed the same day: `initialize` answered `Serena 2.0.0`, `tools/list` returned
+`initial_instructions` and `serena_repl`, and `initial_instructions` returned without error.
+
+`serena` exposes only **2 tools** because its global config selects the **REPL** agent interface; switching it to
+`tools` would expose 53 and must be re-checked against the 128-tool ceiling before it is done.
+
+`winapp` was added on **2026-12-04** at the owner's request: `cmd /c npx -y winapp-mcp` (`winapp-mcp` v2.0.0,
+Node >= 18), which drives native Windows apps — WinUI 3, WPF, WinForms, Win32 — through UI Automation. The
+`cmd /c` wrapper is required because `npx` is a `.cmd` shim on Windows. It is a runtime-driving peer to the
+repo's `scripts/ui-automation/` PowerShell driver, not a replacement for the absent `xamlmcp`.
+
+It was then **tested in full** against the real app the same day, and the verdict is not "it just works":
+
+- The npm package is a thin Node shim over a bundled, **self-contained .NET 10** `server/WinAppMCP.exe`
+  (145 MB, 308 files, cached once under `%LOCALAPPDATA%\npm-cache\_npx\`). No .NET runtime is needed on the
+  machine, and `win32` is the only supported platform.
+- `initialize` answers `serverInfo` `WinAppMCP **1.0.0.0**` while npm says **2.0.0**. Both are correct; the
+  assembly version is stale. Do not chase the mismatch.
+- Capabilities are `tools` + `logging` only. `resources/list` is `-32601`. The tool count is **54**, not the
+  55 the package README advertises.
+- Two tools are broken and stay broken: **`list_windows`** throws
+  `The requested property 'AutomationId [#30011]' is not supported` because `AutomationIdProperty` is
+  unsupported on top-level application windows, and **`wait_for_input_idle`** throws
+  `The method or operation is not implemented.`
+- A minimized-window screenshot returns a **blank** frame rather than erroring, so a capture taken while
+  minimized must not be trusted as evidence.
+
+The full tool-by-tool verdict, the sign-in recipe for this app, the nine traps and the verification log are
+in `docs/guides/guides-winapp-mcp.md`. Read that before driving the app with it.
+
+`.vscode/mcp.json` is gone. Both user-scope files were re-read on 2026-12-04 after `winapp` was briefly
+registered there and then removed the same day: `%USERPROFILE%\.copilot\mcp-config.json` and
+`%APPDATA%\Code\User\mcp.json` are empty again, so the repository `.mcp.json` is the only registration in
+force. That is deliberate — a user-scope `winapp` costs 54 tool definitions on every request in every
+workspace and adds nothing for this repo, which declares it itself. `microsoft-learn`, `context7` and
+`serena` were never user-scoped.
+
+**The CLI ignores a workspace `.mcp.json` until the folder is trusted.** `copilot mcp list` reports this
+as a one-line warning and then lists only the user servers, which reads like a broken `.mcp.json` and is
+not. `trustedFolders` is stored in `config.json` in the Copilot home — *not* `settings.json`, so
+`copilot config` cannot change it — and is set either by answering *"Yes, and remember this folder for
+future sessions"* at the folder-trust prompt, or by adding the key by hand (the file starts with two `//`
+comment lines, so strip them before parsing). `--add-dir <path>` trusts one folder for a single session.
+Added for this repository on 2026-12-04; `copilot mcp list` then listed `winapp`, `microsoft-learn`,
+`context7` and `serena` as workspace servers with no warning.
 
 Two servers were retired on 2026-11-26, for different reasons:
 

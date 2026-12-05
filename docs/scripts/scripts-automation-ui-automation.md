@@ -283,6 +283,10 @@ and the hook must be removed afterwards.
 Screenshots are the slowest way to answer a question that the automation tree can answer directly; reach for
 `-Action dump` or an audit first.
 
+For annotated captures and pixel diffs, the `winapp` MCP server does both in one call
+(`annotate_screenshot`, `screenshot_diff`) — but restore the window before capturing: a minimized capture
+comes back blank rather than failing. See [guides-winapp-mcp.md](../guides/guides-winapp-mcp.md).
+
 ---
 
 ## 9. `measure-ui-responsiveness.ps1` — is the window actually frozen?

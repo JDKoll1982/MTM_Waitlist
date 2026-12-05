@@ -15,8 +15,12 @@ routing, and window state can be verified without a human looking at the screen.
 - `NavigationViewItem` navigation can be performed programmatically with
   `SelectionItemPattern.Select()`. You do not have to move the mouse or click coordinates.
 - This is the technique that works for this repository today. `xamlmcp` was unregistered on 2026-11-26 because the in-process agent it attaches to is absent; see [Relationship to XamlMcp](#relationship-to-xamlmcp).
-- If a desktop-automation MCP (for example WinApp MCP) is added later, prefer it for screenshots
-  and visual diffs, and keep this PowerShell recipe for quick state reads.
+- A desktop-automation MCP **is now registered** — `winapp`, over `cmd /c npx -y winapp-mcp`, at both
+  repository and user scope. It was tested in full on 2026-12-04: prefer it for annotated screenshots,
+  pixel diffs and reading popups/flyouts, and keep this PowerShell recipe for quick state reads, settle
+  waits, whole-surface walks and frozen-thread measurement. Do **not** prefer it for window enumeration
+  or for a capture taken while the window is minimized — `list_windows` is broken and a minimized capture
+  comes back blank. The tool-by-tool verdict is in `docs/guides/guides-winapp-mcp.md`.
 
 ## When to use this
 
