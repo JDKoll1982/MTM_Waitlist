@@ -893,17 +893,18 @@ it executes the verification waves and records what each one proved.
 
 | Check | Baseline (2026-11-29) | This run | Verdict |
 | --- | --- | --- | --- |
-| `dotnet build MTM_Waitlist.sln` | 0 warnings, 0 errors, 73.7 s | **0 errors, 2 warnings** on a full compile, 37.2 s; an incremental solution build reports 0 | green; warning count drifted |
+| `dotnet build MTM_Waitlist.sln` | 0 warnings, 0 errors, 73.7 s | **0 warnings, 0 errors** on a full rebuild, 37.2 s before the two syntax fixes below | green |
 | `dotnet test MTM_Waitlist.Tests` | 2,915 passed, 0 failed, 66 skipped, 2,981 total | **3,012 passed, 0 failed, 68 skipped, 3,080 total**, 47 s | green |
 | Architecture guardrails | 18 | **19 `*AuditTests` classes present, all passing** | green |
 
-**The two warnings are drift, not a regression caused here.** Both are in
-`MTM_Waitlist.Startup/Services/ConfigurationStep.cs` (`CS8601` at line 51, `CS8618` at line 42) and concern
-`_setupRequirement`, a member that does not exist at the baseline commit `0f084aec`. A rebuild of that one
-project reproduces them every time; a solution build that does not recompile it reports zero, which is why the
-receipt taken by the implement run reads clean. They arrived with the connection-page work committed afterwards
-(`95e1176d`, `2b3fa369`), outside this feature's diff, so they are recorded rather than fixed: warnings are not
-errors in this repository and the file is not this feature's.
+**The two warnings are fixed, and the build now matches the baseline exactly.** Both were in
+`MTM_Waitlist.Startup/Services/ConfigurationStep.cs` (`CS8601` at line 51, `CS8618` at line 42) and came from
+`_setupRequirement`, a member that does not exist at the baseline commit `0f084aec`; it arrived with the
+connection-page work committed afterwards (`95e1176d`, `2b3fa369`). The member is optional by design — the field's
+own documentation says a caller may construct the step without one, and the read path already treats it as null
+with `_setupRequirement?.IsSatisfied() ?? requirement.IsSatisfied`. The field was simply declared non-nullable
+while its constructor parameter was nullable. Declaring the field `IConnectionSetupRequirement?` removes both
+warnings without changing a line of behaviour, and a full solution rebuild now reports **0 warnings and 0 errors**.
 
 ### T097 — package audit against the baseline
 

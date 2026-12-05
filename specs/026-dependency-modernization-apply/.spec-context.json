@@ -1104,23 +1104,23 @@
     },
     {
       "what": "build",
-      "command": "dotnet build MTM_Waitlist.sln",
+      "command": "dotnet build MTM_Waitlist.sln -t:Rebuild",
       "source": "derived",
       "exitCode": 0,
-      "durationSeconds": 24.1,
-      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:23.81",
-      "commit": "b1f5a6b4",
-      "tree": "cb2bf7d3b104ad937f8ea24aada79af3fcb45f2f"
+      "durationSeconds": 44.6,
+      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:44.43",
+      "commit": "fe71bb66",
+      "tree": "e08c0d06e4e8627b2ec8fd022cfef1ffa5e97f06"
     },
     {
       "what": "tests",
       "command": "dotnet test MTM_Waitlist.Tests\\MTM_Waitlist.Tests.csproj --no-build",
       "source": "derived",
       "exitCode": 0,
-      "durationSeconds": 50.1,
+      "durationSeconds": 49.6,
       "result": "  Skipped Service_SeedLedgerLiveTests_ApplyAsync_LeavesACleanSeedAloneOnAStoreThatAlreadyHoldsTables [< 1 ms] ·   Skipped Service_MySqlHelperServerStrictRouteTests_TheSecondStatementFailingRollsTheFirstOneBack [< 1 ms] · Passed!  - Failed:     0, Passed:  3013, Skipped:    68, Total:  3081, Duration: 48 s - MTM_Waitlist.Tests.dll (net10.0)",
-      "commit": "b1f5a6b4",
-      "tree": "3db5c3240682be58ec1a21026f72b9d71960703b"
+      "commit": "fe71bb66",
+      "tree": "2ff743c6165d29ee440dfe5ca4f351da2e3a31fb"
     },
     {
       "what": "packages",
@@ -1322,6 +1322,12 @@
       "rejected": "recording them as concerns, which would leave a false tick in place",
       "by": "agent",
       "at": "2026-12-05T01:53:55.250Z"
+    },
+    {
+      "decision": "Fix the two nullable warnings instead of recording them",
+      "why": "the field is optional by design and the read path already treats it as null, so declaring it nullable changes no behaviour and restores an exact 0-warning baseline",
+      "by": "you",
+      "at": "2026-12-05T02:10:12.909Z"
     }
   ],
   "step_summaries": {
