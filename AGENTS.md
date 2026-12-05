@@ -11,8 +11,8 @@ dotnet test MTM_Waitlist.Tests\MTM_Waitlist.Tests.csproj
 dotnet run --project MTM_Waitlist.csproj
 ```
 
-There is no CI workflow and no `.editorconfig`. Warnings are not errors. The test project carries
-18 `*AuditTests` guardrails that fail the build on architecture regressions — read the failing test
+There is no CI workflow and no `.editorconfig`. Warnings are not errors. The test project carries a
+suite of `*AuditTests` guardrails that fail the build on architecture regressions — read the failing test
 before assuming the failure is environmental.
 
 ## Stack
@@ -48,8 +48,14 @@ Six-month churn concentrates in `Strings/en-us/Resources.resw`,
 `Database/StoredProcedures/AllSPs.sql`, `MTM_Waitlist.csproj`, and
 `Module_Settings/Views/SettingsPage.xaml`. Start orientation there rather than reading the tree.
 
-Eight files exceed 1000 lines (`MTM_Waitlist.Settings/SettingsHub/ViewModels/SettingsViewModel.cs` is 2623). Slice them with
-`git log -L<start>,<end>:<file>` or `git blame -C` instead of reading them whole.
+Several files exceed 1000 lines and the set changes weekly, so find them rather than carrying a list:
+
+```powershell
+Get-ChildItem -Recurse -Include *.cs,*.xaml |
+  Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' -and (Get-Content $_).Count -gt 1000 }
+```
+
+Slice one with `git log -L<start>,<end>:<file>` or `git blame -C` instead of reading it whole.
 
 ## Conventions
 
@@ -63,9 +69,13 @@ Eight files exceed 1000 lines (`MTM_Waitlist.Settings/SettingsHub/ViewModels/Set
 
 ## Always-on budget
 
-Instruction text that loads on every request is capped, not merely trimmed. Measured 2026-11-30 after
-the AI-tooling audit: six files, 45,802 characters (about 11,450 tokens) — down from twelve files and
-83,689 characters. Four rules keep it there:
+Instruction text that loads on every request is capped, not merely trimmed. Measured 2026-12-04 after the
+documentation cleanup: 44,003 characters (about 11,000 tokens) across six files — five in the repository
+(`AGENTS.md`, `.github/copilot-instructions.md`, `mcp-doc-research.instructions.md`,
+`response-format.instructions.md`, `spec-kit.instructions.md` = 40,824 characters) and one in
+`~/.copilot/instructions/` (`ask-user-tool` = 3,179; a second, `subagent-model`, was deleted on 2026-12-04
+because `copilot-instructions.md` and the `subagent-model-guard` hook already carry that rule). That is down
+from twelve repository files and 83,689 characters measured on 2026-11-30. Four rules keep it there:
 
 - Every new instruction file declares `applyTo`. No `applyTo` means always-on, which needs an explicit
   decision, not a default.

@@ -2,7 +2,7 @@
 name: Module Create Agent
 description: "Use when creating new modules for MTM_Waitlist. Mandatory MCP-first process: use Context7 MCP + Microsoft Learn MCP, plus local code exploration, before editing."
 user-invocable: true
-tools: [read, search, edit, execute, io.github.upstash/context7/*, microsoftdocs/mcp/*, csv-mcp-server/*]
+tools: [read, search, edit, execute, context7/*, microsoft-learn/*]
 argument-hint: "Describe the new module, its scope, and expected behavior."
 ---
 
@@ -82,7 +82,8 @@ Ask these questions in one batch unless the user already provided the answer:
   affected-row count is real.
 - If the module reads **Infor Visual**, do not call Visual directly: register a read shape in `MTM_Waitlist.Mock`
   (`IVisualReadFallback<TRequest,TRow>`) so the read falls back to the `mtm_mock` mirror automatically on
-  unreachability, and follow the six-step playbook in `contracts/mock-service-configuration.md` §4.
+  unreachability, and follow the six-step playbook in
+  `specs/001-module-mock-visual-fallback/contracts/mock-service-configuration.md` §4.
 
 7. Test baseline
 - Default required tests:

@@ -26,7 +26,8 @@ when asked or clearly useful:
 
 - Markdown for instructions, technical references and repository documentation.
 - PDF for printable guides, formal reports and procedures — render and inspect it, never assume.
-- Word for documents the reader will edit — use the `md-to-docx` skill rather than hand-writing XML.
+- Word for documents the reader will edit. This repository carries no Word-conversion tooling, so say so
+  rather than hand-writing Office XML.
 - Spreadsheet for structured data, tracking and calculations.
 
 When the audience is not stated, infer it from the request, default to plain language with accurate

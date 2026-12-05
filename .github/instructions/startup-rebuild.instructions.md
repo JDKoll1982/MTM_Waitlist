@@ -42,8 +42,8 @@ _ = pipeline.RunAsync(CancellationToken.None);
 category, its **stated maximum wait**, whether it is best effort, and what it is about (`Target`). The count the
 launch surface shows is derived from that list, never stored, so adding a step cannot leave a stale total.
 
-The catalogue validates itself at construction. It refuses an entry with no maximum, one past the thirty-second
-ceiling, a best-effort entry at the ceiling, a duplicated id, a blank target or a nameless entry.
+The catalogue validates itself at construction. It refuses an entry with no maximum, one past the
+forty-five-second ceiling, a best-effort entry at the ceiling, a duplicated id, a blank target or a nameless entry.
 
 **A catalogued entry with no implementation is passed over but still counted.** Each phase of the feature
 supplied implementations; if you add an entry, register its `ILaunchStep` in the module's DI extension in the same

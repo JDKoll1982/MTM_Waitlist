@@ -145,16 +145,17 @@ Set them explicitly rather than relying on defaults, so every page behaves the s
 - **641–1007** — pane compact (48 epx icon rail).
 - **< 640** — pane overlay.
 
-**One repo deviates on purpose.** MTM_Waitlist sets `ExpandedModeThresholdWidth="1500"` with
-`OpenPaneLength="260"`. Its pages cap their content column at 1080 epx and sit inside a 56-epx inset either side,
-so an expanded pane costs the page 212 epx. At 1008 (or at the 1280 it carried until 2026-10-24) crossing the
-threshold made the window wider and the page *narrower* — measured at 1360, the page's viewport was 971 epx where
-1281 gave it 1104. 1500 is the first width where expanding leaves the 1080 column intact. Set a threshold only
-after checking that `threshold - pane - inset - window chrome >= your content column`, and keep a source audit
-next to it so it cannot drift back.
+Set a threshold only after checking that `threshold - pane - inset - window chrome >= your content column`.
 
-Two-pane detail layouts need an `AdaptiveTrigger` at 1008 that collapses the detail column and reveals
-a back affordance — see `Demos/Layout/SplitViewDemo` and the master/detail pattern in the lab.
+**One repo deviates, and does not set these at all.** `MTM_Waitlist` keeps a single display mode:
+`OpenPaneLength="260"`, `CompactPaneLength="48"`, no threshold properties, and the window's own
+`MinWidth` bounds how narrow the page can get. The reason is recorded in `Module_Core\Views\ShellPage.xaml`:
+the window's width is not the page's width, and a pane that grows when a mode changes takes that width out of
+the page, so the window gets wider and the page *narrower*. Do not reintroduce `ExpandedModeThresholdWidth` or
+`CompactModeThresholdWidth` there; the explicit-threshold advice above is for repos that use display modes.
+
+Two-pane detail layouts need an `AdaptiveTrigger` that collapses the detail column and reveals a back
+affordance at the point where the detail column no longer fits.
 
 ### 6. Introduce the card surface once
 
@@ -184,12 +185,12 @@ card; the row is the surface.
 
 A restyle is not a rewrite. Do **not** touch, in MTM_Waitlist:
 
-- `Module_Shared\Services\TooltipBehavior` and `TooltipCoverageTests` — the tooltip pipeline is a
+- `MTM_Waitlist.Shared\Services\TooltipBehavior.cs` and `TooltipCoverageTests` — the tooltip pipeline is a
   deliberate design with a developer/localization split.
 - The `ContentPresenter` stage host in `MainWindow.xaml` and the launch→shell hand-over contract.
 - MVVM structure, navigation services, the logging diagnostics context.
-- `Directory.Build.props` (versioning, `UseRidGraph`, the Pkcs pin) — those exist for reasons recorded
-  in the file.
+- `Directory.Build.props` (the single `Version`, the pinned `WindowsSdkPackageVersion`, and the
+  `LOCAL_STORE_FALLBACK` define) — each exists for a reason recorded in the file.
 
 ## Definition of done
 

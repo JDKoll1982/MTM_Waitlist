@@ -4,8 +4,9 @@
 `/speckit.token-budget` (optimize.tokens), because it was the largest block of dated evidence in a
 file that loads on every request. The text is unchanged; the instruction file keeps a pointer.
 
-Read this when you need to know **what was actually measured and when**, or when a recipe in the
-instruction file is questioned. The recipes themselves live in that file and are unaffected.
+Read this when you need to know **what was actually measured and when**, and when a recipe in the
+skill's `references/procedure.md` is questioned. The recipes themselves live in
+`.github/skills/winui3-ui-automation/references/procedure.md`.
 
 ---
 

@@ -15,14 +15,15 @@ external reads are cached).
 
 - C# / .NET 10 (`net10.0-windows10.0.19041.0`), **x64 only** (`Platforms=x64`, `PlatformTarget=x64`,
   `RuntimeIdentifier=win-x64`)
-- **MSTest 3.7.0** (`MSTest.TestAdapter` + `MSTest.TestFramework`) on `Microsoft.NET.Test.Sdk` 17.13.0
-- `coverlet.collector` 6.0.2 for coverage collection — opt-in, not part of the gate
+- **MSTest 4.5.3** (`MSTest.TestAdapter` + `MSTest.TestFramework`) on `Microsoft.NET.Test.Sdk` 18.12.0
+- `coverlet.collector` 10.1.1 for coverage collection — opt-in, not part of the gate
 - **No mocking library.** No Moq, NSubstitute, FakeItEasy or AutoFixture anywhere in the suite. Fakes are
   hand-written: purpose-built no-op services (`NoOpSetupDialogService.cs`) and small
   recording stubs declared in the test class that needs them
 - The app project declares `InternalsVisibleTo("MTM_Waitlist.Tests")`, so tests reach `internal` seams directly
-- The project is **deliberately nested inside the repository** so it stays under version control and on the CI
-  path: `MTM_Waitlist.Tests/MTM_Waitlist.Tests.csproj`, `UseWinUI=false` with `EnableWindowsTargeting=true`
+- The project is **deliberately nested inside the repository** so it stays under version control beside
+  the code it guards: `MTM_Waitlist.Tests/MTM_Waitlist.Tests.csproj`, `UseWinUI=false` with
+  `EnableWindowsTargeting=true`
 - It copies real application content into its own output — every `Database/**/Queues/**/*.sql` script — so
   integration tests load the same artifacts the app ships. (The retired `Assets/Config/waitlist-request-types.json`
   catalog is no longer part of that set: FR-023 retired it with the type/subtype vocabulary.)
@@ -64,7 +65,7 @@ external reads are cached).
   never what the next line does
 - Files mirror the production project: `MTM_Waitlist.Tests/Module_<Area>/…` (`Module_Waitlist`, `Module_Settings`,
   `Module_Mock`, `Module_Mock_Service`, `Module_Setup`, `Module_Core`, `Module_Startup`, `Module_Shared`). The
-  older `Core/`, `Models/`, `Services/` and `ViewModels/` folders stay as written; **new tests follow
+  older `Core/`, `Models/` and `Services/` folders stay as written; **new tests follow
   `Module_<Area>`**. The namespace mirrors the production namespace under test
 
 ## Architecture patterns
@@ -72,8 +73,8 @@ external reads are cached).
 - **Ports and fakes, not mocks.** Constructor injection is the only seam; a test supplies a hand-written fake
   that records calls or returns canned values. "The service was called with X" is asserted with a recording
   stub, never a verification API
-- **`[TestInitialize]` for fixtures** — 21 classes use it, some with `Task TestInitializeAsync()` for async
-  setup. Fixtures create their own temp files/folders and clean up; nothing writes into the repository tree
+- **`[TestInitialize]` for fixtures**, with `Task TestInitializeAsync()` for async setup. Fixtures create their
+  own temp files/folders and clean up; nothing writes into the repository tree
 - **Audit tests are first-class.** `MTM_Waitlist.Tests/Module_Mock/RetiredSymbolAuditTests.cs` scans `.cs/.xaml/.resw/.sql/.csproj/
   .json` for retired symbols, retired wording and placeholder resource values; its pattern set is the extension
   point — extend it rather than inventing a second mechanism. Inline SQL is policed the same way
@@ -94,13 +95,13 @@ dotnet test MTM_Waitlist.Tests/MTM_Waitlist.Tests.csproj -c Debug -p:Platform=x6
   builds use `/m:1 /nodeReuse:false`
 - `WMC9999` is a masked XAML error to be surfaced, not ignored. `PRI175`/`PRI224` mean a running app or stale
   `*.pri` files, not a code error
-- Baseline at the last recorded run: **787 total — 768 passed, 19 skipped, 0 failed**, against 770
-  `[TestMethod]` declarations in 111 `[TestClass]` files (the difference is data-driven cases)
+- Baseline: read the totals from the last run and record them; do not carry a fixed total in this file,
+  because every test added changes it
 
 ## Environment-gated tests
 
 - Integration tests that need a live environment are opt-in and use `Assert.Inconclusive` when it is absent —
-  10 guards today, for example `INFOR_VISUAL_SQL_*` credentials for live Infor Visual checks and a live MySQL for
+  for example `INFOR_VISUAL_SQL_*` credentials for live Infor Visual checks and a live MySQL for
   the stored-procedure integration tests
 - A skipped test is recorded as **environment-gated**: never reported as passing, and never "fixed" by weakening
   the guard
