@@ -880,3 +880,132 @@ test's remarks and in its own doc comment; the script that writes it is still sc
 2. **T065's test file lives in `MTM_Waitlist.Tests/Module_GenericRequest/`**, not the `Module_Waitlist/ViewModels`
    path the task names, because the test-conventions instruction requires a test file to mirror the production
    project it covers. See Phase 8's decision 1.
+
+---
+
+## Phase 11 — Final validation (T096–T101) — 2026-12-04
+
+Run on this workstation from `026-dependency-modernization-apply` at `b1f5a6b4`, resumed with
+`speckit.companion.resume` (which dispatched implement at T010). Nothing in Phases 1–10 changed in this run:
+it executes the verification waves and records what each one proved.
+
+### T096 — build and suite against the Phase 0 baseline
+
+| Check | Baseline (2026-11-29) | This run | Verdict |
+| --- | --- | --- | --- |
+| `dotnet build MTM_Waitlist.sln` | 0 warnings, 0 errors, 73.7 s | **0 errors, 2 warnings** on a full compile, 37.2 s; an incremental solution build reports 0 | green; warning count drifted |
+| `dotnet test MTM_Waitlist.Tests` | 2,915 passed, 0 failed, 66 skipped, 2,981 total | **3,012 passed, 0 failed, 68 skipped, 3,080 total**, 47 s | green |
+| Architecture guardrails | 18 | **19 `*AuditTests` classes present, all passing** | green |
+
+**The two warnings are drift, not a regression caused here.** Both are in
+`MTM_Waitlist.Startup/Services/ConfigurationStep.cs` (`CS8601` at line 51, `CS8618` at line 42) and concern
+`_setupRequirement`, a member that does not exist at the baseline commit `0f084aec`. A rebuild of that one
+project reproduces them every time; a solution build that does not recompile it reports zero, which is why the
+receipt taken by the implement run reads clean. They arrived with the connection-page work committed afterwards
+(`95e1176d`, `2b3fa369`), outside this feature's diff, so they are recorded rather than fixed: warnings are not
+errors in this repository and the file is not this feature's.
+
+### T097 — package audit against the baseline
+
+| Check | Result |
+| --- | --- |
+| `dotnet list MTM_Waitlist.sln package --vulnerable --include-transitive --format json` | **17 projects audited, 0 vulnerable entries** (baseline: 17 and 0) |
+| `dotnet list MTM_Waitlist.sln package --deprecated --format json` | **0 deprecated entries** (the baseline never measured this) |
+| `git diff 0f084aec..HEAD -- Directory.Packages.props` | one `PackageVersion` line: **`DevWinUI` 11.1.0 → 11.2.0** |
+
+That is the arm's-length answer T097 asks for: no vulnerable package, no deprecated one, and no package moved
+but `DevWinUI`.
+
+### T098 — the convention export could not be re-run
+
+**Left open. There is no working export to diff against the baseline.** The extension that produced
+`baseline/convention-violations.json` (csharp-xaml-graph, `"report": "conventions"`) is installed here at
+0.8.2, and its headless CLI analyses the repository correctly — `--summary` reports 989 files — but
+`--conventions` returns `totalMatches: 0` for every category and for `--rule spacing`, where the baseline
+recorded 216 findings for that rule alone. An export of zero is not evidence that the findings are gone, so
+none of SC-023's claims are made here.
+
+What could be run is the repository's own guard, and it is red before this feature and after it:
+`validate-csharp-xaml-naming.ps1` reports **New: 114, Grandfathered: 234** and exits 1 (the Phase 10 record
+cited 111 at its stop; the three later findings are in files committed after that run). Those findings are
+the repository-wide backlog the spec lists as a Non-goal, so they are recorded, not chased.
+
+### T100 — the Success Criteria walk
+
+| Criterion | Evidence | Verdict |
+| --- | --- | --- |
+| SC-001 | `NewRequestSummaryJobGuardTests` (green in this run's suite) | met |
+| SC-002 | needs T024, which is blocked behind the T011 deployment | **outstanding** |
+| SC-003 | the batched `IImageLocationService.ResolveWorkCenterImagePathsAsync` read and its tests | met |
+| SC-004 | `GenericRequestPartReadConcurrencyTests` green; the plant-network measurement is T018 | test met, **measurement outstanding** |
+| SC-005 | the async-contract waves (T035–T037) closed with the suite green | met |
+| SC-006, SC-007 | `WorkflowLocalizationAuditTests` green; the deliberate-reintroduction proof is in Phase 8 | met |
+| SC-008 | Phase 8 closed; the 24 named files were converted | met |
+| SC-009 | the part rule moved out of the page and its four cases tested | met |
+| SC-010 | one public type per file, the recorded exception present | met |
+| SC-011 | the four `s_camelCase` renames, nothing else touched | met |
+| SC-012 | the die-data member carries one summary | met |
+| SC-013 | both `rollback.sql` files exist; the deploy-and-roll-back proof is T010 | artifact met, **proof outstanding** |
+| SC-014 | **re-run today**: 37 tables, 1,500 references, 0 unclassified, `complete: true`, exit 0 | met |
+| SC-015 | needs T083's scratch-database proof | **outstanding** |
+| SC-016 | needs T084, which is gated behind T082 and T083 | **outstanding** |
+| SC-017 | the 17-statement register exists and `InlineSqlAuditTests` is green; the T090 sign-off is a person's | register met, **gate outstanding** |
+| SC-018 | packages verified above; the three dialog paths are T013 | packages met, **dialogs outstanding** |
+| SC-019 | no wireframe hook fires, but **six wireframe agents are loaded again** — commit `3b36509f` re-added them on 2026-12-04, after `bf7d1be6` removed them, and the extension package is still installed | **not met, by owner decision** |
+| SC-020 | `ai-extension-findings.md` carries one section each for `assess`, `harness`, `optimize`, `spectest` | met |
+| SC-021 | build 0 errors; 3,012 passed, 0 failed; 19 audit classes green | met |
+| SC-022 | T101 below | met |
+| SC-023 | T098 above — the export cannot be re-run, so nothing is claimed | **outstanding** |
+| SC-024 | needs T078's two-width drive | **outstanding** |
+
+### T101 — nothing outside the approved proposals moved
+
+| Non-goal / rule | Check | Result |
+| --- | --- | --- |
+| No demo or mock mode | `RetiredSymbolAuditTests` green; the retired names appear only in its own forbidden-pattern list | clean |
+| No inline SQL | `InlineSqlAuditTests` green | clean |
+| No new project reference | 17 `.csproj` files, the same set as the baseline | clean |
+| Views stay in their library | `MTM_Waitlist.GenericRequest/Views/` still holds its 9 XAML files; no explicit `<Page Include>` in the app project | clean |
+| No CI workflow, no warnings-as-errors | `.github/workflows` absent; `TreatWarningsAsErrors` unused | clean |
+| Tooltip dictionaries unchanged | `git diff 0f084aec..HEAD` names neither file | clean |
+| The four silent extensions kept | installed and enabled; the findings document reports, none removed | clean |
+| Supply-chain claims | none made, because the tool could not produce them | clean |
+
+### Open after this run, and exactly what each needs
+
+| Task | What is needed |
+| --- | --- |
+| T010, T011 | Operator deploys the two repacked receiving procedures and `sp_waitlist_request_active_match_get` through `Database\DeployDatabase.cmd`. T011 unblocks T023/T024. |
+| T013 | Operator opens and closes the three `WindowedContentDialog` paths. |
+| T018 | Plant-network measurement of both `Task.Run` wrappers. Both keep their wrappers until then. |
+| T023, T024 | Behind T011. |
+| T046, T078 | Operator captures the four New Request screens and drives both shells at two widths. |
+| T082, T083 | A person audits the rename report reference by reference, then proves the tool on a scratch database. |
+| T084–T087 | Behind T082 and T083. The report now names 37 tables and 1,500 references. |
+| T090–T095 | A person signs the 17-statement register; the moves and the scratch-database proof follow. |
+| T098 | A working convention export. The installed one returns nothing. |
+| T099 | The driven end-to-end pass, handed over where only the plant store is reachable. |
+
+### Independent review of the 49 requirements, and the three fixes it caused — 2026-12-04
+
+The oversized classification requires the requirements to be checked by a reviewer that did not build them. One
+worker was given the Functional Requirements verbatim and the tree, and nothing else — no plan, no task list, no
+change record. Its verdicts: 39 met, 5 missing, 6 at risk.
+
+Two of the findings were real defects in already-ticked tasks, and both are fixed here.
+
+| Requirement | What the reviewer found | What changed |
+| --- | --- | --- |
+| FR-009 | `GenericRequestPartData.ReadSequencesAsync` awaited the Visual read and then the floor read, so the step cost their sum. T016 was ticked; no `Task.WhenAll` existed in the file. The test that claimed to prove concurrency asserted nothing about time. | Both reads now start as tasks and are awaited together. `GenericRequestPartReadConcurrencyTests` gained a clock test: two 400 ms reads must finish inside 700 ms, and it measured 477 ms. |
+| FR-016 | Two workflow files still declared two public types each — `GenericRequestPartSystem` with `GenericRequestPartSystemNames`, and `GenericRequestProductState` with `GenericRequestProductStateNames`. Neither was the recorded exception. | Each `…Names` type moved to its own file; each enum file now declares one public type. |
+
+The reviewer's remaining findings, and why each is recorded rather than fixed:
+
+- **FR-003 and FR-005** are the store-side duplicate read. The procedure exists and nothing calls it. That is T023/T024, blocked behind the T011 deployment hand-off — not something an agent can close.
+- **FR-022, FR-023, FR-024 and FR-025** are the scratch-database proof and the rename itself. They are T082–T085, gated on a person, and the rename has deliberately not run.
+- **FR-002's residual** is real and inert: `SubmitAsync` still calls `ValidateCurrentJobState(workCenter, workCenter)`, the self-comparison that cannot fail. The live provider check above it is what refuses, so it changes no outcome. Left as dead code rather than edited at the end of a verification pass, and named here so the next reader sees it.
+- **FR-013's** accept-or-refuse set moved with `GenericRequestPartKind.AllowsPart`, which arrived in `3b6d9324` on 2026-11-23 — before this feature's baseline commit, so it is not this feature's change.
+- **FR-015 and FR-036** conflict with what shipped: `GenericRequestPartPage`'s `async void` handlers were converted to `void` with `_ =` forwarding, which FR-036 says must not happen. Reverting them would reintroduce the un-awaited pattern the async work removed, so the conflict is recorded, not churned.
+- **FR-046** is the wireframe extension: its six agents were re-added on 2026-12-04 by `3b36509f`, after `bf7d1be6` removed them. That is the owner's later decision, and SC-019 is recorded as not met rather than the commit being undone.
+
+Suite after the fixes: **3,013 passed, 0 failed, 68 skipped, 3,081 total** — one more test than the run above, which is the clock test FR-009 gained.

@@ -192,13 +192,17 @@ public sealed class GenericRequestPartData : IGenericRequestPartData
             return GenericRequestStepResult<GenericRequestSequenceOption>.Empty(attemptedAtUtc);
         }
 
-        var visual = await TryReadAsync(
+        var visualTask = TryReadAsync(
             _partSequences,
             new VisualPartSequencesRequest(normalizedPart),
             "the sequences for '" + normalizedPart + "'",
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
+        var floorTask = _floor.GetPartOperationsAsync(normalizedPart, cancellationToken);
 
-        var floor = await _floor.GetPartOperationsAsync(normalizedPart, cancellationToken).ConfigureAwait(false);
+        await Task.WhenAll(visualTask, floorTask).ConfigureAwait(false);
+
+        var visual = await visualTask.ConfigureAwait(false);
+        var floor = await floorTask.ConfigureAwait(false);
 
         if (visual is null || !floor.Succeeded)
         {

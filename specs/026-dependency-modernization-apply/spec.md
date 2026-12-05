@@ -401,6 +401,19 @@ Coverage: 24 of 24 proposals traced. No proposal is deferred, rejected or unaddr
 - **SC-023**: A re-run of the convention export reports zero findings for every rule taken here, and the remaining counts match the recorded backlog.
 - **SC-024**: Both shells render at a compact width and at an expanded width, with the pane following the window width.
 
+### Verification tooling note (amended 2026-12-04)
+
+The csharp-xaml-graph extension that produced `baseline/convention-violations.json` was updated after this
+specification was written. The installed build is 0.8.2, and its generated AI resources were regenerated in this
+repository on 2026-12-04 — the two skills, three instruction files and two hook files, plus the two prompt files the
+extension installs beside them.
+
+**SC-023 cannot be evidenced with this build.** The same headless command that wrote the baseline
+(`node out/query.js <repo> --conventions`) returns no violations for any category, any rule and any named file,
+while `--summary` and `--inspect` see all 895 C# files and 94 XAML files. An export of zero is not proof that the
+findings are gone, so SC-023 stays outstanding and is evidenced until then only by the repository's own naming
+guard. Re-running the export is the one step that closes it.
+
 ## Non-goals
 
 - Every other workflow. The waitlist board, the setup module, the settings module and the startup flow were not researched and carry no proposal here.
