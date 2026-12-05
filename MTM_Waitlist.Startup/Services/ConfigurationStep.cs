@@ -29,7 +29,7 @@ public sealed class ConfigurationStep : ILaunchStep
 
     private readonly LaunchStep _descriptor;
     private readonly IOptions<WaitlistDatabaseOptions> _savedSettings;
-    private readonly IConnectionSetupRequirement _setupRequirement;
+    private readonly IConnectionSetupRequirement? _setupRequirement;
 
     /// <summary>Creates the step over this computer's own saved settings.</summary>
     /// <param name="catalog">The sequence, which is where the step takes its descriptor from rather than restating it.</param>
