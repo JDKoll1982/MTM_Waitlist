@@ -14,6 +14,8 @@ The allowed models are read from the installed extension's package.json
 (contributes.configuration.properties."deepseek-copilot.modelIdOverrides".default)
 so a new extension version that adds a model stays allowed without editing this
 file. When the extension cannot be found the built-in list is used.
+Several models the extension contributes are deliberately withheld by
+EXCLUDED_MODELS, so the extension's own list cannot re-permit them.
 
 Every code path is fail-open: only a confirmed policy violation produces a deny.
 """
@@ -28,10 +30,12 @@ VENDOR = "deepseek"
 PREFERRED = f"{VENDOR}/deepseek-flash"  # DeepSeek V4.1 Flash - the repo default
 FALLBACK_MODELS = (
     "deepseek-flash",
-    "deepseek-v4-flash",
     "deepseek-v4-pro",
     "deepseek-v4-flash-vision-exp",
 )
+# Contributed by the extension but not permitted here: the written rule says this id
+# pins the older V4 build, and the repo default is V4.1 Flash (`deepseek-flash`).
+EXCLUDED_MODELS = {"deepseek-v4-flash"}
 SUBAGENT_TOOLS = {"task", "agent", "runsubagent", "run_subagent", "subagent", "spawn_agent"}
 MAX_STDIN_BYTES = 1 * 1024 * 1024
 
@@ -87,7 +91,7 @@ def extension_models():
                 .get("default")
             )
             if isinstance(overrides, dict) and overrides:
-                return tuple(overrides.keys())
+                return tuple(m for m in overrides.keys() if normalize(m) not in EXCLUDED_MODELS)
         except (OSError, ValueError):
             pass
     return FALLBACK_MODELS
@@ -143,8 +147,8 @@ def pretool_decision(payload, allowed, models):
     permitted = permitted_text(models)
     if isinstance(model, str) and model.strip():
         reason = (
-            f"Subagent launch blocked by the repository hook: model '{model}' is not provided by the "
-            f"Vizards.deepseek-v4-for-copilot extension. Retry with model: \"{PREFERRED}\" "
+            f"Subagent launch blocked by the repository hook: model '{model}' is not permitted by this "
+            f"repository's subagent policy. Retry with model: \"{PREFERRED}\" "
             f"(permitted: {permitted})."
         )
     else:
