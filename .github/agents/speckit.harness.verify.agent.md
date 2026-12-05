@@ -1,6 +1,4 @@
 ---
-name: speckit.harness.verify
-
 description: Adversarially verify claims in spec/plan artifacts against primary sources and record verdicts
 ---
 

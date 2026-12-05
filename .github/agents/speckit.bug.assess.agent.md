@@ -1,6 +1,4 @@
 ---
-name: speckit.bug.assess
-
 description: Assess a bug report (pasted text or URL) against the codebase and produce an assessment with possible remediation
 ---
 

@@ -1,30 +1,83 @@
 ---
 name: csharp-xaml-graph-profile
-description: 'Records or extends the C#/XAML conventions profile (csharp-xaml-graph.profile.json) from a repository''s own evidence. Use when asked to set up or update the profile for the C#/XAML Dependency Graph extension.'
+description: 'The shape a C#/XAML conventions profile reply must take: one JSON object, keys limited to the accepted format'
 ---
 <!-- csharp-xaml-graph: generated reference file; edits are replaced on the next update. -->
 
-# C#/XAML conventions profile
+# The reply shape
 
-The profile is csharp-xaml-graph.profile.json at the root of the workspace folder. It is committed with the code.
+Reply with one JSON object only, in this shape. Leave out every key you are not sure about: an
+absent key keeps the built-in convention.
 
-## How to answer
-
-- Answer the questions asked in the conversation from the evidence quoted there. Never invent a
-  type, call, attribute or root element the evidence does not show.
-- Read `.github/instructions/csharp-xaml-graph-profile.instructions.md` for every key the profile accepts. Do not write a key that
-  file does not name, and do not rename or re-nest one of these.
-- Reply with one JSON object only, in the shape given in `.github/prompts/csharp-xaml-graph-profile.prompt.md`. Leave out a key
-  you are not sure about: an absent key keeps the built-in convention.
-- When a profile already exists, propose additions only. Every declaration already in the file is
-  kept as written, so a key you leave out stays exactly as it is.
-
-## What reads the profile
-
-- `layers` places types in the dependency graph, `links` recognises how a type is registered,
-  resolved or bound, and `files` decides what is read.
-- `findings.entryPoints` names the types that start the application. The Logic Workflows view
-  also starts a sequence at the constructor of each type named there, so a type that begins work
-  when the application starts belongs in that list even when the graph already reads it.
-- `findings.transparentBases` names base types that declare no application members, and
-  `findings.generatedMembers` names attributes that make the compiler generate a bindable member.
+```json
+{
+  "version": 1,
+  "repository": "<the folder name>",
+  "layers": {
+    "rules": [
+      {
+        "layer": "service",
+        "nameSuffixes": [
+          "Handler"
+        ],
+        "namespaceSegments": [
+          "Services"
+        ]
+      },
+      {
+        "layer": "viewmodel",
+        "nameSuffixes": [
+          "Screen"
+        ]
+      }
+    ],
+    "default": "model"
+  },
+  "links": {
+    "genericPairCalls": [
+      "Configure"
+    ],
+    "typeofPairCalls": [
+      "RegisterRoute"
+    ],
+    "dependencyPropertyCall": [
+      "Register",
+      "RegisterAttached"
+    ],
+    "addCallPattern": "^Add[A-Z]",
+    "serviceLocator": [
+      "GetService"
+    ],
+    "dataContextCasts": [
+      "is",
+      "as"
+    ]
+  },
+  "findings": {
+    "entryPoints": [
+      "App",
+      "Program"
+    ],
+    "transparentBases": [
+      "Page",
+      "UserControl"
+    ],
+    "generatedMembers": [
+      {
+        "attribute": "RelayCommand",
+        "on": "method",
+        "form": "commandSuffix"
+      }
+    ]
+  },
+  "files": {
+    "include": [
+      "**/*.cs",
+      "**/*.xaml"
+    ],
+    "exclude": [
+      "**/obj/**"
+    ]
+  }
+}
+```

@@ -1,6 +1,4 @@
 ---
-name: speckit.harness.report
-
 description: Synthesize curated evidence and verification records into the feature's research.md with a coverage table
 ---
 
