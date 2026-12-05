@@ -1,7 +1,7 @@
 {
-  "generatedUtc": "2026-11-30T04:11:01Z",
+  "generatedUtc": "2026-12-05T01:40:51Z",
   "mode": "dry-run",
-  "setNote": "the artifact tree yields 64 tables; 37 of them have a plural target that differs from today's name; 27 are already plural or are not count nouns and are left alone.",
+  "setNote": "the artifact tree yields 65 tables; 37 of them have a plural target that differs from today's name; 28 are already plural or are not count nouns and are left alone.",
   "unchanged": [
     "auth_remembered_sign_ins",
     "auth_roles_assignments",
@@ -27,6 +27,7 @@
     "waitlist_lugger_arrangement_changes",
     "waitlist_lugger_locations",
     "waitlist_lugger_scrap_assignments",
+    "waitlist_part_classifications",
     "waitlist_request_item_configs",
     "waitlist_request_subtypes",
     "waitlist_request_types"
@@ -175,7 +176,7 @@
         },
         {
           "path": "Database/Database-Ruleset.md",
-          "line": 189,
+          "line": 193,
           "column": 75,
           "class": "doc-reference",
           "action": "rename",
@@ -183,7 +184,7 @@
         },
         {
           "path": "Database/Seeds/AllSeeds.sql",
-          "line": 20,
+          "line": 34,
           "column": 16,
           "class": "sql-artifact",
           "action": "rename",
@@ -191,7 +192,7 @@
         },
         {
           "path": "Database/Seeds/AllSeeds.sql",
-          "line": 23,
+          "line": 37,
           "column": 5,
           "class": "sql-artifact",
           "action": "rename",
@@ -199,7 +200,7 @@
         },
         {
           "path": "Database/Seeds/AllSeeds.sql",
-          "line": 103,
+          "line": 117,
           "column": 5,
           "class": "sql-artifact",
           "action": "rename",
@@ -207,7 +208,7 @@
         },
         {
           "path": "Database/Seeds/AllSeeds.sql",
-          "line": 330,
+          "line": 274,
           "column": 16,
           "class": "sql-artifact",
           "action": "rename",
@@ -215,7 +216,7 @@
         },
         {
           "path": "Database/Seeds/AllSeeds.sql",
-          "line": 985,
+          "line": 1076,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -223,7 +224,7 @@
         },
         {
           "path": "Database/Seeds/AllSeeds.sql",
-          "line": 993,
+          "line": 1084,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -231,7 +232,7 @@
         },
         {
           "path": "Database/Seeds/AllSeeds.sql",
-          "line": 999,
+          "line": 1090,
           "column": 25,
           "class": "sql-artifact",
           "action": "rename",
@@ -239,7 +240,7 @@
         },
         {
           "path": "Database/Seeds/AllSeeds.sql",
-          "line": 1018,
+          "line": 1109,
           "column": 20,
           "class": "sql-artifact",
           "action": "rename",
@@ -247,7 +248,7 @@
         },
         {
           "path": "Database/Seeds/AllSeeds.sql",
-          "line": 1029,
+          "line": 1120,
           "column": 21,
           "class": "sql-artifact",
           "action": "rename",
@@ -255,7 +256,7 @@
         },
         {
           "path": "Database/Seeds/AllSeeds.sql",
-          "line": 1045,
+          "line": 1136,
           "column": 27,
           "class": "sql-artifact",
           "action": "rename",
@@ -263,7 +264,7 @@
         },
         {
           "path": "Database/Seeds/AllSeeds.sql",
-          "line": 1046,
+          "line": 1137,
           "column": 27,
           "class": "sql-artifact",
           "action": "rename",
@@ -271,7 +272,7 @@
         },
         {
           "path": "Database/Seeds/AllSeeds.sql",
-          "line": 1049,
+          "line": 1140,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -279,14 +280,14 @@
         },
         {
           "path": "Database/Seeds/AllSeeds.sql",
-          "line": 1056,
+          "line": 1147,
           "column": 20,
           "class": "sql-artifact",
           "action": "rename",
           "context": "INNER JOIN auth_roles_catalog r ON r.id = ra.role_id"
         },
         {
-          "path": "Database/Seeds/seed_dev_masked_baseline/create.sql",
+          "path": "Database/Seeds/Clean/seed_dev_masked_baseline/create.sql",
           "line": 23,
           "column": 16,
           "class": "sql-artifact",
@@ -294,7 +295,7 @@
           "context": "TRUNCATE TABLE auth_roles_catalog;"
         },
         {
-          "path": "Database/Seeds/seed_dev_masked_baseline/create.sql",
+          "path": "Database/Seeds/Clean/seed_dev_masked_baseline/create.sql",
           "line": 26,
           "column": 5,
           "class": "sql-artifact",
@@ -302,7 +303,7 @@
           "context": "auth_roles_catalog ("
         },
         {
-          "path": "Database/Seeds/seed_dev_masked_baseline/create.sql",
+          "path": "Database/Seeds/Clean/seed_dev_masked_baseline/create.sql",
           "line": 106,
           "column": 5,
           "class": "sql-artifact",
@@ -310,7 +311,7 @@
           "context": "auth_roles_catalog ("
         },
         {
-          "path": "Database/Seeds/seed_dev_masked_baseline/create.sql",
+          "path": "Database/Seeds/Clean/seed_dev_masked_baseline/create.sql",
           "line": 263,
           "column": 16,
           "class": "sql-artifact",
@@ -318,7 +319,7 @@
           "context": "INNER JOIN auth_roles_catalog roles"
         },
         {
-          "path": "Database/Seeds/seed_dev_masked_baseline/rollback.sql",
+          "path": "Database/Seeds/Clean/seed_dev_masked_baseline/rollback.sql",
           "line": 50,
           "column": 13,
           "class": "sql-artifact",
@@ -326,7 +327,79 @@
           "context": "DELETE FROM auth_roles_catalog"
         },
         {
-          "path": "Database/Seeds/seed_role_admin_to_it_department/create.sql",
+          "path": "Database/Seeds/Migrate/AllMigrateSeeds.sql",
+          "line": 763,
+          "column": 14,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "FROM auth_roles_catalog r"
+        },
+        {
+          "path": "Database/Seeds/Migrate/AllMigrateSeeds.sql",
+          "line": 771,
+          "column": 18,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "FROM auth_roles_catalog r"
+        },
+        {
+          "path": "Database/Seeds/Migrate/AllMigrateSeeds.sql",
+          "line": 777,
+          "column": 25,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "INSERT INTO auth_roles_catalog ("
+        },
+        {
+          "path": "Database/Seeds/Migrate/AllMigrateSeeds.sql",
+          "line": 796,
+          "column": 20,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "UPDATE auth_roles_catalog"
+        },
+        {
+          "path": "Database/Seeds/Migrate/AllMigrateSeeds.sql",
+          "line": 807,
+          "column": 21,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "DELETE FROM auth_roles_catalog"
+        },
+        {
+          "path": "Database/Seeds/Migrate/AllMigrateSeeds.sql",
+          "line": 823,
+          "column": 27,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "(SELECT COUNT(*) FROM auth_roles_catalog WHERE role_code = 'admin') AS retired_rows,"
+        },
+        {
+          "path": "Database/Seeds/Migrate/AllMigrateSeeds.sql",
+          "line": 824,
+          "column": 27,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "(SELECT COUNT(*) FROM auth_roles_catalog WHERE role_code = 'it_department') AS renamed_rows,"
+        },
+        {
+          "path": "Database/Seeds/Migrate/AllMigrateSeeds.sql",
+          "line": 827,
+          "column": 14,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "FROM auth_roles_catalog r"
+        },
+        {
+          "path": "Database/Seeds/Migrate/AllMigrateSeeds.sql",
+          "line": 834,
+          "column": 20,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "INNER JOIN auth_roles_catalog r ON r.id = ra.role_id"
+        },
+        {
+          "path": "Database/Seeds/Migrate/seed_role_admin_to_it_department/create.sql",
           "line": 60,
           "column": 14,
           "class": "sql-artifact",
@@ -334,7 +407,7 @@
           "context": "FROM auth_roles_catalog r"
         },
         {
-          "path": "Database/Seeds/seed_role_admin_to_it_department/create.sql",
+          "path": "Database/Seeds/Migrate/seed_role_admin_to_it_department/create.sql",
           "line": 68,
           "column": 18,
           "class": "sql-artifact",
@@ -342,7 +415,7 @@
           "context": "FROM auth_roles_catalog r"
         },
         {
-          "path": "Database/Seeds/seed_role_admin_to_it_department/create.sql",
+          "path": "Database/Seeds/Migrate/seed_role_admin_to_it_department/create.sql",
           "line": 74,
           "column": 25,
           "class": "sql-artifact",
@@ -350,7 +423,7 @@
           "context": "INSERT INTO auth_roles_catalog ("
         },
         {
-          "path": "Database/Seeds/seed_role_admin_to_it_department/create.sql",
+          "path": "Database/Seeds/Migrate/seed_role_admin_to_it_department/create.sql",
           "line": 93,
           "column": 20,
           "class": "sql-artifact",
@@ -358,7 +431,7 @@
           "context": "UPDATE auth_roles_catalog"
         },
         {
-          "path": "Database/Seeds/seed_role_admin_to_it_department/create.sql",
+          "path": "Database/Seeds/Migrate/seed_role_admin_to_it_department/create.sql",
           "line": 104,
           "column": 21,
           "class": "sql-artifact",
@@ -366,7 +439,7 @@
           "context": "DELETE FROM auth_roles_catalog"
         },
         {
-          "path": "Database/Seeds/seed_role_admin_to_it_department/create.sql",
+          "path": "Database/Seeds/Migrate/seed_role_admin_to_it_department/create.sql",
           "line": 120,
           "column": 27,
           "class": "sql-artifact",
@@ -374,7 +447,7 @@
           "context": "(SELECT COUNT(*) FROM auth_roles_catalog WHERE role_code = 'admin') AS retired_rows,"
         },
         {
-          "path": "Database/Seeds/seed_role_admin_to_it_department/create.sql",
+          "path": "Database/Seeds/Migrate/seed_role_admin_to_it_department/create.sql",
           "line": 121,
           "column": 27,
           "class": "sql-artifact",
@@ -382,7 +455,7 @@
           "context": "(SELECT COUNT(*) FROM auth_roles_catalog WHERE role_code = 'it_department') AS renamed_rows,"
         },
         {
-          "path": "Database/Seeds/seed_role_admin_to_it_department/create.sql",
+          "path": "Database/Seeds/Migrate/seed_role_admin_to_it_department/create.sql",
           "line": 124,
           "column": 14,
           "class": "sql-artifact",
@@ -390,7 +463,7 @@
           "context": "FROM auth_roles_catalog r"
         },
         {
-          "path": "Database/Seeds/seed_role_admin_to_it_department/create.sql",
+          "path": "Database/Seeds/Migrate/seed_role_admin_to_it_department/create.sql",
           "line": 131,
           "column": 20,
           "class": "sql-artifact",
@@ -398,7 +471,7 @@
           "context": "INNER JOIN auth_roles_catalog r ON r.id = ra.role_id"
         },
         {
-          "path": "Database/Seeds/seed_role_admin_to_it_department/rollback.sql",
+          "path": "Database/Seeds/Migrate/seed_role_admin_to_it_department/rollback.sql",
           "line": 49,
           "column": 14,
           "class": "sql-artifact",
@@ -406,7 +479,7 @@
           "context": "FROM auth_roles_catalog r"
         },
         {
-          "path": "Database/Seeds/seed_role_admin_to_it_department/rollback.sql",
+          "path": "Database/Seeds/Migrate/seed_role_admin_to_it_department/rollback.sql",
           "line": 57,
           "column": 18,
           "class": "sql-artifact",
@@ -414,7 +487,7 @@
           "context": "FROM auth_roles_catalog r"
         },
         {
-          "path": "Database/Seeds/seed_role_admin_to_it_department/rollback.sql",
+          "path": "Database/Seeds/Migrate/seed_role_admin_to_it_department/rollback.sql",
           "line": 63,
           "column": 25,
           "class": "sql-artifact",
@@ -422,7 +495,7 @@
           "context": "INSERT INTO auth_roles_catalog ("
         },
         {
-          "path": "Database/Seeds/seed_role_admin_to_it_department/rollback.sql",
+          "path": "Database/Seeds/Migrate/seed_role_admin_to_it_department/rollback.sql",
           "line": 87,
           "column": 21,
           "class": "sql-artifact",
@@ -430,7 +503,7 @@
           "context": "DELETE FROM auth_roles_catalog"
         },
         {
-          "path": "Database/Seeds/seed_role_admin_to_it_department/rollback.sql",
+          "path": "Database/Seeds/Migrate/seed_role_admin_to_it_department/rollback.sql",
           "line": 102,
           "column": 27,
           "class": "sql-artifact",
@@ -438,7 +511,7 @@
           "context": "(SELECT COUNT(*) FROM auth_roles_catalog WHERE role_code = 'it_department') AS renamed_rows,"
         },
         {
-          "path": "Database/Seeds/seed_role_admin_to_it_department/rollback.sql",
+          "path": "Database/Seeds/Migrate/seed_role_admin_to_it_department/rollback.sql",
           "line": 103,
           "column": 27,
           "class": "sql-artifact",
@@ -446,7 +519,7 @@
           "context": "(SELECT COUNT(*) FROM auth_roles_catalog WHERE role_code = 'admin') AS retired_rows,"
         },
         {
-          "path": "Database/Seeds/seed_role_admin_to_it_department/rollback.sql",
+          "path": "Database/Seeds/Migrate/seed_role_admin_to_it_department/rollback.sql",
           "line": 106,
           "column": 14,
           "class": "sql-artifact",
@@ -454,7 +527,7 @@
           "context": "FROM auth_roles_catalog r"
         },
         {
-          "path": "Database/Seeds/seed_role_admin_to_it_department/rollback.sql",
+          "path": "Database/Seeds/Migrate/seed_role_admin_to_it_department/rollback.sql",
           "line": 113,
           "column": 20,
           "class": "sql-artifact",
@@ -1295,7 +1368,7 @@
         },
         {
           "path": "MTM_Waitlist.Tests/Module_Settings/Services/PermissionBaselineParityTests.cs",
-          "line": 430,
+          "line": 431,
           "column": 30,
           "class": "code",
           "action": "rename",
@@ -1319,7 +1392,7 @@
         },
         {
           "path": "MTM_Waitlist.Tests/Module_Settings/Services/RoleLadderSeedTests.cs",
-          "line": 91,
+          "line": 92,
           "column": 29,
           "class": "code",
           "action": "rename",
@@ -1327,7 +1400,7 @@
         },
         {
           "path": "MTM_Waitlist.Tests/Module_Settings/Services/RoleLadderSeedTests.cs",
-          "line": 124,
+          "line": 125,
           "column": 57,
           "class": "code",
           "action": "rename",
@@ -1335,7 +1408,7 @@
         },
         {
           "path": "MTM_Waitlist.Tests/Module_Settings/Services/RoleLadderSeedTests.cs",
-          "line": 166,
+          "line": 167,
           "column": 62,
           "class": "code",
           "action": "rename",
@@ -1556,9 +1629,17 @@
           "class": "doc-reference",
           "action": "rename",
           "context": "`auth_roles_catalog`, and the account is written with `require_password_change = 0` so it never enters the"
+        },
+        {
+          "path": "specs/026-dependency-modernization-apply/change-record.md",
+          "line": 688,
+          "column": 50,
+          "class": "doc-reference",
+          "action": "rename",
+          "context": "The largest blast radiuses the tool reports are `auth_roles_catalog` (190), `core_computers_registry` (160) and"
         }
       ],
-      "referenceCount": 190
+      "referenceCount": 200
     },
     {
       "table": "auth_user_management_audit",
@@ -3047,7 +3128,7 @@
         },
         {
           "path": "specs/026-dependency-modernization-apply/spec.md",
-          "line": 475,
+          "line": 488,
           "column": 59,
           "class": "doc-reference",
           "action": "rename",
@@ -3087,14 +3168,22 @@
         },
         {
           "path": "Database/Seeds/AllSeeds.sql",
-          "line": 384,
+          "line": 934,
           "column": 5,
           "class": "sql-artifact",
           "action": "rename",
           "context": "core_buildings_catalog ("
         },
         {
-          "path": "Database/Seeds/seed_plant_buildings_default/create.sql",
+          "path": "Database/Seeds/Migrate/AllMigrateSeeds.sql",
+          "line": 621,
+          "column": 5,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "core_buildings_catalog ("
+        },
+        {
+          "path": "Database/Seeds/Migrate/seed_plant_buildings_default/create.sql",
           "line": 29,
           "column": 5,
           "class": "sql-artifact",
@@ -3102,7 +3191,7 @@
           "context": "core_buildings_catalog ("
         },
         {
-          "path": "Database/Seeds/seed_plant_buildings_default/rollback.sql",
+          "path": "Database/Seeds/Migrate/seed_plant_buildings_default/rollback.sql",
           "line": 11,
           "column": 13,
           "class": "sql-artifact",
@@ -3302,7 +3391,7 @@
           "context": "- [x] **T061** Delete the orphaned `core_buildings_catalog`, `core_buildings_history` and `sp_core_buildings_upsert` (checklist 5.6c). \u00b7 `Database/Tables/06_core_buildings_catalog/`, `Database/Tables/07_core_buildings_history/`, `Database/StoredProcedures/`"
         }
       ],
-      "referenceCount": 30
+      "referenceCount": 31
     },
     {
       "table": "core_buildings_history",
@@ -3399,7 +3488,7 @@
         },
         {
           "path": ".github/skills/winui3-ui-automation/references/procedure.md",
-          "line": 92,
+          "line": 96,
           "column": 4,
           "class": "doc-reference",
           "action": "rename",
@@ -3495,7 +3584,7 @@
         },
         {
           "path": "Database/Database-Ruleset.md",
-          "line": 190,
+          "line": 194,
           "column": 57,
           "class": "doc-reference",
           "action": "rename",
@@ -3519,14 +3608,22 @@
         },
         {
           "path": "Database/Seeds/AllSeeds.sql",
-          "line": 426,
+          "line": 976,
           "column": 6,
           "class": "sql-artifact",
           "action": "rename",
           "context": "FROM core_computers_registry r"
         },
         {
-          "path": "Database/Seeds/seed_plant_buildings_default/create.sql",
+          "path": "Database/Seeds/Migrate/AllMigrateSeeds.sql",
+          "line": 663,
+          "column": 6,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "FROM core_computers_registry r"
+        },
+        {
+          "path": "Database/Seeds/Migrate/seed_plant_buildings_default/create.sql",
           "line": 71,
           "column": 6,
           "class": "sql-artifact",
@@ -4315,7 +4412,7 @@
           "column": 26,
           "class": "code",
           "action": "rename",
-          "context": "\"INSERT INTO core_computers_registry (public_id, computer_name, hostname_normalized, mac_address_normalized, display_name, description, is_registered, created_utc, updated_utc) \""
+          "context": "\"INSERT INTO core_computers_registry (public_id, computer_name, hostname_normalized, mac_address_normalized, display_name, is_registered, created_utc, updated_utc) \""
         },
         {
           "path": "MTM_Waitlist.Tests/Module_Settings/Services/UserManagementLiveIntegrationTests.cs",
@@ -4668,9 +4765,17 @@
           "class": "doc-reference",
           "action": "rename",
           "context": "`core_computers_registry.description` becomes `location`, the `sp_core_computers_registry_*` procedures and"
+        },
+        {
+          "path": "specs/026-dependency-modernization-apply/change-record.md",
+          "line": 688,
+          "column": 78,
+          "class": "doc-reference",
+          "action": "rename",
+          "context": "The largest blast radiuses the tool reports are `auth_roles_catalog` (190), `core_computers_registry` (160) and"
         }
       ],
-      "referenceCount": 160
+      "referenceCount": 162
     },
     {
       "table": "mock_master_tables_registry",
@@ -4719,7 +4824,7 @@
       "references": [
         {
           "path": "Database/Seeds/AllSeeds.sql",
-          "line": 1444,
+          "line": 1472,
           "column": 7,
           "class": "sql-artifact",
           "action": "rename",
@@ -4727,7 +4832,7 @@
         },
         {
           "path": "Database/Seeds/AllSeeds.sql",
-          "line": 1473,
+          "line": 1501,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
@@ -4735,7 +4840,7 @@
         },
         {
           "path": "Database/Seeds/AllSeeds.sql",
-          "line": 1480,
+          "line": 1508,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -4743,7 +4848,7 @@
         },
         {
           "path": "Database/Seeds/AllSeeds.sql",
-          "line": 1495,
+          "line": 1523,
           "column": 36,
           "class": "sql-artifact",
           "action": "rename",
@@ -4751,14 +4856,54 @@
         },
         {
           "path": "Database/Seeds/AllSeeds.sql",
-          "line": 1509,
+          "line": 1537,
           "column": 12,
           "class": "sql-artifact",
           "action": "rename",
           "context": "INNER JOIN seed_username_case_backup b ON b.user_id = u.id"
         },
         {
-          "path": "Database/Seeds/seed_username_upper_normalization/create.sql",
+          "path": "Database/Seeds/Migrate/AllMigrateSeeds.sql",
+          "line": 1159,
+          "column": 7,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "--   `seed_username_case_backup`. That table exists only for this migration's lifetime: rollback.sql reads it,"
+        },
+        {
+          "path": "Database/Seeds/Migrate/AllMigrateSeeds.sql",
+          "line": 1188,
+          "column": 28,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "CREATE TABLE IF NOT EXISTS seed_username_case_backup ("
+        },
+        {
+          "path": "Database/Seeds/Migrate/AllMigrateSeeds.sql",
+          "line": 1195,
+          "column": 13,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "INSERT INTO seed_username_case_backup ("
+        },
+        {
+          "path": "Database/Seeds/Migrate/AllMigrateSeeds.sql",
+          "line": 1210,
+          "column": 36,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "previous_username_normalized = seed_username_case_backup.previous_username_normalized;"
+        },
+        {
+          "path": "Database/Seeds/Migrate/AllMigrateSeeds.sql",
+          "line": 1224,
+          "column": 12,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "INNER JOIN seed_username_case_backup b ON b.user_id = u.id"
+        },
+        {
+          "path": "Database/Seeds/Migrate/seed_username_upper_normalization/create.sql",
           "line": 8,
           "column": 7,
           "class": "sql-artifact",
@@ -4766,7 +4911,7 @@
           "context": "--   `seed_username_case_backup`. That table exists only for this migration's lifetime: rollback.sql reads it,"
         },
         {
-          "path": "Database/Seeds/seed_username_upper_normalization/create.sql",
+          "path": "Database/Seeds/Migrate/seed_username_upper_normalization/create.sql",
           "line": 37,
           "column": 28,
           "class": "sql-artifact",
@@ -4774,7 +4919,7 @@
           "context": "CREATE TABLE IF NOT EXISTS seed_username_case_backup ("
         },
         {
-          "path": "Database/Seeds/seed_username_upper_normalization/create.sql",
+          "path": "Database/Seeds/Migrate/seed_username_upper_normalization/create.sql",
           "line": 44,
           "column": 13,
           "class": "sql-artifact",
@@ -4782,7 +4927,7 @@
           "context": "INSERT INTO seed_username_case_backup ("
         },
         {
-          "path": "Database/Seeds/seed_username_upper_normalization/create.sql",
+          "path": "Database/Seeds/Migrate/seed_username_upper_normalization/create.sql",
           "line": 59,
           "column": 36,
           "class": "sql-artifact",
@@ -4790,7 +4935,7 @@
           "context": "previous_username_normalized = seed_username_case_backup.previous_username_normalized;"
         },
         {
-          "path": "Database/Seeds/seed_username_upper_normalization/create.sql",
+          "path": "Database/Seeds/Migrate/seed_username_upper_normalization/create.sql",
           "line": 73,
           "column": 12,
           "class": "sql-artifact",
@@ -4798,7 +4943,7 @@
           "context": "INNER JOIN seed_username_case_backup b ON b.user_id = u.id"
         },
         {
-          "path": "Database/Seeds/seed_username_upper_normalization/rollback.sql",
+          "path": "Database/Seeds/Migrate/seed_username_upper_normalization/rollback.sql",
           "line": 6,
           "column": 5,
           "class": "sql-artifact",
@@ -4806,7 +4951,7 @@
           "context": "-- `seed_username_case_backup`, then drops that table \u2014 it exists only for this migration's lifetime."
         },
         {
-          "path": "Database/Seeds/seed_username_upper_normalization/rollback.sql",
+          "path": "Database/Seeds/Migrate/seed_username_upper_normalization/rollback.sql",
           "line": 21,
           "column": 31,
           "class": "sql-artifact",
@@ -4814,7 +4959,7 @@
           "context": "AND table_name = 'seed_username_case_backup'"
         },
         {
-          "path": "Database/Seeds/seed_username_upper_normalization/rollback.sql",
+          "path": "Database/Seeds/Migrate/seed_username_upper_normalization/rollback.sql",
           "line": 27,
           "column": 50,
           "class": "sql-artifact",
@@ -4822,7 +4967,7 @@
           "context": "'UPDATE core_users_profiles u INNER JOIN seed_username_case_backup b ON b.user_id = u.id SET u.username_normalized = b.previous_username_normalized, u.updated_utc = UTC_TIMESTAMP()',"
         },
         {
-          "path": "Database/Seeds/seed_username_upper_normalization/rollback.sql",
+          "path": "Database/Seeds/Migrate/seed_username_upper_normalization/rollback.sql",
           "line": 28,
           "column": 19,
           "class": "sql-artifact",
@@ -4830,7 +4975,7 @@
           "context": "'SELECT ''seed_username_case_backup absent: nothing recorded to restore'''"
         },
         {
-          "path": "Database/Seeds/seed_username_upper_normalization/rollback.sql",
+          "path": "Database/Seeds/Migrate/seed_username_upper_normalization/rollback.sql",
           "line": 40,
           "column": 31,
           "class": "sql-artifact",
@@ -4838,7 +4983,7 @@
           "context": "'DROP TABLE IF EXISTS seed_username_case_backup',"
         },
         {
-          "path": "Database/Seeds/seed_username_upper_normalization/rollback.sql",
+          "path": "Database/Seeds/Migrate/seed_username_upper_normalization/rollback.sql",
           "line": 41,
           "column": 19,
           "class": "sql-artifact",
@@ -4870,7 +5015,7 @@
           "context": "\"note\": \"A fresh store built from the aggregates holds 23 base tables against 22 table artifact folders. The extra one is seed_username_case_backup, created by the username-normalisation seed as a migration-lifetime table with no folder of its own, which its own header states. Not a defect; a count check has to know about it.\","
         }
       ],
-      "referenceCount": 19
+      "referenceCount": 24
     },
     {
       "table": "setup_job_history",
@@ -4983,7 +5128,7 @@
         },
         {
           "path": "MTM_Waitlist.Setup/Services/SetupPersistenceService.cs",
-          "line": 274,
+          "line": 281,
           "column": 43,
           "class": "code",
           "action": "rename",
@@ -5127,15 +5272,15 @@
         },
         {
           "path": "Database/Seeds/AllSeeds.sql",
-          "line": 1078,
-          "column": 16,
+          "line": 912,
+          "column": 56,
           "class": "sql-artifact",
           "action": "rename",
-          "context": "TRUNCATE TABLE setup_work_centers_catalog;"
+          "context": "--   `Expo Drive` and `Vits Drive` are the two values `setup_work_centers_catalog.building` already carries, so"
         },
         {
           "path": "Database/Seeds/AllSeeds.sql",
-          "line": 1081,
+          "line": 1173,
           "column": 5,
           "class": "sql-artifact",
           "action": "rename",
@@ -5143,7 +5288,7 @@
         },
         {
           "path": "Database/Seeds/AllSeeds.sql",
-          "line": 1377,
+          "line": 2195,
           "column": 65,
           "class": "sql-artifact",
           "action": "rename",
@@ -5151,14 +5296,46 @@
         },
         {
           "path": "Database/Seeds/AllSeeds.sql",
-          "line": 1434,
+          "line": 2252,
           "column": 12,
           "class": "sql-artifact",
           "action": "rename",
           "context": "INNER JOIN setup_work_centers_catalog c ON c.work_center_name = v.work_center_name"
         },
         {
-          "path": "Database/Seeds/seed_plant_buildings_default/create.sql",
+          "path": "Database/Seeds/Migrate/AllMigrateSeeds.sql",
+          "line": 599,
+          "column": 56,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "--   `Expo Drive` and `Vits Drive` are the two values `setup_work_centers_catalog.building` already carries, so"
+        },
+        {
+          "path": "Database/Seeds/Migrate/AllMigrateSeeds.sql",
+          "line": 860,
+          "column": 5,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "setup_work_centers_catalog ("
+        },
+        {
+          "path": "Database/Seeds/Migrate/AllMigrateSeeds.sql",
+          "line": 1882,
+          "column": 65,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "--   `config_images_locations.scope_item_id` holds the numeric `setup_work_centers_catalog.id`, not the name, so"
+        },
+        {
+          "path": "Database/Seeds/Migrate/AllMigrateSeeds.sql",
+          "line": 1939,
+          "column": 12,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "INNER JOIN setup_work_centers_catalog c ON c.work_center_name = v.work_center_name"
+        },
+        {
+          "path": "Database/Seeds/Migrate/seed_plant_buildings_default/create.sql",
           "line": 7,
           "column": 56,
           "class": "sql-artifact",
@@ -5166,7 +5343,7 @@
           "context": "--   `Expo Drive` and `Vits Drive` are the two values `setup_work_centers_catalog.building` already carries, so"
         },
         {
-          "path": "Database/Seeds/seed_setup_work_centers_default/create.sql",
+          "path": "Database/Seeds/Migrate/seed_setup_work_centers_default/create.sql",
           "line": 10,
           "column": 5,
           "class": "sql-artifact",
@@ -5174,7 +5351,7 @@
           "context": "setup_work_centers_catalog ("
         },
         {
-          "path": "Database/Seeds/seed_setup_work_centers_default/rollback.sql",
+          "path": "Database/Seeds/Migrate/seed_setup_work_centers_default/rollback.sql",
           "line": 5,
           "column": 13,
           "class": "sql-artifact",
@@ -5182,7 +5359,7 @@
           "context": "DELETE FROM setup_work_centers_catalog"
         },
         {
-          "path": "Database/Seeds/seed_work_center_image_locations/create.sql",
+          "path": "Database/Seeds/Migrate/seed_work_center_image_locations/create.sql",
           "line": 8,
           "column": 65,
           "class": "sql-artifact",
@@ -5190,7 +5367,7 @@
           "context": "--   `config_images_locations.scope_item_id` holds the numeric `setup_work_centers_catalog.id`, not the name, so"
         },
         {
-          "path": "Database/Seeds/seed_work_center_image_locations/create.sql",
+          "path": "Database/Seeds/Migrate/seed_work_center_image_locations/create.sql",
           "line": 65,
           "column": 12,
           "class": "sql-artifact",
@@ -5534,7 +5711,7 @@
           "context": "`setup_work_centers_catalog.building`. `CREATE TABLE IF NOT EXISTS` alone would not create the table in a live store"
         }
       ],
-      "referenceCount": 65
+      "referenceCount": 69
     },
     {
       "table": "visual_die_search_result",
@@ -5583,7 +5760,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1514,
+          "line": 1520,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -5927,7 +6104,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1451,
+          "line": 1457,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -5959,7 +6136,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 877,
+          "line": 881,
           "column": 38,
           "class": "sql-artifact",
           "action": "rename",
@@ -6831,7 +7008,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1460,
+          "line": 1466,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -7311,7 +7488,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1442,
+          "line": 1448,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -7751,7 +7928,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1424,
+          "line": 1430,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -8103,7 +8280,7 @@
       "references": [
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 767,
+          "line": 769,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -8111,7 +8288,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 795,
+          "line": 797,
           "column": 29,
           "class": "sql-artifact",
           "action": "rename",
@@ -8119,7 +8296,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 879,
+          "line": 885,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -8127,7 +8304,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 880,
+          "line": 886,
           "column": 54,
           "class": "sql-artifact",
           "action": "rename",
@@ -8135,7 +8312,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1487,
+          "line": 1493,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -8167,7 +8344,7 @@
         },
         {
           "path": "Database/Mock/StoredProcedures/sp_visual_part_matches_get/create.sql",
-          "line": 44,
+          "line": 46,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -8183,7 +8360,7 @@
         },
         {
           "path": "Database/Mock/StoredProcedures/sp_visual_part_matches_refresh/create.sql",
-          "line": 97,
+          "line": 101,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -8191,7 +8368,7 @@
         },
         {
           "path": "Database/Mock/StoredProcedures/sp_visual_part_matches_refresh/create.sql",
-          "line": 98,
+          "line": 102,
           "column": 54,
           "class": "sql-artifact",
           "action": "rename",
@@ -8215,7 +8392,7 @@
         },
         {
           "path": "Database/Mock/Tables/visual_part_matches_result/create.sql",
-          "line": 31,
+          "line": 35,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
@@ -8263,7 +8440,7 @@
         },
         {
           "path": "specs/026-dependency-modernization-apply/spec.md",
-          "line": 475,
+          "line": 488,
           "column": 86,
           "class": "doc-reference",
           "action": "rename",
@@ -8279,7 +8456,7 @@
       "references": [
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 837,
+          "line": 839,
           "column": 20,
           "class": "sql-artifact",
           "action": "rename",
@@ -8287,7 +8464,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 842,
+          "line": 844,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -8295,7 +8472,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 871,
+          "line": 877,
           "column": 40,
           "class": "sql-artifact",
           "action": "rename",
@@ -8303,7 +8480,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 880,
+          "line": 886,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -8311,7 +8488,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 881,
+          "line": 887,
           "column": 54,
           "class": "sql-artifact",
           "action": "rename",
@@ -8319,7 +8496,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 470,
+          "line": 472,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -8327,7 +8504,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 474,
+          "line": 476,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -8335,7 +8512,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 494,
+          "line": 496,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
@@ -8359,7 +8536,7 @@
         },
         {
           "path": "Database/Mock/StoredProcedures/sp_visual_part_matches_refresh/create.sql",
-          "line": 89,
+          "line": 93,
           "column": 40,
           "class": "sql-artifact",
           "action": "rename",
@@ -8367,7 +8544,7 @@
         },
         {
           "path": "Database/Mock/StoredProcedures/sp_visual_part_matches_refresh/create.sql",
-          "line": 98,
+          "line": 102,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -8375,7 +8552,7 @@
         },
         {
           "path": "Database/Mock/StoredProcedures/sp_visual_part_matches_refresh/create.sql",
-          "line": 99,
+          "line": 103,
           "column": 54,
           "class": "sql-artifact",
           "action": "rename",
@@ -8423,7 +8600,7 @@
       "references": [
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 931,
+          "line": 937,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -8431,7 +8608,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 958,
+          "line": 964,
           "column": 29,
           "class": "sql-artifact",
           "action": "rename",
@@ -8439,7 +8616,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1040,
+          "line": 1046,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -8447,7 +8624,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1041,
+          "line": 1047,
           "column": 61,
           "class": "sql-artifact",
           "action": "rename",
@@ -8455,7 +8632,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1505,
+          "line": 1511,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -8463,7 +8640,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 507,
+          "line": 511,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -8471,7 +8648,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 511,
+          "line": 515,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -8479,7 +8656,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 542,
+          "line": 546,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
@@ -8575,7 +8752,7 @@
       "references": [
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 994,
+          "line": 1000,
           "column": 20,
           "class": "sql-artifact",
           "action": "rename",
@@ -8583,7 +8760,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 999,
+          "line": 1005,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -8591,7 +8768,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1032,
+          "line": 1038,
           "column": 40,
           "class": "sql-artifact",
           "action": "rename",
@@ -8599,7 +8776,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1041,
+          "line": 1047,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -8607,7 +8784,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1042,
+          "line": 1048,
           "column": 61,
           "class": "sql-artifact",
           "action": "rename",
@@ -8615,7 +8792,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 556,
+          "line": 560,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -8623,7 +8800,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 560,
+          "line": 564,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -8631,7 +8808,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 580,
+          "line": 584,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
@@ -8719,7 +8896,7 @@
       "references": [
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1095,
+          "line": 1101,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -8727,7 +8904,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1124,
+          "line": 1130,
           "column": 29,
           "class": "sql-artifact",
           "action": "rename",
@@ -8735,7 +8912,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1213,
+          "line": 1219,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -8743,7 +8920,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1214,
+          "line": 1220,
           "column": 56,
           "class": "sql-artifact",
           "action": "rename",
@@ -8751,7 +8928,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1496,
+          "line": 1502,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -8759,7 +8936,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 594,
+          "line": 598,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -8767,7 +8944,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 598,
+          "line": 602,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -8775,7 +8952,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 632,
+          "line": 636,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
@@ -8871,7 +9048,7 @@
       "references": [
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1161,
+          "line": 1167,
           "column": 20,
           "class": "sql-artifact",
           "action": "rename",
@@ -8879,7 +9056,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1166,
+          "line": 1172,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -8887,7 +9064,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1205,
+          "line": 1211,
           "column": 40,
           "class": "sql-artifact",
           "action": "rename",
@@ -8895,7 +9072,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1214,
+          "line": 1220,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -8903,7 +9080,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1215,
+          "line": 1221,
           "column": 56,
           "class": "sql-artifact",
           "action": "rename",
@@ -8911,7 +9088,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 650,
+          "line": 654,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -8919,7 +9096,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 654,
+          "line": 658,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -8927,7 +9104,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 674,
+          "line": 678,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
@@ -9039,7 +9216,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1252,
+          "line": 1258,
           "column": 6,
           "class": "sql-artifact",
           "action": "rename",
@@ -9047,7 +9224,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1331,
+          "line": 1337,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -9055,7 +9232,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1332,
+          "line": 1338,
           "column": 67,
           "class": "sql-artifact",
           "action": "rename",
@@ -9063,7 +9240,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1469,
+          "line": 1475,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -9071,7 +9248,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 692,
+          "line": 696,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -9079,7 +9256,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 696,
+          "line": 700,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -9087,7 +9264,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 720,
+          "line": 724,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
@@ -9255,7 +9432,7 @@
       "references": [
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1292,
+          "line": 1298,
           "column": 20,
           "class": "sql-artifact",
           "action": "rename",
@@ -9263,7 +9440,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1296,
+          "line": 1302,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -9271,7 +9448,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1324,
+          "line": 1330,
           "column": 40,
           "class": "sql-artifact",
           "action": "rename",
@@ -9279,7 +9456,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1332,
+          "line": 1338,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -9287,7 +9464,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1333,
+          "line": 1339,
           "column": 67,
           "class": "sql-artifact",
           "action": "rename",
@@ -9295,7 +9472,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 732,
+          "line": 736,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -9303,7 +9480,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 736,
+          "line": 740,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -9311,7 +9488,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 751,
+          "line": 755,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
@@ -9471,7 +9648,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1433,
+          "line": 1439,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -9479,7 +9656,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1654,
+          "line": 1660,
           "column": 6,
           "class": "sql-artifact",
           "action": "rename",
@@ -9487,7 +9664,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1751,
+          "line": 1757,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -9495,7 +9672,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1752,
+          "line": 1758,
           "column": 59,
           "class": "sql-artifact",
           "action": "rename",
@@ -9503,7 +9680,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 763,
+          "line": 767,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -9511,7 +9688,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 767,
+          "line": 771,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -9519,7 +9696,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 792,
+          "line": 796,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
@@ -9679,7 +9856,7 @@
       "references": [
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1700,
+          "line": 1706,
           "column": 20,
           "class": "sql-artifact",
           "action": "rename",
@@ -9687,7 +9864,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1704,
+          "line": 1710,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -9695,7 +9872,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1744,
+          "line": 1750,
           "column": 40,
           "class": "sql-artifact",
           "action": "rename",
@@ -9703,7 +9880,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1752,
+          "line": 1758,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -9711,7 +9888,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1753,
+          "line": 1759,
           "column": 59,
           "class": "sql-artifact",
           "action": "rename",
@@ -9719,7 +9896,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 811,
+          "line": 815,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -9727,7 +9904,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 815,
+          "line": 819,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -9735,7 +9912,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 830,
+          "line": 834,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
@@ -9879,7 +10056,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1415,
+          "line": 1421,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -9887,7 +10064,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1792,
+          "line": 1798,
           "column": 6,
           "class": "sql-artifact",
           "action": "rename",
@@ -9895,7 +10072,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1812,
+          "line": 1818,
           "column": 29,
           "class": "sql-artifact",
           "action": "rename",
@@ -9903,7 +10080,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1912,
+          "line": 1918,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -9911,7 +10088,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1913,
+          "line": 1919,
           "column": 59,
           "class": "sql-artifact",
           "action": "rename",
@@ -9943,7 +10120,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 707,
+          "line": 711,
           "column": 8,
           "class": "sql-artifact",
           "action": "rename",
@@ -9951,7 +10128,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 778,
+          "line": 782,
           "column": 8,
           "class": "sql-artifact",
           "action": "rename",
@@ -9959,7 +10136,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 849,
+          "line": 853,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -9967,7 +10144,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 853,
+          "line": 857,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -9975,7 +10152,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 884,
+          "line": 888,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
@@ -9983,7 +10160,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 970,
+          "line": 974,
           "column": 5,
           "class": "sql-artifact",
           "action": "rename",
@@ -10359,7 +10536,7 @@
       "references": [
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1868,
+          "line": 1874,
           "column": 20,
           "class": "sql-artifact",
           "action": "rename",
@@ -10367,7 +10544,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1873,
+          "line": 1879,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -10375,7 +10552,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1904,
+          "line": 1910,
           "column": 40,
           "class": "sql-artifact",
           "action": "rename",
@@ -10383,7 +10560,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1913,
+          "line": 1919,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -10391,7 +10568,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1914,
+          "line": 1920,
           "column": 59,
           "class": "sql-artifact",
           "action": "rename",
@@ -10423,7 +10600,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 744,
+          "line": 748,
           "column": 42,
           "class": "sql-artifact",
           "action": "rename",
@@ -10431,7 +10608,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 823,
+          "line": 827,
           "column": 42,
           "class": "sql-artifact",
           "action": "rename",
@@ -10439,7 +10616,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 897,
+          "line": 901,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -10447,7 +10624,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 901,
+          "line": 905,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -10455,7 +10632,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 922,
+          "line": 926,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
@@ -10655,7 +10832,7 @@
       "references": [
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1478,
+          "line": 1484,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -10663,7 +10840,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1984,
+          "line": 1990,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -10671,7 +10848,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 2023,
+          "line": 2029,
           "column": 29,
           "class": "sql-artifact",
           "action": "rename",
@@ -10679,7 +10856,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 2123,
+          "line": 2129,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -10687,7 +10864,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 2124,
+          "line": 2130,
           "column": 59,
           "class": "sql-artifact",
           "action": "rename",
@@ -10695,7 +10872,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 935,
+          "line": 939,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -10703,7 +10880,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 939,
+          "line": 943,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -10711,7 +10888,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 977,
+          "line": 981,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
@@ -10863,7 +11040,7 @@
       "references": [
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 2067,
+          "line": 2073,
           "column": 20,
           "class": "sql-artifact",
           "action": "rename",
@@ -10871,7 +11048,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 2072,
+          "line": 2078,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -10879,7 +11056,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 2115,
+          "line": 2121,
           "column": 40,
           "class": "sql-artifact",
           "action": "rename",
@@ -10887,7 +11064,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 2124,
+          "line": 2130,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -10895,7 +11072,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 2125,
+          "line": 2131,
           "column": 59,
           "class": "sql-artifact",
           "action": "rename",
@@ -10903,7 +11080,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 998,
+          "line": 1002,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -10911,7 +11088,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 1002,
+          "line": 1006,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -10919,7 +11096,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 1023,
+          "line": 1027,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
@@ -11239,7 +11416,7 @@
       "references": [
         {
           "path": ".github/instructions/records/ui-automation-verification.md",
-          "line": 70,
+          "line": 71,
           "column": 99,
           "class": "doc-reference",
           "action": "rename",
@@ -11455,7 +11632,7 @@
         },
         {
           "path": "Database/Database-Ruleset.md",
-          "line": 285,
+          "line": 307,
           "column": 22,
           "class": "doc-reference",
           "action": "rename",
@@ -11775,7 +11952,7 @@
         },
         {
           "path": "MTM_Database_Deployment/IMPLEMENTATION_STATUS.md",
-          "line": 92,
+          "line": 97,
           "column": 6,
           "class": "doc-reference",
           "action": "rename",
@@ -11783,7 +11960,7 @@
         },
         {
           "path": "MTM_Database_Deployment/IMPLEMENTATION_STATUS.md",
-          "line": 132,
+          "line": 137,
           "column": 4,
           "class": "doc-reference",
           "action": "rename",
@@ -12103,11 +12280,19 @@
         },
         {
           "path": "specs/026-dependency-modernization-apply/.spec-context.json",
-          "line": 1067,
+          "line": 1160,
           "column": 116,
           "class": "config",
           "action": "rename",
           "context": "\"why\": \"no stale reference may remain while an ordinary-word use must be reported rather than rewritten, and waitlist_requests_queue alone appears in 46 files across seven areas including 25 specifications\","
+        },
+        {
+          "path": "specs/026-dependency-modernization-apply/change-record.md",
+          "line": 689,
+          "column": 2,
+          "class": "doc-reference",
+          "action": "rename",
+          "context": "`waitlist_requests_queue` (113). The register's figures for the same tables (95, 57, 41) count artifact *rows* rather"
         },
         {
           "path": "specs/026-dependency-modernization-apply/contracts/rename-tool-report.md",
@@ -12135,27 +12320,27 @@
         },
         {
           "path": "specs/026-dependency-modernization-apply/spec.md",
-          "line": 475,
+          "line": 488,
           "column": 32,
           "class": "doc-reference",
           "action": "rename",
           "context": "- Tables named by the rename: `waitlist_requests_queue`, `config_settings_history`, `visual_part_matches_result`. Mirror tables follow `visual_<shape>_result` and `visual_<shape>_result_stage`."
         }
       ],
-      "referenceCount": 113
+      "referenceCount": 114
     }
   ],
   "counts": {
     "byClass": {
-      "sql-artifact": 1106,
+      "sql-artifact": 1126,
       "code": 80,
       "config": 42,
-      "doc-reference": 248,
+      "doc-reference": 251,
       "doc-prose": 1,
       "unclassified": 0
     },
     "byAction": {
-      "rename": 1476,
+      "rename": 1499,
       "report-only": 1,
       "stop": 0
     }

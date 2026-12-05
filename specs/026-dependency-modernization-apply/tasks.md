@@ -643,8 +643,8 @@ A path named as *the command an operator runs* (`Database/DeployDatabase.cmd`, `
 
 **Wave 1 — independent (different outputs):**
 
-- [ ] **T096** [P] [US*] 11.1 Run the full solution build and the full test suite, including all 18 architecture guardrails, and record the result against the Phase 0 baseline · `specs/026-dependency-modernization-apply/baseline/test-run.txt` (read), `change-record.md` (SC-021)
-- [ ] **T097** [P] [US*] 11.3 Re-run the package audit across all 17 projects and diff it against the Phase 0 baseline, confirming no vulnerable or deprecated package and that only `DevWinUI` moved · `Directory.Packages.props` (read only), `baseline/package-audit.txt` (read only), `change-record.md` (FR-049, SC-018)
+- [x] **T096** [P] [US*] 11.1 Run the full solution build and the full test suite, including all 18 architecture guardrails, and record the result against the Phase 0 baseline · `specs/026-dependency-modernization-apply/baseline/test-run.txt` (read), `change-record.md` (SC-021)
+- [x] **T097** [P] [US*] 11.3 Re-run the package audit across all 17 projects and diff it against the Phase 0 baseline, confirming no vulnerable or deprecated package and that only `DevWinUI` moved · `Directory.Packages.props` (read only), `baseline/package-audit.txt` (read only), `change-record.md` (FR-049, SC-018)
 - [ ] **T098** [P] [US*] 11.4 Re-run the convention export and diff it against the baseline, confirming every taken rule's in-scope count is zero and that the remaining counts match the recorded backlog · `scripts/build/`, `.github/scripts/validate-csharp-xaml-naming.ps1`, `baseline/convention-violations.json` (read only), `change-record.md` (FR-041, FR-042, FR-043, FR-016, SC-023)
 
 **⟶ Wait for Wave 1 to finish, then:**
@@ -657,13 +657,13 @@ A path named as *the command an operator runs* (`Database/DeployDatabase.cmd`, `
 
 **Wave 3 — the Success Criteria walk:**
 
-- [ ] **T100** [US*] Validate against Success Criteria: run the test and lint suites, then walk SC-001 to SC-024 and record the evidence for each, marking any criterion the change cannot evidence yet as outstanding with its reason · `change-record.md`, `specs/026-dependency-modernization-apply/spec.md` (read) (SC-001–SC-024, FR-027)
+- [x] **T100** [US*] Validate against Success Criteria: run the test and lint suites, then walk SC-001 to SC-024 and record the evidence for each, marking any criterion the change cannot evidence yet as outstanding with its reason · `change-record.md`, `specs/026-dependency-modernization-apply/spec.md` (read) (SC-001–SC-024, FR-027)
 
 **⟶ Wait for Wave 3 to finish, then:**
 
 **Wave 4 — the last pass:**
 
-- [ ] **T101** [US*] 11.4 Confirm no rejected, deferred or unasked change was implemented: re-read the plan's out-of-scope list and the spec's Non-goals, and confirm nothing in the diff falls into either · `change-record.md` (SC-022)
+- [x] **T101** [US*] 11.4 Confirm no rejected, deferred or unasked change was implemented: re-read the plan's out-of-scope list and the spec's Non-goals, and confirm nothing in the diff falls into either · `change-record.md` (SC-022)
 
 **Checkpoint**: the change is proven against the spec and proved to be exactly the change that was approved.
 
@@ -802,3 +802,13 @@ Eleven tasks in ten rows cannot be closed by an agent: they write to a store, ne
 ## Out of scope, deliberately
 
 Nothing in the plan's out-of-scope list and the spec's Non-goals gained a task: not the repository-wide convention remainder, not the eleven click-forwarding handlers (recorded by T066 and left alone), not rollback siblings for the aggregates (T009 asserts their absence), not the two tooltip dictionaries (T062 asserts they are untouched), not the four silent extensions (T054 reports them), not the other workflows, and no re-introduction of an MCP server, a mock mode or inline SQL.
+
+## Phase 12: Convergence
+
+Appended by `speckit.converge` on 2026-12-04, after the implement pass at `implemented`. Each task traces to a
+finding the independent requirement review produced and that no existing task covers; the open tasks in Phases 1
+to 11 already carry the deployment, rename and gate work, so none is repeated here.
+
+- [ ] **T102** [US3] Reconcile the shipped handler conversion with FR-036: `GenericRequestPartPage`'s `async void` handlers were converted to `void` with `_ =` forwarding, which FR-036 says must not happen. Either restore the permitted handlers or record the owner's agreement to the conversion in `spec.md` (contradicts, FR-036)
+- [ ] **T103** [US1] Remove the inert self-comparison `ValidateCurrentJobState(workCenter, workCenter)` from `NewRequestSummaryViewModel.SubmitAsync`, or state in the change record why it stays, so the guard the defect named is gone from the code (partial, FR-001, FR-002)
+- [ ] **T104** [US7] Record the owner's decision that wireframes are planned, so FR-046's "unless wireframes are planned" condition is stated rather than contradicted by the six agents re-added in `3b36509f` (unrequested, FR-046, SC-019)
