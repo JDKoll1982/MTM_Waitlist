@@ -44,11 +44,11 @@ so those are machine-local and will NOT be committed when you push.
   what this repository registers (nothing), and the two servers retired on 2026-11-26 with the
   condition each must meet before it returns.
 - `repo/ui-automation-drive.md` — driving the app with Windows UI Automation: the five-minute recipe that works on
-  this workstation, and the ten roadblocks that stopped driven runs (empty `-Exe` default, thrown connection string,
+  this workstation, and the roadblocks that stopped driven runs (empty `-Exe` default, thrown connection string,
   hardcoded sign-in account, missing `TogglePattern`, single-look finds, a `NumberBox` that ignored `ValuePattern`,
   the PIN, which MySQL to read the store from, walk steps that legitimately report `NOT REACHED`, and XamlMcp still
   unwired) with the fix for each.
-- `repo/workflow-diagrams.md` — the four workflow flowcharts in `docs/diagrams/` (engineer and
+- `repo/workflow-diagrams.md` — the workflow flowcharts under `docs/diagrams/` (engineer and
   plain-language variants), why a custom renderer replaced Graphviz, the page geometry, the three build
   mistakes worth not repeating (a manifest that duplicated sheet content and went stale; edge labels
   drawn over node text; a decorative rule cutting across the procedure cards), how the 18 engineer /

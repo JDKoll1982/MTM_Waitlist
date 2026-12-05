@@ -4,8 +4,8 @@ applyTo: "**/*"
 
 # Spec-Driven Development (GitHub Spec Kit)
 
-This repo has Spec Kit initialized (`specify init .`) — version `0.6.2.dev0`, integration `copilot`,
-scripts `powershell`, `branch_numbering: sequential` (see `.specify/init-options.json`).
+This repo has Spec Kit initialized (`specify init .`) — version `1.1.3`, integration `copilot`,
+scripts `powershell`, `feature_numbering: sequential` (see `.specify/init-options.json`).
 
 ## When to use
 Use Spec Kit for any non-trivial new feature or refactor: produce a **spec first**, then a plan, then tasks,
@@ -14,9 +14,9 @@ then implement — in that order. Do not jump straight to code for work that war
 
 ## Command ↔ agent map
 Each command's instructions live in an agent file (`.github/agents/speckit.<cmd>.agent.md`), invoked by the
-matching skill (`.github/skills/speckit-<cmd>/SKILL.md`, explicit-invocation only). The former
-`.github/prompts/*.prompt.md` files were removed because agent-host harnesses do not load prompt files.
-Skills that still hold only frontmatter are unconverted skeletons; their agent file is the source of truth.
+matching skill (`.github/skills/speckit-<cmd>/SKILL.md`, explicit-invocation only). The prompt files under
+`.github/prompts/` are thin `agent:` stubs that only hand the command to that agent, so the agent file is
+the source of truth; skills that still hold only frontmatter are unconverted skeletons.
 
 - Core sequence: `constitution` → `specify` → `clarify` → `plan` → `tasks` → `analyze` → `implement`.
 - Supporting: `checklist`, `taskstoissues`.

@@ -59,16 +59,12 @@ locked ruleset keeps production user data out of seed content — opt in with `-
   `ERROR 1103 Incorrect table name 'visual_disposition_input_result visual_employee_by_number_result …'`, names
   joined by newlines. Have the helper `return @(...)` (plain lines) and have every caller collect it with `@()`.
 
-**Both deploy paths run this script first**, so the seed is re-recorded from the host being deployed to and then
-  applied: `deploy_mtm_mock.ps1` as its step 0, and the GUI installer `Database/install_local_database.vbs`
-  immediately before its cache phase. Neither can be failed by it — it is read-only against the database, exit 3
-  (nothing to capture) is reported and skipped, and a failed capture leaves the committed seed untouched. In the
-  PowerShell path it is skipped entirely when no `MYSQL_PWD` is in play, because the capture would otherwise take
-  its credential from `MTM_WAITLIST_DB_CONNECTION_STRING` — which can name a different host. `-SkipSeedCapture`
-  opts out there.
+**The PowerShell deploy path runs this script first**, so the seed is re-recorded from the host being
+  deployed to and then applied: `deploy_mtm_mock.ps1` calls it as its step 0. It cannot fail that path — it is
+  read-only against the database, exit 3 (nothing to capture) is reported and skipped, and a failed capture
+  leaves the committed seed untouched. It is skipped entirely when no `MYSQL_PWD` is in play, because the
+  capture would otherwise take its credential from `MTM_WAITLIST_DB_CONNECTION_STRING` — which can name a
+  different host. `-SkipSeedCapture` opts out.
 
-  The installer is **GUI-only**, so verifying a change to it needs a patched copy: fill in the credentials, force
-  `targetHost`, send `logPath` somewhere outside the repository, and replace the three phase calls with stubs
-  (matching their argument counts — VBScript has no optional or variadic parameters). Write that copy as
-  **ANSI (1252), not `Encoding.UTF8`**: the .NET UTF8 encoder emits a BOM, and `cscript` rejects the file with
-  `(1, 1) Invalid character`. Then run it with `cscript //nologo`.
+  The old GUI installer (`Database/install_local_database.vbs`) that also ran this script was deleted on
+  2026-11-16 with the rest of the check-then-repair tooling. Do not look for it or restore it.

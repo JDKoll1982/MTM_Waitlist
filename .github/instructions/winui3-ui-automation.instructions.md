@@ -27,7 +27,7 @@ drives the app. These rules apply either way.
 ## The procedure
 
 Load the skill `.github/skills/winui3-ui-automation/SKILL.md`. Its `references/procedure.md` carries
-launch, connect, read the page, window placement, navigate, close, the anchors for this app, and the nine
+launch, connect, read the page, window placement, navigate, close, the anchors for this app, and the
 roadblocks that stopped driven runs with the fix for each. Helpers live in `scripts/ui-automation/`.
 Measurements behind each recipe are in `.github/instructions/records/ui-automation-verification.md`.
 

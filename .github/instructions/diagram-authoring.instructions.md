@@ -6,7 +6,10 @@ applyTo: 'docs/diagrams/**'
 
 # Workflow diagram authoring
 
-`docs/diagrams/` holds five workflow maps, each in two variants. The engineer version names classes, commands, services and stored procedures;
+`docs/diagrams/` is set up for five workflow maps, each in two variants, and the manifest
+(`tools/manifest.json`) declares all ten documents. **This checkout carries only `startup-launch`**: two specs,
+one `dot/startup-launch/` and one `pdf/startup-launch/`. Treat the other four workflows as absent rather than
+missing-broken. The engineer version names classes, commands, services and stored procedures;
 the plain-language version says the same in the words the people using the screens know. Each variant is published as a PDF in `pdf/<workflow>/` and described by a Graphviz source in
 `dot/<workflow>/`. The workflow declared at the top of the spec names both folders, so one run cannot
 write into another workflow's folder.
@@ -24,7 +27,7 @@ Everything in that folder except the JSON specs is build output.
 | `tools/*.py` | The pipeline. Change only when the *contract* changes, not to fit one sheet. |
 
 ```powershell
-python docs\diagrams\tools\dotgen.py docs\diagrams\tools\spec-diagram-workorder-new-request.json
+python docs\diagrams\tools\dotgen.py docs\diagrams\tools\spec-diagram-startup-launch.json
 python docs\diagrams\tools\render_sheets.py docs\diagrams\tools\manifest.json
 python docs\diagrams\tools\verify_pdfs.py
 ```

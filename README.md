@@ -67,7 +67,7 @@ full name through `NavigationService`.
 `mtm_receiving_application` are read and written live on every operation. A failure is reported as a per-screen
 unavailable state with a manual retry - never as sample rows and never as a persistent banner.
 
-**Only Infor Visual reads use a cache.** The eight read shapes the app depends on resolve through
+**Only Infor Visual reads use a cache.** The twelve read shapes the app depends on resolve through
 `MTM_Waitlist.Mock`, which attempts the live Visual query and serves the same result shape from the `mtm_mock`
 mirror only when the reachability probe has settled that Infor Visual is unreachable, or when a live attempt
 finds it unreachable. A reachable-but-empty result is a real answer and is never replaced. There is no manual
@@ -120,7 +120,7 @@ All project documentation lives under [docs/](docs/), in one folder per category
 
 | Folder | What is in it |
 |---|---|
-| [docs/database/](docs/database/) | The Infor Visual schema export - 5,866 CSVs, one folder per export type (`tables/`, `column-details/`, `indexes/`, `foreign-keys/`, …). This is the CSV MCP server's storage root, configured in `.mcp.json`. |
+| [docs/database/](docs/database/) | The Infor Visual schema export - 5,866 CSVs, one folder per export type (`tables/`, `column-details/`, `indexes/`, `foreign-keys/`, …). Every export is tab-delimited; read one with `Import-Csv -Delimiter "`t"`. |
 | [docs/defects/](docs/defects/) | Closed defect records, one per defect, with severity in the file name. |
 | [docs/guides/](docs/guides/) | Task guides: [picture file naming](docs/guides/guides-pictures-image-naming.md) and [LABELVIEW label printing integration](docs/guides/guides-labelprinting-labelview-integration.md). |
 | [docs/living-specs/](docs/living-specs/) | The living-spec capability for `startup-launch` and the [drift ledger](docs/living-specs/living-specs-drift-ledger.md) that records what the drift detector can and cannot see. |
