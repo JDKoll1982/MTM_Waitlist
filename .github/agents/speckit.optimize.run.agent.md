@@ -1,6 +1,4 @@
 ---
-name: speckit.optimize.run
-
 description: Audit and optimize governance documents for AI context efficiency.
 handoffs:
 - label: Amend constitution

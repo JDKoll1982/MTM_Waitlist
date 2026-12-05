@@ -6,6 +6,13 @@
     "python-envs.defaultEnvManager": "ms-python.python:system",
     "workbench.colorTheme": "Dark Modern",
     "todo-tree.ripgrep.ripgrep": "C:\\Users\\johnk\\AppData\\Local\\Microsoft\\WinGet\\Links\\rg.exe",
+    "chat.promptFilesRecommendations": {
+        "speckit.constitution": true,
+        "speckit.specify": true,
+        "speckit.plan": true,
+        "speckit.tasks": true,
+        "speckit.implement": true
+    },
     "chat.tools.terminal.autoApprove": {
         ".specify/scripts/bash/": true,
         ".specify/scripts/powershell/": true

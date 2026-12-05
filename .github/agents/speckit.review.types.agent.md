@@ -1,6 +1,4 @@
 ---
-name: speckit.review.types
-
 description: Type design analysis — encapsulation, invariant expression, usefulness, and enforcement.
 ---
 

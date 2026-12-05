@@ -1,6 +1,4 @@
 ---
-name: speckit.assess.shape
-
 description: 'Shape a concept: solution options, scope, appetite, and trade-offs (no implementation design)'
 ---
 

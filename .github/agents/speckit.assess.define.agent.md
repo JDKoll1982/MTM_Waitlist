@@ -1,6 +1,4 @@
 ---
-name: speckit.assess.define
-
 description: 'Define the problem: who is affected, what hurts, goals, non-goals, and success metrics'
 ---
 

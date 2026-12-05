@@ -1,6 +1,4 @@
 ---
-name: speckit.harness.explore
-
 description: Run a budget-aware exploration loop that externalizes every finding into the harness state files
 ---
 

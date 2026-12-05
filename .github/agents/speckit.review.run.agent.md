@@ -1,6 +1,4 @@
 ---
-name: speckit.review.run
-
 description: Comprehensive code review using specialized agents — orchestrates code, comments, tests, errors, types, and simplify agents sequentially.
 ---
 

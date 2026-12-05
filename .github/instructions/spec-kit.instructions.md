@@ -4,7 +4,7 @@ applyTo: "**/*"
 
 # Spec-Driven Development (GitHub Spec Kit)
 
-This repo has Spec Kit initialized (`specify init .`) — version `1.1.3`, integration `copilot`,
+This repo has Spec Kit initialized (`specify init .`) — version `1.4.3`, integration `copilot`,
 scripts `powershell`, `feature_numbering: sequential` (see `.specify/init-options.json`).
 
 ## When to use
@@ -19,7 +19,7 @@ matching skill (`.github/skills/speckit-<cmd>/SKILL.md`, explicit-invocation onl
 the source of truth; skills that still hold only frontmatter are unconverted skeletons.
 
 - Core sequence: `constitution` → `specify` → `clarify` → `plan` → `tasks` → `analyze` → `implement`.
-- Supporting: `checklist`, `taskstoissues`.
+- Supporting: `checklist`.
 - Git helpers: `git.initialize`, `git.feature`, `git.validate`, `git.remote`, `git.commit`.
 
 Run the core sequence in order; `specify` must precede `plan`, which must precede `tasks`.

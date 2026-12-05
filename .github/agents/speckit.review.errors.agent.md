@@ -1,6 +1,4 @@
 ---
-name: speckit.review.errors
-
 description: Error handling review — silent failure detection, catch block analysis, error logging.
 ---
 

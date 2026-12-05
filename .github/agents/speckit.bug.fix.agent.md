@@ -1,6 +1,4 @@
 ---
-name: speckit.bug.fix
-
 description: Apply the remediation from a bug assessment and record what was changed
 ---
 

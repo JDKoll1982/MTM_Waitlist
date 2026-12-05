@@ -1,6 +1,4 @@
 ---
-name: speckit.bug.test
-
 description: Validate that a previously fixed bug is resolved and record the verification report
 ---
 
