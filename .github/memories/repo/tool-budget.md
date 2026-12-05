@@ -27,30 +27,31 @@ are not the ones that get sacrificed.
 
 | Group | Source | Why it must stay |
 | --- | --- | --- |
-| Context7 (`io-github-upstash-context7-*`) | `vijaynirmal.context7-mcp-relay` | The repo constitution (Principle IV) makes MCP-first documentation lookup **non-negotiable** before writing code. |
+| Context7 (`context7`) | declared in the repo `.mcp.json`, launched as `npx @upstash/context7-mcp` | The repo constitution (Principle IV) makes MCP-first documentation lookup **non-negotiable** before writing code. |
 | Microsoft Learn (`microsoftdocs-mcp-*`) | Microsoft Learn MCP | Same constitution rule, for official Microsoft/Windows/WinUI guidance. |
 | GitHub (`github-mcp-server-*`, `issue_fetch`, `labels_fetch`, `notification_fetch`, `doSearch`) | built-in `github` MCP server | Used for issues, PRs and commit lookups. Note the repo prefers the `gh` CLI where it can, so if the budget ever gets tight again this group is the next place to narrow — via `github.copilot.chat.githubMcpServer.toolsets` rather than disabling it outright. |
 
-## Retired alongside this: CodeGraphy, and the code-exploration MCP server
+## The code-exploration server decision (2026-10-17) was reversed on 2026-12-04
 
-The owner retired **CodeGraphy** on 2026-10-11 ("lose Codegraphy"). CodeGraphy was a
-VS Code extension plus the `@codegraphy-dev/core` CLI, and it contributed a **skill**, not MCP tools — so
-retiring it freed no tool slots. Its section was removed from `.github/copilot-instructions.md`, which now
-records the retirement and forbids agents from invoking the CLI or skill. The globally installed CLI and
-skill live outside this repo and are not part of its workflow.
+The owner once retired the **MCP-based code-exploration server** (2026-10-17) and the repo ran on the editor's
+built-in code intelligence plus `grep`/`glob`/`view`. That decision is **superseded**: on 2026-12-04 the owner had
+**Serena** declared in `.mcp.json`, so the repository now carries one code-exploration server again.
 
-On **2026-10-17** the owner retired the **MCP-based code-exploration server** as well. It is gone from the
-workspace `.vscode/mcp.json` and the user `mcp.json`, and its project-local config and memory folders were
-deleted from the repo. No group was re-enabled to fill the freed slots: code exploration now runs on the
-editor's built-in code intelligence plus `grep`/`glob`/`view`, which need no server and cannot be withheld by
-the 128-tool ceiling. Do not re-add an indexed code-exploration server without the owner's say-so.
+It fits the 128-tool ceiling because of how it is configured. Serena's global config on this workstation uses the
+**REPL** agent interface, which exposes **2 tools** (`initial_instructions`, `serena_repl`) instead of one tool per
+operation; the `tools` interface would expose **53**. If Serena is ever switched to `tools`, re-check the total and
+trim a different group first — two tools is not the problem, fifty-three could be.
+
+`CodeGraphy` is **still retired** and stays that way: it was a VS Code extension plus the `@codegraphy-dev/core`
+CLI contributing a **skill**, not MCP tools, retired on 2026-10-11 ("lose Codegraphy"). Retiring it freed no tool
+slots. Its globally installed CLI and skill live outside this repo and are not part of its workflow.
 
 ## How to apply or reverse this
 
 - Turn a group on or off in the chat client's **Configure Tools** dialog (the link the warning itself
-  offers). The enablement list is held in the client's own workspace/global storage, **not** in
-  `.vscode/mcp.json` — that file is empty here on purpose, and no `settings.json` key gates these servers.
-  Editing `.vscode/mcp.json` will not achieve anything.
+  offers). The enablement list is held in the client's own workspace/global storage, **not** in an MCP config
+  file, and no `settings.json` key gates these servers. There is no `.vscode/mcp.json` in this repo to edit;
+  the declarations live in `.mcp.json`.
 - Disabling an extension-provided server (Pylance, NuGet, Context7) can also be done by disabling the
   contributing extension in that workspace.
 - **A change only takes effect in a NEW chat session.** A session that started before the change holds a

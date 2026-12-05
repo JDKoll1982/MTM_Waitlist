@@ -17,8 +17,10 @@ platform guidance.
 
 ## Repository Exploration (local)
 
-- Use the editor's code-intelligence tools (symbol lookup, find references) for codebase structure, symbol
-  discovery, and cross-file navigation.
+- Use Serena (`serena_repl`, and `initial_instructions` before the first coding task) for symbol discovery,
+  cross-file navigation and symbol-level edits; it reads the working tree through its LSP backend.
+- Use the editor's code-intelligence tools (symbol lookup, find references) when Serena is unavailable or a
+  session holds a stale tool snapshot — that fallback needs no setup.
 - Use `grep`/`glob` for text search and `view` to read files.
 - Map the relevant Views, ViewModels and registration structures before editing, and use what you find to
   narrow and validate edits before applying them.
@@ -29,74 +31,71 @@ The registrations are split across two scopes, which is why "it is not in the re
 **not** evidence that a server is unavailable. User-scope registrations are machine-local, so this table
 states where they live rather than copying one workstation's contents:
 
-| Scope | File | What it holds on this workstation (2026-11-26) |
+| Scope | File | What it holds on this workstation (2026-12-04) |
 | --- | --- | --- |
-| **user (Copilot CLI and agent hosts)** | `%USERPROFILE%\.copilot\mcp-config.json` | `io.github.upstash/context7` (http, `https://mcp.context7.com/mcp`) and `microsoftdocs/mcp` (http, `https://learn.microsoft.com/api/mcp`) |
-| **user (VS Code)** | `%APPDATA%\Code\User\mcp.json` | present but empty (`{"servers": {}}`) |
-| **repository** | `.mcp.json` | `microsoft-learn` (http, `https://learn.microsoft.com/api/mcp`) and `context7` (stdio, `npx @upstash/context7-mcp`), with their prerequisites recorded in the same file |
+| **user (Copilot CLI and agent hosts)** | `%USERPROFILE%\.copilot\mcp-config.json` | empty (`{"mcpServers": {}}`) |
+| **user (VS Code)** | `%APPDATA%\Code\User\mcp.json` | empty (`{"servers": {}}`) |
+| **repository** | `.mcp.json` | `microsoft-learn` (http, `https://learn.microsoft.com/api/mcp`), `context7` (stdio, `npx @upstash/context7-mcp`), `winapp` (stdio, `cmd /c npx -y winapp-mcp` — UI Automation over native Windows apps) and `serena` (stdio, `uvx --from serena-agent serena start-mcp-server --project-from-cwd`), with their prerequisites recorded in the same file |
+
+`winapp` was briefly registered at user scope on 2026-12-04 and removed the same day: both user files are
+empty again. It cost 54 tool definitions on every request in every workspace and bought nothing here,
+because the repository declaration serves this repo once the folder is trusted. The CLI needs
+`trustedFolders` in `%USERPROFILE%\.copilot\config.json` before it will read a workspace `.mcp.json` — it
+otherwise reports one warning line on `copilot mcp list` and ignores the file. That key is set here.
 
 `microsoft/playwright-mcp` is not registered anywhere on this workstation. Check the two user files
 before concluding a server is missing; do not assume their contents from this table.
 
-The repository declares those two servers, so a fresh clone has documentation lookup without any
-machine-local setup beyond Node.js: `microsoft-learn` answers over HTTPS with nothing installed, and
-`context7` is launched through `npx` rather than a global install. They were declared together, in
-`024-dependency-modernization` (AI-003), and the same rule applies to any server added later — a
-declaration whose runtime is missing is a failed launch on every session. `.vscode/mcp.json` stays gone:
+The repository declares those servers, so a fresh clone has documentation lookup and code exploration without
+any machine-local setup beyond Node.js and `uv`: `microsoft-learn` answers over HTTPS with nothing installed,
+and `context7`, `winapp` and `serena` are launched through `npx` and `uvx` rather than a global install, with
+`winapp` wrapped in `cmd /c` because `npx` is a `.cmd` shim on Windows. The documentation pair was declared
+together, in `024-dependency-modernization` (AI-003); Serena and winapp were added on 2026-12-04 — Serena
+superseded the earlier "no code-exploration server" decision recorded in
+`.github/memories/repo/tool-budget.md`. The rule for any server added later is unchanged — a declaration
+whose runtime is missing is a failed launch on every session. `.vscode/mcp.json` stays gone:
 it held a duplicate `csv-mcp-server` whose storage path did not exist. The CSV server was retired because
 its `load_csv` fails on the repository's own schema exports and no fixed release exists; read those
 exports with `Import-Csv -Delimiter "`t"` instead.
 
 `xamlmcp` is intentionally unregistered: the WinUI in-process agent it attaches to is absent from this
 repository, so the server has nothing to serve. Restore its registration in the same change that adds the
-agent, not before.
+agent, not before. `winapp` drives a running window and does not stand in for it — and it is not a stand-in
+for the PowerShell driver either: it was tested in full on 2026-12-04 and **two of its 54 tools are broken**
+(`list_windows` fails on every top-level window, `wait_for_input_idle` is unimplemented). Read
+`docs/guides/guides-winapp-mcp.md` before driving the app with it.
 
-Server launch commands carry **workstation-absolute paths** (`C:\Users\<profile>\...`). A profile-folder
-change between environments (`jkoll` at work, `johnk` at home) breaks them, so a server that fails to launch
-must be checked against the current profile before anything else is blamed.
+Server launch commands carry **workstation-absolute paths** when a server is registered by path
+(`C:\Users\<profile>\...`). A profile-folder change between environments (`jkoll` at work, `johnk` at home)
+breaks those, so a server that fails to launch must be checked against the current profile before anything
+else is blamed. None of the four repo servers has that problem: one is HTTPS, two run through `npx`, and
+Serena runs through `uvx` and finds its project from the client's working directory.
 
-Check both files before concluding a tool is missing, and check the *tool* name rather than the server name —
-the live MS Learn tools are `mcp_microsoft_lea_microsoft_docs_search`, `..._microsoft_code_sample_search` and
-`..._microsoft_docs_fetch`.
+Check both user files before concluding a tool is missing, and check the *tool* name rather than the server
+name — the ids a session lists are the authority, not a name written in a note.
 
 ### When a doc MCP tool reports "currently disabled by the user"
 
-1. **It is not the config.** There is no settings-file gate: neither user nor workspace `settings.json` carries
-   any `mcp` / `chat.tools` enable/disable entry (checked 2026-09-13). Do not go looking for one.
-2. **It is usually not the server either.** Prove it in one command before blaming the server — a healthy one
-   answers an MCP `initialize`:
+The full diagnosis is in `.github/memories/repo/mcp-tooling.md`; the short form:
 
-   ```powershell
-   $h = @{ "Accept" = "application/json, text/event-stream" }
-   Invoke-WebRequest -Uri "https://learn.microsoft.com/api/mcp" -Method Post -Headers $h `
-     -ContentType "application/json" -TimeoutSec 25 `
-     -Body '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"probe","version":"1.0"}}}'
-   ```
-
-   The `Accept` header is required — streamable HTTP answers `406 Not Acceptable` without it, which looks like a
-   server fault and is not. Verified 2026-09-13: `200`, `serverInfo.name = Microsoft Learn MCP Server`,
-   `version 1.0.0`, all three tools advertised.
-3. **So it is the session.** A Copilot session that started before the server was registered or enabled holds a
-   **stale tool snapshot** and keeps reporting disabled for the rest of that session. Start a **new chat
-   session** and the tools appear. This is the same class of failure as the one recorded for the retired
-   XamlMcp server in `.github/memories/repo/mcp-tooling.md`.
-4. **Meanwhile, do the lookup anyway.** "Disabled" is not a licence to answer from memory — the constitution's
-   MCP-first rule is about grounding the answer, not about which tool fetched it. `fetch_webpage` against the
-   same Microsoft Learn page returns the same content the MCP server would have served, and it worked twice on
-   2026-09-13 (the `{x:Bind}` `UpdateSourceTrigger` default, and the Segoe Fluent Icons glyph list).
-   State in the answer which source was used.
+1. It is not a config gate, and it is usually not the server. A session that started before the server was
+   registered or enabled holds a **stale tool snapshot** — start a **new chat session** and the tools appear.
+2. **Meanwhile, do the lookup anyway.** "Disabled" is not a licence to answer from memory: fetch the same
+   Microsoft Learn page with the web-fetch tool and state in the answer which source was used.
 
 ## General Libraries and Frameworks
 
-- Always resolve a library first with `mcp_context7_resolve-library-id`.
-- Then fetch focused docs with `mcp_context7_get-library-docs`.
+- Resolve a library first with the Context7 resolve tool, then fetch focused docs with its query tool.
 - Prefer MCP documentation over memory for APIs that may have changed.
 
 ## Microsoft and Windows Topics
 
-- Use `mcp_microsoft_lea_microsoft_docs_search` first for official Microsoft guidance.
-- Use `mcp_microsoft_lea_microsoft_code_sample_search` when generating Microsoft/Azure code.
-- Use `mcp_microsoft_lea_microsoft_docs_fetch` for complete page details when snippets are insufficient.
+- Use the Microsoft Learn docs-search tool first for official Microsoft guidance.
+- Use the Microsoft Learn code-sample search when generating Microsoft/Azure code.
+- Use the Microsoft Learn docs fetch for complete page details when snippets are insufficient.
+
+The tool ids seen in older notes (`mcp_context7_*`, `mcp_microsoft_lea_*`) are CLI-side names; use whatever
+the current session lists rather than assuming an id.
 
 ## Repo-Specific Focus
 
@@ -105,7 +104,7 @@ For this repository, prioritize MCP-backed validation for:
 - WinUI 3 and Windows App SDK APIs
 - App notifications and packaging flows
 - Local AI and Foundry-related guidance
-- The external-read fallback: how `MTM_Waitlist.Mock` detects Infor Visual unreachability and serves the five
+- The external-read fallback: how `MTM_Waitlist.Mock` detects Infor Visual unreachability and serves the twelve
   read shapes from the `mtm_mock` mirror (`sp_visual_<shape>_get`), plus how the on-host
   `MTM_Waitlist.Mock.Service` refreshes that mirror (`sp_visual_<shape>_refresh`) and exposes it over the
   token-gated API

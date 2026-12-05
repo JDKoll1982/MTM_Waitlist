@@ -33,14 +33,15 @@ only the row that matches the work in hand.
 - `scripts/ui-automation/` drives the real application window through `UIAutomationClient`. Six driver faults that stopped a driven run were found and fixed on 2026-10-19 (an empty `-Exe` default from `$PSScriptRoot` in a parameter default, a thrown connection string, a hardcoded sign-in account, a missing `TogglePattern` arm, single-look finds, and a `NumberBox` that ignored a `ValuePattern` write). The recipe that works on this workstation, and each fault with its fix, are in
   **`.github/memories/repo/ui-automation-drive.md`** and **§11 of `docs/scripts/scripts-automation-ui-automation.md`** — read them before debugging a driven run, because every one of those faults complains in the app's voice.
 
-## Code exploration — built-in tools only (owner decision, 2026-10-17)
-- **This repo carries no code-graph or indexed-exploration MCP server.** The MCP-based code-exploration
-  server was retired on 2026-10-17; do not re-add one, and do not depend on an external index being warm.
-- Use the editor's code intelligence (symbol lookup, find references) for navigation, and
-  `grep`/`glob`/`view` for text search and reading. Both are always available and need no setup.
-- The retired **CodeGraphy** decision (2026-10-11) stands for the same reason: its graph duplicated work the
-  built-in tools already do. Its `.codegraphy/` workspace config is gone, and older notes that mention it
-  must not be acted on.
+## Code exploration — Serena declared (owner decision, 2026-12-04)
+- **Serena is declared in `.mcp.json`** (`uvx --from serena-agent serena start-mcp-server --context claude-code
+  --project-from-cwd`). It supplies LSP-backed symbol search and editing and reads this repository locally; its
+  per-project data stays in `.serena/` (untracked) and its global config in `%USERPROFILE%\.serena\`.
+- Use Serena's tools for symbol work, falling back to the editor's code intelligence (symbol lookup, find
+  references) and `grep`/`glob`/`view` — both always work and need no setup, so a stale tool snapshot or an
+  unavailable server never blocks exploration.
+- The retired **CodeGraphy** decision (2026-10-11) stands separately: its graph duplicated work the built-in tools
+  already do, its `.codegraphy/` workspace config is gone, and older notes that mention it must not be acted on.
 
 ---
 
