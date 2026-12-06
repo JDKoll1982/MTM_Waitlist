@@ -42,16 +42,22 @@ public sealed class GenericRequestItemPageMarkupTests
 
     /// <summary>
     /// The finished-product cards are gone: the inventoried-goods card is the only card that names no item, so no card
-    /// on this step opens a page of its own.
+    /// on this step opens a page of its own — and the one click this grid handles is the one that chooses a card and
+    /// advances, not a card that navigates somewhere of its own.
     /// </summary>
     [TestMethod]
     public void UI_GenericRequestItemPageMarkupTests_NoCardOpensAChooserOfItsOwn()
     {
         var markup = File.ReadAllText(Path.Combine(RepositoryPatternScan.FindRepositoryRoot(), ItemPagePath));
 
-        Assert.IsFalse(
-            markup.Contains("ItemClick=", StringComparison.Ordinal),
-            "nothing on this step is a click that goes somewhere else; choosing a card is the grid's own selection");
+        // One click surface on this page: the grid's own. A second click handler is what a card that navigates
+        // somewhere of its own would need, so counting them is what keeps that from creeping back in unnoticed.
+        var clicks = markup.Split("ItemClick=", StringSplitOptions.None).Length - 1;
+        Assert.AreEqual(
+            1,
+            clicks,
+            "the grid handles exactly one click - the one that chooses a card and advances - and no card has a click "
+            + "that goes somewhere else");
 
         var viewModel = File.ReadAllText(Path.Combine(
             RepositoryPatternScan.FindRepositoryRoot(),
@@ -79,21 +85,43 @@ public sealed class GenericRequestItemPageMarkupTests
     }
 
     [TestMethod]
-    public void UI_GenericRequestItemPageMarkupTests_ADoubleTapOnACard_ReachesTheShortcutOnThePageCodeBehind()
+    public void UI_GenericRequestItemPageMarkupTests_TheStep_DrawsNoContinueButtonAndNoChosenState()
     {
         var markup = File.ReadAllText(Path.Combine(RepositoryPatternScan.FindRepositoryRoot(), ItemPagePath));
 
         StringAssert.Contains(
             markup,
-            @"DoubleTapped=""ItemGridView_DoubleTapped""",
-            "a double tap on a card is handled, or the shortcut does nothing");
+            @"ContinueVisible=""{x:Bind ViewModel.ShowsContinue, Mode=OneWay}""",
+            "the card is the way on, so the Continue button appears only beside a card's question, never beside the cards");
+        Assert.IsFalse(
+            markup.Contains("IsSelected", StringComparison.Ordinal),
+            "no card draws a chosen state: the click either leaves or reveals the question");
+        StringAssert.Contains(
+            markup,
+            @"SelectionMode=""None""",
+            "the grid keeps no selection of its own either");
+    }
+
+    [TestMethod]
+    public void UI_GenericRequestItemPageMarkupTests_AClickOnACard_ReachesTheChoiceAndTheWayOnThePageCodeBehind()
+    {
+        var markup = File.ReadAllText(Path.Combine(RepositoryPatternScan.FindRepositoryRoot(), ItemPagePath));
+
+        StringAssert.Contains(
+            markup,
+            @"ItemClick=""ItemGridView_ItemClick""",
+            "a click on a card is handled, or choosing an item takes a click plus a second one");
+        StringAssert.Contains(
+            markup,
+            @"IsItemClickEnabled=""True""",
+            "the grid must report the click, or the handler never runs");
 
         var codeBehind = File.ReadAllText(Path.Combine(RepositoryPatternScan.FindRepositoryRoot(), ItemCodeBehindPath));
 
         StringAssert.Contains(
             codeBehind,
-            "ViewModel.AdvanceFromDoubleTap(",
-            "the shortcut reaches the view model, which decides whether the step may move on");
+            "ViewModel.SelectFromItem(",
+            "the click reaches the view model, which decides whether the step may move on");
     }
 
     /// <summary>

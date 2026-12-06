@@ -91,6 +91,16 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
     /// <summary>Whether the note saying the answer is incomplete is drawn.</summary>
     public Visibility IncompleteVisibility => IsAnswerIncomplete ? Visibility.Visible : Visibility.Collapsed;
 
+    /// <summary>
+    /// Whether the step draws its Continue button: only when the chosen card asked a question.
+    /// </summary>
+    /// <remarks>
+    /// A card is clicked and the step leaves, so a Continue beside the cards would be a second control doing what the
+    /// click already does. The exception is a card that asks a question: the click cannot leave, because there is no
+    /// answer to leave with, so the button appears beside the question and is the way on once the answer is given.
+    /// </remarks>
+    public bool ShowsContinue => HasQuestion;
+
     /// <summary>The longest answer the question accepts, or 0 when it sets no ceiling.</summary>
     public int MaxAnswerLength => Selected?.MaxLength ?? 0;
 
@@ -129,20 +139,30 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
     }
 
     /// <summary>
-    /// Move on when the card the requester double-tapped is the one already chosen.
+    /// Choose the card the requester clicked and, where the step may move on, leave it.
     /// </summary>
     /// <remarks>
-    /// A double tap is a shortcut for choosing a card and pressing Continue, so it is refused wherever Continue is:
-    /// a card that names no item of its own still needs the page behind it, and a question left unanswered still needs
-    /// its answer. A double tap on a card that is not the chosen one chooses nothing, because the first tap has not
-    /// moved the choice yet.
+    /// The card is the choice and the way on, the way it is on the category step: one click marks the card and leaves,
+    /// rather than a click to choose and a second click or Continue to proceed. Continue stays bound and enabled, so a
+    /// person who arrives by keyboard has the same way forward.
+    /// <para>
+    /// A card that asks a question does not leave on the click that chooses it, because there is nothing to leave
+    /// with: <see cref="CanAnswer"/> is what refuses, exactly as it refuses Continue, so the question appears, the
+    /// requester answers it, and then the step moves. A card that names no item of its own — the inventoried-goods
+    /// cards, whose item the part step decides — is answered by being reachable, so its click is the way to that page.
+    /// </para>
     /// </remarks>
-    /// <param name="item">The card the grid reported as double-tapped.</param>
-    public void AdvanceFromDoubleTap(object? item)
+    /// <param name="item">The card the grid reported as clicked.</param>
+    public void SelectFromItem(object? item)
     {
-        if (item is GenericRequestItemOption option
-            && ReferenceEquals(option, Selected)
-            && ContinueCommand.CanExecute(null))
+        if (item is not GenericRequestItemOption option)
+        {
+            return;
+        }
+
+        Selected = option;
+
+        if (ContinueCommand.CanExecute(null))
         {
             ContinueCommand.Execute(null);
         }
@@ -281,13 +301,6 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
 
     partial void OnSelectedChanged(GenericRequestItemOption? value)
     {
-        // The cards draw their own outline and check, so the cards themselves say which one is chosen rather than the
-        // grid's selection, which is lost when the step reloads.
-        foreach (var option in Options)
-        {
-            option.IsSelected = ReferenceEquals(option, value);
-        }
-
         AnswerOptions.Clear();
         foreach (var option in value?.AnswerOptions ?? Array.Empty<string>())
         {
@@ -316,6 +329,7 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
         OnPropertyChanged(nameof(IsChoiceAnswer));
         OnPropertyChanged(nameof(IsAnswerIncomplete));
         OnPropertyChanged(nameof(QuestionVisibility));
+        OnPropertyChanged(nameof(ShowsContinue));
         OnPropertyChanged(nameof(TextAnswerVisibility));
         OnPropertyChanged(nameof(ChoiceAnswerVisibility));
         OnPropertyChanged(nameof(IncompleteVisibility));

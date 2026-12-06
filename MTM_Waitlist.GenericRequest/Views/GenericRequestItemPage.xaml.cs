@@ -1,6 +1,4 @@
-using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Input;
 
 using MTM_Waitlist.GenericRequest.ViewModels;
 
@@ -18,9 +16,8 @@ public sealed partial class GenericRequestItemPage : Page
     public GenericRequestItemViewModel ViewModel { get; }
 
     /// <summary>
-    /// A double tap on the card already chosen is the shortcut past the Continue button; the view model decides
-    /// whether the step may move on at all.
+    /// A click on a card chooses it and, when the step may move on, leaves it; the view model decides whether it may.
     /// </summary>
-    private void ItemGridView_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) =>
-        ViewModel.AdvanceFromDoubleTap((e.OriginalSource as FrameworkElement)?.DataContext);
+    private void ItemGridView_ItemClick(object sender, ItemClickEventArgs e) => ViewModel.SelectFromItem(e.ClickedItem);
 }
+

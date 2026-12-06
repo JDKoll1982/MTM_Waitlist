@@ -18,6 +18,7 @@
         AttemptedAtDisplay="{x:Bind ViewModel.AttemptedAtDisplay, Mode=OneWay}"
         BackCommand="{x:Bind ViewModel.BackCommand}"
         ContinueCommand="{x:Bind ViewModel.ContinueCommand}"
+        ContinueVisible="{x:Bind ViewModel.ShowsContinue, Mode=OneWay}"
         EmptyKey="{x:Bind ViewModel.EmptyKey}"
         IntroKey="{x:Bind ViewModel.IntroKey}"
         Presentation="{x:Bind ViewModel.Presentation, Mode=OneWay}"
@@ -34,21 +35,26 @@
                 </Grid.RowDefinitions>
                 <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
                 <!--
-                    One card per item. The one finished-product card opens the page that asks which kind it is, so a
-                    click on it is the way to that page rather than a choice.
+                    One card per item, each carrying its glyph, its name and its system badge. The click is the choice
+                    and the way on, so the grid keeps no selection of its own and no card draws a chosen state: the
+                    card that can leave does so, and the card that asks a question reveals it below.
 
                     The column count and the card width come from the container through the shared sizing behaviour, so
                     the cards fill the window they are given instead of clustering in one corner, and the three-column
                     ceiling keeps every tile wide enough to read at a glance on a plant-floor screen. Every card is the
                     same height, so a card with a system badge sits level with one that has none.
+
+                    A click is the choice and the way on, as it is on the category step: the card that asks nothing (or
+                    names no item of its own) leaves for the next step, and the card that asks a question stays so the
+                    question can be answered.
                 -->
                 <GridView
                     AutomationProperties.Name="{x:Bind ViewModel.Title}"
-                    DoubleTapped="ItemGridView_DoubleTapped"
+                    IsItemClickEnabled="True"
+                    ItemClick="ItemGridView_ItemClick"
                     ItemContainerStyle="{StaticResource GenericRequestCardItemStyle}"
                     ItemsSource="{x:Bind ViewModel.Options}"
-                    SelectedItem="{x:Bind ViewModel.Selected, Mode=TwoWay}"
-                    SelectionMode="Single"
+                    SelectionMode="None"
                     shared:CardGridSizing.MaximumColumns="3"
                     shared:CardGridSizing.MinimumCardWidth="280">
                     <GridView.ItemsPanel>
@@ -99,15 +105,6 @@
                                             Style="{StaticResource BodyStrongTextBlockStyle}"
                                             Text="{x:Bind Name}"
                                             TextWrapping="Wrap" />
-
-                                        <FontIcon
-                                            Grid.Row="0"
-                                            Grid.Column="2"
-                                            VerticalAlignment="Center"
-                                            FontSize="{StaticResource RampCaptionFontSize}"
-                                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                            Glyph="&#xE73E;"
-                                            Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
                                         <!--
                                             A card that stands for a family says which plant system it is inventoried with.

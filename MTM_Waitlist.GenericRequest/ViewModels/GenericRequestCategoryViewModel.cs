@@ -148,13 +148,13 @@ public sealed partial class GenericRequestCategoryViewModel : GenericRequestStep
     protected override bool CanAnswer => Selected is not null;
 
     /// <summary>
-    /// Choose the card the requester clicked, marking it and clearing every other card.
+    /// Choose the card the requester clicked, then leave the step.
     /// </summary>
     /// <param name="option">The card that was clicked.</param>
     /// <remarks>
-    /// A card click chooses rather than leaving the step, so the forward action stays the frame's Continue and a
-    /// person can change their mind without leaving. Every card is marked explicitly so the outline follows the click
-    /// even when the clicked card was already the chosen one.
+    /// The card is the choice and the way on, which is how the item step behaves as well: a click chooses the category
+    /// and leaves, so the step draws no Continue button and marks no card — there is no window in which a chosen card
+    /// sits on screen, so a chosen state would only ever be drawn for a frame.
     /// </remarks>
     [RelayCommand]
     private void SelectCategory(GenericRequestCategoryOption? option)
@@ -164,18 +164,26 @@ public sealed partial class GenericRequestCategoryViewModel : GenericRequestStep
             return;
         }
 
-        foreach (var candidate in Options)
-        {
-            candidate.IsSelected = ReferenceEquals(candidate, option);
-        }
-
         Selected = option;
         NotifyAnswerChanged();
     }
 
-    /// <summary>Choose the category behind the card that was clicked, when the click landed on one.</summary>
+    /// <summary>Choose the category behind the card that was clicked, then leave the step.</summary>
     /// <param name="item">The item the grid reported as clicked.</param>
-    public void SelectFromItem(object? item) => SelectCategory(item as GenericRequestCategoryOption);
+    public void SelectFromItem(object? item)
+    {
+        if (item is not GenericRequestCategoryOption option)
+        {
+            return;
+        }
+
+        SelectCategory(option);
+
+        if (ContinueCommand.CanExecute(null))
+        {
+            ContinueCommand.Execute(null);
+        }
+    }
 
     protected override async Task LoadCoreAsync()
     {
@@ -186,11 +194,11 @@ public sealed partial class GenericRequestCategoryViewModel : GenericRequestStep
         Options.Clear();
         foreach (var option in result.Items)
         {
-            option.IsSelected = string.Equals(option.Code, Draft.Category, StringComparison.OrdinalIgnoreCase);
             Options.Add(option);
         }
 
-        Selected = Options.FirstOrDefault(option => option.IsSelected);
+        Selected = Options.FirstOrDefault(option =>
+            string.Equals(option.Code, Draft.Category, StringComparison.OrdinalIgnoreCase));
 
         Apply(result);
         NotifyAnswerChanged();

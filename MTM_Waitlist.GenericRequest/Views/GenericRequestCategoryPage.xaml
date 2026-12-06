@@ -18,6 +18,7 @@
         AttemptedAtDisplay="{x:Bind ViewModel.AttemptedAtDisplay, Mode=OneWay}"
         BackCommand="{x:Bind ViewModel.BackCommand}"
         ContinueCommand="{x:Bind ViewModel.ContinueCommand}"
+        ContinueVisible="False"
         EmptyKey="{x:Bind ViewModel.EmptyKey}"
         IntroKey="{x:Bind ViewModel.IntroKey}"
         Presentation="{x:Bind ViewModel.Presentation, Mode=OneWay}"
@@ -100,8 +101,9 @@
 
                 <!--
                     One card per category, drawn on the flow's shared glowing card: the container draws the glow and the
-                    surface, and the card adds its title, a divider and its details beneath. The click is the choice, so
-                    the grid keeps no selection of its own and the outline follows the card's own flag.
+                    surface, and the card adds its title, a divider and its details beneath. The click is the choice
+                    and the way on, so the grid keeps no selection of its own and no card draws a chosen state: the
+                    card that is clicked leaves for the next step, and the only way back is Back.
                 -->
                 <GridView
                     AutomationProperties.Name="{x:Bind ViewModel.Title}"
@@ -133,14 +135,6 @@
                                         TextWrapping="Wrap"
                                         Style="{StaticResource CaptionTextBlockStyle}" />
                                 </StackPanel>
-
-                                <!-- The chosen card's outline, drawn on the card's edge like the other steps'. -->
-                                <Border
-                                    BorderBrush="{ThemeResource SystemControlHighlightAccentBrush}"
-                                    BorderThickness="2"
-                                    CornerRadius="8"
-                                    IsHitTestVisible="False"
-                                    Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                             </Grid>
                         </DataTemplate>
                     </GridView.ItemTemplate>

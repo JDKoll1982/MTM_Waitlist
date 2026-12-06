@@ -7,8 +7,8 @@ namespace MTM_Waitlist.GenericRequest.Models;
 /// <param name="Name">The name a person reads.</param>
 /// <param name="Description">One line saying what the category covers.</param>
 /// <remarks>
-/// A category is drawn as a card the requester clicks, so the card carries whether it is the chosen one. The choice
-/// lives on the card rather than on the grid's selection, which is how the work center step's cards work too.
+/// A category is drawn as a card the requester clicks, and the click leaves the step, so the card carries no chosen
+/// state: there is no moment at which a chosen card is on screen for anyone to look at.
 /// </remarks>
 public sealed partial class GenericRequestCategoryOption(string code, string name, string description)
     : ObservableObject
@@ -21,8 +21,4 @@ public sealed partial class GenericRequestCategoryOption(string code, string nam
 
     /// <summary>One line saying what the category covers.</summary>
     public string Description { get; } = description;
-
-    /// <summary>Whether this card is the category the requester chose.</summary>
-    [ObservableProperty]
-    public partial bool IsSelected { get; set; }
 }

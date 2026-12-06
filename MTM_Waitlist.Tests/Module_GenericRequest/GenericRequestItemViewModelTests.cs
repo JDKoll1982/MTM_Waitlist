@@ -211,69 +211,107 @@ public sealed class GenericRequestItemViewModelTests
     }
 
     /// <summary>
-    /// The cards draw their own outline and check, so the chosen card is the only one marked chosen — including after
-    /// the requester moves the choice from one card to another.
+    /// The step's choice is the card the requester clicked, and moving the choice replaces it rather than adding a
+    /// second one — the step draws no chosen state, so the choice is carried only by the view model.
     /// </summary>
     [TestMethod]
-    public async Task Unit_GenericRequestItemViewModelTests_TheChosenCard_IsTheOnlyOneMarkedChosen()
+    public async Task Unit_GenericRequestItemViewModelTests_TheChoice_IsTheLastCardClickedAndNothingElse()
     {
         var (viewModel, _) = Create(TextAnswerItem(), ItemThatAsksNothing());
         await viewModel.LoadAsync();
 
         viewModel.Selected = viewModel.Options[1];
 
-        Assert.IsFalse(viewModel.Options[0].IsSelected, "a card that was not chosen draws no outline");
-        Assert.IsTrue(viewModel.Options[1].IsSelected, "the chosen card draws the outline and the check");
+        Assert.AreSame(viewModel.Options[1], viewModel.Selected);
 
         viewModel.Selected = viewModel.Options[0];
 
-        Assert.IsTrue(viewModel.Options[0].IsSelected, "the card the requester moved to draws the outline");
-        Assert.IsFalse(viewModel.Options[1].IsSelected, "and the card left behind stops drawing it");
+        Assert.AreSame(viewModel.Options[0], viewModel.Selected, "the card moved to is the choice");
+        Assert.AreNotSame(viewModel.Options[1], viewModel.Selected, "and the card left behind is not");
     }
 
-    /// <summary>A double tap on the chosen card is the shortcut past Continue, and leaves exactly as Continue does.</summary>
+    /// <summary>A click on a card that asks nothing chooses it and leaves, in one gesture.</summary>
     [TestMethod]
-    public async Task Unit_GenericRequestItemViewModelTests_ADoubleTapOnTheChosenCard_AdvancesTheStep()
+    public async Task Unit_GenericRequestItemViewModelTests_AClickOnACardThatAsksNothing_ChoosesItAndAdvancesTheStep()
     {
         var (viewModel, navigator) = Create(ItemThatAsksNothing());
         await viewModel.LoadAsync();
-        viewModel.Selected = viewModel.Options[0];
 
-        viewModel.AdvanceFromDoubleTap(viewModel.Options[0]);
+        viewModel.SelectFromItem(viewModel.Options[0]);
 
-        Assert.AreEqual(1, navigator.Visited.Count, "the step moves on once");
+        Assert.AreEqual(viewModel.Options[0], viewModel.Selected, "the clicked card is the choice");
+        Assert.AreEqual(1, navigator.Visited.Count, "the step moves on once, on the click");
         Assert.AreEqual(
             GenericRequestFlowRules.NextStep(navigator.Draft, GenericRequestStep.Item),
             navigator.CurrentStep,
-            "the shortcut takes the same step Continue would");
+            "the click takes the same step Continue would");
     }
 
-    /// <summary>A double tap on a card that is not the chosen one chooses nothing: the first tap has not moved yet.</summary>
+    /// <summary>A click on a card that asks a question chooses it and stays, so the question can be answered.</summary>
     [TestMethod]
-    public async Task Unit_GenericRequestItemViewModelTests_ADoubleTapOnACardThatIsNotChosen_LeavesTheStep()
+    public async Task Unit_GenericRequestItemViewModelTests_AClickOnACardThatAsksAQuestion_ChoosesItAndWaitsForTheAnswer()
+    {
+        var (viewModel, navigator) = Create(TextAnswerItem(minLength: 10));
+        await viewModel.LoadAsync();
+
+        viewModel.SelectFromItem(viewModel.Options[0]);
+
+        Assert.AreEqual(viewModel.Options[0], viewModel.Selected, "the card is chosen");
+        Assert.IsTrue(viewModel.QuestionVisibility == Microsoft.UI.Xaml.Visibility.Visible, "its question is shown");
+        Assert.AreEqual(0, navigator.Visited.Count, "nothing is left with: a question left unanswered keeps the step");
+    }
+
+    /// <summary>
+    /// Once the answer is given, the same click that chooses the card leaves — and a click on a card that is not the
+    /// chosen one switches to it rather than acting on the card left behind.
+    /// </summary>
+    [TestMethod]
+    public async Task Unit_GenericRequestItemViewModelTests_AClickOnAnotherCard_SwitchesTheChoiceRatherThanLeavingOnTheOldOne()
     {
         var (viewModel, navigator) = Create(TextAnswerItem(), ItemThatAsksNothing());
         await viewModel.LoadAsync();
         viewModel.Selected = viewModel.Options[0];
         viewModel.Answer = "a qualified answer";
 
-        viewModel.AdvanceFromDoubleTap(viewModel.Options[1]);
+        viewModel.SelectFromItem(viewModel.Options[1]);
 
-        Assert.AreEqual(0, navigator.Visited.Count, "only the card already chosen is the shortcut");
+        Assert.AreEqual(viewModel.Options[1], viewModel.Selected, "the card that was clicked is the choice now");
+        Assert.AreEqual(1, navigator.Visited.Count, "the step leaves on that click, with the new choice");
     }
 
-    /// <summary>The shortcut is refused wherever Continue is, so an unanswered question still needs its answer.</summary>
+    /// <summary>
+    /// The step's Continue button belongs to the question, not to the cards: a card is a click away from leaving, so
+    /// the button is drawn only once a chosen card has asked something that has to be answered first.
+    /// </summary>
     [TestMethod]
-    public async Task Unit_GenericRequestItemViewModelTests_ADoubleTapOnAChosenCardWithAnIncompleteAnswer_LeavesTheStep()
+    public async Task Unit_GenericRequestItemViewModelTests_TheContinueButton_AppearsOnlyBesideAQuestion()
     {
-        var (viewModel, navigator) = Create(TextAnswerItem(minLength: 10));
+        var (viewModel, _) = Create(ItemThatAsksNothing(), TextAnswerItem());
         await viewModel.LoadAsync();
-        viewModel.Selected = viewModel.Options[0];
-        viewModel.Answer = "short";
 
-        viewModel.AdvanceFromDoubleTap(viewModel.Options[0]);
+        Assert.IsFalse(viewModel.ShowsContinue, "the cards alone are the way on, so nothing else is offered");
 
-        Assert.AreEqual(0, navigator.Visited.Count, "a question left unanswered keeps the requester on the step");
+        viewModel.SelectFromItem(viewModel.Options[1]);
+
+        Assert.IsTrue(viewModel.ShowsContinue, "the card asked a question and cannot be left without an answer");
+
+        viewModel.SelectFromItem(viewModel.Options[0]);
+
+        Assert.IsFalse(viewModel.ShowsContinue, "the card that asks nothing is left on its click, so the button goes");
+    }
+
+    /// <summary>A click payload that is not a card changes nothing and does not move the step.</summary>
+    [TestMethod]
+    public async Task Unit_GenericRequestItemViewModelTests_AClickThatIsNotACard_ChoosesNothingAndStaysPut()
+    {
+        var (viewModel, navigator) = Create(ItemThatAsksNothing());
+        await viewModel.LoadAsync();
+        var stepBefore = navigator.CurrentStep;
+
+        viewModel.SelectFromItem("pickup-die");
+
+        Assert.IsNull(viewModel.Selected, "a payload that is not a card is not a choice");
+        Assert.AreEqual(stepBefore, navigator.CurrentStep);
     }
 
     /// <summary>

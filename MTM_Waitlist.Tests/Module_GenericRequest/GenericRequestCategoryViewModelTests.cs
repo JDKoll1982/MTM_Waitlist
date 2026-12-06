@@ -19,7 +19,7 @@ namespace MTM_Waitlist.Tests.Module_GenericRequest;
 public sealed class GenericRequestCategoryViewModelTests
 {
     [TestMethod]
-    public async Task ViewModel_GenericRequestCategoryViewModelTests_LoadAsync_ReadsTheCategoriesForTheChosenWorkCenterAndMarksTheStoredOne()
+    public async Task ViewModel_GenericRequestCategoryViewModelTests_LoadAsync_ReadsTheCategoriesForTheChosenWorkCenterAndRestoresTheStoredOne()
     {
         var (viewModel, _, navigator) = Create(
             Populated(("Pickup", "Move it"), ("Deliver", "Deliver it")),
@@ -34,15 +34,14 @@ public sealed class GenericRequestCategoryViewModelTests
         await viewModel.LoadAsync();
 
         Assert.AreEqual(2, viewModel.Options.Count, "the work center's own categories are offered (FR-006)");
-        Assert.IsTrue(
-            viewModel.Options.Single(option => option.Code == "Deliver").IsSelected,
-            "the stored category's card is marked when the step is returned to");
-        Assert.IsFalse(viewModel.Options.Single(option => option.Code == "Pickup").IsSelected);
-        Assert.AreEqual("Deliver", viewModel.Selected?.Code);
+        Assert.AreEqual(
+            "Deliver",
+            viewModel.Selected?.Code,
+            "the stored category is the step's choice again when it is returned to");
     }
 
     [TestMethod]
-    public async Task ViewModel_GenericRequestCategoryViewModelTests_SelectCategory_MarksOnlyTheClickedCardAndCannotContinueUntilOneIsChosen()
+    public async Task ViewModel_GenericRequestCategoryViewModelTests_SelectCategory_ChoosesTheClickedCategoryAndCannotLeaveUntilOneIsChosen()
     {
         var (viewModel, _, _) = Create(Populated(("Pickup", "Move it"), ("Deliver", "Deliver it")), _ => { });
 
@@ -54,23 +53,49 @@ public sealed class GenericRequestCategoryViewModelTests
 
         viewModel.SelectCategoryCommand.Execute(viewModel.Options[1]);
 
-        Assert.AreEqual(1, viewModel.Options.Count(option => option.IsSelected), "one category is the choice");
-        Assert.IsTrue(viewModel.Options[1].IsSelected);
-        Assert.AreEqual("Deliver", viewModel.Selected?.Code);
+        Assert.AreEqual("Deliver", viewModel.Selected?.Code, "the clicked card is the choice");
         Assert.IsTrue(viewModel.ContinueCommand.CanExecute(null));
     }
 
     [TestMethod]
-    public async Task ViewModel_GenericRequestCategoryViewModelTests_SelectCategory_ClickingTheSameCardAgainLeavesOneMarked()
+    public async Task ViewModel_GenericRequestCategoryViewModelTests_SelectCategory_ChoosingTheSameCategoryTwiceIsStillThatCategory()
     {
-        var (viewModel, _, _) = Create(Populated(("Pickup", "Move it"), ("Deliver", "Deliver it")), _ => { });
+        var (viewModel, _, navigator) = Create(Populated(("Pickup", "Move it"), ("Deliver", "Deliver it")), _ => { });
 
         await viewModel.LoadAsync();
         viewModel.SelectCategoryCommand.Execute(viewModel.Options[0]);
         viewModel.SelectCategoryCommand.Execute(viewModel.Options[0]);
 
-        Assert.AreEqual(1, viewModel.Options.Count(option => option.IsSelected));
-        Assert.IsTrue(viewModel.Options[0].IsSelected);
+        Assert.AreEqual("Pickup", viewModel.Selected?.Code);
+        Assert.AreEqual(0, navigator.Visited.Count, "choosing is not leaving; the click on the card is what leaves");
+    }
+
+    [TestMethod]
+    public async Task ViewModel_GenericRequestCategoryViewModelTests_SelectFromItem_LeavesTheStepOnTheClickThatChoosesTheCategory()
+    {
+        var (viewModel, _, navigator) = Create(Populated(("Pickup", "Move it"), ("Deliver", "Deliver it")), _ => { });
+
+        await viewModel.LoadAsync();
+        viewModel.SelectFromItem(viewModel.Options[1]);
+
+        Assert.AreEqual("Deliver", navigator.Draft.Category, "the clicked card is the chosen category");
+        Assert.AreEqual(
+            GenericRequestStep.Item,
+            navigator.CurrentStep,
+            "a click on a category card is the choice and the way on, as it is on the item step");
+    }
+
+    [TestMethod]
+    public async Task ViewModel_GenericRequestCategoryViewModelTests_SelectFromItem_AClickThatIsNotACardChoosesNothingAndStaysPut()
+    {
+        var (viewModel, _, navigator) = Create(Populated(("Pickup", "Move it")), _ => { });
+
+        await viewModel.LoadAsync();
+        var stepBefore = navigator.CurrentStep;
+        viewModel.SelectFromItem("Pickup");
+
+        Assert.IsNull(viewModel.Selected, "a payload that is not a category card is not a choice");
+        Assert.AreEqual(stepBefore, navigator.CurrentStep, "the step does not move for a click it did not understand");
     }
 
     [TestMethod]

@@ -1,5 +1,3 @@
-using System.Text.RegularExpressions;
-
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using MTM_Waitlist.Tests.Module_Mock;
@@ -36,19 +34,29 @@ public sealed class GenericRequestCategoryPageMarkupTests
     }
 
     [TestMethod]
-    public void UI_GenericRequestCategoryPageMarkupTests_TheChosenCard_CarriesTheWorkCentersAccentOutline()
+    public void UI_GenericRequestCategoryPageMarkupTests_TheChosenCard_DrawsNoChosenState()
     {
         var markup = ReadMarkup();
 
-        Assert.IsTrue(
-            Regex.IsMatch(
-                markup,
-                @"Visibility=""\{x:Bind IsSelected, Mode=OneWay, Converter=\{StaticResource BoolToVisibilityConverter\}\}"""),
-            "the outline follows the card's own IsSelected, as the work center cards do");
+        // The click leaves the step, so there is no moment at which a chosen card is on screen. A card that drew a
+        // chosen state would be a control nobody can see the benefit of, and a second place the choice is recorded.
+        Assert.IsFalse(
+            markup.Contains("IsSelected", StringComparison.Ordinal),
+            "no card draws a chosen state: the click leaves before one could be seen");
+        Assert.IsFalse(
+            markup.Contains("SystemControlHighlightAccentBrush", StringComparison.Ordinal),
+            "and the accent outline that drew it is gone with it");
+    }
+
+    [TestMethod]
+    public void UI_GenericRequestCategoryPageMarkupTests_TheStep_DrawsNoContinueButton()
+    {
+        var markup = ReadMarkup();
+
         StringAssert.Contains(
             markup,
-            "{ThemeResource SystemControlHighlightAccentBrush}",
-            "the outline is the same accent the work center's chosen card draws");
+            @"ContinueVisible=""False""",
+            "the card is the way on, so a Continue button beside it would be a second control doing the same thing");
     }
 
     [TestMethod]

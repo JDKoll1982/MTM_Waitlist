@@ -40,13 +40,8 @@ public sealed record GenericRequestItemOption(
     IReadOnlyList<string> AnswerOptions,
     int MinLength,
     int MaxLength,
-    int? AllottedMinutes) : INotifyPropertyChanged
+    int? AllottedMinutes)
 {
-    private bool _isSelected;
-
-    /// <inheritdoc />
-    public event PropertyChangedEventHandler? PropertyChanged;
-
     /// <summary>
     /// The code the inventoried-goods cards carry. It is never written to a request either: the part number the
     /// requester states decides which catalogue item the request becomes.
@@ -84,28 +79,6 @@ public sealed record GenericRequestItemOption(
     /// apart before the words are read.
     /// </summary>
     public string IconGlyph => GenericRequestItemGlyphs.For(Code);
-
-    /// <summary>
-    /// Whether this card is the one the requester chose, which is what draws its accent outline and its check.
-    /// </summary>
-    /// <remarks>
-    /// The choice is held on the card rather than read from the grid's own selection so a reloaded step keeps drawing
-    /// the same card as chosen, exactly as the category and work center cards do.
-    /// </remarks>
-    public bool IsSelected
-    {
-        get => _isSelected;
-        set
-        {
-            if (_isSelected == value)
-            {
-                return;
-            }
-
-            _isSelected = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
-        }
-    }
 
     /// <summary>Whether this card stands for the category's inventoried goods rather than naming one item.</summary>
     public bool IsInventoriedGoodsGroup =>
