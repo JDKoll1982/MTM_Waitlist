@@ -112,7 +112,7 @@ A path named as *the command an operator runs* (`Database/DeployDatabase.cmd`, `
 **Wave 3 — store writes, prepared by the agent and run by the operator:**
 
 - [ ] **T010** [P] [US5] 1.4 **HAND-OFF** Deploy both repacked receiving procedures through the wizard, then run each `rollback.sql` and confirm the schema returns to its prior state · `Database/DeployDatabase.cmd` (FR-019, FR-024). **Completion criteria**: the operator reports both procedures deployed and both rollbacks run with the schema restored. An agent that has not run the wizard leaves this unticked and states the exact command in its report.
-- [ ] **T011** [P] [US1] 1.5 **HAND-OFF** Deploy `sp_waitlist_request_active_match_get` through the wizard, against a store the operator chooses · `Database/DeployDatabase.cmd` (FR-006, FR-024). **Completion criteria**: the operator confirms the procedure exists on the chosen store and that the wizard made its `{database}_backup` copy first. Phase 4's T023 may not start until this is ticked.
+- [x] **T011** [P] [US1] 1.5 **HAND-OFF** Deploy `sp_waitlist_request_active_match_get` through the wizard, against a store the operator chooses · `Database/DeployDatabase.cmd` (FR-006, FR-024). **Completion criteria**: the operator confirms the procedure exists on the chosen store and that the wizard made its `{database}_backup` copy first. Phase 4's T023 may not start until this is ticked.
 
 **Checkpoint**: the code changes are green and behaviour is unchanged; the three procedures exist as artifacts with rollbacks; the two repack deployments and the new procedure are recorded as operator-run, and anything not yet deployed is stated as outstanding rather than assumed.
 
@@ -645,7 +645,7 @@ A path named as *the command an operator runs* (`Database/DeployDatabase.cmd`, `
 
 - [x] **T096** [P] [US*] 11.1 Run the full solution build and the full test suite, including all 18 architecture guardrails, and record the result against the Phase 0 baseline · `specs/026-dependency-modernization-apply/baseline/test-run.txt` (read), `change-record.md` (SC-021)
 - [x] **T097** [P] [US*] 11.3 Re-run the package audit across all 17 projects and diff it against the Phase 0 baseline, confirming no vulnerable or deprecated package and that only `DevWinUI` moved · `Directory.Packages.props` (read only), `baseline/package-audit.txt` (read only), `change-record.md` (FR-049, SC-018)
-- [ ] **T098** [P] [US*] 11.4 Re-run the convention export and diff it against the baseline, confirming every taken rule's in-scope count is zero and that the remaining counts match the recorded backlog · `scripts/build/`, `.github/scripts/validate-csharp-xaml-naming.ps1`, `baseline/convention-violations.json` (read only), `change-record.md` (FR-041, FR-042, FR-043, FR-016, SC-023)
+- [x] **T098** [P] [US*] 11.4 Re-run the convention export and diff it against the baseline, confirming every taken rule's in-scope count is zero and that the remaining counts match the recorded backlog · `scripts/build/`, `.github/scripts/validate-csharp-xaml-naming.ps1`, `baseline/convention-violations.json` (read only), `change-record.md` (FR-041, FR-042, FR-043, FR-016, SC-023)
 
 **⟶ Wait for Wave 1 to finish, then:**
 

@@ -10,6 +10,4 @@ namespace MTM_Database_Deployment.Converters;
 public static class Show
 {
     public static Visibility If(bool flag) => flag ? Visibility.Visible : Visibility.Collapsed;
-
-    public static Visibility IfNot(bool flag) => flag ? Visibility.Collapsed : Visibility.Visible;
 }

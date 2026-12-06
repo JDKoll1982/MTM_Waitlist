@@ -1218,3 +1218,64 @@ restored the source with its *original* timestamp, so MSBuild judged the project
 mutated binary — the suite then reported a failure in code that no longer existed. The tell is a failure whose
 message contains text no source file holds. It is cleared by removing the project's `obj\Debug` and `bin\Debug`, or by
 running with `-t:Rebuild`; nothing in the product was wrong at any point.
+
+---
+
+## Phase 11 close-out on the local stores — T011, T090 and T098
+
+Run on 2026-12-06 by the agent at the owner's instruction ("the waitlist mysql is on this pc so complete what tasks
+remain that can be tested on it, before you start make sure the database(s) are current"). The owner signed in as
+`root` and authorised the local store as the target; the plant host was never contacted (`log_bin` is off there, so a
+write to it could not be undone).
+
+### The stores were current before any task was worked
+
+Both local stores were brought up to date through `MTM_Database_Deployment` itself, and each was then checked again
+to prove the deployment had landed:
+
+| Store | Before | Result | Backup taken first |
+| --- | --- | --- | --- |
+| `mtm_waitlist` | 321 changes (209 comment-only column alters, 111 routines, 1 leftover) | 325 steps, 0 failed | 29 tables / 716 rows into `mtm_waitlist_backup` |
+| `mtm_mock` | 28 changes (26 routine bodies, 2 indexes) | 30 steps, 0 failed | 24 tables / 30,289 rows into `mtm_mock_backup` |
+
+The second check on each store reported nothing to do, which is the first time that has been true on either.
+
+### T011 — `sp_waitlist_request_active_match_get` deployed through the wizard
+
+- The procedure exists on `mtm_waitlist`: `information_schema.routines` reports it created and last altered
+  `2026-12-06 09:58:55`, which is the run that deployed it.
+- The wizard's own report for that run opens with `Copied 29 table(s) holding 716 row(s) into mtm_waitlist_backup.`,
+  so the copy was made before the first change rather than after it. `mtm_waitlist_backup` still holds those 29
+  tables.
+- Report: `%LOCALAPPDATA%\MTM Database Tool\reports\database-update-20261206-095855.txt`.
+
+### T090 — still a gate, and the register has grown by four rows since it was last read
+
+T090 stays outstanding; §"T090 — GATE, closes as outstanding" above is the classification the gate review reads, and
+this run does not tick it. What changed is the register: it now accounts for **27** statements — 4 in
+`AppliedSeedLedger`, 15 in `DatabaseBackup`, 8 in `Service_MySqlGateway` — because the drift check no longer assumes
+every object needs deploying and therefore reads the stored routine, view and trigger text. Four gateway rows were
+added for those reads, each with a purpose, a disposition and the file's reason, and `InlineSqlAuditTests` passes. The
+task's stated figure of 17 is a figure, not a criterion — the task says so itself — and the criteria it does state,
+every statement accounted for and the audit green, are met.
+
+### T098 — the convention export
+
+Re-run against the baseline (`baseline/convention-violations.json`, exported 2026-11-29):
+
+| Rule | Baseline | Now |
+| --- | --- | --- |
+| `async.no-async-void` | 16 | 0 |
+| `mvvm.thin-codebehind` | 50 | 0 |
+| `naming.async-suffix` | 1 | 0 |
+| `naming.static-field-s` | 36 | 0 |
+| `xaml.no-raw-fontsize` | 92 | 0 |
+| `xaml.pane-display-auto` | 2 | 0 |
+| `xaml.spacing-scale` | 216 | 0 |
+| `xaml.themeresource-colours` | 1 | 0 |
+
+Every rule the phase took is at zero, and no rule is left carrying a backlog, so there is nothing left to match
+against the recorded counts. The export's own first run in this session was **not** clean: the new outcome page in
+`MTM_Database_Deployment/MainWindow.xaml` set `FontSize="34"` twice and used `Margin="0,3"`, which is three findings
+of the tool's own conventions. The glyph takes `RampTitleFontSize` and the margin is now `0,4`; the export reports
+`totalMatches: 0`.
