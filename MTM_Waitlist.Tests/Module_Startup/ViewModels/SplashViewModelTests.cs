@@ -388,30 +388,17 @@ public sealed class SplashViewModelTests
     }
 
     [TestMethod]
-    public void ViewModel_SplashViewModelTests_PictureCopyHold_ShowsTheStatementWhileTheWindowIsHeldAndClearsItAfterwards()
+    public void ViewModel_SplashViewModelTests_PictureCopyFailure_IsStatedAsTheCauseWithoutHoldingTheSurface()
     {
-        // Arrange: the launch has ended and the refresh's failure is held, which is what keeps the launch window
-        // in place until the person has read it.
+        // Arrange: the pictures could not be refreshed, which is a best-effort step's failure.
         var feed = new LaunchActivityFeed();
         feed.Append(Line("picture-cache", LaunchFeedEntryKind.StepFailed, "The picture share could not be read.", "the picture share", false));
 
-        var hold = new PictureCopyHold();
-        var viewModel = new SplashViewModel(new LaunchStepCatalog(), feed, hold);
-
         // Act
-        hold.HoldIfTheRefreshFailed(feed.Entries);
+        var viewModel = new SplashViewModel(new LaunchStepCatalog(), feed);
 
-        // Assert: the surface says what is being used, and the cause the line carries is kept beside it.
-        Assert.IsTrue(viewModel.IsHoldingForPictureCopies, "the window is held, so the surface has to say why");
-        Assert.IsFalse(string.IsNullOrWhiteSpace(viewModel.PictureCopyHoldText), "the statement has no words");
-        Assert.IsFalse(string.IsNullOrWhiteSpace(viewModel.ContinueActionText), "the way on has no words");
+        // Assert: the failure is still the stated cause, and the surface has no hold to clear.
         Assert.AreEqual("The picture share could not be read.", viewModel.Diagnosis);
-
-        // Act: the person acknowledges it, which is what lets the launch carry on to its surface.
-        hold.Acknowledge();
-
-        // Assert
-        Assert.IsFalse(viewModel.IsHoldingForPictureCopies, "the statement stays on screen after it was acknowledged");
     }
 
     /// <summary>One feed line, the way the runner writes it.</summary>

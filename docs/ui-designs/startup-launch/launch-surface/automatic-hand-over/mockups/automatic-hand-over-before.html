@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>BEFORE — the launch waits for Continue</title>
+  <link rel="stylesheet" href="../../../../tools/mockup/mockup.css">
+  <style>
+    .splash {
+      height: calc(100vh - 33px - 32px);
+      padding: 10px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--layer);
+    }
+    .splash .mark { height: 46px; margin-top: 2px; }
+    .splash .app-name { margin: 4px 0 0; font-size: 20px; font-weight: 600; }
+    .splash .small { color: var(--text-tertiary, #9a9a9a); font-size: 11px; margin-top: 1px; }
+    .splash .status { margin-top: 10px; font-size: 13px; }
+    .splash .bar {
+      width: 100%; height: 4px; margin-top: 8px;
+      background: var(--divider); border-radius: 2px; position: relative;
+    }
+    .splash .bar::after {
+      content: ""; position: absolute; inset: 0; border-radius: 2px; background: var(--accent);
+    }
+    .splash .percent { font-size: 11px; color: var(--text-secondary); margin-top: 5px; }
+    .splash .steps { font-size: 11px; color: var(--text-tertiary, #9a9a9a); margin-top: 1px; }
+    .splash .hold {
+      width: 100%; margin-top: 8px; padding: 6px 8px; border-radius: 4px;
+      background: var(--error-bg); border: 1px solid var(--error-stroke); color: var(--error-text);
+      font-size: 11px; line-height: 1.25;
+    }
+    .splash .hold b { display: block; font-size: 11px; margin-bottom: 2px; }
+    .splash .footer { margin-top: auto; width: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+    .splash .copyright { font-size: 10px; color: var(--text-tertiary, #9a9a9a); }
+    .splash .actions { display: flex; gap: 6px; }
+    .splash .actions .button { min-height: 26px; padding: 2px 10px; font-size: 12px; }
+  </style>
+</head>
+<body class="mockup" data-variant="before">
+  <span class="state" id="state-default"></span>
+
+  <div class="variant-banner">
+    BEFORE — CURRENT IMPLEMENTATION
+    <span class="provenance">reconstruction</span>
+  </div>
+
+  <div class="titlebar">
+    <span class="caption">MTM Waitlist</span>
+    <span class="glyph">— □ ✕</span>
+  </div>
+
+  <main class="splash">
+    <img class="mark" src="../../../../../../Assets/Brand/mtm-logo-transparent.png" alt="MTM">
+    <h1 class="app-name">MTM Waitlist</h1>
+    <div class="small">Version 1.1.1</div>
+    <div class="small">MTM Manufacturing</div>
+
+    <div class="status">Opening the first screen <span class="callout">1</span></div>
+    <div class="bar"></div>
+    <div class="percent">100%</div>
+    <div class="steps">Step 17 of 17</div>
+
+    <div class="hold">
+      <b>The picture copies could not be brought up to date. <span class="callout">2</span></b>
+      The pictures already stored on this computer are the ones being used. Continue to carry on.
+    </div>
+
+    <div class="footer">
+      <span class="copyright">© 2026 John Koll. All rights reserved.</span>
+      <span class="actions">
+        <button class="button primary">Continue</button>
+        <button class="button">Close <span class="callout">3</span></button>
+      </span>
+    </div>
+  </main>
+</body>
+</html>

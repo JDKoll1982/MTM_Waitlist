@@ -352,8 +352,8 @@ def comparison_page(design, rows, wide, scale, css_href):
         blocks.append(f"""  <div class="cmp-block">
     <div class="cmp-caption">{state_label(state)}</div>
     <div class="cmp-row">
-      <img src="../{before_name}" width="{width}" height="{height}" alt="BEFORE, current implementation, {state_label(state)}">
-      <img src="../{after_name}" width="{width}" height="{height}" alt="AFTER, proposed improvement, {state_label(state)}">
+      <img src="../{PNGS_DIR}/{before_name}" width="{width}" height="{height}" alt="BEFORE, current implementation, {state_label(state)}">
+      <img src="../{PNGS_DIR}/{after_name}" width="{width}" height="{height}" alt="AFTER, proposed improvement, {state_label(state)}">
     </div>
   </div>""")
     callouts = "\n".join(f"      <li>{text}</li>" for text in design.get("callouts") or [])

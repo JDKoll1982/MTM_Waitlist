@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Open the main window automatically when the picture copies are stale — BEFORE and AFTER</title>
+  <link rel="stylesheet" href="../../../../tools/mockup/mockup.css">
+  <style>
+    .cmp-head { display: flex; gap: 24px; padding: 16px 24px 8px; font-family: 'Segoe UI', sans-serif; font-size: 13px; font-weight: 700; }
+    .cmp-head div { width: 520px; }
+    .cmp-block { padding: 0 24px 28px; font-family: 'Segoe UI', sans-serif; }
+    .cmp-caption { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #5d5d5d; padding-bottom: 6px; }
+    .cmp-row { display: flex; gap: 24px; align-items: flex-start; }
+    .cmp-row img { display: block; border: 1px solid #d0d0d0; }
+  </style>
+</head>
+<body style="background:#ffffff;">
+  <div style="padding:24px 24px 0;font-family:'Segoe UI',sans-serif;">
+    <div style="font-size:20px;font-weight:700;color:#1b1b1b;">Open the main window automatically when the picture copies are stale</div>
+    <div style="font-size:13px;color:#5d5d5d;">startup-launch · launch-surface · viewport 520×560 · 1 before/after grouping(s)</div>
+  </div>
+  <div class="cmp-head">
+    <div>BEFORE — CURRENT IMPLEMENTATION</div>
+    <div>AFTER — PROPOSED QOL IMPROVEMENT</div>
+  </div>
+  <div class="cmp-block">
+    <div class="cmp-caption">Default state</div>
+    <div class="cmp-row">
+      <img src="../pngs/automatic-hand-over-before-default-stage.png" width="520" height="560" alt="BEFORE, current implementation, Default state">
+      <img src="../pngs/automatic-hand-over-after-default-stage.png" width="520" height="560" alt="AFTER, proposed improvement, Default state">
+    </div>
+  </div>
+  <div style="padding:0 24px 24px;font-family:'Segoe UI',sans-serif;">
+    <div style="font-weight:700;font-size:14px;margin-bottom:8px;">What changed</div>
+    <ol class="callout-list">
+      <li>The hand-over is automatic: the main window opens without a Continue click.</li>
+      <li>The picture-copy notice no longer holds the launch surface.</li>
+      <li>Close still ends the launch from the surface's own button bar.</li>
+    </ol>
+    <div style="margin-top:12px;font-size:12px;color:#5d5d5d;">
+      The BEFORE image is a reconstruction. Rendered 1 state(s) at 1 window size(s); this sheet compares 1 of them.
+    </div>
+  </div>
+</body>
+</html>

@@ -35,16 +35,13 @@ namespace MTM_Waitlist.Module_Startup.Views;
 /// </remarks>
 internal sealed partial class SplashPage : Page, ILaunchStageSurface
 {
-    private readonly IPictureCopyHold _pictureCopyHold;
     private readonly IApplicationHost _host;
 
-    public SplashPage(SplashViewModel viewModel, IPictureCopyHold pictureCopyHold, IApplicationHost host)
+    public SplashPage(SplashViewModel viewModel, IApplicationHost host)
     {
         ArgumentNullException.ThrowIfNull(viewModel);
-        ArgumentNullException.ThrowIfNull(pictureCopyHold);
         ArgumentNullException.ThrowIfNull(host);
 
-        _pictureCopyHold = pictureCopyHold;
         _host = host;
 
         // The state is resolved before the markup loads, so every binding sees its source on the first pass.
@@ -73,9 +70,8 @@ internal sealed partial class SplashPage : Page, ILaunchStageSurface
         ProgressTextBlock.Text = ViewModel.ProgressText;
         ErrorTextBlock.Text = ViewModel.Diagnosis ?? string.Empty;
 
-        // The strip carries either the cause of a stop or the statement that a failed picture refresh is being
-        // held, and it is away only when it has neither to say.
-        ErrorStrip.Visibility = string.IsNullOrWhiteSpace(ViewModel.Diagnosis) && ViewModel.IsHoldingForPictureCopies is false
+        // The strip carries the cause of a stop, and it is away only when there is nothing to state.
+        ErrorStrip.Visibility = string.IsNullOrWhiteSpace(ViewModel.Diagnosis)
             ? Visibility.Collapsed
             : Visibility.Visible;
     }
@@ -91,15 +87,6 @@ internal sealed partial class SplashPage : Page, ILaunchStageSurface
         ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
         Unloaded -= OnUnloaded;
     }
-
-    /// <summary>
-    /// Ends the hold on a picture refresh that did not work, which lets the launch carry on to its surface.
-    /// </summary>
-    /// <remarks>
-    /// The hold is the statement's own button rather than a second decision: the refresh has already been given up
-    /// on, the copies on this computer are the ones in use, and the person is saying they have read that.
-    /// </remarks>
-    private void OnContinueClick(object sender, RoutedEventArgs e) => _pictureCopyHold.Acknowledge();
 
     /// <summary>
     /// Ends the process from the surface's own button bar.

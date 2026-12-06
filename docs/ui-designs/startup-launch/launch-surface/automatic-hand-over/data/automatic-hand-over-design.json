@@ -1,0 +1,116 @@
+{
+  "workflow": "startup-launch",
+  "workflow_variant": "engineer",
+  "screen": "launch-surface",
+  "refactor": "automatic-hand-over",
+  "title": "Open the main window automatically when the picture copies are stale",
+  "audience": "developer",
+  "window": {
+    "kind": "stage",
+    "stage": "splash",
+    "viewports": [
+      {
+        "name": "stage",
+        "width": 520,
+        "height": 560,
+        "scale": 1
+      }
+    ]
+  },
+  "before": {
+    "kind": "reconstruction",
+    "mockup": "mockups/automatic-hand-over-before.html",
+    "captured_at": null,
+    "capture_command": null,
+    "source_xaml": [
+      "Module_Startup/Views/SplashPage.xaml",
+      "MTM_Waitlist.Startup/ViewModels/SplashViewModel.cs",
+      "App.xaml.cs"
+    ]
+  },
+  "after": {
+    "mockup": "mockups/automatic-hand-over-after.html"
+  },
+  "states": [
+    {
+      "name": "default",
+      "applies_to": [
+        "before",
+        "after"
+      ]
+    }
+  ],
+  "callouts": [
+    "The hand-over is automatic: the main window opens without a Continue click.",
+    "The picture-copy notice no longer holds the launch surface.",
+    "Close still ends the launch from the surface's own button bar."
+  ],
+  "elements": [
+    {
+      "design": "The automatic hand-over to the main window",
+      "winui": "App.OnLaunchShellReady hands the MainScreens outcome to the shell",
+      "code": [
+        "App.xaml.cs"
+      ],
+      "note": "the picture-copy hold no longer stands between the launch outcome and the shell"
+    },
+    {
+      "design": "The Continue button and picture-copy notice",
+      "winui": "Button and TextBlocks removed from the launch surface",
+      "code": [
+        "Module_Startup/Views/SplashPage.xaml",
+        "MTM_Waitlist.Startup/ViewModels/SplashViewModel.cs"
+      ],
+      "note": "the hold state no longer exists, so the controls it needed are gone"
+    },
+    {
+      "design": "The picture refresh's own reported line",
+      "winui": "LaunchActivityFeed line written by PictureCacheStep",
+      "code": [
+        "MTM_Waitlist.Startup/Services/PictureCacheStep.cs"
+      ],
+      "note": "the failure is still recorded and remains best effort"
+    },
+    {
+      "design": "Close on the launch surface",
+      "winui": "Button bound to SplashPage.OnCloseClick",
+      "code": [
+        "Module_Startup/Views/SplashPage.xaml",
+        "Module_Startup/Views/SplashPage.xaml.cs"
+      ],
+      "note": "unchanged: closing the one window still ends the process with its reason"
+    }
+  ],
+  "workflow_refs": [
+    {
+      "sheet": 3,
+      "nodes": [
+        "v_app",
+        "u_shell",
+        "s_pics",
+        "s_feed"
+      ]
+    }
+  ],
+  "design_system": {
+    "resources": [
+      "Styles/FontSizes.xaml",
+      "Styles/Thickness.xaml",
+      "Styles/TextBlock.xaml"
+    ]
+  },
+  "approval": {
+    "approved_at": "2026-12-05T14:33:16-06:00",
+    "approved_by": "John Koll",
+    "sources_sha256": "18594c14ce065d3a0c9d59914a7208c473599a4288ba383c0b99fd1be72250ee",
+    "rendered_sha256": {
+      "automatic-hand-over-comparison.pdf": "d83dea7e7805d9d34bb993d4c0765e0481d431ff1c13664e4272bdd4b8a21a6b",
+      "automatic-hand-over-comparison.png": "82dee5746e36898a303cbbd48aa0a4d205401acabb366043461699c5bbeabed5",
+      "pngs/automatic-hand-over-after-default-stage.png": "13cd05acdaa98c72649059845739a14b73b874cd8f0dc402679e1f996c690fff",
+      "pngs/automatic-hand-over-after.png": "13cd05acdaa98c72649059845739a14b73b874cd8f0dc402679e1f996c690fff",
+      "pngs/automatic-hand-over-before-default-stage.png": "374fd73a19e49bd276ebd8e2691a6982f4a2cb09d61e02c6e842cfe80f729212",
+      "pngs/automatic-hand-over-before.png": "374fd73a19e49bd276ebd8e2691a6982f4a2cb09d61e02c6e842cfe80f729212"
+    },
+    "design_system_sha256": "3c236fab226f1cb9f789eb369ec7fc16e44bdbbc9137a21bf19a4d62f40adda0"
+  }
+}

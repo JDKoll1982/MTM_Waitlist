@@ -1,0 +1,69 @@
+{
+ "renderer": "headless Microsoft Edge",
+ "edge": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+ "rendered_at": "2026-12-05T14:33:09-06:00",
+ "viewports": [
+  {
+   "name": "stage",
+   "width": 520,
+   "height": 560,
+   "scale": 1.0
+  }
+ ],
+ "states": [
+  {
+   "name": "default",
+   "applies_to": [
+    "before",
+    "after"
+   ]
+  }
+ ],
+ "sources": {
+  "Assets/Brand/mtm-logo-transparent.png": "8c35817d7429e2aca8911f45d5546201463ee4378c0587ab3c5ea3dbe867fee9",
+  "docs/ui-designs/startup-launch/launch-surface/automatic-hand-over/mockups/automatic-hand-over-after.html": "e079940087bedd1469dcd8c125e52c330d5d83efb727be1b6124c82f924b5db2",
+  "docs/ui-designs/startup-launch/launch-surface/automatic-hand-over/mockups/automatic-hand-over-before.html": "e84e23c0ca47a7cf75438aaf8081540224435e57c605070578408787c6c35dc6",
+  "docs/ui-designs/tools/mockup/mockup.css": "748fdf8c9837c2a101609e8ce5d44cd9b76f0d7d7378f04f17306a79c03d671c"
+ },
+ "sources_sha256": "18594c14ce065d3a0c9d59914a7208c473599a4288ba383c0b99fd1be72250ee",
+ "design_system": {
+  "Styles/FontSizes.xaml": "fad6e914936f6627d6a4e4a5917de01adfa1deff9b08fb9e85212cdc35985b64",
+  "Styles/Thickness.xaml": "1e75af84dc062638acdfc99c2c4178487efc80347194b17ed1b4de2ebc5ba3c0",
+  "Styles/TextBlock.xaml": "6c012953d5f8a48e0382d178d091b3d38b03799981ce1c4797299650b17743ab"
+ },
+ "design_system_sha256": "3c236fab226f1cb9f789eb369ec7fc16e44bdbbc9137a21bf19a4d62f40adda0",
+ "images": {
+  "automatic-hand-over-comparison.pdf": {
+   "width": 792,
+   "height": 612,
+   "sha256": "d83dea7e7805d9d34bb993d4c0765e0481d431ff1c13664e4272bdd4b8a21a6b",
+   "pages": 1
+  },
+  "automatic-hand-over-comparison.png": {
+   "width": 1136,
+   "height": 898,
+   "sha256": "82dee5746e36898a303cbbd48aa0a4d205401acabb366043461699c5bbeabed5",
+   "rows": 1
+  },
+  "pngs/automatic-hand-over-after-default-stage.png": {
+   "width": 520,
+   "height": 560,
+   "sha256": "13cd05acdaa98c72649059845739a14b73b874cd8f0dc402679e1f996c690fff"
+  },
+  "pngs/automatic-hand-over-after.png": {
+   "width": 520,
+   "height": 560,
+   "sha256": "13cd05acdaa98c72649059845739a14b73b874cd8f0dc402679e1f996c690fff"
+  },
+  "pngs/automatic-hand-over-before-default-stage.png": {
+   "width": 520,
+   "height": 560,
+   "sha256": "374fd73a19e49bd276ebd8e2691a6982f4a2cb09d61e02c6e842cfe80f729212"
+  },
+  "pngs/automatic-hand-over-before.png": {
+   "width": 520,
+   "height": 560,
+   "sha256": "374fd73a19e49bd276ebd8e2691a6982f4a2cb09d61e02c6e842cfe80f729212"
+  }
+ }
+}

@@ -292,7 +292,7 @@ public partial class App : Application, IApplicationHost
     private static void ShowLaunchWindow() =>
         ShowLaunchStage(
             LaunchStage.Splash,
-            new SplashPage(GetService<SplashViewModel>(), GetService<IPictureCopyHold>(), ApplicationHost));
+            new SplashPage(GetService<SplashViewModel>(), ApplicationHost));
 
     /// <summary>
     /// Shows the launch surface again while a launch that waited for a person finishes the steps that remain.
@@ -352,16 +352,6 @@ public partial class App : Application, IApplicationHost
         MainWindow.Activate();
         StartupTrace.Detail("Window", $"The one window is activated on the {stage} stage.");
     }
-
-    /// <summary>
-    /// Whether the launch window is still what the one window shows.
-    /// </summary>
-    /// <remarks>
-    /// The picture-copy statement is drawn by the launch window and acknowledged there, so it may only hold while
-    /// that window is the surface. Once sign-in, machine setup or a stated stop has taken its place there is no
-    /// statement on screen to press, and holding would be waiting for an acknowledgement that has no button.
-    /// </remarks>
-    private static bool LaunchWindowIsStillTheSurface => s_launchStage is null or LaunchStage.Splash;
 
     /// <summary>
     /// Shows the stage the launch ended at, as the whole content of the one window
@@ -582,29 +572,13 @@ public partial class App : Application, IApplicationHost
     /// exactly the kind SC-001 forbids.
     /// </para>
     /// <para>
-    /// <b>A picture refresh that did not work holds the window before the surface takes it.</b> The refresh is best
-    /// effort (FR-026), so it never stops the launch — but the launch window is what states it, and the surface
-    /// that replaces it says nothing about pictures. The window therefore stays, with the failure and the button
-    /// that lets the person go on, until they acknowledge it (owner decision, 2026-10-26). A launch that stopped at
-    /// a stated stop, that needs this computer set up, or that is asking somebody to sign in is not held: those
-    /// surfaces are the person's next action, and a picture notice in front of one would delay the thing they came
-    /// for.
+    /// <b>A failed picture refresh does not hold the hand-over.</b> The refresh is best effort (FR-026) and its
+    /// line is written to the launch feed; a stale copy on this computer is not a reason to keep a person on the
+    /// launch surface once the launch has succeeded. The surface therefore hands over as soon as the outcome
+    /// arrives (owner decision, 2026-12-05, superseding the 2026-10-26 hold).
     /// </para>
     /// </remarks>
-    private static void OnLaunchShellReady(object? sender, LaunchOutcome outcome) =>
-        _ = HoldThenHandOverToSurfaceAsync(outcome);
-
-    /// <summary>
-    /// Holds the launch window while a failed picture refresh is read, then hands the launch to its surface.
-    /// </summary>
-    /// <param name="outcome">Where the launch ended.</param>
-    /// <remarks>
-    /// The work is a task rather than an un-awaited member, and it contains every failure it can raise, because
-    /// the caller is an event raised by the launch pipeline and there is nobody to observe what it returns. The
-    /// pipeline's own event is typed the way the platform types an event, so it cannot be awaited without making
-    /// the launch itself wait for a hold the person has to acknowledge — which is not what the hold means.
-    /// </remarks>
-    private static async Task HoldThenHandOverToSurfaceAsync(LaunchOutcome outcome)
+    private static void OnLaunchShellReady(object? sender, LaunchOutcome outcome)
     {
         StartupTrace.Stage("Launch", $"The launch raised its outcome ({outcome}) on thread {Environment.CurrentManagedThreadId}.");
 
@@ -612,32 +586,6 @@ public partial class App : Application, IApplicationHost
         {
             AppLog.Info("Launch", $"The launch ended at {outcome}.");
 
-            if (PictureCopyHoldPolicy.HoldsFor(outcome, LaunchWindowIsStillTheSurface))
-            {
-                StartupTrace.Detail("Launch", "The picture-copy statement may hold this outcome, so the refresh result is being read.");
-
-                var hold = GetService<IPictureCopyHold>();
-
-                if (hold.HoldIfTheRefreshFailed(GetService<ILaunchActivityFeed>().Entries))
-                {
-                    AppLog.Info(
-                        "Launch",
-                        "The picture copies could not be refreshed, so the launch window is holding until that is read.");
-                    StartupTrace.Detail("Launch", "The launch window is holding for the picture-copy statement to be acknowledged.");
-                    await hold.WaitAsync().ConfigureAwait(false);
-                    StartupTrace.Detail("Launch", "The picture-copy statement was acknowledged, so the hand-over continues.");
-                }
-            }
-        }
-        catch (Exception exception)
-        {
-            // The hold is a courtesy on top of a launch that has already ended, so failing to hold may delay the
-            // surface by nothing at all and must certainly not prevent it.
-            AppLog.Error("Launch", exception, "The picture-copy statement could not be held, so the launch surface is being shown.");
-        }
-
-        try
-        {
             StartupTrace.Detail("Launch", "The surface for the outcome is being marshalled onto the interface thread.");
             RunOnUiThread(() => HandOverToSurface(outcome));
         }
