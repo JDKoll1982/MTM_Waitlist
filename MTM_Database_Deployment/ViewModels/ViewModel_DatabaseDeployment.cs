@@ -1129,7 +1129,7 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
     {
         DoneItems.Clear();
 
-        AddDone($"{result.AppliedCount} change(s) saved", result.AppliedCount > 0);
+        AddDone($"{result.AppliedCount} step(s) completed", result.AppliedCount > 0);
         AddDone($"{result.BenignSkipCount} were already in place", result.BenignSkipCount > 0);
         AddDone($"{result.SkippedCount} were not needed this time", result.SkippedCount > 0);
 
