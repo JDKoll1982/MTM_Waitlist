@@ -11,8 +11,9 @@ Register every seed in `../AllSeeds.sql`.
 | --- | --- |
 | `seed_visual_mirror_baseline` | A capture of shapes 1-7 from a live mirror. |
 | `seed_generic_request_mirror` | Hand-authored content for shapes 9-12, the generic work centre request's part, sequence, state and die reads. |
+| `seed_work_order_search_mirror` | Hand-authored content for shape 8 (the "Find a Work Order" dialog) and shape 3 (sign-in by employee number), so both workflows can be exercised off the plant network. |
 
 The capture script enumerates shapes 1-7 only, so shapes 8-12 arrive without baseline rows; a later shape needs
-either a capture-path update or a content seed like `seed_generic_request_mirror`. Shape 8 (`work_order_search`) has
-no seed content today.
+either a capture-path update or a content seed like `seed_generic_request_mirror` and
+`seed_work_order_search_mirror`. Every shape a workflow reads now has rows.
 
