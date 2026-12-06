@@ -6,6 +6,9 @@ Everything here is content. The shell mockup, the flowchart helper and the print
 
 import html
 import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 from shell_parts import (
     SHEET_CSS,

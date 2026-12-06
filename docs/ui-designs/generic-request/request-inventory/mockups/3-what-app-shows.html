@@ -1,0 +1,167 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Eleven cards for one category, and three of them are the same</title>
+<style>
+@page { size: 8.5in 11in; margin: 0.5in 0.55in 0.72in; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font-family: "Segoe UI", "Segoe UI Variable Text", sans-serif;
+  font-size: 9.4pt; line-height: 1.4; color: #1b1b1f; background: #fff; }
+.sheet { break-before: page; }
+.sheet:first-of-type { break-before: auto; }
+.eyebrow { font-size: 7.8pt; letter-spacing: .09em; text-transform: uppercase; color: #7a4a00;
+  font-weight: 600; margin: 0 0 3px; }
+h1 { font-size: 18pt; line-height: 1.12; margin: 0 0 5px; letter-spacing: -.01em; }
+h2 { font-size: 11.5pt; margin: 14px 0 4px; }
+.pitch { margin: 0 0 9px; color: #3a3d44; font-size: 9.2pt; }
+.score { display: flex; gap: 7px; margin: 0 0 10px; flex-wrap: wrap; }
+.chip { border: 1px solid #d7d9de; border-radius: 6px; padding: 3px 9px; background: #f7f8fa;
+  font-size: 8.4pt; min-width: 1in; }
+.chip b { display: block; font-size: 11.5pt; line-height: 1.15; color: #0f6cbd; }
+.chip span { color: #5f6168; font-size: 7.2pt; text-transform: uppercase; letter-spacing: .06em; }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 4px; }
+.pane { break-inside: avoid; }
+.pane .cap { font-size: 7.4pt; color: #5f6168; margin-top: 3px; }
+.pane .cap b { color: #1b1b1f; text-transform: uppercase; letter-spacing: .06em; font-size: 7pt; }
+.cap .tag { display:inline-block; border-radius: 20px; padding: 0 5px; font-size: 6.6pt; font-weight:600;
+  background:#eef0f3; color:#5f6168; }
+.cap .real { background:#e6f2e8; color:#1d5c31; }
+.cap .built { background:#fdf7ef; color:#7a4a00; }
+.cap .new { background:#e8f0fb; color:#14335c; }
+
+/* ---- the application shell, at mockup scale ---- */
+.shell { width: 100%; font-size: 6.3pt; line-height: 1.35; border: 1px solid #c9ccd2; border-radius: 5px;
+  overflow: hidden; background: #f3f3f3; color: #1b1b1f; }
+.shell img { display: block; width: 100%; }
+.shell .title { height: 2.6em; display: flex; align-items: center; gap: .5em; padding: 0 .7em;
+  background: #f3f3f3; border-bottom: 1px solid #e3e3e3; }
+.shell .title .chev { color: #444; font-size: 1.1em; }
+.shell .title .appicon { width: 1.1em; height: 1.1em; border-radius: 2px; background: #2b88d8; }
+.shell .title .appname { font-size: .95em; }
+.shell .title .search { margin-left: auto; margin-right: auto; width: 12em; border: 1px solid #b9b9b9;
+  border-radius: 3px; padding: .15em .4em; color: #8a8f97; background: #fff; font-size: .9em; }
+.shell .title .caps { margin-left: auto; display: flex; gap: 1.1em; color: #444; font-size: .85em; }
+.shell .main { display: grid; grid-template-columns: 8.6em 1fr; min-height: 15.5em; }
+.shell .nav { background: #efefef; border-right: 1px solid #e3e3e3; padding: .5em .4em; }
+.shell .nav .ham { color: #444; font-size: 1.1em; margin: 0 0 .7em .3em; }
+.shell .nav .item { display: flex; align-items: center; gap: .5em; padding: .35em .4em; border-radius: 3px;
+  color: #333; }
+.shell .nav .item .ico { width: 1.3em; height: 1.3em; border-radius: 2px; background: #d7d9de; }
+.shell .nav .item.on { background: #e6e6e6; font-weight: 600; }
+.shell .nav .foot { margin-top: auto; }
+.shell .content { background: #f3f3f3; position: relative; padding: .6em .9em 2.7em; }
+.shell .head { display: flex; justify-content: flex-end; align-items: center; gap: .5em; font-size: .9em;
+  color: #333; margin-bottom: .7em; }
+.shell .pill { border: 1px solid #c9ccd2; border-radius: 3px; padding: .12em .5em; background: #fff; }
+.shell .avatar { width: 1.5em; height: 1.5em; border-radius: 50%; background: #0f6cbd; color: #fff;
+  display: flex; align-items: center; justify-content: center; font-size: .75em; }
+.shell .ptitle { font-size: 1.7em; font-weight: 600; margin: .2em 0 .15em; }
+.shell .pintro { color: #5f6168; font-size: .95em; margin-bottom: .7em; }
+.shell .cards { display: grid; gap: .5em; }
+.shell .cards.c3 { grid-template-columns: repeat(3, 1fr); }
+.shell .cards.c2 { grid-template-columns: repeat(2, 1fr); }
+.shell .card { border: 1px solid #bfc4cc; border-radius: 3px; background: #fff; padding: .5em .6em;
+  min-height: 4.2em; }
+.shell .card.hi { outline: 1.5px solid #4cc2c4; }
+.shell .card .nm { font-weight: 600; font-size: 1em; }
+.shell .card .hr { border-top: 1px solid #e6e8eb; margin: .35em 0; }
+.shell .card .de { color: #5f6168; font-size: .9em; }
+.shell .card .row { display: flex; gap: .4em; align-items: center; margin-top: .25em; }
+.shell .captionline { color: #5f6168; font-size: .9em; }
+.shell .badge { display: inline-block; border: 1px solid #d7d9de; border-radius: 20px; padding: 0 .45em;
+  font-size: .85em; color: #444; background: #fafafa; }
+.shell .chips { display: flex; gap: .4em; flex-wrap: wrap; }
+.shell .chips .c { border: 1px solid #bfc4cc; border-radius: 20px; padding: .1em .6em; background: #fff;
+  font-size: .95em; }
+.shell .chips .c.on { background: #0f6cbd; border-color: #0f6cbd; color: #fff; }
+.shell .fld { border: 1px solid #b9b9b9; border-radius: 3px; background: #fff; padding: .25em .5em;
+  color: #8a8f97; font-size: .95em; }
+.shell .rows { border: 1px solid #dfe1e6; border-radius: 3px; background: #fff; }
+.shell .rows .r { display: flex; gap: .6em; padding: .18em .5em; border-bottom: 1px solid #f0f1f3; }
+.shell .rows .r:last-child { border-bottom: 0; }
+.shell .rows .k { color: #5f6168; width: 6em; flex: 0 0 auto; }
+.shell .actions { position: absolute; left: .9em; right: .9em; bottom: 1.5em; display: flex;
+  justify-content: space-between; }
+.shell .btn { border: 1px solid #b9b9b9; border-radius: 3px; background: #fff; padding: .18em .8em;
+  font-size: .95em; }
+.shell .btn.go { background: #0f6cbd; border-color: #0f6cbd; color: #fff; }
+.shell .btn.off { background: #e9e9e9; border-color: #d7d9de; color: #9aa0a8; }
+.shell .banner { position: absolute; left: .9em; right: .9em; bottom: .3em; background: #fdf3d7;
+  border: 1px solid #f2dfa8; border-radius: 2px; padding: .2em .5em; font-size: .85em; color: #5c4a12;
+  display: flex; gap: .4em; }
+.shell .note { color: #5f6168; font-size: .85em; }
+.pair.tight .shell { font-size: 5.2pt; }
+.pair.tight .shell .main { min-height: 12em; }
+.shell .ghost { border: 1px dashed #c9ccd2; border-radius: 3px; padding: .45em; color: #6b6f77;
+  text-align: center; font-size: .9em; background: #fafbfc; }
+.shell .list .li { display: flex; gap: .5em; padding: .3em .1em; border-bottom: 1px solid #eceef1; }
+.shell .list .li .g { color: #7a4a00; }
+
+/* ---- page furniture ---- */
+.blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0 0; break-inside: avoid; }
+.block { border-top: 2px solid #0f6cbd; padding-top: 6px; }
+.block h3 { font-size: 8.6pt; margin: 0 0 4px; text-transform: uppercase; letter-spacing: .07em; color: #14335c; }
+.block ul { margin: 0; padding-left: 13px; }
+.block li { font-size: 8.5pt; margin-bottom: 3px; color: #33363c; }
+.block p { margin: 0 0 4px; font-size: 8.6pt; color: #33363c; }
+.cuts { margin: 10px 0 0; }
+.cuts h3 { font-size: 8.6pt; margin: 0 0 5px; text-transform: uppercase; letter-spacing: .07em; color: #14335c;
+  border-top: 2px solid #0f6cbd; padding-top: 6px; }
+.cut { display: grid; grid-template-columns: 1.55em 1fr auto; gap: 6px; align-items: baseline;
+  padding: 3px 0; border-bottom: 1px solid #f0f1f3; font-size: 8.6pt; }
+.cut .n { font-weight: 700; color: #0f6cbd; font-size: 8pt; }
+.cut .s { color: #1d5c31; background: #eef7f0; border-radius: 20px; padding: 0 7px; font-size: 7.4pt;
+  white-space: nowrap; font-weight: 600; }
+.verdict { margin: 10px 0 0; border-left: 3px solid #0f6cbd; background: #f4f7fb; padding: 7px 10px;
+  font-size: 9pt; color: #14335c; break-inside: avoid; }
+table.sum { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 5px 0 0; }
+table.sum th { text-align: left; font-size: 7.3pt; text-transform: uppercase; letter-spacing: .06em;
+  color: #5f6168; border-bottom: 1px solid #c9ccd2; padding: 4px 6px; }
+table.sum td { border-bottom: 1px solid #eef0f3; padding: 4px 6px; vertical-align: top; }
+table.sum td.n { font-weight: 600; color: #0f6cbd; }
+table.sum tr.today td { background: #fdf7ef; }
+.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 0; }
+.legend div { font-size: 8.5pt; color: #33363c; }
+.legend b { color: #1b1b1f; }
+.note { font-size: 8.3pt; color: #6b6f77; margin: 9px 0 0; }
+figure { margin: 0; }
+figcaption { font-size: 7.6pt; color: #5f6168; margin-top: 3px; }
+
+table.sum.inv td { font-size: 8pt; padding: 3px 5px; }
+table.sum.inv th { font-size: 7pt; padding: 3px 5px; }
+table.sum .mono { font-family: Consolas, "Cascadia Mono", monospace; font-size: 7.6pt; }
+table.sum tr.muted td { color: #9aa0a8; }
+.blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0 0; break-inside: avoid; }
+.block { border-top: 2px solid #0f6cbd; padding-top: 6px; }
+.block h3 { font-size: 8.6pt; margin: 0 0 4px; text-transform: uppercase; letter-spacing: .07em; color: #14335c; }
+.block ul { margin: 0; padding-left: 13px; }
+.block li { font-size: 8.5pt; margin-bottom: 3px; color: #33363c; }
+.verdict { margin: 10px 0 0; border-left: 3px solid #0f6cbd; background: #f4f7fb; padding: 7px 10px;
+  font-size: 9pt; color: #14335c; break-inside: avoid; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 4px; }
+.pane .cap { font-size: 7.4pt; color: #5f6168; margin-top: 3px; }
+.pane .cap b { color: #1b1b1f; text-transform: uppercase; letter-spacing: .06em; font-size: 7pt; }
+.cap .tag { display:inline-block; border-radius: 20px; padding: 0 5px; font-size: 6.6pt; font-weight:600; }
+.cap .real { background:#e6f2e8; color:#1d5c31; }
+.cap .new { background:#e8f0fb; color:#14335c; }
+figure { margin: 0; } figcaption { font-size: 7.6pt; color: #5f6168; margin-top: 3px; }
+.shapes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0 0; }
+.shape { border: 1px solid #dfe1e6; border-left: 3px solid #0f6cbd; border-radius: 4px; padding: 5px 7px; break-inside: avoid; }
+.shape b { display: block; font-size: 8.8pt; color: #14335c; }
+.shape span { font-size: 7.8pt; color: #33363c; }
+.shape em { font-style: normal; font-size: 7pt; color: #5f6168; display: block; margin-top: 2px; }
+.note { font-size: 8.3pt; color: #6b6f77; margin: 9px 0 0; }
+</style></head><body>
+<section class="sheet">
+<p class="eyebrow">Sheet 3 of 6 - what the running app shows</p>
+<h1>Eleven cards for one category, and three of them are the same</h1>
+<p class="pitch">The item step as captured on this workstation. The three anomalies below are visible in it, and each is a catalogue decision rather than a drawing mistake.</p>
+<figure class="pane"><div class="cap"><b>THE ITEM STEP</b> <span class="tag real">real capture</span></div>
+  <div class="shell"><img src="img/before-item.png" alt="the item step in the running application"></div>
+  <figcaption>Pickup, captured at 1769 &times; 937 on 2026-12-06. Eleven cards; the fourth row is cut off behind the
+  action bar.</figcaption></figure>
+  <div>
+    <div class="blocks"><div class="block"><h3>Anomaly 1 - two cards with one name</h3><ul><li>The first two cards are both titled Inventoried Goods. Neither prints the item behind it: one is the coil and flatstock lookup in Visual, the other the component lookup in the WIP app.</li><li>The item step already folds five catalogue items into these two cards, so the flow can simplify when it wants to - it has simply stopped half way.</li></ul></div><div class="block"><h3>Anomaly 2 - four cards, one request</h3><ul><li>Finished Product appears three times (FG, WIP, Outside Service) and Non-Conforming (NCM) sits beside them. All four ask a quantity and store a code.</li><li>A person cannot tell the three Finished Product cards apart, so the choice is not a choice.</li></ul></div><div class="block"><h3>Anomaly 3 - three rows that can never appear</h3><ul><li>The catalogue holds Assist items (coil turn, place parts, remove parts) and the category is deliberately not offered to a generic request.</li><li>Three of the twenty-four rows are therefore configuration that no screen can ever use.</li></ul></div><div class="block"><h3>Anomaly 4 - one card, 3,792 answers</h3><ul><li>The dunnage card opens a grid of 24 types and then 158 parts. The item step asks one question; the next screen asks from a list larger than every other screen combined.</li></ul></div></div>
+  </div>
+<div class="verdict">None of these is a layout defect. Each is a catalogue that grew by adding a row for every
+distinction, when the flow only ever needed the distinction the handler acts on.</div>
+</section></body></html>
