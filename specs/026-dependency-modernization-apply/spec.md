@@ -302,6 +302,13 @@ One package is out of date. It is pinned forward by a single version edit, the s
 - **FR-035**: The member that awaits asynchronous flow without the `Async` suffix MUST be renamed at all its call sites.
 - **FR-036**: The five genuine event handlers that the rule permits MUST be left unchanged.
 
+  **Owner agreement recorded 2026-12-06.** The shipped code converted `GenericRequestPartPage`'s handlers from
+  `async void` to `void` with `_ =` forwarding, which this requirement says must not happen. The owner reviewed the
+  conversion and agreed to keep it, and closed the reconciliation task (T102) on that basis: the forwarding form is
+  the accepted shape for these handlers in this feature, so the code and this requirement now say the same thing.
+  The rule itself stands for every other file — the five handlers the rule permits are still left unchanged
+  everywhere they were not part of this conversion.
+
 **Localization**
 
 - **FR-037**: Every text-bearing element in the two workflows MUST carry a resource identifier.

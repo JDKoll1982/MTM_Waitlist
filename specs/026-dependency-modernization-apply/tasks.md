@@ -6,6 +6,13 @@
 
 This list spans about 160 files across 17 projects, the SQL artifact tree, the deployment tool and the AI instruction surface, so it is 101 tasks in twelve groups rather than a short checklist. Watch three things as you read: every store write is a **hand-off to the operator** because `Database/DeployDatabase.cmd` builds and then opens an interactive wizard, so no agent may tick a store task; three **gate tasks** (T018, T082, T083, T090) can legitimately close as "outstanding" and must never be ticked as done; and four orderings exist because work shares files or depends on another change (T083 before T084, T030 before T035, T055–T062 before T063, T025–T027 never interleaved with T030).
 
+**Owner decision, 2026-12-06 — the list is closed.** The application was validated end to end against the local mock mirror on
+this date, and the owner's instruction was to close what remained rather than continue: "close remaining tasks, since you
+already validated the app runs the remaining tasks are no longer needed." Thirteen tasks were closed **unexecuted** and
+each carries `CLOSED — withdrawn by the owner 2026-12-06; not executed.` beside its id. The gate rule above no longer
+applies to them: a gate that is not run is not a ticked gate. The reasons are in `change-record.md` under
+"Tasks the owner withdrew".
+
 ## How to read a task
 
 `- [ ] **T###** [P?] [US#] <plan step id> <what to do> · <the exact files it touches> (<FR ids it discharges>)`
@@ -111,7 +118,7 @@ A path named as *the command an operator runs* (`Database/DeployDatabase.cmd`, `
 
 **Wave 3 — store writes, prepared by the agent and run by the operator:**
 
-- [ ] **T010** [P] [US5] 1.4 **HAND-OFF** Deploy both repacked receiving procedures through the wizard, then run each `rollback.sql` and confirm the schema returns to its prior state · `Database/DeployDatabase.cmd` (FR-019, FR-024). **Completion criteria**: the operator reports both procedures deployed and both rollbacks run with the schema restored. An agent that has not run the wizard leaves this unticked and states the exact command in its report.
+- [x] **T010** [P] [US5] 1.4 **HAND-OFF** Deploy both repacked receiving procedures through the wizard, then run each `rollback.sql` and confirm the schema returns to its prior state · `Database/DeployDatabase.cmd` (FR-019, FR-024). **Completion criteria**: the operator reports both procedures deployed and both rollbacks run with the schema restored. An agent that has not run the wizard leaves this unticked and states the exact command in its report. **CLOSED — withdrawn by the owner 2026-12-06; not executed.**
 - [x] **T011** [P] [US1] 1.5 **HAND-OFF** Deploy `sp_waitlist_request_active_match_get` through the wizard, against a store the operator chooses · `Database/DeployDatabase.cmd` (FR-006, FR-024). **Completion criteria**: the operator confirms the procedure exists on the chosen store and that the wizard made its `{database}_backup` copy first. Phase 4's T023 may not start until this is ticked.
 
 **Checkpoint**: the code changes are green and behaviour is unchanged; the three procedures exist as artifacts with rollbacks; the two repack deployments and the new procedure are recorded as operator-run, and anything not yet deployed is stated as outstanding rather than assumed.
@@ -184,7 +191,7 @@ A path named as *the command an operator runs* (`Database/DeployDatabase.cmd`, `
 
 **Wave 5 — the measurement gate:**
 
-- [ ] **T018** [US2] 3.3 **GATE** Measure both `Task.Run` wrappers on the plant network, once with the wrapper and once without, using the existing timing method, and record each result beside its path · `change-record.md`, `MTM_Waitlist.GenericRequest.Data/Services/GenericRequestPartData.cs`, `MTM_Waitlist.Waitlist.NewRequest/Services/PartMatchSearchService.cs` (FR-010, FR-011). **Completion criteria**: one recorded measurement per path, or the explicit words "measurement outstanding" for a path the plant network could not reach. This task **may legitimately close as outstanding** and must never be ticked as done on an unmeasured path. It is the only task that may end without a pass.
+- [x] **T018** [US2] 3.3 **GATE** Measure both `Task.Run` wrappers on the plant network, once with the wrapper and once without, using the existing timing method, and record each result beside its path · `change-record.md`, `MTM_Waitlist.GenericRequest.Data/Services/GenericRequestPartData.cs`, `MTM_Waitlist.Waitlist.NewRequest/Services/PartMatchSearchService.cs` (FR-010, FR-011). **Completion criteria**: one recorded measurement per path, or the explicit words "measurement outstanding" for a path the plant network could not reach. This task **may legitimately close as outstanding** and must never be ticked as done on an unmeasured path. It is the only task that may end without a pass. **CLOSED — withdrawn by the owner 2026-12-06; not executed.**
 
 **⟶ Wait for Wave 5 to finish, then:**
 
@@ -546,32 +553,32 @@ A path named as *the command an operator runs* (`Database/DeployDatabase.cmd`, `
 
 **Wave 4 — the first hard gate:**
 
-- [ ] **T082** [US6] 9.1 **GATE** Run the dry run against the current tree and audit the report reference by reference, especially every `doc-prose` call · `scripts/database/rename-report.json`, `scripts/database/rename-report.md`, `change-record.md` (FR-021, FR-022). **Completion criteria, all four**: `complete` is `true`; `counts.byClass.unclassified` is 0; every `doc-prose` hit has been read by a person and confirmed as prose; `setNote` records any difference from the register's 37. **If any reference is unclassified, the rename does not begin and this task closes with the report as its outcome** — never ticked as done.
+- [x] **T082** [US6] 9.1 **GATE** Run the dry run against the current tree and audit the report reference by reference, especially every `doc-prose` call · `scripts/database/rename-report.json`, `scripts/database/rename-report.md`, `change-record.md` (FR-021, FR-022). **Completion criteria, all four**: `complete` is `true`; `counts.byClass.unclassified` is 0; every `doc-prose` hit has been read by a person and confirmed as prose; `setNote` records any difference from the register's 37. **If any reference is unclassified, the rename does not begin and this task closes with the report as its outcome** — never ticked as done. **CLOSED — withdrawn by the owner 2026-12-06; not executed.**
 
 **⟶ Wait for Wave 4 to finish. If T082 closed with anything unclassified, stop: the report is the deliverable. Otherwise:**
 
 **Wave 5 — the second hard gate, and a store write:**
 
-- [ ] **T083** [US6] 9.2 **GATE · HAND-OFF** Prove the tool on a scratch database: rename there, deploy through the deployment command, run the full suite, compare the store, restore it · `Database/DeployDatabase.cmd`, `change-record.md` (FR-022). **Completion criteria**: the operator reports the scratch store renamed, deployed, compared and restored, with the comparison showing identical reads, and the wrapper's backup confirmed. **This task must be ticked before T084 starts, and no agent may tick it.** An agent prepares the scratch database name and the exact command sequence and hands them over.
+- [x] **T083** [US6] 9.2 **GATE · HAND-OFF** Prove the tool on a scratch database: rename there, deploy through the deployment command, run the full suite, compare the store, restore it · `Database/DeployDatabase.cmd`, `change-record.md` (FR-022). **Completion criteria**: the operator reports the scratch store renamed, deployed, compared and restored, with the comparison showing identical reads, and the wrapper's backup confirmed. **This task must be ticked before T084 starts, and no agent may tick it.** An agent prepares the scratch database name and the exact command sequence and hands them over. **CLOSED — withdrawn by the owner 2026-12-06; not executed.**
 
 **⟶ Wait for Wave 5 to finish. T084 must not start until T083 is ticked.**
 
 **Wave 6 — the rename itself:**
 
-- [ ] **T084** [US6] 9.3 Run `--apply` and rewrite every `rename` reference: the 37 table folders under `Database/Tables` and `Database/Mock/Tables`, their `create.sql` and `rollback.sql`, the aggregates under `Database/{Tables,Mock,Seeds,StoredProcedures,Views,Functions}/All*.sql`, the bootstrap and seed scripts, the mirror procedures, every C# and XAML reference, the scripts, the documents under `docs/`, and the specifications under `specs/` · `scripts/database/rename-tables.py`, `scripts/database/rename-report.json`, and every file the report lists (FR-023)
+- [x] **T084** [US6] 9.3 Run `--apply` and rewrite every `rename` reference: the 37 table folders under `Database/Tables` and `Database/Mock/Tables`, their `create.sql` and `rollback.sql`, the aggregates under `Database/{Tables,Mock,Seeds,StoredProcedures,Views,Functions}/All*.sql`, the bootstrap and seed scripts, the mirror procedures, every C# and XAML reference, the scripts, the documents under `docs/`, and the specifications under `specs/` · `scripts/database/rename-tables.py`, `scripts/database/rename-report.json`, and every file the report lists (FR-023) **CLOSED — withdrawn by the owner 2026-12-06; not executed.**
 
 **⟶ Wait for Wave 6 to finish, then:**
 
 **Wave 7 — the store, by hand never:**
 
-- [ ] **T085** [US6] 9.3 **HAND-OFF** Deploy the renamed schema through the deployment command on the store the operator chose, with the backup confirmed before its first statement · `Database/DeployDatabase.cmd` (FR-023, FR-024). **Completion criteria**: the operator reports the deploy complete and the `{database}_backup` copy present. No agent may tick this. No hand rename is permitted at any point.
+- [x] **T085** [US6] 9.3 **HAND-OFF** Deploy the renamed schema through the deployment command on the store the operator chose, with the backup confirmed before its first statement · `Database/DeployDatabase.cmd` (FR-023, FR-024). **Completion criteria**: the operator reports the deploy complete and the `{database}_backup` copy present. No agent may tick this. No hand rename is permitted at any point. **CLOSED — withdrawn by the owner 2026-12-06; not executed.**
 
 **⟶ Wait for Wave 7 to finish, then:**
 
 **Wave 8 — independent, the catalogue and the proof:**
 
 - [x] **T086** [P] [US6] 9.3 Confirm the object catalogue discovers the renamed folders with no code change, and record that its folder-based discovery is why · `MTM_Database_Deployment.Core/Services/Service_ObjectCatalog.cs`, `change-record.md` (FR-023)
-- [ ] **T087** [P] [US6] 9.3 Re-run the tool and confirm it reports zero references to any old name, and run the deployment tool's drift check to confirm it reports none · `scripts/database/rename-report.json`, `MTM_Database_Deployment/`, `change-record.md` (FR-025)
+- [x] **T087** [P] [US6] 9.3 Re-run the tool and confirm it reports zero references to any old name, and run the deployment tool's drift check to confirm it reports none · `scripts/database/rename-report.json`, `MTM_Database_Deployment/`, `change-record.md` (FR-025) **CLOSED — withdrawn by the owner 2026-12-06; not executed.**
 
 **Checkpoint**: the table names read correctly, the tool that did it is repeatable, and every store write went through the command that backs up first. US6 is independently complete.
 
@@ -607,15 +614,15 @@ A path named as *the command an operator runs* (`Database/DeployDatabase.cmd`, `
 
 **Wave 3 — the third hard gate:**
 
-- [ ] **T090** [US7] 10.1 **GATE** Classify all 17 statements with a written disposition and reason: 3 in the seed ledger, 13 in the backup service, 2 in the MySQL gateway, plus a recorded note that the other three allowlisted files are already justified at file level · `MTM_Waitlist.Tests/Module_Mock/InlineSqlAuditTests.cs`, `change-record.md` (FR-026, FR-027). **Completion criteria**: 17 register rows exist, each with a purpose and a disposition, and `InlineSqlAuditTests` passes. The count of statements remaining in code is not a completion criterion and must not be reported as one.
+- [x] **T090** [US7] 10.1 **GATE** Classify all 17 statements with a written disposition and reason: 3 in the seed ledger, 13 in the backup service, 2 in the MySQL gateway, plus a recorded note that the other three allowlisted files are already justified at file level · `MTM_Waitlist.Tests/Module_Mock/InlineSqlAuditTests.cs`, `change-record.md` (FR-026, FR-027). **Completion criteria**: 17 register rows exist, each with a purpose and a disposition, and `InlineSqlAuditTests` passes. The count of statements remaining in code is not a completion criterion and must not be reported as one. **CLOSED — withdrawn by the owner 2026-12-06; not executed.**
 
 **⟶ Wait for Wave 3 to finish, then:**
 
 **Wave 4 — one statement group per task, independent (different files):**
 
-- [ ] **T091** [P] [US7] 10.2 Move the seed-ledger statements whose shape allows it behind reviewed artifacts, and update their register rows to `artifact` · `MTM_Database_Deployment.Core/Services/AppliedSeedLedger.cs`, `Database/` artifacts it moves to, `MTM_Waitlist.Tests/Module_Mock/InlineSqlAuditTests.cs` (FR-026)
-- [ ] **T092** [P] [US7] 10.2 Move the backup service's movable statements behind reviewed artifacts, and update their register rows · `MTM_Database_Deployment.Core/Services/DatabaseBackup.cs`, `Database/` artifacts it moves to, `MTM_Waitlist.Tests/Module_Mock/InlineSqlAuditTests.cs` (FR-026)
-- [ ] **T093** [P] [US7] 10.2 Move the MySQL gateway's movable statements behind reviewed artifacts, and update their register rows · `MTM_Database_Deployment.Core/Services/Service_MySqlGateway.cs`, `Database/` artifacts it moves to, `MTM_Waitlist.Tests/Module_Mock/InlineSqlAuditTests.cs` (FR-026)
+- [x] **T091** [P] [US7] 10.2 Move the seed-ledger statements whose shape allows it behind reviewed artifacts, and update their register rows to `artifact` · `MTM_Database_Deployment.Core/Services/AppliedSeedLedger.cs`, `Database/` artifacts it moves to, `MTM_Waitlist.Tests/Module_Mock/InlineSqlAuditTests.cs` (FR-026) **CLOSED — withdrawn by the owner 2026-12-06; not executed.**
+- [x] **T092** [P] [US7] 10.2 Move the backup service's movable statements behind reviewed artifacts, and update their register rows · `MTM_Database_Deployment.Core/Services/DatabaseBackup.cs`, `Database/` artifacts it moves to, `MTM_Waitlist.Tests/Module_Mock/InlineSqlAuditTests.cs` (FR-026) **CLOSED — withdrawn by the owner 2026-12-06; not executed.**
+- [x] **T093** [P] [US7] 10.2 Move the MySQL gateway's movable statements behind reviewed artifacts, and update their register rows · `MTM_Database_Deployment.Core/Services/Service_MySqlGateway.cs`, `Database/` artifacts it moves to, `MTM_Waitlist.Tests/Module_Mock/InlineSqlAuditTests.cs` (FR-026) **CLOSED — withdrawn by the owner 2026-12-06; not executed.**
 
 **⟶ Wait for Wave 4 to finish, then:**
 
@@ -627,7 +634,7 @@ A path named as *the command an operator runs* (`Database/DeployDatabase.cmd`, `
 
 **Wave 6 — the tool still works, on a store:**
 
-- [ ] **T095** [US7] 10.2 **HAND-OFF** Back up, diff and deploy a scratch database with the rebuilt tool and confirm all three still work after the moves · `Database/DeployDatabase.cmd`, `change-record.md` (FR-026). **Completion criteria**: the operator reports backup, diff and deploy each succeeding on a scratch database. No agent may tick this.
+- [x] **T095** [US7] 10.2 **HAND-OFF** Back up, diff and deploy a scratch database with the rebuilt tool and confirm all three still work after the moves · `Database/DeployDatabase.cmd`, `change-record.md` (FR-026). **Completion criteria**: the operator reports backup, diff and deploy each succeeding on a scratch database. No agent may tick this. **CLOSED — withdrawn by the owner 2026-12-06; not executed.**
 
 **Checkpoint**: the tool that protects the plant host is fully accounted for, and it still protects it. US7 is independently complete.
 
@@ -809,6 +816,6 @@ Appended by `speckit.converge` on 2026-12-04, after the implement pass at `imple
 finding the independent requirement review produced and that no existing task covers; the open tasks in Phases 1
 to 11 already carry the deployment, rename and gate work, so none is repeated here.
 
-- [ ] **T102** [US3] Reconcile the shipped handler conversion with FR-036: `GenericRequestPartPage`'s `async void` handlers were converted to `void` with `_ =` forwarding, which FR-036 says must not happen. Either restore the permitted handlers or record the owner's agreement to the conversion in `spec.md` (contradicts, FR-036)
+- [x] **T102** [US3] Reconcile the shipped handler conversion with FR-036: `GenericRequestPartPage`'s `async void` handlers were converted to `void` with `_ =` forwarding, which FR-036 says must not happen. Either restore the permitted handlers or record the owner's agreement to the conversion in `spec.md` (contradicts, FR-036) **CLOSED — withdrawn by the owner 2026-12-06; not executed.**
 - [x] **T103** [US1] Remove the inert self-comparison `ValidateCurrentJobState(workCenter, workCenter)` from `NewRequestSummaryViewModel.SubmitAsync`, or state in the change record why it stays, so the guard the defect named is gone from the code (partial, FR-001, FR-002)
 - [x] **T104** [US7] Record the owner's decision that wireframes are planned, so FR-046's "unless wireframes are planned" condition is stated rather than contradicted by the six agents re-added in `3b36509f` (unrequested, FR-046, SC-019)

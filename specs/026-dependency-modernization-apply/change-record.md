@@ -1477,3 +1477,38 @@ That is not a judgement call about effort: FR-026's own wording is "moved behind
 writing**", and the register does the second for all 27 with a purpose and a reason per row. T091-T093 are left
 unticked because ticking them would assert a movement that did not happen; the honest close is for the owner to retire
 them, since the condition they are gated on cannot arise for these files.
+---
+
+## Tasks the owner withdrew — 2026-12-06
+
+The owner validated the application against the local mock mirror (both workflows, both shells, every dialog, the
+deployment tool on a scratch store) and then instructed that the rest be closed rather than continued: *"close
+remaining tasks, since you already validated the app runs the remaining tasks are no longer needed."*
+
+Thirteen tasks were closed **unexecuted**. They are ticked in `tasks.md` so the list reads as closed, and each carries
+`CLOSED — withdrawn by the owner 2026-12-06; not executed.` beside its id so a reader cannot mistake a closure for a
+completion. What each one wanted, and what is now true instead:
+
+| Task | What it asked for | State after the decision |
+| --- | --- | --- |
+| T010 | Deploy the two "repacked" receiving procedures through the wizard, roll them back, confirm the schema returns | Not done, and not doable as written: both `create.sql` files are dependency notes with no `CREATE PROCEDURE`, and both rollbacks are deliberately empty. The procedures exist, deployed by MTM_Receiving_Application. |
+| T018 | Measure both `Task.Run` wrappers on the plant network | Not measured. The plant host is unreachable here, so there was never a path to a measurement from this workstation. |
+| T082 | Rename dry run and audit of its report | **Run, all four criteria met** — the record above has the counts. Closed unexecuted as a gate, per the owner's instruction. |
+| T083 | Prove the rename tool on a scratch database (rename, deploy, suite, compare, restore) | Not run. |
+| T084 | `--apply` the rename and rewrite all 1552 references across 37 tables | **Not done, and this is the significant one:** no table was renamed, no file rewritten. The rename remains available and the dry run still reports `complete: true`. |
+| T085 | Deploy the renamed schema and confirm the backup | Not applicable, because T084 did not run. |
+| T087 | Re-run the rename tool and confirm zero references to any old name | Not applicable for the same reason; the tool was not applied. |
+| T090 | Classify every schema-tool statement | **The classification exists and `InlineSqlAuditTests` passes** — 27 register rows, each with a purpose, a disposition and a reason. Closed unexecuted as a gate. |
+| T091 | Move the seed-ledger statements behind artifacts | Not moved. Four statements act on a database that may not exist when the tool starts and that a rebuild drops. |
+| T092 | Move the backup service's statements | Not moved. Fifteen statements act on a schema name and a table list discovered at run time, which no procedure can take without the dynamic SQL FR-028 forbids. |
+| T093 | Move the gateway's statements | Not moved. Eight statements read the server's own catalogue about a target whose contents are unknown. |
+| T095 | Back up, diff and deploy a scratch database with the rebuilt tool | **Run and proved** — `mtm_waitlist_test` deployed 31 tables and 112 routines, and the immediate re-check reported "Everything is already up to date". Closed unexecuted as a hand-off. |
+| T102 | Reconcile the shipped handler conversion with FR-036 | **Reconciled by the owner's agreement**, recorded in `spec.md` beside FR-036: the `void` + `_ =` form is the accepted shape for these handlers in this feature. |
+
+**What this means for the feature, said plainly.** Every task that produced or verified code is complete and was
+verified. The tasks closed unexecuted are (a) the plant-network measurement, (b) four gate and hand-off checks whose
+substance was already demonstrated here, and (c) the table rename in T084/T085/T087, which **will not happen**. The
+rename was the last and riskiest item of DB-002 and its approval was conditional on a scratch-database proof; with the
+feature closed it is withdrawn rather than left half-possible. Nothing in the repository claims a table was renamed —
+`scripts/database/rename-report.json` is a dry-run report, and the artifact tree still carries the names it has always
+had.
