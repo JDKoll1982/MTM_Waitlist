@@ -53,6 +53,11 @@ database into a database called **`{database}_backup`**, for example `mtm_waitli
 The copy is replaced on every run. It is the previous state, not a history: if a run is wrong, restore from it
 before the next run overwrites it.
 
+A database that does not exist yet is the ordinary case for a first install, a practice copy or a scratch store. The
+copy step has nothing to copy and says so, and the run then **creates the database** before its first table script —
+without that, the first `CREATE TABLE` failed with "Unknown database" and the operator saw only "Something went
+wrong". `{database}_backup` is not created for a store that did not exist, because there is nothing to restore.
+
 ## Which scripts belong to which database
 
 The tool ships two different schemas, and it picks between them by the database's name:

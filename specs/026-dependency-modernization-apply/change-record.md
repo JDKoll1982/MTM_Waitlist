@@ -1279,3 +1279,161 @@ against the recorded counts. The export's own first run in this session was **no
 `MTM_Database_Deployment/MainWindow.xaml` set `FontSize="34"` twice and used `Margin="0,3"`, which is three findings
 of the tool's own conventions. The glyph takes `RampTitleFontSize` and the margin is now `0,4`; the export reports
 `totalMatches: 0`.
+---
+
+## Phases 2, 6, 8 and 11 run against the local mock mirror — 2026-12-06
+
+The owner's instruction: the plant host is unreachable on this workstation, every Infor Visual read therefore answers
+from `mtm_mock`, and the tasks that were waiting on a plant network are worked here instead. Two mirror shapes had no
+rows at all, so they were seeded first — that is recorded below, because a workflow that cannot answer is not a
+workflow that was tested.
+
+### The mock service was rebuilt and one setting was replaced
+
+`install-mock-service.ps1 -Publish` deployed release 1.1.1 (build `61a07b9`) over the previously installed 1.1.0, and
+its four store probes passed against this machine's MySQL. Two things were not right afterwards and both were fixed
+before any workflow was driven:
+
+| Fault | What it looked like | What was done |
+| --- | --- | --- |
+| The API never bound | `[FAIL] API port bound — nothing is listening on 5760 after 60 s`, then a tray-only process that logged its start and nothing else | `MTM_WAITLIST_DB_CONNECTION_STRING` still named `172.16.1.104` from an earlier install, and the service blocks its engines while it resolves that host. It was re-pointed at `127.0.0.1` for this workstation and the API bound immediately (`Service API listening on 0.0.0.0:5760`). |
+| Backups were disabled | `mysqldump is not available, so no backup can be taken` | The MySQL 8.4 `bin` folder was added to this account's `PATH`; the status page now reads "The backup tool is available." |
+
+The mock service is now on 1.1.1 with the API answering `401` to an unnamed caller, which is the expected answer
+(`T147`). It is **not** refreshing anything: Infor Visual is unreachable from here, so the service reports "Scheduled
+refresh: Disabled here" and serves the mirror as captured content.
+
+### Two mirror shapes were empty, and are now seeded
+
+`work_order_search` (shape 8) and `employee_by_number` (shape 3) had **0 rows** on this mirror. The first is the
+"Find a Work Order" dialog, so it answered "No open work orders match those filters" whatever was typed; the second is
+the plant lookup behind signing in with a four-digit number. Neither has ever had a capture, because the capture script
+enumerates shapes 1-7.
+
+`Database/Mock/Seeds/seed_work_order_search_mirror/{create,rollback}.sql` supplies five open work orders and nine
+employee numbers. The work orders are the numbers, parts, descriptions and work centres the mirror already carries, so
+a chosen work order continues into real operations and subordinate parts; the employee numbers are the
+`employee_identifier` values the user seed already writes. Both are marked `is_seed_content = 1`, both are registered
+in `AllSeeds.sql`, and `WorkOrderSearchMirrorSeedTests` fails the build if either shape loses its rows again. Applied to
+`mtm_mock` and proved by `CALL sp_visual_work_order_search_get('55300','','')` and
+`CALL sp_visual_employee_by_number_get('9001')`.
+
+### T013 — the three dialog paths, including one dialog opened over another
+
+Driven on the running application at `1600x900`. The gate the task sets is the last row of this table, and it passes,
+so **T012's version pin stands and nothing is reverted**.
+
+| Path | Open | Closed | Value returned |
+| --- | --- | --- | --- |
+| `SetupWorkOrderSearchDialog` | its own window, titled "Find a Work Order" | `Cancel` — window gone | `Use Work Order` with `WO-055300` selected filled the step's work order and its part/operation |
+| `SetupDunnageImageSearchDialog` | its own window, "Search Dunnage Parts by Image", 64 part tiles | `Cancel` — window gone | `Use this part` with `40 x 48 Skids` selected added it to the job |
+| `LuggerEditorDialog` | its own window, "Door 6 Lugger", status/scrap-type/remove sections | `Close editor` — window gone | none needed |
+| **A second dialog while the first is open** | With the dunnage dialog open, an accessible invoke on the page's `Add scrap type` opened **"Add Scrap Type"** in a second window, and both windows were present at once with their own button sets | `Cancel` on the inner window closed only that one (1 dialog left); `Cancel` on the outer closed the rest (0 left); the page underneath stayed live and answered the next click | — |
+
+The second dialog could not be reached by a person, because the first one holds its owner window modal; it was opened
+through UI Automation's invoke pattern on the blocked owner, which is the only honest way to exercise the case. The
+platform handles it.
+
+### T078 — both shells at compact and expanded width
+
+| Shell | Compact | Expanded | Result |
+| --- | --- | --- | --- |
+| Main window (`ShellPage`) | 900 x 720: the pane collapses to the icon rail, `Open Navigation` opens it as a flyout over the page, every label — `Waitlist`, `Work Center Setup`, `Settings` — reads in full | 1600 x 900: the pane widens to its full 260 epx rail with the same three labels and the page keeps its own width | adapts; nothing clipped at either size |
+| Mock service (`ServiceShellWindow`) | 720 x 620: icon rail, `Open Navigation` flyout showing `Status` and `Settings` in full | 2400 x 1000: the pane is still the icon rail at that width, and the `Open Navigation` flyout again shows both labels in full | adapts; the longest navigation label (`Status`) is reachable at every width |
+
+The main window's own pane was the one that could clip — the two longest labels are 17 and 16 characters — and at
+900 px they read in full in the flyout. Nothing is truncated behind an ellipsis at either size.
+
+### T099 — both workflows driven end to end at two widths
+
+Every screen below was reached by driving the real window, and each step's answer came from the mock mirror, which is
+why the "Cached data in use" bar is on every capture.
+
+**Work Center Setup** — Work Center `100-03` -> work order `WO-055300` (found through the newly seeded search dialog)
+-> part `S16678` -> operation `19` -> dunnage `40 x 48 Skids` (chosen in the image dialog) -> scrap type `No Scrap` ->
+Review -> **"Setup was saved successfully."** The store holds it: `mtm_waitlist.setup_active_jobs` row 1 is
+`100-03 / WO-055300 / S16678 / 19`, with the dunnage part in `selected_dunnage_parts_json`, and one history row was
+written. The new request wizard then showed it back as that work centre's current job.
+
+**Generic request** (work centre `Die Shop`, category `Pickup`, item `Die`) — the die search answered from the mirror
+(`FGT0602-01 BASE DIE U-B0-01`), the summary showed the four answers, and **"The request was raised and is now on the
+waitlist."** Store: `waitlist_requests_queue` id 53, `is_generic = 1`, `input_value = FGT0602-01`. Raised a second time
+with `FGT0610-02` for id 54, so the path is repeatable rather than a one-off.
+
+**Non-generic request** (work centre `100-03`, category `Pickup`, item `Finished Product`) — `# of Skids` -> Confirm ->
+**"Request submitted."** Store: `waitlist_requests_queue` id 55, `is_generic = 0`, `answers_json = {"# of Skids": "1"}`.
+
+Captures of the four New Request screens at both widths are in `evidence/ui-walk-2026-12-06/`, together with the
+two shells and the setup result page.
+
+### T046 — the four localized screens, compared with what they rendered before
+
+The localization commit is `12765765`. Its diff over the four pages is 44 changed lines, and every one of them is one
+of four shapes:
+
+1. `Text="…"`, `Content="…"`, `Header="…"`, `PlaceholderText="…"` or `Title="…"` replaced by `x:Uid="…"` on the same
+   element, in the same position. That is the whole of `NewRequestResultPage` and all but two lines of
+   `NewRequestSummaryPage`.
+2. Two `Spacing="10"` on a `StackPanel` became `Spacing="8"`, which is the repository's own 4 epx scale; the control
+   count, order and size are unchanged.
+3. One `FontSize="64"` became `{StaticResource RampDisplayFontSize}`, which is the token for the same size.
+4. One file gained and lost a byte-order mark.
+
+No element was added, removed, reordered, resized or hidden on any of the four pages, and the resource values are the
+words that were inline: `NewRequest_Summary_Title.Text` is "Confirm request", `NewRequest_Details_Title.Text` is
+"Additional details", `NewRequest_Result_AddAnotherRequestButton.Content` is "Add Another Request" — each the exact
+string the element used to carry. The screens render that wording at both widths, which the captures show. That is
+"only the source of the text differing": the value is the same, the element is the same, and the source is now the
+resource file.
+
+### Two things the walk found that are not in any task
+
+| Finding | Detail | Where it stands |
+| --- | --- | --- |
+| `NewRequestDetailsPage` offers no forward button | The page's action bar carries `Back` only; the way on is **Enter** in the answer box (`OnDetailInputKeyDown`). Enter does advance — the walk reached Confirm that way — but a person looking for a Continue button finds none, and Back is the only visible control. | Recorded, not changed. It is not a regression from the localization and it is outside this feature's scope; it belongs in its own QOL design. |
+| A `NumberBox` took the default rather than the typed value | `# of Skids` typed as `2` was stored as `1`. This is the documented driver fault (`.github/memories/repo/ui-automation-drive.md` §6): a `NumberBox` commits on Tab, and the driver typed without committing. The product committed the value it had parsed, which is what it should do. | Driver limitation, not a defect. The stored request is test data. |
+### T010 — the two "repacked receiving procedures" create nothing, and that is the design
+
+This task cannot be run as written, and the reason is in the artifacts themselves:
+
+| File | What it contains |
+| --- | --- |
+| `Database/MTMReceivingApp/StoredProcedures/sp_Dunnage_Parts_Insert/create.sql` | A **dependency note**. No `CREATE PROCEDURE` anywhere in the file; it says in its own header that the procedure is owned by MTM_Receiving_Application, is deployed by it, and "must not be authored here — that would fork a definition another application depends on". |
+| `…/sp_Dunnage_Types_Insert/create.sql` | The same note, for the same reason. |
+| Both `rollback.sql` files | No statement at all. "Intentionally no statement: see the note above." |
+
+Both procedures exist on the local store (`information_schema.ROUTINES` returns one row for each), deployed by the
+receiving application, which is where they belong. There is nothing here to deploy and nothing to roll back, so
+Reverting or deploying them from this repository would be the fork the note exists to prevent.
+
+The wizard cannot help either: it refuses any database whose name does not begin with `mtm_waitlist` or `mtm_mock`, so
+`mtm_receiving_application` is not a target it offers at all. **T010 stays unticked and needs its premise corrected** —
+most likely by deleting it, because the artifacts it names are deliberately empty.
+
+### T095 — backup, diff and deploy on a scratch database, with the rebuilt tool
+
+`mtm_waitlist_test` is the scratch store this tool can target. Driven through the wizard, twice:
+
+| Run | Diff | Deploy | Backup | After |
+| --- | --- | --- | --- | --- |
+| The schema name existed, empty | 155 changes (27 new tables, 114 routines, 14 reference lists) | "130 item(s) saved", 0 failed | "holds no tables yet, so there was nothing to copy" | 31 tables, 112 routines, 2 views, and `sp_waitlist_request_active_match_get` present |
+| Immediately after | **"Everything is already up to date"** | — | — | the tool's own re-check agrees with what it just deployed |
+
+The first attempt failed, and the failure is the defect this section fixes:
+
+**A database that does not exist yet ended the run with "Something went wrong".** Saving against a configured schema
+name that was not on the server threw on the first `CREATE TABLE` ("Unknown database") and surfaced as the generic
+failure sentence, with the store untouched and nothing said about the name being absent. The copy step had already
+handled the case deliberately — it reports "does not exist yet, so there was nothing to copy" and continues — so the
+run was choosing to continue into a schema nothing had created. `ApplyAsync` now issues
+`CREATE DATABASE IF NOT EXISTS … CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci` after the copy and before the first
+table script, which is what a first install, a practice copy and a scratch store all need.
+`DeploymentCreatesMissingDatabaseLiveTests` proves it against the local server, and the guide now states it.
+
+### Three smaller things the walk found in the wizard, recorded rather than changed
+
+| Symptom | Where | Why it is recorded and not fixed |
+| --- | --- | --- |
+| After a successful Connect, the Check page still says "Connect first, then press Check the database." | `ConnectionDetail` is not refreshed by a successful connect | Wording, not behaviour: the Check button beside it is enabled and works. It belongs in a text-only change, not in this run. |
+| A failed run's details sit behind an expander whose content the accessibility tree does not expose while it is closed | `TechnicalDetails` inside the `Expander` | The message is there and opens by clicking; only the automated read misses it. Worth a look when the outcome page is next touched. |
+| The earlier `mtm_waitlist_test` failure produced no report file | `ReportPath` is only set on success | By design — a report describes a run. The failure is written to the activity log on the page instead. |

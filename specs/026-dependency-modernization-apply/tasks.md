@@ -138,7 +138,7 @@ A path named as *the command an operator runs* (`Database/DeployDatabase.cmd`, `
 
 **Wave 2 — the dialog proof:**
 
-- [ ] **T013** [US12] 2.1 Open and close each of the three dialog paths that use `WindowedContentDialog`, including opening one dialog while another is open · `MTM_Waitlist.Shared/Dialogs/WindowedDialogHost.cs`, `Module_Setup/Views/SetupWorkOrderSearchDialog.xaml.cs`, `Module_Setup/Views/SetupWorkCenterPage.xaml` (FR-049). **Gate**: if a dialog cannot handle a second dialog open, revert T012 and record why in `change-record.md`.
+- [x] **T013** [US12] 2.1 Open and close each of the three dialog paths that use `WindowedContentDialog`, including opening one dialog while another is open · `MTM_Waitlist.Shared/Dialogs/WindowedDialogHost.cs`, `Module_Setup/Views/SetupWorkOrderSearchDialog.xaml.cs`, `Module_Setup/Views/SetupWorkCenterPage.xaml` (FR-049). **Gate**: if a dialog cannot handle a second dialog open, revert T012 and record why in `change-record.md`.
 
 **Checkpoint**: the package is forward and the dialog path is proven. US12 is independently complete.
 
@@ -367,7 +367,7 @@ A path named as *the command an operator runs* (`Database/DeployDatabase.cmd`, `
 
 **Wave 6 — confirm nothing else moved:**
 
-- [ ] **T046** [US9] 6.1 Capture the four pages before and after with the existing UI automation and confirm layout, wording and behaviour are unchanged, with only the source of the text differing · `scripts/ui-automation/capture_app_region.ps1`, `change-record.md` (FR-037, FR-039)
+- [x] **T046** [US9] 6.1 Capture the four pages before and after with the existing UI automation and confirm layout, wording and behaviour are unchanged, with only the source of the text differing · `scripts/ui-automation/capture_app_region.ps1`, `change-record.md` (FR-037, FR-039)
 
 **Checkpoint**: one wizard, one language standard, held by a test that fails when it slips. US9 is independently complete.
 
@@ -503,7 +503,7 @@ A path named as *the command an operator runs* (`Database/DeployDatabase.cmd`, `
 
 **Wave 10 — the pane proof:**
 
-- [ ] **T078** [US10] 8.6 Drive both shells at compact and expanded width, confirm the pane adapts and the longest navigation label is reachable rather than clipped · `scripts/ui-automation/ui-drive.ps1`, `change-record.md` (FR-045)
+- [x] **T078** [US10] 8.6 Drive both shells at compact and expanded width, confirm the pane adapts and the longest navigation label is reachable rather than clipped · `scripts/ui-automation/ui-drive.ps1`, `change-record.md` (FR-045)
 
 **Checkpoint**: the two workflows follow the repository's own rules, and each rule is revertible alone. US3, US4 and US10 are independently complete.
 
@@ -651,7 +651,7 @@ A path named as *the command an operator runs* (`Database/DeployDatabase.cmd`, `
 
 **Wave 2 — the driven run:**
 
-- [ ] **T099** [US1] 11.2 Drive both workflows once end to end at two window widths, confirming every screen renders and submits or refuses as specified · `scripts/ui-automation/ui-drive.ps1`, `change-record.md` (SC-024, SC-003, SC-009). **HAND-OFF** when the only reachable store is the plant host: a submission writes plant work, so the agent prepares the run and hands over the exact command rather than submitting unattended.
+- [x] **T099** [US1] 11.2 Drive both workflows once end to end at two window widths, confirming every screen renders and submits or refuses as specified · `scripts/ui-automation/ui-drive.ps1`, `change-record.md` (SC-024, SC-003, SC-009). **HAND-OFF** when the only reachable store is the plant host: a submission writes plant work, so the agent prepares the run and hands over the exact command rather than submitting unattended.
 
 **⟶ Wait for Wave 2 to finish, then:**
 

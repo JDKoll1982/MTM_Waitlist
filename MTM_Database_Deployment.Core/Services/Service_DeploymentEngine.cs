@@ -42,6 +42,16 @@ public sealed class Service_DeploymentEngine
         //    turns out to be aimed at the wrong database, and a column removal can be undone by hand.
         result.AddMessage(await TakeBackupAsync(plan.Database, progress, cancellationToken).ConfigureAwait(false));
 
+        // 0b. A database that does not exist yet is what a first install, a practice copy and a scratch store all
+        //     look like. The copy step above already reports "does not exist yet, so there was nothing to copy", so
+        //     the run has to create it: every table script is a CREATE TABLE against that schema, and without this
+        //     the first one fails with "Unknown database" and the operator sees only "Something went wrong".
+        await _gateway
+            .ExecuteWithoutDatabaseAsync(
+                $"CREATE DATABASE IF NOT EXISTS `{plan.Database}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;",
+                cancellationToken)
+            .ConfigureAwait(false);
+
         // Decided from the store as it is now, before this run creates anything: a store that already holds tables
         // and has no seed record was seeded by an earlier installer, so its seeds are recorded rather than re-run.
         var seeds = objects.Where(item => item.Kind == Enum_SqlObjectKind.Seed).ToList();
