@@ -1,0 +1,227 @@
+<!doctype html><html><head><meta charset="utf-8"><title>A screen for one number, ten loose rows, and five buttons</title>
+<style>
+@page { size: 8.5in 11in; margin: 0.5in 0.55in 0.72in; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font-family: "Segoe UI", "Segoe UI Variable Text", sans-serif;
+  font-size: 9.4pt; line-height: 1.4; color: #1b1b1f; background: #fff; }
+.sheet { break-before: page; }
+.sheet:first-of-type { break-before: auto; }
+.eyebrow { font-size: 7.8pt; letter-spacing: .09em; text-transform: uppercase; color: #7a4a00;
+  font-weight: 600; margin: 0 0 3px; }
+h1 { font-size: 18pt; line-height: 1.12; margin: 0 0 5px; letter-spacing: -.01em; }
+h2 { font-size: 11.5pt; margin: 14px 0 4px; }
+.pitch { margin: 0 0 9px; color: #3a3d44; font-size: 9.2pt; }
+.score { display: flex; gap: 7px; margin: 0 0 10px; flex-wrap: wrap; }
+.chip { border: 1px solid #d7d9de; border-radius: 6px; padding: 3px 9px; background: #f7f8fa;
+  font-size: 8.4pt; min-width: 1in; }
+.chip b { display: block; font-size: 11.5pt; line-height: 1.15; color: #0f6cbd; }
+.chip span { color: #5f6168; font-size: 7.2pt; text-transform: uppercase; letter-spacing: .06em; }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 4px; }
+.pane { break-inside: avoid; }
+.pane .cap { font-size: 7.4pt; color: #5f6168; margin-top: 3px; }
+.pane .cap b { color: #1b1b1f; text-transform: uppercase; letter-spacing: .06em; font-size: 7pt; }
+.cap .tag { display:inline-block; border-radius: 20px; padding: 0 5px; font-size: 6.6pt; font-weight:600;
+  background:#eef0f3; color:#5f6168; }
+.cap .real { background:#e6f2e8; color:#1d5c31; }
+.cap .built { background:#fdf7ef; color:#7a4a00; }
+.cap .new { background:#e8f0fb; color:#14335c; }
+
+/* ---- the application shell, at mockup scale ---- */
+.shell { width: 100%; font-size: 6.3pt; line-height: 1.35; border: 1px solid #c9ccd2; border-radius: 5px;
+  overflow: hidden; background: #f3f3f3; color: #1b1b1f; }
+.shell img { display: block; width: 100%; }
+.shell .title { height: 2.6em; display: flex; align-items: center; gap: .5em; padding: 0 .7em;
+  background: #f3f3f3; border-bottom: 1px solid #e3e3e3; }
+.shell .title .chev { color: #444; font-size: 1.1em; }
+.shell .title .appicon { width: 1.1em; height: 1.1em; border-radius: 2px; background: #2b88d8; }
+.shell .title .appname { font-size: .95em; }
+.shell .title .search { margin-left: auto; margin-right: auto; width: 12em; border: 1px solid #b9b9b9;
+  border-radius: 3px; padding: .15em .4em; color: #8a8f97; background: #fff; font-size: .9em; }
+.shell .title .caps { margin-left: auto; display: flex; gap: 1.1em; color: #444; font-size: .85em; }
+.shell .main { display: grid; grid-template-columns: 8.6em 1fr; min-height: 15.5em; }
+.shell .nav { background: #efefef; border-right: 1px solid #e3e3e3; padding: .5em .4em; }
+.shell .nav .ham { color: #444; font-size: 1.1em; margin: 0 0 .7em .3em; }
+.shell .nav .item { display: flex; align-items: center; gap: .5em; padding: .35em .4em; border-radius: 3px;
+  color: #333; }
+.shell .nav .item .ico { width: 1.3em; height: 1.3em; border-radius: 2px; background: #d7d9de; }
+.shell .nav .item.on { background: #e6e6e6; font-weight: 600; }
+.shell .nav .foot { margin-top: auto; }
+.shell .content { background: #f3f3f3; position: relative; padding: .6em .9em 2.7em; }
+.shell .head { display: flex; justify-content: flex-end; align-items: center; gap: .5em; font-size: .9em;
+  color: #333; margin-bottom: .7em; }
+.shell .pill { border: 1px solid #c9ccd2; border-radius: 3px; padding: .12em .5em; background: #fff; }
+.shell .avatar { width: 1.5em; height: 1.5em; border-radius: 50%; background: #0f6cbd; color: #fff;
+  display: flex; align-items: center; justify-content: center; font-size: .75em; }
+.shell .ptitle { font-size: 1.7em; font-weight: 600; margin: .2em 0 .15em; }
+.shell .pintro { color: #5f6168; font-size: .95em; margin-bottom: .7em; }
+.shell .cards { display: grid; gap: .5em; }
+.shell .cards.c3 { grid-template-columns: repeat(3, 1fr); }
+.shell .cards.c2 { grid-template-columns: repeat(2, 1fr); }
+.shell .card { border: 1px solid #bfc4cc; border-radius: 3px; background: #fff; padding: .5em .6em;
+  min-height: 4.2em; }
+.shell .card.hi { outline: 1.5px solid #4cc2c4; }
+.shell .card .nm { font-weight: 600; font-size: 1em; }
+.shell .card .hr { border-top: 1px solid #e6e8eb; margin: .35em 0; }
+.shell .card .de { color: #5f6168; font-size: .9em; }
+.shell .card .row { display: flex; gap: .4em; align-items: center; margin-top: .25em; }
+.shell .captionline { color: #5f6168; font-size: .9em; }
+.shell .badge { display: inline-block; border: 1px solid #d7d9de; border-radius: 20px; padding: 0 .45em;
+  font-size: .85em; color: #444; background: #fafafa; }
+.shell .chips { display: flex; gap: .4em; flex-wrap: wrap; }
+.shell .chips .c { border: 1px solid #bfc4cc; border-radius: 20px; padding: .1em .6em; background: #fff;
+  font-size: .95em; }
+.shell .chips .c.on { background: #0f6cbd; border-color: #0f6cbd; color: #fff; }
+.shell .fld { border: 1px solid #b9b9b9; border-radius: 3px; background: #fff; padding: .25em .5em;
+  color: #8a8f97; font-size: .95em; }
+.shell .rows { border: 1px solid #dfe1e6; border-radius: 3px; background: #fff; }
+.shell .rows .r { display: flex; gap: .6em; padding: .18em .5em; border-bottom: 1px solid #f0f1f3; }
+.shell .rows .r:last-child { border-bottom: 0; }
+.shell .rows .k { color: #5f6168; width: 6em; flex: 0 0 auto; }
+.shell .actions { position: absolute; left: .9em; right: .9em; bottom: 1.5em; display: flex;
+  justify-content: space-between; }
+.shell .btn { border: 1px solid #b9b9b9; border-radius: 3px; background: #fff; padding: .18em .8em;
+  font-size: .95em; }
+.shell .btn.go { background: #0f6cbd; border-color: #0f6cbd; color: #fff; }
+.shell .btn.off { background: #e9e9e9; border-color: #d7d9de; color: #9aa0a8; }
+.shell .banner { position: absolute; left: .9em; right: .9em; bottom: .3em; background: #fdf3d7;
+  border: 1px solid #f2dfa8; border-radius: 2px; padding: .2em .5em; font-size: .85em; color: #5c4a12;
+  display: flex; gap: .4em; }
+.shell .note { color: #5f6168; font-size: .85em; }
+.pair.tight .shell { font-size: 5.2pt; }
+.pair.tight .shell .main { min-height: 12em; }
+.shell .ghost { border: 1px dashed #c9ccd2; border-radius: 3px; padding: .45em; color: #6b6f77;
+  text-align: center; font-size: .9em; background: #fafbfc; }
+.shell .list .li { display: flex; gap: .5em; padding: .3em .1em; border-bottom: 1px solid #eceef1; }
+.shell .list .li .g { color: #7a4a00; }
+
+/* ---- page furniture ---- */
+.blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0 0; break-inside: avoid; }
+.block { border-top: 2px solid #0f6cbd; padding-top: 6px; }
+.block h3 { font-size: 8.6pt; margin: 0 0 4px; text-transform: uppercase; letter-spacing: .07em; color: #14335c; }
+.block ul { margin: 0; padding-left: 13px; }
+.block li { font-size: 8.5pt; margin-bottom: 3px; color: #33363c; }
+.block p { margin: 0 0 4px; font-size: 8.6pt; color: #33363c; }
+.cuts { margin: 10px 0 0; }
+.cuts h3 { font-size: 8.6pt; margin: 0 0 5px; text-transform: uppercase; letter-spacing: .07em; color: #14335c;
+  border-top: 2px solid #0f6cbd; padding-top: 6px; }
+.cut { display: grid; grid-template-columns: 1.55em 1fr auto; gap: 6px; align-items: baseline;
+  padding: 3px 0; border-bottom: 1px solid #f0f1f3; font-size: 8.6pt; }
+.cut .n { font-weight: 700; color: #0f6cbd; font-size: 8pt; }
+.cut .s { color: #1d5c31; background: #eef7f0; border-radius: 20px; padding: 0 7px; font-size: 7.4pt;
+  white-space: nowrap; font-weight: 600; }
+.verdict { margin: 10px 0 0; border-left: 3px solid #0f6cbd; background: #f4f7fb; padding: 7px 10px;
+  font-size: 9pt; color: #14335c; break-inside: avoid; }
+table.sum { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 5px 0 0; }
+table.sum th { text-align: left; font-size: 7.3pt; text-transform: uppercase; letter-spacing: .06em;
+  color: #5f6168; border-bottom: 1px solid #c9ccd2; padding: 4px 6px; }
+table.sum td { border-bottom: 1px solid #eef0f3; padding: 4px 6px; vertical-align: top; }
+table.sum td.n { font-weight: 600; color: #0f6cbd; }
+table.sum tr.today td { background: #fdf7ef; }
+.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 0; }
+.legend div { font-size: 8.5pt; color: #33363c; }
+.legend b { color: #1b1b1f; }
+.note { font-size: 8.3pt; color: #6b6f77; margin: 9px 0 0; }
+figure { margin: 0; }
+figcaption { font-size: 7.6pt; color: #5f6168; margin-top: 3px; }
+</style></head><body>
+<section class="sheet">
+<p class="eyebrow">Sheet 9 of 11 - the last three screens</p>
+<h1>A screen for one number, ten loose rows, and five buttons</h1>
+<p class="pitch">The three screens after the detail step ask almost nothing and draw a lot: one quantity, one list of everything, and an outcome.</p>
+
+<div class="pair tight">
+  <figure class="pane"><div class="cap"><b>BEFORE</b> <span class="tag built">rebuilt from the screen</span></div>
+    <div class="shell">
+      <div class="title">
+        <span class="chev">&#8592;</span><span class="appicon"></span><span class="appname">MTM_Waitlist</span>
+        <span class="search">Search requests</span>
+        <span class="caps"><span>&#8211;</span><span>&#9633;</span><span>&#10005;</span></span>
+      </div>
+      <div class="main">
+        <div class="nav">
+        <div class="ham">&#9776;</div>
+        <div class="item on"><span class="ico"></span>Waitlist</div>
+        <div class="item"><span class="ico"></span>Work Center Setup</div>
+        <div class="foot"><div class="item"><span class="ico"></span>Settings</div></div></div>
+        <div class="content">
+          <div class="head"><span class="pill">Expo Drive &#9662;</span><span class="avatar">&#9786;</span> JOHNK</div>
+          <div class="ptitle">Details</div><div class="pintro">Say how many of this item the request is for. It is due at the end of the time its type allots.</div><div class="fld" style="width:6em">1</div><div class="note" style="margin-top:.5em">Quantity. The whole screen asks this one number.</div>
+          <div class="actions"><span class="btn">Back</span><span class="btn go">Continue</span></div>
+          <div class="banner"><span>&#9888;</span>Cached data in use - Infor Visual is unreachable. Cached data is being shown.</div>
+        </div>
+      </div>
+    </div><figcaption>Details: one number box and a Continue. The description box that used to live here was removed, so this is the whole screen.</figcaption></figure>
+  <figure class="pane"><div class="cap"><b>BEFORE</b> <span class="tag built">rebuilt from the screen</span></div>
+    <div class="shell">
+      <div class="title">
+        <span class="chev">&#8592;</span><span class="appicon"></span><span class="appname">MTM_Waitlist</span>
+        <span class="search">Search requests</span>
+        <span class="caps"><span>&#8211;</span><span>&#9633;</span><span>&#10005;</span></span>
+      </div>
+      <div class="main">
+        <div class="nav">
+        <div class="ham">&#9776;</div>
+        <div class="item on"><span class="ico"></span>Waitlist</div>
+        <div class="item"><span class="ico"></span>Work Center Setup</div>
+        <div class="foot"><div class="item"><span class="ico"></span>Settings</div></div></div>
+        <div class="content">
+          <div class="head"><span class="pill">Expo Drive &#9662;</span><span class="avatar">&#9786;</span> JOHNK</div>
+          <div class="ptitle">Review the request</div><div class="pintro">Check every answer. Going back keeps what you already chose.</div><div class="rows"><div class="r"><span class="k">Work center</span><span>Die Shop</span></div><div class="r"><span class="k">Category</span><span>Pickup</span></div><div class="r"><span class="k">Item</span><span>Die</span></div><div class="r"><span class="k">Die</span><span>FGT0279-02 (Die Shop rack 4)</span></div><div class="r"><span class="k">Estimated minutes</span><span>45</span></div><div class="r"><span class="k">Quantity</span><span>1</span></div></div>
+          <div class="actions"><span class="btn">Back</span><span class="btn go">Raise the request</span></div>
+          <div class="banner"><span>&#9888;</span>Cached data in use - Infor Visual is unreachable. Cached data is being shown.</div>
+        </div>
+      </div>
+    </div><figcaption>Review: every non-empty answer as its own row - up to ten of them, with no grouping and no way to change one except by going back.</figcaption></figure>
+</div>
+<div class="pair tight">
+  <figure class="pane"><div class="cap"><b>AFTER</b> <span class="tag new">proposed</span></div>
+    <div class="shell">
+      <div class="title">
+        <span class="chev">&#8592;</span><span class="appicon"></span><span class="appname">MTM_Waitlist</span>
+        <span class="search">Search requests</span>
+        <span class="caps"><span>&#8211;</span><span>&#9633;</span><span>&#10005;</span></span>
+      </div>
+      <div class="main">
+        <div class="nav">
+        <div class="ham">&#9776;</div>
+        <div class="item on"><span class="ico"></span>Waitlist</div>
+        <div class="item"><span class="ico"></span>Work Center Setup</div>
+        <div class="foot"><div class="item"><span class="ico"></span>Settings</div></div></div>
+        <div class="content">
+          <div class="head"><span class="pill">Expo Drive &#9662;</span><span class="avatar">&#9786;</span> JOHNK</div>
+          <div class="ptitle">Review the request</div><div class="pintro">Three groups, each changeable in place.</div><div class="note" style="margin-bottom:.3em">Where</div><div class="rows"><div class="r"><span class="k">Work center</span><span>Die Shop</span></div><div class="r"><span class="k">Category</span><span>Pickup</span></div><div class="r"><span class="k">Item</span><span>Die</span></div></div><div class="note" style="margin:.4em 0 .3em">What</div><div class="rows"><div class="r"><span class="k">Die</span><span>FGT0279-02 &middot; rack 4</span></div><div class="r"><span class="k">Estimated minutes</span><span>45</span></div></div><div class="note" style="margin:.4em 0 .3em">How many</div><div class="rows"><div class="r"><span class="k">Quantity</span><span>1 &nbsp;&nbsp;<span class="badge">change</span></span></div></div>
+          <div class="actions"><span class="btn">Back</span><span class="btn go">Raise the request</span></div>
+          <div class="banner"><span>&#9888;</span>Cached data in use - Infor Visual is unreachable. Cached data is being shown.</div>
+        </div>
+      </div>
+    </div><figcaption>The quantity becomes a row in the review, under a how-many heading, with a change affordance on it. The details screen is gone and the rows are grouped into where, what and how many.</figcaption></figure>
+  <figure class="pane"><div class="cap"><b>AFTER</b> <span class="tag new">proposed</span></div>
+    <div class="shell">
+      <div class="title">
+        <span class="chev">&#8592;</span><span class="appicon"></span><span class="appname">MTM_Waitlist</span>
+        <span class="search">Search requests</span>
+        <span class="caps"><span>&#8211;</span><span>&#9633;</span><span>&#10005;</span></span>
+      </div>
+      <div class="main">
+        <div class="nav">
+        <div class="ham">&#9776;</div>
+        <div class="item on"><span class="ico"></span>Waitlist</div>
+        <div class="item"><span class="ico"></span>Work Center Setup</div>
+        <div class="foot"><div class="item"><span class="ico"></span>Settings</div></div></div>
+        <div class="content">
+          <div class="head"><span class="pill">Expo Drive &#9662;</span><span class="avatar">&#9786;</span> JOHNK</div>
+          <div class="ptitle">Result</div><div class="pintro">What happened when the request was raised.</div><div class="nm" style="font-size:1.2em">Request completed</div><div class="note">The request was raised and is now on the waitlist.</div><div style="margin-top:.6em;display:flex;gap:.4em"><span class="btn">New Request</span><span class="btn go">Back to the Waitlist</span><span class="note" style="margin-left:auto">More &#9662;</span></div>
+          <div class="actions"><span class="btn">Back</span></div>
+          <div class="banner"><span>&#9888;</span>Cached data in use - Infor Visual is unreachable. Cached data is being shown.</div>
+        </div>
+      </div>
+    </div><figcaption>Two buttons - a new request or the waitlist - with the rarer outcomes behind More.</figcaption></figure>
+</div>
+<div class="blocks"><div class="block"><h3>What it draws</h3><ul><li>Details: a NumberBox at 1, and a Continue. No other control.</li><li>Review: up to 10 label-and-value rows, every one the same weight, plus Raise the request.</li><li>Result: a heading, a sentence, and up to 5 buttons across the success, duplicate and failure shapes.</li></ul></div><div class="block"><h3>Why those</h3><ul><li>The review builds its rows from every answer the draft holds and skips the empty ones, which is why the list length changes with the item.</li><li>The details screen survives because a quantity has to be stated somewhere - and the result switches on what the submission did, offering its own way out per shape.</li></ul></div></div>
+<div class="cuts"><h3>The cuts</h3><div class="cut"><span class="n">C18</span><span>Delete the Details screen; the quantity becomes an editable row in the review.</span><span class="s">-1 screen, -1 to 2 taps</span></div><div class="cut"><span class="n">C19</span><span>Group the review into where, what and how many, so ten rows read as three answers.</span><span class="s">0 shapes, more clarity</span></div><div class="cut"><span class="n">C20</span><span>Give each review group a change affordance back to the screen that owns it.</span><span class="s">-up to 4 Back presses</span></div><div class="cut"><span class="n">C21</span><span>Two buttons on the result; the rest behind More.</span><span class="s">-3 buttons</span></div></div>
+<div class="verdict">These three screens are where the flow stops asking and starts confirming. Confirming is worth one screen - the review. The other two are either one row or a menu.</div>
+
+</section>
+</body></html>

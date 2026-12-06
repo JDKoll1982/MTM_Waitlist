@@ -1,0 +1,192 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Twenty-four types, then 158 parts</title>
+<style>
+@page { size: 8.5in 11in; margin: 0.5in 0.55in 0.72in; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font-family: "Segoe UI", "Segoe UI Variable Text", sans-serif;
+  font-size: 9.4pt; line-height: 1.4; color: #1b1b1f; background: #fff; }
+.sheet { break-before: page; }
+.sheet:first-of-type { break-before: auto; }
+.eyebrow { font-size: 7.8pt; letter-spacing: .09em; text-transform: uppercase; color: #7a4a00;
+  font-weight: 600; margin: 0 0 3px; }
+h1 { font-size: 18pt; line-height: 1.12; margin: 0 0 5px; letter-spacing: -.01em; }
+h2 { font-size: 11.5pt; margin: 14px 0 4px; }
+.pitch { margin: 0 0 9px; color: #3a3d44; font-size: 9.2pt; }
+.score { display: flex; gap: 7px; margin: 0 0 10px; flex-wrap: wrap; }
+.chip { border: 1px solid #d7d9de; border-radius: 6px; padding: 3px 9px; background: #f7f8fa;
+  font-size: 8.4pt; min-width: 1in; }
+.chip b { display: block; font-size: 11.5pt; line-height: 1.15; color: #0f6cbd; }
+.chip span { color: #5f6168; font-size: 7.2pt; text-transform: uppercase; letter-spacing: .06em; }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 4px; }
+.pane { break-inside: avoid; }
+.pane .cap { font-size: 7.4pt; color: #5f6168; margin-top: 3px; }
+.pane .cap b { color: #1b1b1f; text-transform: uppercase; letter-spacing: .06em; font-size: 7pt; }
+.cap .tag { display:inline-block; border-radius: 20px; padding: 0 5px; font-size: 6.6pt; font-weight:600;
+  background:#eef0f3; color:#5f6168; }
+.cap .real { background:#e6f2e8; color:#1d5c31; }
+.cap .built { background:#fdf7ef; color:#7a4a00; }
+.cap .new { background:#e8f0fb; color:#14335c; }
+
+/* ---- the application shell, at mockup scale ---- */
+.shell { width: 100%; font-size: 6.3pt; line-height: 1.35; border: 1px solid #c9ccd2; border-radius: 5px;
+  overflow: hidden; background: #f3f3f3; color: #1b1b1f; }
+.shell img { display: block; width: 100%; }
+.shell .title { height: 2.6em; display: flex; align-items: center; gap: .5em; padding: 0 .7em;
+  background: #f3f3f3; border-bottom: 1px solid #e3e3e3; }
+.shell .title .chev { color: #444; font-size: 1.1em; }
+.shell .title .appicon { width: 1.1em; height: 1.1em; border-radius: 2px; background: #2b88d8; }
+.shell .title .appname { font-size: .95em; }
+.shell .title .search { margin-left: auto; margin-right: auto; width: 12em; border: 1px solid #b9b9b9;
+  border-radius: 3px; padding: .15em .4em; color: #8a8f97; background: #fff; font-size: .9em; }
+.shell .title .caps { margin-left: auto; display: flex; gap: 1.1em; color: #444; font-size: .85em; }
+.shell .main { display: grid; grid-template-columns: 8.6em 1fr; min-height: 15.5em; }
+.shell .nav { background: #efefef; border-right: 1px solid #e3e3e3; padding: .5em .4em; }
+.shell .nav .ham { color: #444; font-size: 1.1em; margin: 0 0 .7em .3em; }
+.shell .nav .item { display: flex; align-items: center; gap: .5em; padding: .35em .4em; border-radius: 3px;
+  color: #333; }
+.shell .nav .item .ico { width: 1.3em; height: 1.3em; border-radius: 2px; background: #d7d9de; }
+.shell .nav .item.on { background: #e6e6e6; font-weight: 600; }
+.shell .nav .foot { margin-top: auto; }
+.shell .content { background: #f3f3f3; position: relative; padding: .6em .9em 2.7em; }
+.shell .head { display: flex; justify-content: flex-end; align-items: center; gap: .5em; font-size: .9em;
+  color: #333; margin-bottom: .7em; }
+.shell .pill { border: 1px solid #c9ccd2; border-radius: 3px; padding: .12em .5em; background: #fff; }
+.shell .avatar { width: 1.5em; height: 1.5em; border-radius: 50%; background: #0f6cbd; color: #fff;
+  display: flex; align-items: center; justify-content: center; font-size: .75em; }
+.shell .ptitle { font-size: 1.7em; font-weight: 600; margin: .2em 0 .15em; }
+.shell .pintro { color: #5f6168; font-size: .95em; margin-bottom: .7em; }
+.shell .cards { display: grid; gap: .5em; }
+.shell .cards.c3 { grid-template-columns: repeat(3, 1fr); }
+.shell .cards.c2 { grid-template-columns: repeat(2, 1fr); }
+.shell .card { border: 1px solid #bfc4cc; border-radius: 3px; background: #fff; padding: .5em .6em;
+  min-height: 4.2em; }
+.shell .card.hi { outline: 1.5px solid #4cc2c4; }
+.shell .card .nm { font-weight: 600; font-size: 1em; }
+.shell .card .hr { border-top: 1px solid #e6e8eb; margin: .35em 0; }
+.shell .card .de { color: #5f6168; font-size: .9em; }
+.shell .card .row { display: flex; gap: .4em; align-items: center; margin-top: .25em; }
+.shell .captionline { color: #5f6168; font-size: .9em; }
+.shell .badge { display: inline-block; border: 1px solid #d7d9de; border-radius: 20px; padding: 0 .45em;
+  font-size: .85em; color: #444; background: #fafafa; }
+.shell .chips { display: flex; gap: .4em; flex-wrap: wrap; }
+.shell .chips .c { border: 1px solid #bfc4cc; border-radius: 20px; padding: .1em .6em; background: #fff;
+  font-size: .95em; }
+.shell .chips .c.on { background: #0f6cbd; border-color: #0f6cbd; color: #fff; }
+.shell .fld { border: 1px solid #b9b9b9; border-radius: 3px; background: #fff; padding: .25em .5em;
+  color: #8a8f97; font-size: .95em; }
+.shell .rows { border: 1px solid #dfe1e6; border-radius: 3px; background: #fff; }
+.shell .rows .r { display: flex; gap: .6em; padding: .18em .5em; border-bottom: 1px solid #f0f1f3; }
+.shell .rows .r:last-child { border-bottom: 0; }
+.shell .rows .k { color: #5f6168; width: 6em; flex: 0 0 auto; }
+.shell .actions { position: absolute; left: .9em; right: .9em; bottom: 1.5em; display: flex;
+  justify-content: space-between; }
+.shell .btn { border: 1px solid #b9b9b9; border-radius: 3px; background: #fff; padding: .18em .8em;
+  font-size: .95em; }
+.shell .btn.go { background: #0f6cbd; border-color: #0f6cbd; color: #fff; }
+.shell .btn.off { background: #e9e9e9; border-color: #d7d9de; color: #9aa0a8; }
+.shell .banner { position: absolute; left: .9em; right: .9em; bottom: .3em; background: #fdf3d7;
+  border: 1px solid #f2dfa8; border-radius: 2px; padding: .2em .5em; font-size: .85em; color: #5c4a12;
+  display: flex; gap: .4em; }
+.shell .note { color: #5f6168; font-size: .85em; }
+.pair.tight .shell { font-size: 5.2pt; }
+.pair.tight .shell .main { min-height: 12em; }
+.shell .ghost { border: 1px dashed #c9ccd2; border-radius: 3px; padding: .45em; color: #6b6f77;
+  text-align: center; font-size: .9em; background: #fafbfc; }
+.shell .list .li { display: flex; gap: .5em; padding: .3em .1em; border-bottom: 1px solid #eceef1; }
+.shell .list .li .g { color: #7a4a00; }
+
+/* ---- page furniture ---- */
+.blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0 0; break-inside: avoid; }
+.block { border-top: 2px solid #0f6cbd; padding-top: 6px; }
+.block h3 { font-size: 8.6pt; margin: 0 0 4px; text-transform: uppercase; letter-spacing: .07em; color: #14335c; }
+.block ul { margin: 0; padding-left: 13px; }
+.block li { font-size: 8.5pt; margin-bottom: 3px; color: #33363c; }
+.block p { margin: 0 0 4px; font-size: 8.6pt; color: #33363c; }
+.cuts { margin: 10px 0 0; }
+.cuts h3 { font-size: 8.6pt; margin: 0 0 5px; text-transform: uppercase; letter-spacing: .07em; color: #14335c;
+  border-top: 2px solid #0f6cbd; padding-top: 6px; }
+.cut { display: grid; grid-template-columns: 1.55em 1fr auto; gap: 6px; align-items: baseline;
+  padding: 3px 0; border-bottom: 1px solid #f0f1f3; font-size: 8.6pt; }
+.cut .n { font-weight: 700; color: #0f6cbd; font-size: 8pt; }
+.cut .s { color: #1d5c31; background: #eef7f0; border-radius: 20px; padding: 0 7px; font-size: 7.4pt;
+  white-space: nowrap; font-weight: 600; }
+.verdict { margin: 10px 0 0; border-left: 3px solid #0f6cbd; background: #f4f7fb; padding: 7px 10px;
+  font-size: 9pt; color: #14335c; break-inside: avoid; }
+table.sum { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 5px 0 0; }
+table.sum th { text-align: left; font-size: 7.3pt; text-transform: uppercase; letter-spacing: .06em;
+  color: #5f6168; border-bottom: 1px solid #c9ccd2; padding: 4px 6px; }
+table.sum td { border-bottom: 1px solid #eef0f3; padding: 4px 6px; vertical-align: top; }
+table.sum td.n { font-weight: 600; color: #0f6cbd; }
+table.sum tr.today td { background: #fdf7ef; }
+.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 0; }
+.legend div { font-size: 8.5pt; color: #33363c; }
+.legend b { color: #1b1b1f; }
+.note { font-size: 8.3pt; color: #6b6f77; margin: 9px 0 0; }
+figure { margin: 0; }
+figcaption { font-size: 7.6pt; color: #5f6168; margin-top: 3px; }
+</style></head><body>
+<section class="sheet">
+<p class="eyebrow">Sheet 7 of 11 - choose dunnage</p>
+<h1>Twenty-four types, then 158 parts</h1>
+<p class="pitch">Two grids in a row: every dunnage type, then every part in the type chosen. The busiest type holds 19 parts.</p>
+
+<div class="pair">
+  <figure class="pane"><div class="cap"><b>BEFORE</b> <span class="tag built">rebuilt from the screen</span></div>
+    <div class="shell">
+      <div class="title">
+        <span class="chev">&#8592;</span><span class="appicon"></span><span class="appname">MTM_Waitlist</span>
+        <span class="search">Search requests</span>
+        <span class="caps"><span>&#8211;</span><span>&#9633;</span><span>&#10005;</span></span>
+      </div>
+      <div class="main">
+        <div class="nav">
+        <div class="ham">&#9776;</div>
+        <div class="item on"><span class="ico"></span>Waitlist</div>
+        <div class="item"><span class="ico"></span>Work Center Setup</div>
+        <div class="foot"><div class="item"><span class="ico"></span>Settings</div></div></div>
+        <div class="content">
+          <div class="head"><span class="pill">Expo Drive &#9662;</span><span class="avatar">&#9786;</span> JOHNK</div>
+          <div class="ptitle">Choose dunnage</div><div class="pintro">Choose a dunnage type, then the part that stands in for it.</div><div class="cards c6" style="grid-template-columns:repeat(6,1fr);gap:.3em"><div class="card" style="min-height:1.6em;padding:.3em .4em"><span class="nm">Type 1</span></div><div class="card" style="min-height:1.6em;padding:.3em .4em"><span class="nm">Type 2</span></div><div class="card" style="min-height:1.6em;padding:.3em .4em"><span class="nm">Type 3</span></div><div class="card" style="min-height:1.6em;padding:.3em .4em"><span class="nm">Type 4</span></div><div class="card" style="min-height:1.6em;padding:.3em .4em"><span class="nm">Type 5</span></div><div class="card" style="min-height:1.6em;padding:.3em .4em"><span class="nm">Type 6</span></div><div class="card" style="min-height:1.6em;padding:.3em .4em"><span class="nm">Type 7</span></div><div class="card" style="min-height:1.6em;padding:.3em .4em"><span class="nm">Type 8</span></div><div class="card" style="min-height:1.6em;padding:.3em .4em"><span class="nm">Type 9</span></div><div class="card" style="min-height:1.6em;padding:.3em .4em"><span class="nm">Type 10</span></div><div class="card" style="min-height:1.6em;padding:.3em .4em"><span class="nm">Type 11</span></div><div class="card" style="min-height:1.6em;padding:.3em .4em"><span class="nm">Type 12</span></div></div>
+          <div class="actions"><span class="btn">Back</span><span class="btn go">Continue</span></div>
+          <div class="banner"><span>&#9888;</span>Cached data in use - Infor Visual is unreachable. Cached data is being shown.</div>
+        </div>
+      </div>
+    </div><figcaption>Rebuilt from the screen's markup: 24 type cards, then a second grid of the parts in the chosen type. The catalogue is the receiving application's own control.</figcaption></figure>
+  <figure class="pane"><div class="cap"><b>AFTER</b> <span class="tag new">proposed</span></div>
+    <div class="shell">
+      <div class="title">
+        <span class="chev">&#8592;</span><span class="appicon"></span><span class="appname">MTM_Waitlist</span>
+        <span class="search">Search requests</span>
+        <span class="caps"><span>&#8211;</span><span>&#9633;</span><span>&#10005;</span></span>
+      </div>
+      <div class="main">
+        <div class="nav">
+        <div class="ham">&#9776;</div>
+        <div class="item on"><span class="ico"></span>Waitlist</div>
+        <div class="item"><span class="ico"></span>Work Center Setup</div>
+        <div class="foot"><div class="item"><span class="ico"></span>Settings</div></div></div>
+        <div class="content">
+          <div class="head"><span class="pill">Expo Drive &#9662;</span><span class="avatar">&#9786;</span> JOHNK</div>
+          <div class="ptitle">Choose dunnage</div><div class="pintro">Type the part, or narrow by the type.</div><div class="fld">Part number, or a word</div><div style="margin-top:.4em"><div class="chips"><span class="c on">All 24 types</span><span class="c">Bulk bags</span><span class="c">Totes</span><span class="c">Racks</span></div></div><div class="list" style="margin-top:.4em"><div class="li"><span class="g">&#9642;</span><span>DUN-004182</span><span style="margin-left:auto" class="note">Bulk bags &middot; last used</span></div><div class="li"><span class="g">&#9642;</span><span>DUN-004190</span><span style="margin-left:auto" class="note">Bulk bags &middot; last used</span></div><div class="li"><span class="g">&#9642;</span><span>DUN-003311</span><span style="margin-left:auto" class="note">Totes &middot; last used</span></div><div class="li"><span class="g">&#9642;</span><span>DUN-002877</span><span style="margin-left:auto" class="note">Racks &middot; last used</span></div></div>
+          <div class="actions"><span class="btn">Back</span><span class="btn go">Use this one</span></div>
+          <div class="banner"><span>&#9888;</span>Cached data in use - Infor Visual is unreachable. Cached data is being shown.</div>
+        </div>
+      </div>
+    </div><figcaption>One search over parts, with the type as a filter chip. The type grid only appears for a person who does not know the part number.</figcaption></figure>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><svg viewBox="0 0 480 96" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+      orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#9aa0a8"/></marker></defs>
+  <text x="0" y="18" font-family="Segoe UI" font-size="13" font-weight="600" fill="#5f6168">BEFORE - two grids in a row</text><path d="M105.0,48.0 C145.0,48.0 320.0,48.0 360.0,48.0" fill="none" stroke="#9aa0a8" stroke-width="1.6" marker-end="url(#arrow)"/><text x="232.5" y="42.0" font-family="Segoe UI" font-size="13" fill="#5f6168" text-anchor="middle">then</text><rect x="10" y="20" width="190" height="56" rx="8" fill="#fdf1ef" stroke="#c0392b" stroke-width="1.4"/><text x="105.0" y="46.0" font-family="Segoe UI" font-size="15" font-weight="600" fill="#7d2a1d" text-anchor="middle">Choose a type</text><text x="105.0" y="63.0" font-family="Segoe UI" font-size="12.5" fill="#7d2a1d" text-anchor="middle">24 cards</text><rect x="260" y="20" width="200" height="56" rx="8" fill="#eaf2fb" stroke="#0f6cbd" stroke-width="1.4"/><text x="360.0" y="46.0" font-family="Segoe UI" font-size="15" font-weight="600" fill="#14335c" text-anchor="middle">Choose a part</text><text x="360.0" y="63.0" font-family="Segoe UI" font-size="12.5" fill="#14335c" text-anchor="middle">158 parts in all</text>
+</svg><svg viewBox="0 0 600 96" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+      orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#9aa0a8"/></marker></defs>
+  <text x="0" y="18" font-family="Segoe UI" font-size="13" font-weight="600" fill="#5f6168">AFTER - one grid</text><path d="M160.0,48.0 C200.0,48.0 430.0,48.0 470.0,48.0" fill="none" stroke="#9aa0a8" stroke-width="1.6" marker-end="url(#arrow)"/><text x="315.0" y="42.0" font-family="Segoe UI" font-size="13" fill="#5f6168" text-anchor="middle">then</text><rect x="10" y="20" width="300" height="56" rx="8" fill="#eef7f0" stroke="#2f7d45" stroke-width="1.4"/><text x="160.0" y="46.0" font-family="Segoe UI" font-size="15" font-weight="600" fill="#1d5c31" text-anchor="middle">One search, the type as a filter</text><text x="160.0" y="63.0" font-family="Segoe UI" font-size="12.5" fill="#1d5c31" text-anchor="middle">the part you know</text><rect x="370" y="20" width="200" height="56" rx="8" fill="#eaf2fb" stroke="#0f6cbd" stroke-width="1.4"/><text x="470.0" y="46.0" font-family="Segoe UI" font-size="15" font-weight="600" fill="#14335c" text-anchor="middle">Choose a part</text><text x="470.0" y="63.0" font-family="Segoe UI" font-size="12.5" fill="#14335c" text-anchor="middle">158 parts, 8 shown</text>
+</svg></div>
+<div class="blocks"><div class="block"><h3>What it draws</h3><ul><li>A grid of 24 dunnage types.</li><li>Then a grid of the parts in the type chosen - 158 in total, 19 in the busiest type, 3 types holding 15 or more.</li><li>A chosen-part line, a note when only one part qualifies, and a Continue disabled until a part is chosen.</li></ul></div><div class="block"><h3>Why those</h3><ul><li>One part may be chosen, and the shared catalogue is the only place that knows both lists - the step reuses the receiving application's control so the two can never disagree.</li><li>Types first is the catalogue's shape, not the request's: a requester arrives knowing a part number far more often than a type.</li></ul></div></div>
+<div class="cuts"><h3>The cuts</h3><div class="cut"><span class="n">C14</span><span>One search over types and parts, with the type as a chip filter, instead of a grid before the grid.</span><span class="s">-1 grid, -24 cards</span></div><div class="cut"><span class="n">C15</span><span>Show each type's last part used, since the same handler raises the same dunnage.</span><span class="s">-1 guess</span></div><div class="cut"><span class="n">C16</span><span>Cap the parts shown per type at 8 with &quot;show all&quot;.</span><span class="s">-11 cards in the busiest type</span></div></div>
+<div class="verdict">The only screen where the sheer number of cards is the problem rather than their shape. A search that spans both lists is the whole fix.</div>
+
+</section>
+</body></html>
