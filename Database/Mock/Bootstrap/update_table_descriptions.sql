@@ -18,6 +18,9 @@
 --   013   eighth mirror table (work_order_search) + its stage twin
 --   2026-10-26  shape 5 routing rework: the guarded blocks below put the seven columns and the
 --               work-centre lookup key onto a mirror that was deployed before they existed
+--   2026-12-05  shapes 9-12 (part_matches, part_sequences, part_sequence_state, die_search) documented
+--               here for the first time, and the guarded blocks put shape 9's two classification
+--               columns onto a mirror that was deployed before the part search carried them
 -- ============================================================
 
 USE mtm_mock;
@@ -356,5 +359,143 @@ MODIFY COLUMN customer_name VARCHAR(120) NULL COMMENT 'The customer''s real name
 MODIFY COLUMN work_center VARCHAR(32) NULL COMMENT 'Primary work center (first operation resource) for the order.',
 MODIFY COLUMN status VARCHAR(4) NULL COMMENT 'Visual work-order status code: R released, U unreleased, F firmed.',
 MODIFY COLUMN want_date DATE NULL COMMENT 'The order''s desired want date, used as the secondary sort.',
+MODIFY COLUMN refreshed_utc DATETIME NOT NULL COMMENT 'UTC time of the refresh that produced this row.',
+MODIFY COLUMN is_seed_content TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 for baseline seed rows; 0 for refreshed content.';
+
+-- ------------------------------------------------------------
+-- Shape 9: part_matches
+-- ------------------------------------------------------------
+--
+-- The generic part search carries the plant's own classification of each part (`PRODUCT_CODE` and
+-- `COMMODITY_CODE`), which arrived after the shape's first deployment. The guarded blocks below add the two
+-- columns to a mirror that predates them; a fresh deployment already has them from the table's create script.
+
+SET @has_column := (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'visual_part_matches_result' AND column_name = 'product_code');
+SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_part_matches_result ADD COLUMN product_code VARCHAR(15) NULL COMMENT ''Infor Visual PART.PRODUCT_CODE: the plant part category (FG_PRESS, RM_PRESS, MFG_TOOLING, EXP_*).'' AFTER description', 'SELECT ''visual_part_matches_result.product_code already exists''');
+PREPARE stmt FROM @sql_stmt; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @has_column := (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'visual_part_matches_result' AND column_name = 'commodity_code');
+SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_part_matches_result ADD COLUMN commodity_code VARCHAR(15) NULL COMMENT ''Infor Visual PART.COMMODITY_CODE: the material or part kind (E Stamped Item, M Matl Coil, M Fast Fastener...).'' AFTER product_code', 'SELECT ''visual_part_matches_result.commodity_code already exists''');
+PREPARE stmt FROM @sql_stmt; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+ALTER TABLE visual_part_matches_result COMMENT = 'Cached Infor Visual part-search result (shape 9 mirror); complete snapshot, replaced atomically.';
+
+ALTER TABLE visual_part_matches_result
+MODIFY COLUMN id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Surrogate primary key.',
+MODIFY COLUMN term VARCHAR(190) NOT NULL COMMENT 'Declared input, holding the row''s own part number; the search filters on part_number.',
+MODIFY COLUMN part_number VARCHAR(64) NOT NULL COMMENT 'The part the typed term matched.',
+MODIFY COLUMN description VARCHAR(255) NULL COMMENT 'Part description (empty string when Visual has none).',
+MODIFY COLUMN product_code VARCHAR(15) NULL COMMENT 'Infor Visual PART.PRODUCT_CODE: the plant part category (FG_PRESS, RM_PRESS, MFG_TOOLING, EXP_*).',
+MODIFY COLUMN commodity_code VARCHAR(15) NULL COMMENT 'Infor Visual PART.COMMODITY_CODE: the material or part kind (E Stamped Item, M Matl Coil, M Fast Fastener...).',
+MODIFY COLUMN refreshed_utc DATETIME NOT NULL COMMENT 'UTC time of the refresh that produced this row.',
+MODIFY COLUMN is_seed_content TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 for baseline seed rows; 0 for refreshed content.';
+
+SET @has_column := (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'visual_part_matches_result_stage' AND column_name = 'product_code');
+SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_part_matches_result_stage ADD COLUMN product_code VARCHAR(15) NULL COMMENT ''Infor Visual PART.PRODUCT_CODE: the plant part category (FG_PRESS, RM_PRESS, MFG_TOOLING, EXP_*).'' AFTER description', 'SELECT ''visual_part_matches_result_stage.product_code already exists''');
+PREPARE stmt FROM @sql_stmt; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @has_column := (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'visual_part_matches_result_stage' AND column_name = 'commodity_code');
+SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_part_matches_result_stage ADD COLUMN commodity_code VARCHAR(15) NULL COMMENT ''Infor Visual PART.COMMODITY_CODE: the material or part kind (E Stamped Item, M Matl Coil, M Fast Fastener...).'' AFTER product_code', 'SELECT ''visual_part_matches_result_stage.commodity_code already exists''');
+PREPARE stmt FROM @sql_stmt; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+ALTER TABLE visual_part_matches_result_stage COMMENT = 'Staging twin used by sp_visual_part_matches_refresh for the atomic live-table swap.';
+
+ALTER TABLE visual_part_matches_result_stage
+MODIFY COLUMN id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Surrogate primary key.',
+MODIFY COLUMN term VARCHAR(190) NOT NULL COMMENT 'Declared input, holding the row''s own part number; the search filters on part_number.',
+MODIFY COLUMN part_number VARCHAR(64) NOT NULL COMMENT 'The part the typed term matched.',
+MODIFY COLUMN description VARCHAR(255) NULL COMMENT 'Part description (empty string when Visual has none).',
+MODIFY COLUMN product_code VARCHAR(15) NULL COMMENT 'Infor Visual PART.PRODUCT_CODE: the plant part category (FG_PRESS, RM_PRESS, MFG_TOOLING, EXP_*).',
+MODIFY COLUMN commodity_code VARCHAR(15) NULL COMMENT 'Infor Visual PART.COMMODITY_CODE: the material or part kind (E Stamped Item, M Matl Coil, M Fast Fastener...).',
+MODIFY COLUMN refreshed_utc DATETIME NOT NULL COMMENT 'UTC time of the refresh that produced this row.',
+MODIFY COLUMN is_seed_content TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 for baseline seed rows; 0 for refreshed content.';
+
+-- ------------------------------------------------------------
+-- Shape 10: part_sequences
+-- ------------------------------------------------------------
+
+ALTER TABLE visual_part_sequences_result COMMENT = 'Cached Infor Visual part-sequence list (shape 10 mirror); complete snapshot, replaced atomically.';
+
+ALTER TABLE visual_part_sequences_result
+MODIFY COLUMN id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Surrogate primary key.',
+MODIFY COLUMN part_number VARCHAR(64) NOT NULL COMMENT 'The part whose sequences were read.',
+MODIFY COLUMN sequence VARCHAR(10) NOT NULL COMMENT 'The operation sequence number the plant attributes to the part.',
+MODIFY COLUMN description VARCHAR(255) NULL COMMENT 'The operation''s shop resource, the words a person reads at that sequence.',
+MODIFY COLUMN operation_status VARCHAR(1) NULL COMMENT 'Visual OPERATION.STATUS: R released, U unreleased, F firmed, C closed, X cancelled.',
+MODIFY COLUMN is_last_operation TINYINT NOT NULL DEFAULT 0 COMMENT '1 when nothing later on the order is still to be run, so this operation produces the finished good.',
+MODIFY COLUMN next_resource VARCHAR(255) NULL COMMENT 'The resource the part goes to next, the line a WIP tag prints; empty for the last operation.',
+MODIFY COLUMN cancelled_only TINYINT NOT NULL DEFAULT 0 COMMENT '1 when every operation behind the sequence is cancelled, so the sequence is not offered.',
+MODIFY COLUMN sequence_source VARCHAR(20) NOT NULL COMMENT 'The relation that named the sequence: OwnPart or Requirement.',
+MODIFY COLUMN refreshed_utc DATETIME NOT NULL COMMENT 'UTC time of the refresh that produced this row.',
+MODIFY COLUMN is_seed_content TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 for baseline seed rows; 0 for refreshed content.';
+
+ALTER TABLE visual_part_sequences_result_stage COMMENT = 'Staging twin used by sp_visual_part_sequences_refresh for the atomic live-table swap.';
+
+ALTER TABLE visual_part_sequences_result_stage
+MODIFY COLUMN id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Surrogate primary key.',
+MODIFY COLUMN part_number VARCHAR(64) NOT NULL COMMENT 'The part whose sequences were read.',
+MODIFY COLUMN sequence VARCHAR(10) NOT NULL COMMENT 'The operation sequence number the plant attributes to the part.',
+MODIFY COLUMN description VARCHAR(255) NULL COMMENT 'The operation''s shop resource, the words a person reads at that sequence.',
+MODIFY COLUMN operation_status VARCHAR(1) NULL COMMENT 'Visual OPERATION.STATUS: R released, U unreleased, F firmed, C closed, X cancelled.',
+MODIFY COLUMN is_last_operation TINYINT NOT NULL DEFAULT 0 COMMENT '1 when nothing later on the order is still to be run, so this operation produces the finished good.',
+MODIFY COLUMN next_resource VARCHAR(255) NULL COMMENT 'The resource the part goes to next, the line a WIP tag prints; empty for the last operation.',
+MODIFY COLUMN cancelled_only TINYINT NOT NULL DEFAULT 0 COMMENT '1 when every operation behind the sequence is cancelled, so the sequence is not offered.',
+MODIFY COLUMN sequence_source VARCHAR(20) NOT NULL COMMENT 'The relation that named the sequence: OwnPart or Requirement.',
+MODIFY COLUMN refreshed_utc DATETIME NOT NULL COMMENT 'UTC time of the refresh that produced this row.',
+MODIFY COLUMN is_seed_content TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 for baseline seed rows; 0 for refreshed content.';
+
+-- ------------------------------------------------------------
+-- Shape 11: part_sequence_state
+-- ------------------------------------------------------------
+
+ALTER TABLE visual_part_sequence_state_result COMMENT = 'Cached operation state per part and sequence (shape 11 mirror); complete snapshot, replaced atomically.';
+
+ALTER TABLE visual_part_sequence_state_result
+MODIFY COLUMN id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Surrogate primary key.',
+MODIFY COLUMN part_number VARCHAR(64) NOT NULL COMMENT 'The part whose operation state was read.',
+MODIFY COLUMN sequence VARCHAR(20) NOT NULL COMMENT 'The operation sequence the state belongs to; at most one row per (part, sequence).',
+MODIFY COLUMN operation_status VARCHAR(1) NULL COMMENT 'Visual OPERATION.STATUS, which decides whether the floor or Visual owns the quantity.',
+MODIFY COLUMN is_last_operation TINYINT NOT NULL DEFAULT 0 COMMENT '1 when the operation produces the finished good.',
+MODIFY COLUMN next_resource VARCHAR(255) NULL COMMENT 'The resource the part goes to next; empty for the last operation.',
+MODIFY COLUMN refreshed_utc DATETIME NOT NULL COMMENT 'UTC time of the refresh that produced this row.',
+MODIFY COLUMN is_seed_content TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 for baseline seed rows; 0 for refreshed content.';
+
+ALTER TABLE visual_part_sequence_state_result_stage COMMENT = 'Staging twin used by sp_visual_part_sequence_state_refresh for the atomic live-table swap.';
+
+ALTER TABLE visual_part_sequence_state_result_stage
+MODIFY COLUMN id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Surrogate primary key.',
+MODIFY COLUMN part_number VARCHAR(64) NOT NULL COMMENT 'The part whose operation state was read.',
+MODIFY COLUMN sequence VARCHAR(20) NOT NULL COMMENT 'The operation sequence the state belongs to; at most one row per (part, sequence).',
+MODIFY COLUMN operation_status VARCHAR(1) NULL COMMENT 'Visual OPERATION.STATUS, which decides whether the floor or Visual owns the quantity.',
+MODIFY COLUMN is_last_operation TINYINT NOT NULL DEFAULT 0 COMMENT '1 when the operation produces the finished good.',
+MODIFY COLUMN next_resource VARCHAR(255) NULL COMMENT 'The resource the part goes to next; empty for the last operation.',
+MODIFY COLUMN refreshed_utc DATETIME NOT NULL COMMENT 'UTC time of the refresh that produced this row.',
+MODIFY COLUMN is_seed_content TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 for baseline seed rows; 0 for refreshed content.';
+
+-- ------------------------------------------------------------
+-- Shape 12: die_search
+-- ------------------------------------------------------------
+
+ALTER TABLE visual_die_search_result COMMENT = 'Cached Infor Visual die-search result (shape 12 mirror); complete snapshot, replaced atomically.';
+
+ALTER TABLE visual_die_search_result
+MODIFY COLUMN id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Surrogate primary key.',
+MODIFY COLUMN term VARCHAR(190) NOT NULL COMMENT 'What the die can be found by: the die''s own number, or the part number it is associated with.',
+MODIFY COLUMN die_number VARCHAR(64) NOT NULL COMMENT 'The die part the search answers.',
+MODIFY COLUMN description VARCHAR(255) NULL COMMENT 'Die description (empty string when Visual has none).',
+MODIFY COLUMN association VARCHAR(16) NOT NULL COMMENT 'How the term named the die: Die, Explicit (PART_ALTERNATE) or History (the part''s work orders).',
+MODIFY COLUMN location VARCHAR(64) NULL COMMENT 'The part''s primary location on PART_SITE, falling back to its stock rows.',
+MODIFY COLUMN refreshed_utc DATETIME NOT NULL COMMENT 'UTC time of the refresh that produced this row.',
+MODIFY COLUMN is_seed_content TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 for baseline seed rows; 0 for refreshed content.';
+
+ALTER TABLE visual_die_search_result_stage COMMENT = 'Staging twin used by sp_visual_die_search_refresh for the atomic live-table swap.';
+
+ALTER TABLE visual_die_search_result_stage
+MODIFY COLUMN id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Surrogate primary key.',
+MODIFY COLUMN term VARCHAR(190) NOT NULL COMMENT 'What the die can be found by: the die''s own number, or the part number it is associated with.',
+MODIFY COLUMN die_number VARCHAR(64) NOT NULL COMMENT 'The die part the search answers.',
+MODIFY COLUMN description VARCHAR(255) NULL COMMENT 'Die description (empty string when Visual has none).',
+MODIFY COLUMN association VARCHAR(16) NOT NULL COMMENT 'How the term named the die: Die, Explicit (PART_ALTERNATE) or History (the part''s work orders).',
+MODIFY COLUMN location VARCHAR(64) NULL COMMENT 'The part''s primary location on PART_SITE, falling back to its stock rows.',
 MODIFY COLUMN refreshed_utc DATETIME NOT NULL COMMENT 'UTC time of the refresh that produced this row.',
 MODIFY COLUMN is_seed_content TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 for baseline seed rows; 0 for refreshed content.';

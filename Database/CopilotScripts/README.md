@@ -161,6 +161,21 @@ $env:MYSQL_PWD='root'; pwsh -NoProfile -File Database/CopilotScripts/capture_moc
   concatenates the seed verbatim and is stale the moment the seed changes, and `build_mtm_mock_masters.ps1 -Check`
   is the gate that catches it.
 
+## Content seeds for shapes 8-12
+
+The capture script enumerates **shapes 1-7 only** (its `$shapes` list is the source). Shapes 8-12 — `work_order_search`,
+`part_matches`, `part_sequences`, `part_sequence_state` and `die_search` — were added after that list was written, so
+no capture has ever carried them and a fresh `mtm_mock` deploys with those mirrors empty. The generic work centre
+request reads four of them (9-11 and 12, plus shape 7), so it was untestable while Infor Visual was unreachable.
+
+`Database/Mock/Seeds/seed_generic_request_mirror/` fills that gap with hand-authored content: a few coherent parts,
+their sequences and operation states, and the dies they are associated with. It is content, not a capture, and its
+rows carry `is_seed_content = 1` like every other seed. `GenericRequestMirrorSeedTests` fails the build if any of the
+generic request's five shapes loses its seeded rows from the aggregate.
+
+Shape 8 (`work_order_search`) still has no seed content. Its Setup-side search therefore answers "nothing matched" on
+a cold mirror; that is a separate journey from the generic request.
+
 ---
 
 ## `refresh_schema_drift.ps1`

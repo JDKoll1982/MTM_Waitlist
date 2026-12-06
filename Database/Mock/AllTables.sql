@@ -441,9 +441,13 @@ CREATE TABLE IF NOT EXISTS visual_operation_sequences_result_stage (
 -- always resolves to a complete result because refreshes swap it atomically with its _stage twin
 -- (FR-006).
 --
--- One row per part. `term` is the shape's declared INPUT and `description` is its second declared
--- output, so the physical layout is the one every mirror keeps: id, the input keys, the output columns,
--- then refreshed_utc and is_seed_content.
+-- One row per part. `term` is the shape's declared INPUT and `description`, `product_code` and
+-- `commodity_code` are its declared outputs, so the physical layout is the one every mirror keeps: id,
+-- the input keys, the output columns, then refreshed_utc and is_seed_content.
+--
+-- The two code columns are PART's own classification, which is what lets the part step tell a coil from a
+-- flatstock without guessing from the number's prefix. <see>waitlist_part_classifications</see> in
+-- mtm_waitlist turns each code into words and a part kind; this table carries the codes only.
 --
 -- No baseline seed rows ship for this shape. The part master is refreshed by the on-host service, and
 -- an empty mirror before its first refresh answers an empty completion list, which the part page
