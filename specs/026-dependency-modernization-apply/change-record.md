@@ -1437,3 +1437,43 @@ table script, which is what a first install, a practice copy and a scratch store
 | After a successful Connect, the Check page still says "Connect first, then press Check the database." | `ConnectionDetail` is not refreshed by a successful connect | Wording, not behaviour: the Check button beside it is enabled and works. It belongs in a text-only change, not in this run. |
 | A failed run's details sit behind an expander whose content the accessibility tree does not expose while it is closed | `TechnicalDetails` inside the `Expander` | The message is there and opens by clicking; only the automated read misses it. Worth a look when the outcome page is next touched. |
 | The earlier `mtm_waitlist_test` failure produced no report file | `ReportPath` is only set on success | By design — a report describes a run. The failure is written to the activity log on the page instead. |
+### T082 — the rename dry run, all four criteria met (gate left unticked)
+
+`python scripts/database/rename-tables.py --dry-run` on this tree:
+
+> dry run: 37 tables to rename, 1552 references, 0 unclassified. Report: `scripts/database/rename-report.json`
+
+| Criterion | Result |
+| --- | --- |
+| `complete` is `true` | true |
+| `counts.byClass.unclassified` is 0 | 0 — the split is sql-artifact 1175, code 80, config 42, doc-reference 254, doc-prose 1 |
+| every `doc-prose` hit read and confirmed as prose | one hit, read: `specs/001-module-mock-visual-fallback/tasks.md:905`, in the context `Task: "Create core_computers_registry SPs + wire ComputerRegistryService" (T092)`. It is a quoted task title in a completed spec — a record of what was done at the time — so `report-only` is the right action for it and rewriting it would falsify that record. |
+| `setNote` records any difference from the register's 37 | it does, and there is none: "the artifact tree yields 65 tables; 37 of them have a plural target that differs from today's name; 28 are already plural or are not count nouns and are left alone." |
+
+All four criteria are met, so the rename may begin. This task is a gate and stays unticked by an agent; the next step
+is **T083**, which is itself a hand-off: prove the tool on a scratch database (rename there, deploy through the
+deployment command, run the full suite, compare, restore) and report. **T084 may not start until that is ticked by the
+operator**, and nothing in this run renamed anything.
+
+### T018, T091, T092 and T093 — why they cannot close from this workstation
+
+| Task | Why it is still open |
+| --- | --- |
+| T018 | It asks for a measurement **on the plant network**, once with each `Task.Run` wrapper and once without. The plant host is unreachable from here, so there is no measurement to take. The task says such a path may close as "measurement outstanding" and must never be ticked on an unmeasured path — this is that path, and nothing was measured. |
+| T091, T092, T093 | Each asks to move a group of statements behind a reviewed artifact. Read against the three files, **no statement in any group can move**, and the reason is the same for all 27: |
+
+- **Seed ledger (4 statements).** The ledger table is created in whichever database the tool is pointed at, which may
+  not exist when the tool starts and is dropped by a rebuild. A procedure that carried these statements would have to
+  be installed into that database first, which is the thing the tool is about to create, and it would not survive the
+  rebuild it must record.
+- **Backup (15).** Every one runs against a backup database whose name is chosen at run time from the source store's
+  name, across a table list discovered from `information_schema`. A procedure cannot take a table or schema name
+  without dynamic SQL, which is exactly what FR-028 forbids and what T094 already confirmed none of them do.
+- **Gateway (8).** These read the server's own catalogue about a target whose contents are unknown — including the
+  four added this run for the drift check. The catalogue cannot be wrapped by a procedure installed into a database
+  that may not exist, which is the reason the register already records against the file.
+
+That is not a judgement call about effort: FR-026's own wording is "moved behind an artifact **or justified in
+writing**", and the register does the second for all 27 with a purpose and a reason per row. T091-T093 are left
+unticked because ticking them would assert a movement that did not happen; the honest close is for the owner to retire
+them, since the condition they are gated on cannot arise for these files.

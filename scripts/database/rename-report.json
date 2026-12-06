@@ -1,5 +1,5 @@
 {
-  "generatedUtc": "2026-12-05T01:40:51Z",
+  "generatedUtc": "2026-12-06T17:04:03Z",
   "mode": "dry-run",
   "setNote": "the artifact tree yields 65 tables; 37 of them have a plural target that differs from today's name; 28 are already plural or are not count nouns and are left alone.",
   "unchanged": [
@@ -4991,6 +4991,14 @@
           "context": "'SELECT ''seed_username_case_backup absent: nothing to drop'''"
         },
         {
+          "path": "docs/guides/guides-database-deployment-tool.md",
+          "line": 221,
+          "column": 23,
+          "class": "doc-reference",
+          "action": "rename",
+          "context": "is not a leftover: `seed_username_case_backup` holds the rows a username migration changed until its rollback"
+        },
+        {
           "path": "docs/operations/operations-database-live-and-mock-updates.md",
           "line": 116,
           "column": 15,
@@ -5015,7 +5023,7 @@
           "context": "\"note\": \"A fresh store built from the aggregates holds 23 base tables against 22 table artifact folders. The extra one is seed_username_case_backup, created by the username-normalisation seed as a migration-lifetime table with no folder of its own, which its own header states. Not a defect; a count check has to know about it.\","
         }
       ],
-      "referenceCount": 24
+      "referenceCount": 25
     },
     {
       "table": "setup_job_history",
@@ -5719,8 +5727,16 @@
       "declaredBy": "Database/Mock/Tables/visual_die_search_result",
       "references": [
         {
+          "path": "Database/Mock/AllSeeds.sql",
+          "line": 118,
+          "column": 21,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "INSERT IGNORE INTO `visual_die_search_result`"
+        },
+        {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 54,
+          "line": 63,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -5728,7 +5744,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 64,
+          "line": 73,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -5736,7 +5752,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 103,
+          "line": 118,
           "column": 29,
           "class": "sql-artifact",
           "action": "rename",
@@ -5744,7 +5760,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 185,
+          "line": 200,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -5752,7 +5768,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 186,
+          "line": 201,
           "column": 52,
           "class": "sql-artifact",
           "action": "rename",
@@ -5760,7 +5776,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1520,
+          "line": 1535,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -5789,6 +5805,38 @@
           "class": "sql-artifact",
           "action": "rename",
           "context": "CREATE TABLE IF NOT EXISTS visual_die_search_result ("
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 479,
+          "column": 13,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "ALTER TABLE visual_die_search_result COMMENT = 'Cached Infor Visual die-search result (shape 12 mirror); complete snapshot, replaced atomically.';"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 481,
+          "column": 13,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "ALTER TABLE visual_die_search_result"
+        },
+        {
+          "path": "Database/Mock/Seeds/seed_generic_request_mirror/create.sql",
+          "line": 104,
+          "column": 21,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "INSERT IGNORE INTO `visual_die_search_result`"
+        },
+        {
+          "path": "Database/Mock/Seeds/seed_generic_request_mirror/rollback.sql",
+          "line": 39,
+          "column": 13,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "DELETE FROM visual_die_search_result"
         },
         {
           "path": "Database/Mock/StoredProcedures/sp_visual_die_search_get/create.sql",
@@ -5879,7 +5927,7 @@
           "context": "(SELECT COUNT(*) FROM visual_die_search_result                 WHERE is_seed_content = 1) AS s12;"
         }
       ],
-      "referenceCount": 20
+      "referenceCount": 25
     },
     {
       "table": "visual_die_search_result_stage",
@@ -5888,7 +5936,7 @@
       "references": [
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 139,
+          "line": 154,
           "column": 20,
           "class": "sql-artifact",
           "action": "rename",
@@ -5896,7 +5944,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 144,
+          "line": 159,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -5904,7 +5952,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 177,
+          "line": 192,
           "column": 40,
           "class": "sql-artifact",
           "action": "rename",
@@ -5912,7 +5960,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 186,
+          "line": 201,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -5920,7 +5968,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 187,
+          "line": 202,
           "column": 52,
           "class": "sql-artifact",
           "action": "rename",
@@ -5949,6 +5997,22 @@
           "class": "sql-artifact",
           "action": "rename",
           "context": "CREATE TABLE IF NOT EXISTS visual_die_search_result_stage ("
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 491,
+          "column": 13,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "ALTER TABLE visual_die_search_result_stage COMMENT = 'Staging twin used by sp_visual_die_search_refresh for the atomic live-table swap.';"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 493,
+          "column": 13,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "ALTER TABLE visual_die_search_result_stage"
         },
         {
           "path": "Database/Mock/StoredProcedures/sp_visual_die_search_refresh/create.sql",
@@ -6023,7 +6087,7 @@
           "context": "DROP TABLE IF EXISTS visual_die_search_result_stage;"
         }
       ],
-      "referenceCount": 17
+      "referenceCount": 19
     },
     {
       "table": "visual_disposition_input_result",
@@ -6072,7 +6136,7 @@
         },
         {
           "path": "Database/Mock/AllSeeds.sql",
-          "line": 5010,
+          "line": 5127,
           "column": 21,
           "class": "sql-artifact",
           "action": "rename",
@@ -6080,7 +6144,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 241,
+          "line": 256,
           "column": 6,
           "class": "sql-artifact",
           "action": "rename",
@@ -6088,7 +6152,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 350,
+          "line": 365,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -6096,7 +6160,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 351,
+          "line": 366,
           "column": 59,
           "class": "sql-artifact",
           "action": "rename",
@@ -6104,7 +6168,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1457,
+          "line": 1472,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -6136,7 +6200,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 881,
+          "line": 885,
           "column": 38,
           "class": "sql-artifact",
           "action": "rename",
@@ -6144,7 +6208,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 153,
+          "line": 156,
           "column": 45,
           "class": "sql-artifact",
           "action": "rename",
@@ -6152,7 +6216,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 160,
+          "line": 163,
           "column": 119,
           "class": "sql-artifact",
           "action": "rename",
@@ -6160,16 +6224,8 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 161,
+          "line": 164,
           "column": 51,
-          "class": "sql-artifact",
-          "action": "rename",
-          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result ADD COLUMN work_center VARCHAR(64) NOT NULL DEFAULT ''*'' COMMENT ''Work centre the routing answer is anchored on; * marks a row seeded before the routing was read.'' AFTER part_number', 'SELECT ''visual_disposition_input_result.work_center already exists''');"
-        },
-        {
-          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 161,
-          "column": 280,
           "class": "sql-artifact",
           "action": "rename",
           "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result ADD COLUMN work_center VARCHAR(64) NOT NULL DEFAULT ''*'' COMMENT ''Work centre the routing answer is anchored on; * marks a row seeded before the routing was read.'' AFTER part_number', 'SELECT ''visual_disposition_input_result.work_center already exists''');"
@@ -6177,6 +6233,14 @@
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
           "line": 164,
+          "column": 280,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result ADD COLUMN work_center VARCHAR(64) NOT NULL DEFAULT ''*'' COMMENT ''Work centre the routing answer is anchored on; * marks a row seeded before the routing was read.'' AFTER part_number', 'SELECT ''visual_disposition_input_result.work_center already exists''');"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 167,
           "column": 119,
           "class": "sql-artifact",
           "action": "rename",
@@ -6184,16 +6248,8 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 165,
+          "line": 168,
           "column": 51,
-          "class": "sql-artifact",
-          "action": "rename",
-          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result ADD COLUMN next_operation_resource_id VARCHAR(16) NULL COMMENT ''RESOURCE_ID of the first open operation after the job own; OUTSIDE_SERVICE means Outside Service.'' AFTER has_outside_vendor_operation', 'SELECT ''visual_disposition_input_result.next_operation_resource_id already exists''');"
-        },
-        {
-          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 165,
-          "column": 295,
           "class": "sql-artifact",
           "action": "rename",
           "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result ADD COLUMN next_operation_resource_id VARCHAR(16) NULL COMMENT ''RESOURCE_ID of the first open operation after the job own; OUTSIDE_SERVICE means Outside Service.'' AFTER has_outside_vendor_operation', 'SELECT ''visual_disposition_input_result.next_operation_resource_id already exists''');"
@@ -6201,6 +6257,14 @@
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
           "line": 168,
+          "column": 295,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result ADD COLUMN next_operation_resource_id VARCHAR(16) NULL COMMENT ''RESOURCE_ID of the first open operation after the job own; OUTSIDE_SERVICE means Outside Service.'' AFTER has_outside_vendor_operation', 'SELECT ''visual_disposition_input_result.next_operation_resource_id already exists''');"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 171,
           "column": 119,
           "class": "sql-artifact",
           "action": "rename",
@@ -6208,16 +6272,8 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 169,
+          "line": 172,
           "column": 51,
-          "class": "sql-artifact",
-          "action": "rename",
-          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result ADD COLUMN has_remaining_operation TINYINT(1) NULL COMMENT ''1 when an open operation remains after the job own, 0 when nothing follows it, NULL when the routing was not read.'' AFTER next_operation_resource_id', 'SELECT ''visual_disposition_input_result.has_remaining_operation already exists''');"
-        },
-        {
-          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 169,
-          "column": 306,
           "class": "sql-artifact",
           "action": "rename",
           "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result ADD COLUMN has_remaining_operation TINYINT(1) NULL COMMENT ''1 when an open operation remains after the job own, 0 when nothing follows it, NULL when the routing was not read.'' AFTER next_operation_resource_id', 'SELECT ''visual_disposition_input_result.has_remaining_operation already exists''');"
@@ -6225,6 +6281,14 @@
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
           "line": 172,
+          "column": 306,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result ADD COLUMN has_remaining_operation TINYINT(1) NULL COMMENT ''1 when an open operation remains after the job own, 0 when nothing follows it, NULL when the routing was not read.'' AFTER next_operation_resource_id', 'SELECT ''visual_disposition_input_result.has_remaining_operation already exists''');"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 175,
           "column": 119,
           "class": "sql-artifact",
           "action": "rename",
@@ -6232,16 +6296,8 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 173,
+          "line": 176,
           "column": 51,
-          "class": "sql-artifact",
-          "action": "rename",
-          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result ADD COLUMN has_customer_demand TINYINT(1) NULL COMMENT ''1 when the part has customer-order lines in Visual, so it is a part the plant sells; NULL when not read. Decides Finished Goods against WIP when nothing follows.'' AFTER has_remaining_operation', 'SELECT ''visual_disposition_input_result.has_customer_demand already exists''');"
-        },
-        {
-          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 173,
-          "column": 346,
           "class": "sql-artifact",
           "action": "rename",
           "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result ADD COLUMN has_customer_demand TINYINT(1) NULL COMMENT ''1 when the part has customer-order lines in Visual, so it is a part the plant sells; NULL when not read. Decides Finished Goods against WIP when nothing follows.'' AFTER has_remaining_operation', 'SELECT ''visual_disposition_input_result.has_customer_demand already exists''');"
@@ -6249,6 +6305,14 @@
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
           "line": 176,
+          "column": 346,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result ADD COLUMN has_customer_demand TINYINT(1) NULL COMMENT ''1 when the part has customer-order lines in Visual, so it is a part the plant sells; NULL when not read. Decides Finished Goods against WIP when nothing follows.'' AFTER has_remaining_operation', 'SELECT ''visual_disposition_input_result.has_customer_demand already exists''');"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 179,
           "column": 119,
           "class": "sql-artifact",
           "action": "rename",
@@ -6256,16 +6320,8 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 177,
+          "line": 180,
           "column": 51,
-          "class": "sql-artifact",
-          "action": "rename",
-          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result ADD COLUMN product_code VARCHAR(64) NULL COMMENT ''Infor Visual PART.PRODUCT_CODE: the plant part category (FG_PRESS, RM_PRESS, MFG_TOOLING, EXP_*).'' AFTER has_customer_demand', 'SELECT ''visual_disposition_input_result.product_code already exists''');"
-        },
-        {
-          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 177,
-          "column": 272,
           "class": "sql-artifact",
           "action": "rename",
           "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result ADD COLUMN product_code VARCHAR(64) NULL COMMENT ''Infor Visual PART.PRODUCT_CODE: the plant part category (FG_PRESS, RM_PRESS, MFG_TOOLING, EXP_*).'' AFTER has_customer_demand', 'SELECT ''visual_disposition_input_result.product_code already exists''');"
@@ -6273,6 +6329,14 @@
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
           "line": 180,
+          "column": 272,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result ADD COLUMN product_code VARCHAR(64) NULL COMMENT ''Infor Visual PART.PRODUCT_CODE: the plant part category (FG_PRESS, RM_PRESS, MFG_TOOLING, EXP_*).'' AFTER has_customer_demand', 'SELECT ''visual_disposition_input_result.product_code already exists''');"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 183,
           "column": 119,
           "class": "sql-artifact",
           "action": "rename",
@@ -6280,16 +6344,8 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 181,
+          "line": 184,
           "column": 51,
-          "class": "sql-artifact",
-          "action": "rename",
-          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result ADD COLUMN commodity_code VARCHAR(64) NULL COMMENT ''Infor Visual PART.COMMODITY_CODE: the material or part kind (E Stamped Item, M Matl Coil, M Fast Fastener...).'' AFTER product_code', 'SELECT ''visual_disposition_input_result.commodity_code already exists''');"
-        },
-        {
-          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 181,
-          "column": 280,
           "class": "sql-artifact",
           "action": "rename",
           "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result ADD COLUMN commodity_code VARCHAR(64) NULL COMMENT ''Infor Visual PART.COMMODITY_CODE: the material or part kind (E Stamped Item, M Matl Coil, M Fast Fastener...).'' AFTER product_code', 'SELECT ''visual_disposition_input_result.commodity_code already exists''');"
@@ -6297,6 +6353,14 @@
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
           "line": 184,
+          "column": 280,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result ADD COLUMN commodity_code VARCHAR(64) NULL COMMENT ''Infor Visual PART.COMMODITY_CODE: the material or part kind (E Stamped Item, M Matl Coil, M Fast Fastener...).'' AFTER product_code', 'SELECT ''visual_disposition_input_result.commodity_code already exists''');"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 187,
           "column": 119,
           "class": "sql-artifact",
           "action": "rename",
@@ -6304,7 +6368,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 185,
+          "line": 188,
           "column": 51,
           "class": "sql-artifact",
           "action": "rename",
@@ -6312,7 +6376,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 185,
+          "line": 188,
           "column": 248,
           "class": "sql-artifact",
           "action": "rename",
@@ -6320,7 +6384,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 188,
+          "line": 191,
           "column": 183,
           "class": "sql-artifact",
           "action": "rename",
@@ -6328,7 +6392,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 189,
+          "line": 192,
           "column": 105,
           "class": "sql-artifact",
           "action": "rename",
@@ -6336,7 +6400,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 189,
+          "line": 192,
           "column": 206,
           "class": "sql-artifact",
           "action": "rename",
@@ -6344,7 +6408,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 192,
+          "line": 195,
           "column": 126,
           "class": "sql-artifact",
           "action": "rename",
@@ -6352,7 +6416,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 193,
+          "line": 196,
           "column": 55,
           "class": "sql-artifact",
           "action": "rename",
@@ -6360,7 +6424,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 193,
+          "line": 196,
           "column": 199,
           "class": "sql-artifact",
           "action": "rename",
@@ -6368,7 +6432,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 236,
+          "line": 239,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -6376,7 +6440,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 238,
+          "line": 241,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -6560,7 +6624,7 @@
       "references": [
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 291,
+          "line": 306,
           "column": 20,
           "class": "sql-artifact",
           "action": "rename",
@@ -6568,7 +6632,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 295,
+          "line": 310,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -6576,7 +6640,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 343,
+          "line": 358,
           "column": 40,
           "class": "sql-artifact",
           "action": "rename",
@@ -6584,7 +6648,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 351,
+          "line": 366,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -6592,7 +6656,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 352,
+          "line": 367,
           "column": 59,
           "class": "sql-artifact",
           "action": "rename",
@@ -6624,7 +6688,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 154,
+          "line": 157,
           "column": 29,
           "class": "sql-artifact",
           "action": "rename",
@@ -6632,7 +6696,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 196,
+          "line": 199,
           "column": 119,
           "class": "sql-artifact",
           "action": "rename",
@@ -6640,16 +6704,8 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 197,
+          "line": 200,
           "column": 51,
-          "class": "sql-artifact",
-          "action": "rename",
-          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result_stage ADD COLUMN work_center VARCHAR(64) NOT NULL DEFAULT ''*'' COMMENT ''Work centre the routing answer is anchored on; * marks a row seeded before the routing was read.'' AFTER part_number', 'SELECT ''visual_disposition_input_result_stage.work_center already exists''');"
-        },
-        {
-          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 197,
-          "column": 286,
           "class": "sql-artifact",
           "action": "rename",
           "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result_stage ADD COLUMN work_center VARCHAR(64) NOT NULL DEFAULT ''*'' COMMENT ''Work centre the routing answer is anchored on; * marks a row seeded before the routing was read.'' AFTER part_number', 'SELECT ''visual_disposition_input_result_stage.work_center already exists''');"
@@ -6657,6 +6713,14 @@
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
           "line": 200,
+          "column": 286,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result_stage ADD COLUMN work_center VARCHAR(64) NOT NULL DEFAULT ''*'' COMMENT ''Work centre the routing answer is anchored on; * marks a row seeded before the routing was read.'' AFTER part_number', 'SELECT ''visual_disposition_input_result_stage.work_center already exists''');"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 203,
           "column": 119,
           "class": "sql-artifact",
           "action": "rename",
@@ -6664,16 +6728,8 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 201,
+          "line": 204,
           "column": 51,
-          "class": "sql-artifact",
-          "action": "rename",
-          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result_stage ADD COLUMN next_operation_resource_id VARCHAR(16) NULL COMMENT ''RESOURCE_ID of the first open operation after the job own; OUTSIDE_SERVICE means Outside Service.'' AFTER has_outside_vendor_operation', 'SELECT ''visual_disposition_input_result_stage.next_operation_resource_id already exists''');"
-        },
-        {
-          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 201,
-          "column": 301,
           "class": "sql-artifact",
           "action": "rename",
           "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result_stage ADD COLUMN next_operation_resource_id VARCHAR(16) NULL COMMENT ''RESOURCE_ID of the first open operation after the job own; OUTSIDE_SERVICE means Outside Service.'' AFTER has_outside_vendor_operation', 'SELECT ''visual_disposition_input_result_stage.next_operation_resource_id already exists''');"
@@ -6681,6 +6737,14 @@
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
           "line": 204,
+          "column": 301,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result_stage ADD COLUMN next_operation_resource_id VARCHAR(16) NULL COMMENT ''RESOURCE_ID of the first open operation after the job own; OUTSIDE_SERVICE means Outside Service.'' AFTER has_outside_vendor_operation', 'SELECT ''visual_disposition_input_result_stage.next_operation_resource_id already exists''');"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 207,
           "column": 119,
           "class": "sql-artifact",
           "action": "rename",
@@ -6688,16 +6752,8 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 205,
+          "line": 208,
           "column": 51,
-          "class": "sql-artifact",
-          "action": "rename",
-          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result_stage ADD COLUMN has_remaining_operation TINYINT(1) NULL COMMENT ''1 when an open operation remains after the job own, 0 when nothing follows it, NULL when the routing was not read.'' AFTER next_operation_resource_id', 'SELECT ''visual_disposition_input_result_stage.has_remaining_operation already exists''');"
-        },
-        {
-          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 205,
-          "column": 312,
           "class": "sql-artifact",
           "action": "rename",
           "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result_stage ADD COLUMN has_remaining_operation TINYINT(1) NULL COMMENT ''1 when an open operation remains after the job own, 0 when nothing follows it, NULL when the routing was not read.'' AFTER next_operation_resource_id', 'SELECT ''visual_disposition_input_result_stage.has_remaining_operation already exists''');"
@@ -6705,6 +6761,14 @@
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
           "line": 208,
+          "column": 312,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result_stage ADD COLUMN has_remaining_operation TINYINT(1) NULL COMMENT ''1 when an open operation remains after the job own, 0 when nothing follows it, NULL when the routing was not read.'' AFTER next_operation_resource_id', 'SELECT ''visual_disposition_input_result_stage.has_remaining_operation already exists''');"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 211,
           "column": 119,
           "class": "sql-artifact",
           "action": "rename",
@@ -6712,16 +6776,8 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 209,
+          "line": 212,
           "column": 51,
-          "class": "sql-artifact",
-          "action": "rename",
-          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result_stage ADD COLUMN has_customer_demand TINYINT(1) NULL COMMENT ''1 when the part has customer-order lines in Visual, so it is a part the plant sells; NULL when not read. Decides Finished Goods against WIP when nothing follows.'' AFTER has_remaining_operation', 'SELECT ''visual_disposition_input_result_stage.has_customer_demand already exists''');"
-        },
-        {
-          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 209,
-          "column": 352,
           "class": "sql-artifact",
           "action": "rename",
           "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result_stage ADD COLUMN has_customer_demand TINYINT(1) NULL COMMENT ''1 when the part has customer-order lines in Visual, so it is a part the plant sells; NULL when not read. Decides Finished Goods against WIP when nothing follows.'' AFTER has_remaining_operation', 'SELECT ''visual_disposition_input_result_stage.has_customer_demand already exists''');"
@@ -6729,6 +6785,14 @@
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
           "line": 212,
+          "column": 352,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result_stage ADD COLUMN has_customer_demand TINYINT(1) NULL COMMENT ''1 when the part has customer-order lines in Visual, so it is a part the plant sells; NULL when not read. Decides Finished Goods against WIP when nothing follows.'' AFTER has_remaining_operation', 'SELECT ''visual_disposition_input_result_stage.has_customer_demand already exists''');"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 215,
           "column": 119,
           "class": "sql-artifact",
           "action": "rename",
@@ -6736,16 +6800,8 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 213,
+          "line": 216,
           "column": 51,
-          "class": "sql-artifact",
-          "action": "rename",
-          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result_stage ADD COLUMN product_code VARCHAR(64) NULL COMMENT ''Infor Visual PART.PRODUCT_CODE: the plant part category (FG_PRESS, RM_PRESS, MFG_TOOLING, EXP_*).'' AFTER has_customer_demand', 'SELECT ''visual_disposition_input_result_stage.product_code already exists''');"
-        },
-        {
-          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 213,
-          "column": 278,
           "class": "sql-artifact",
           "action": "rename",
           "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result_stage ADD COLUMN product_code VARCHAR(64) NULL COMMENT ''Infor Visual PART.PRODUCT_CODE: the plant part category (FG_PRESS, RM_PRESS, MFG_TOOLING, EXP_*).'' AFTER has_customer_demand', 'SELECT ''visual_disposition_input_result_stage.product_code already exists''');"
@@ -6753,6 +6809,14 @@
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
           "line": 216,
+          "column": 278,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result_stage ADD COLUMN product_code VARCHAR(64) NULL COMMENT ''Infor Visual PART.PRODUCT_CODE: the plant part category (FG_PRESS, RM_PRESS, MFG_TOOLING, EXP_*).'' AFTER has_customer_demand', 'SELECT ''visual_disposition_input_result_stage.product_code already exists''');"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 219,
           "column": 119,
           "class": "sql-artifact",
           "action": "rename",
@@ -6760,16 +6824,8 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 217,
+          "line": 220,
           "column": 51,
-          "class": "sql-artifact",
-          "action": "rename",
-          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result_stage ADD COLUMN commodity_code VARCHAR(64) NULL COMMENT ''Infor Visual PART.COMMODITY_CODE: the material or part kind (E Stamped Item, M Matl Coil, M Fast Fastener...).'' AFTER product_code', 'SELECT ''visual_disposition_input_result_stage.commodity_code already exists''');"
-        },
-        {
-          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 217,
-          "column": 286,
           "class": "sql-artifact",
           "action": "rename",
           "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result_stage ADD COLUMN commodity_code VARCHAR(64) NULL COMMENT ''Infor Visual PART.COMMODITY_CODE: the material or part kind (E Stamped Item, M Matl Coil, M Fast Fastener...).'' AFTER product_code', 'SELECT ''visual_disposition_input_result_stage.commodity_code already exists''');"
@@ -6777,6 +6833,14 @@
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
           "line": 220,
+          "column": 286,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_disposition_input_result_stage ADD COLUMN commodity_code VARCHAR(64) NULL COMMENT ''Infor Visual PART.COMMODITY_CODE: the material or part kind (E Stamped Item, M Matl Coil, M Fast Fastener...).'' AFTER product_code', 'SELECT ''visual_disposition_input_result_stage.commodity_code already exists''');"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 223,
           "column": 119,
           "class": "sql-artifact",
           "action": "rename",
@@ -6784,7 +6848,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 221,
+          "line": 224,
           "column": 51,
           "class": "sql-artifact",
           "action": "rename",
@@ -6792,7 +6856,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 221,
+          "line": 224,
           "column": 254,
           "class": "sql-artifact",
           "action": "rename",
@@ -6800,7 +6864,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 224,
+          "line": 227,
           "column": 183,
           "class": "sql-artifact",
           "action": "rename",
@@ -6808,7 +6872,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 225,
+          "line": 228,
           "column": 105,
           "class": "sql-artifact",
           "action": "rename",
@@ -6816,7 +6880,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 225,
+          "line": 228,
           "column": 212,
           "class": "sql-artifact",
           "action": "rename",
@@ -6824,7 +6888,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 228,
+          "line": 231,
           "column": 126,
           "class": "sql-artifact",
           "action": "rename",
@@ -6832,7 +6896,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 229,
+          "line": 232,
           "column": 55,
           "class": "sql-artifact",
           "action": "rename",
@@ -6840,7 +6904,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 229,
+          "line": 232,
           "column": 205,
           "class": "sql-artifact",
           "action": "rename",
@@ -6848,7 +6912,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 256,
+          "line": 259,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -6856,7 +6920,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 258,
+          "line": 261,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -6975,8 +7039,16 @@
           "context": "$seedRows = Get-Scalar -Sql \"SELECT (SELECT COUNT(*) FROM visual_work_order_lookup_result WHERE is_seed_content = 1) + (SELECT COUNT(*) FROM visual_operation_sequences_result WHERE is_seed_content = 1) + (SELECT COUNT(*) FROM visual_subordinate_parts_result WHERE is_seed_content = 1) + (SELECT COUNT(*) FROM visual_inventory_locations_result WHERE is_seed_content = 1) + (SELECT COUNT(*) FROM visual_disposition_input_result WHERE is_seed_content = 1) + (SELECT COUNT(*) FROM visual_employee_by_number_result WHERE is_seed_content = 1) + (SELECT COUNT(*) FROM visual_part_warehouse_quantities_result WHERE is_seed_content = 1);\" -Database 'mtm_mock'"
         },
         {
+          "path": "Database/Mock/AllSeeds.sql",
+          "line": 15550,
+          "column": 21,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "INSERT IGNORE INTO `visual_employee_by_number_result`"
+        },
+        {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 390,
+          "line": 405,
           "column": 6,
           "class": "sql-artifact",
           "action": "rename",
@@ -6984,7 +7056,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 407,
+          "line": 422,
           "column": 29,
           "class": "sql-artifact",
           "action": "rename",
@@ -6992,7 +7064,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 481,
+          "line": 496,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -7000,7 +7072,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 482,
+          "line": 497,
           "column": 60,
           "class": "sql-artifact",
           "action": "rename",
@@ -7008,7 +7080,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1466,
+          "line": 1481,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -7048,7 +7120,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 280,
+          "line": 283,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -7056,7 +7128,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 282,
+          "line": 285,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -7069,6 +7141,22 @@
           "class": "sql-artifact",
           "action": "rename",
           "context": "DELETE FROM visual_employee_by_number_result    WHERE is_seed_content = 1;"
+        },
+        {
+          "path": "Database/Mock/Seeds/seed_work_order_search_mirror/create.sql",
+          "line": 73,
+          "column": 21,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "INSERT IGNORE INTO `visual_employee_by_number_result`"
+        },
+        {
+          "path": "Database/Mock/Seeds/seed_work_order_search_mirror/rollback.sql",
+          "line": 27,
+          "column": 13,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "DELETE FROM visual_employee_by_number_result"
         },
         {
           "path": "Database/Mock/StoredProcedures/sp_visual_employee_by_number_get/create.sql",
@@ -7223,7 +7311,7 @@
           "context": "- [x] **T004** [P] Create the mirror table and its rollback \u00b7 `Database/Mock/Tables/visual_employee_by_number_result/{create,rollback}.sql`"
         }
       ],
-      "referenceCount": 34
+      "referenceCount": 37
     },
     {
       "table": "visual_employee_by_number_result_stage",
@@ -7232,7 +7320,7 @@
       "references": [
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 439,
+          "line": 454,
           "column": 20,
           "class": "sql-artifact",
           "action": "rename",
@@ -7240,7 +7328,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 444,
+          "line": 459,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -7248,7 +7336,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 473,
+          "line": 488,
           "column": 40,
           "class": "sql-artifact",
           "action": "rename",
@@ -7256,7 +7344,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 482,
+          "line": 497,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -7264,7 +7352,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 483,
+          "line": 498,
           "column": 60,
           "class": "sql-artifact",
           "action": "rename",
@@ -7296,7 +7384,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 290,
+          "line": 293,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -7304,7 +7392,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 292,
+          "line": 295,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -7456,7 +7544,7 @@
         },
         {
           "path": "Database/Mock/AllSeeds.sql",
-          "line": 2864,
+          "line": 2981,
           "column": 21,
           "class": "sql-artifact",
           "action": "rename",
@@ -7464,7 +7552,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 520,
+          "line": 535,
           "column": 6,
           "class": "sql-artifact",
           "action": "rename",
@@ -7472,7 +7560,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 597,
+          "line": 612,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -7480,7 +7568,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 598,
+          "line": 613,
           "column": 61,
           "class": "sql-artifact",
           "action": "rename",
@@ -7488,7 +7576,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1448,
+          "line": 1463,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -7520,7 +7608,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 119,
+          "line": 122,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -7528,7 +7616,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 121,
+          "line": 124,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -7704,7 +7792,7 @@
       "references": [
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 558,
+          "line": 573,
           "column": 20,
           "class": "sql-artifact",
           "action": "rename",
@@ -7712,7 +7800,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 562,
+          "line": 577,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -7720,7 +7808,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 590,
+          "line": 605,
           "column": 40,
           "class": "sql-artifact",
           "action": "rename",
@@ -7728,7 +7816,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 598,
+          "line": 613,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -7736,7 +7824,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 599,
+          "line": 614,
           "column": 61,
           "class": "sql-artifact",
           "action": "rename",
@@ -7768,7 +7856,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 129,
+          "line": 132,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -7776,7 +7864,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 131,
+          "line": 134,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -7896,7 +7984,7 @@
         },
         {
           "path": "Database/Mock/AllSeeds.sql",
-          "line": 616,
+          "line": 733,
           "column": 21,
           "class": "sql-artifact",
           "action": "rename",
@@ -7904,7 +7992,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 632,
+          "line": 647,
           "column": 6,
           "class": "sql-artifact",
           "action": "rename",
@@ -7912,7 +8000,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 713,
+          "line": 728,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -7920,7 +8008,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 714,
+          "line": 729,
           "column": 61,
           "class": "sql-artifact",
           "action": "rename",
@@ -7928,7 +8016,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1430,
+          "line": 1445,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -7960,7 +8048,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 57,
+          "line": 60,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -7968,7 +8056,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 59,
+          "line": 62,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -8112,7 +8200,7 @@
       "references": [
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 672,
+          "line": 687,
           "column": 20,
           "class": "sql-artifact",
           "action": "rename",
@@ -8120,7 +8208,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 676,
+          "line": 691,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -8128,7 +8216,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 706,
+          "line": 721,
           "column": 40,
           "class": "sql-artifact",
           "action": "rename",
@@ -8136,7 +8224,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 714,
+          "line": 729,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -8144,7 +8232,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 715,
+          "line": 730,
           "column": 61,
           "class": "sql-artifact",
           "action": "rename",
@@ -8176,7 +8264,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 68,
+          "line": 71,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -8184,7 +8272,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 70,
+          "line": 73,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -8279,8 +8367,16 @@
       "declaredBy": "Database/Mock/Tables/visual_part_matches_result",
       "references": [
         {
+          "path": "Database/Mock/AllSeeds.sql",
+          "line": 70,
+          "column": 21,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "INSERT IGNORE INTO `visual_part_matches_result`"
+        },
+        {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 769,
+          "line": 784,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -8288,7 +8384,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 797,
+          "line": 812,
           "column": 29,
           "class": "sql-artifact",
           "action": "rename",
@@ -8296,7 +8392,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 885,
+          "line": 900,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -8304,7 +8400,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 886,
+          "line": 901,
           "column": 54,
           "class": "sql-artifact",
           "action": "rename",
@@ -8312,7 +8408,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1493,
+          "line": 1508,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -8336,11 +8432,91 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 457,
+          "line": 461,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
           "context": "CREATE TABLE IF NOT EXISTS visual_part_matches_result ("
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 373,
+          "column": 119,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "SET @has_column := (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'visual_part_matches_result' AND column_name = 'product_code');"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 374,
+          "column": 51,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_part_matches_result ADD COLUMN product_code VARCHAR(15) NULL COMMENT ''Infor Visual PART.PRODUCT_CODE: the plant part category (FG_PRESS, RM_PRESS, MFG_TOOLING, EXP_*).'' AFTER description', 'SELECT ''visual_part_matches_result.product_code already exists''');"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 374,
+          "column": 259,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_part_matches_result ADD COLUMN product_code VARCHAR(15) NULL COMMENT ''Infor Visual PART.PRODUCT_CODE: the plant part category (FG_PRESS, RM_PRESS, MFG_TOOLING, EXP_*).'' AFTER description', 'SELECT ''visual_part_matches_result.product_code already exists''');"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 377,
+          "column": 119,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "SET @has_column := (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'visual_part_matches_result' AND column_name = 'commodity_code');"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 378,
+          "column": 51,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_part_matches_result ADD COLUMN commodity_code VARCHAR(15) NULL COMMENT ''Infor Visual PART.COMMODITY_CODE: the material or part kind (E Stamped Item, M Matl Coil, M Fast Fastener...).'' AFTER product_code', 'SELECT ''visual_part_matches_result.commodity_code already exists''');"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 378,
+          "column": 275,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_part_matches_result ADD COLUMN commodity_code VARCHAR(15) NULL COMMENT ''Infor Visual PART.COMMODITY_CODE: the material or part kind (E Stamped Item, M Matl Coil, M Fast Fastener...).'' AFTER product_code', 'SELECT ''visual_part_matches_result.commodity_code already exists''');"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 381,
+          "column": 13,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "ALTER TABLE visual_part_matches_result COMMENT = 'Cached Infor Visual part-search result (shape 9 mirror); complete snapshot, replaced atomically.';"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 383,
+          "column": 13,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "ALTER TABLE visual_part_matches_result"
+        },
+        {
+          "path": "Database/Mock/Seeds/seed_generic_request_mirror/create.sql",
+          "line": 56,
+          "column": 21,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "INSERT IGNORE INTO `visual_part_matches_result`"
+        },
+        {
+          "path": "Database/Mock/Seeds/seed_generic_request_mirror/rollback.sql",
+          "line": 12,
+          "column": 13,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "DELETE FROM visual_part_matches_result"
         },
         {
           "path": "Database/Mock/StoredProcedures/sp_visual_part_matches_get/create.sql",
@@ -8447,7 +8623,7 @@
           "context": "- Tables named by the rename: `waitlist_requests_queue`, `config_settings_history`, `visual_part_matches_result`. Mirror tables follow `visual_<shape>_result` and `visual_<shape>_result_stage`."
         }
       ],
-      "referenceCount": 21
+      "referenceCount": 32
     },
     {
       "table": "visual_part_matches_result_stage",
@@ -8456,7 +8632,7 @@
       "references": [
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 839,
+          "line": 854,
           "column": 20,
           "class": "sql-artifact",
           "action": "rename",
@@ -8464,7 +8640,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 844,
+          "line": 859,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -8472,7 +8648,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 877,
+          "line": 892,
           "column": 40,
           "class": "sql-artifact",
           "action": "rename",
@@ -8480,7 +8656,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 886,
+          "line": 901,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -8488,7 +8664,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 887,
+          "line": 902,
           "column": 54,
           "class": "sql-artifact",
           "action": "rename",
@@ -8496,7 +8672,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 472,
+          "line": 476,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -8504,7 +8680,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 476,
+          "line": 480,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -8512,11 +8688,75 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 496,
+          "line": 500,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
           "context": "CREATE TABLE IF NOT EXISTS visual_part_matches_result_stage ("
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 393,
+          "column": 119,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "SET @has_column := (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'visual_part_matches_result_stage' AND column_name = 'product_code');"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 394,
+          "column": 51,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_part_matches_result_stage ADD COLUMN product_code VARCHAR(15) NULL COMMENT ''Infor Visual PART.PRODUCT_CODE: the plant part category (FG_PRESS, RM_PRESS, MFG_TOOLING, EXP_*).'' AFTER description', 'SELECT ''visual_part_matches_result_stage.product_code already exists''');"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 394,
+          "column": 265,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_part_matches_result_stage ADD COLUMN product_code VARCHAR(15) NULL COMMENT ''Infor Visual PART.PRODUCT_CODE: the plant part category (FG_PRESS, RM_PRESS, MFG_TOOLING, EXP_*).'' AFTER description', 'SELECT ''visual_part_matches_result_stage.product_code already exists''');"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 397,
+          "column": 119,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "SET @has_column := (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'visual_part_matches_result_stage' AND column_name = 'commodity_code');"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 398,
+          "column": 51,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_part_matches_result_stage ADD COLUMN commodity_code VARCHAR(15) NULL COMMENT ''Infor Visual PART.COMMODITY_CODE: the material or part kind (E Stamped Item, M Matl Coil, M Fast Fastener...).'' AFTER product_code', 'SELECT ''visual_part_matches_result_stage.commodity_code already exists''');"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 398,
+          "column": 281,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_part_matches_result_stage ADD COLUMN commodity_code VARCHAR(15) NULL COMMENT ''Infor Visual PART.COMMODITY_CODE: the material or part kind (E Stamped Item, M Matl Coil, M Fast Fastener...).'' AFTER product_code', 'SELECT ''visual_part_matches_result_stage.commodity_code already exists''');"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 401,
+          "column": 13,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "ALTER TABLE visual_part_matches_result_stage COMMENT = 'Staging twin used by sp_visual_part_matches_refresh for the atomic live-table swap.';"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 403,
+          "column": 13,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "ALTER TABLE visual_part_matches_result_stage"
         },
         {
           "path": "Database/Mock/StoredProcedures/sp_visual_part_matches_refresh/create.sql",
@@ -8591,7 +8831,7 @@
           "context": "DROP TABLE IF EXISTS visual_part_matches_result_stage;"
         }
       ],
-      "referenceCount": 17
+      "referenceCount": 25
     },
     {
       "table": "visual_part_sequence_state_result",
@@ -8599,8 +8839,16 @@
       "declaredBy": "Database/Mock/Tables/visual_part_sequence_state_result",
       "references": [
         {
+          "path": "Database/Mock/AllSeeds.sql",
+          "line": 101,
+          "column": 21,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "INSERT IGNORE INTO `visual_part_sequence_state_result`"
+        },
+        {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 937,
+          "line": 952,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -8608,7 +8856,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 964,
+          "line": 979,
           "column": 29,
           "class": "sql-artifact",
           "action": "rename",
@@ -8616,7 +8864,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1046,
+          "line": 1061,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -8624,7 +8872,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1047,
+          "line": 1062,
           "column": 61,
           "class": "sql-artifact",
           "action": "rename",
@@ -8632,7 +8880,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1511,
+          "line": 1526,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -8640,7 +8888,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 511,
+          "line": 515,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -8648,7 +8896,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 515,
+          "line": 519,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -8656,11 +8904,43 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 546,
+          "line": 550,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
           "context": "CREATE TABLE IF NOT EXISTS visual_part_sequence_state_result ("
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 451,
+          "column": 13,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "ALTER TABLE visual_part_sequence_state_result COMMENT = 'Cached operation state per part and sequence (shape 11 mirror); complete snapshot, replaced atomically.';"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 453,
+          "column": 13,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "ALTER TABLE visual_part_sequence_state_result"
+        },
+        {
+          "path": "Database/Mock/Seeds/seed_generic_request_mirror/create.sql",
+          "line": 87,
+          "column": 21,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "INSERT IGNORE INTO `visual_part_sequence_state_result`"
+        },
+        {
+          "path": "Database/Mock/Seeds/seed_generic_request_mirror/rollback.sql",
+          "line": 28,
+          "column": 13,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "DELETE FROM visual_part_sequence_state_result"
         },
         {
           "path": "Database/Mock/StoredProcedures/sp_visual_part_sequence_state_get/create.sql",
@@ -8743,7 +9023,7 @@
           "context": "(SELECT COUNT(*) FROM visual_part_sequence_state_result        WHERE is_seed_content = 1) AS s11,"
         }
       ],
-      "referenceCount": 18
+      "referenceCount": 23
     },
     {
       "table": "visual_part_sequence_state_result_stage",
@@ -8752,7 +9032,7 @@
       "references": [
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1000,
+          "line": 1015,
           "column": 20,
           "class": "sql-artifact",
           "action": "rename",
@@ -8760,7 +9040,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1005,
+          "line": 1020,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -8768,7 +9048,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1038,
+          "line": 1053,
           "column": 40,
           "class": "sql-artifact",
           "action": "rename",
@@ -8776,7 +9056,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1047,
+          "line": 1062,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -8784,7 +9064,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1048,
+          "line": 1063,
           "column": 61,
           "class": "sql-artifact",
           "action": "rename",
@@ -8792,7 +9072,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 560,
+          "line": 564,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -8800,7 +9080,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 564,
+          "line": 568,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -8808,11 +9088,27 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 584,
+          "line": 588,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
           "context": "CREATE TABLE IF NOT EXISTS visual_part_sequence_state_result_stage ("
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 463,
+          "column": 13,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "ALTER TABLE visual_part_sequence_state_result_stage COMMENT = 'Staging twin used by sp_visual_part_sequence_state_refresh for the atomic live-table swap.';"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 465,
+          "column": 13,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "ALTER TABLE visual_part_sequence_state_result_stage"
         },
         {
           "path": "Database/Mock/StoredProcedures/sp_visual_part_sequence_state_refresh/create.sql",
@@ -8887,7 +9183,7 @@
           "context": "DROP TABLE IF EXISTS visual_part_sequence_state_result_stage;"
         }
       ],
-      "referenceCount": 17
+      "referenceCount": 19
     },
     {
       "table": "visual_part_sequences_result",
@@ -8895,8 +9191,16 @@
       "declaredBy": "Database/Mock/Tables/visual_part_sequences_result",
       "references": [
         {
+          "path": "Database/Mock/AllSeeds.sql",
+          "line": 84,
+          "column": 21,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "INSERT IGNORE INTO `visual_part_sequences_result`"
+        },
+        {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1101,
+          "line": 1116,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -8904,7 +9208,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1130,
+          "line": 1145,
           "column": 29,
           "class": "sql-artifact",
           "action": "rename",
@@ -8912,7 +9216,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1219,
+          "line": 1234,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -8920,7 +9224,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1220,
+          "line": 1235,
           "column": 56,
           "class": "sql-artifact",
           "action": "rename",
@@ -8928,7 +9232,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1502,
+          "line": 1517,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -8936,7 +9240,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 598,
+          "line": 602,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -8944,7 +9248,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 602,
+          "line": 606,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -8952,11 +9256,43 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 636,
+          "line": 640,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
           "context": "CREATE TABLE IF NOT EXISTS visual_part_sequences_result ("
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 417,
+          "column": 13,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "ALTER TABLE visual_part_sequences_result COMMENT = 'Cached Infor Visual part-sequence list (shape 10 mirror); complete snapshot, replaced atomically.';"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 419,
+          "column": 13,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "ALTER TABLE visual_part_sequences_result"
+        },
+        {
+          "path": "Database/Mock/Seeds/seed_generic_request_mirror/create.sql",
+          "line": 70,
+          "column": 21,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "INSERT IGNORE INTO `visual_part_sequences_result`"
+        },
+        {
+          "path": "Database/Mock/Seeds/seed_generic_request_mirror/rollback.sql",
+          "line": 16,
+          "column": 13,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "DELETE FROM visual_part_sequences_result"
         },
         {
           "path": "Database/Mock/StoredProcedures/sp_visual_part_sequences_get/create.sql",
@@ -9039,7 +9375,7 @@
           "context": "(SELECT COUNT(*) FROM visual_part_sequences_result             WHERE is_seed_content = 1) AS s10,"
         }
       ],
-      "referenceCount": 18
+      "referenceCount": 23
     },
     {
       "table": "visual_part_sequences_result_stage",
@@ -9048,7 +9384,7 @@
       "references": [
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1167,
+          "line": 1182,
           "column": 20,
           "class": "sql-artifact",
           "action": "rename",
@@ -9056,7 +9392,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1172,
+          "line": 1187,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -9064,7 +9400,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1211,
+          "line": 1226,
           "column": 40,
           "class": "sql-artifact",
           "action": "rename",
@@ -9072,7 +9408,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1220,
+          "line": 1235,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -9080,7 +9416,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1221,
+          "line": 1236,
           "column": 56,
           "class": "sql-artifact",
           "action": "rename",
@@ -9088,7 +9424,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 654,
+          "line": 658,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -9096,7 +9432,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 658,
+          "line": 662,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -9104,11 +9440,27 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 678,
+          "line": 682,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
           "context": "CREATE TABLE IF NOT EXISTS visual_part_sequences_result_stage ("
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 432,
+          "column": 13,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "ALTER TABLE visual_part_sequences_result_stage COMMENT = 'Staging twin used by sp_visual_part_sequences_refresh for the atomic live-table swap.';"
+        },
+        {
+          "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
+          "line": 434,
+          "column": 13,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "ALTER TABLE visual_part_sequences_result_stage"
         },
         {
           "path": "Database/Mock/StoredProcedures/sp_visual_part_sequences_refresh/create.sql",
@@ -9183,7 +9535,7 @@
           "context": "DROP TABLE IF EXISTS visual_part_sequences_result_stage;"
         }
       ],
-      "referenceCount": 17
+      "referenceCount": 19
     },
     {
       "table": "visual_part_warehouse_quantities_result",
@@ -9208,7 +9560,7 @@
         },
         {
           "path": "Database/Mock/AllSeeds.sql",
-          "line": 6592,
+          "line": 6709,
           "column": 21,
           "class": "sql-artifact",
           "action": "rename",
@@ -9216,7 +9568,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1258,
+          "line": 1273,
           "column": 6,
           "class": "sql-artifact",
           "action": "rename",
@@ -9224,7 +9576,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1337,
+          "line": 1352,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -9232,7 +9584,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1338,
+          "line": 1353,
           "column": 67,
           "class": "sql-artifact",
           "action": "rename",
@@ -9240,7 +9592,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1475,
+          "line": 1490,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -9248,7 +9600,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 696,
+          "line": 700,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -9256,7 +9608,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 700,
+          "line": 704,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -9264,7 +9616,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 724,
+          "line": 728,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
@@ -9272,7 +9624,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 304,
+          "line": 307,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -9280,7 +9632,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 306,
+          "line": 309,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -9432,7 +9784,7 @@
       "references": [
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1298,
+          "line": 1313,
           "column": 20,
           "class": "sql-artifact",
           "action": "rename",
@@ -9440,7 +9792,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1302,
+          "line": 1317,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -9448,7 +9800,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1330,
+          "line": 1345,
           "column": 40,
           "class": "sql-artifact",
           "action": "rename",
@@ -9456,7 +9808,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1338,
+          "line": 1353,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -9464,7 +9816,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1339,
+          "line": 1354,
           "column": 67,
           "class": "sql-artifact",
           "action": "rename",
@@ -9472,7 +9824,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 736,
+          "line": 740,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -9480,7 +9832,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 740,
+          "line": 744,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -9488,7 +9840,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 755,
+          "line": 759,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
@@ -9496,7 +9848,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 314,
+          "line": 317,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -9504,7 +9856,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 316,
+          "line": 319,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -9640,7 +9992,7 @@
         },
         {
           "path": "Database/Mock/AllSeeds.sql",
-          "line": 1366,
+          "line": 1483,
           "column": 21,
           "class": "sql-artifact",
           "action": "rename",
@@ -9648,7 +10000,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1439,
+          "line": 1454,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -9656,7 +10008,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1660,
+          "line": 1675,
           "column": 6,
           "class": "sql-artifact",
           "action": "rename",
@@ -9664,7 +10016,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1757,
+          "line": 1772,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -9672,7 +10024,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1758,
+          "line": 1773,
           "column": 59,
           "class": "sql-artifact",
           "action": "rename",
@@ -9680,7 +10032,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 767,
+          "line": 771,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -9688,7 +10040,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 771,
+          "line": 775,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -9696,7 +10048,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 796,
+          "line": 800,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
@@ -9704,7 +10056,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 83,
+          "line": 86,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -9712,7 +10064,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 85,
+          "line": 88,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -9856,7 +10208,7 @@
       "references": [
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1706,
+          "line": 1721,
           "column": 20,
           "class": "sql-artifact",
           "action": "rename",
@@ -9864,7 +10216,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1710,
+          "line": 1725,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -9872,7 +10224,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1750,
+          "line": 1765,
           "column": 40,
           "class": "sql-artifact",
           "action": "rename",
@@ -9880,7 +10232,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1758,
+          "line": 1773,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -9888,7 +10240,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1759,
+          "line": 1774,
           "column": 59,
           "class": "sql-artifact",
           "action": "rename",
@@ -9896,7 +10248,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 815,
+          "line": 819,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -9904,7 +10256,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 819,
+          "line": 823,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -9912,7 +10264,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 834,
+          "line": 838,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
@@ -9920,7 +10272,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 99,
+          "line": 102,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -9928,7 +10280,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 101,
+          "line": 104,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -10048,15 +10400,23 @@
         },
         {
           "path": "Database/Mock/AllSeeds.sql",
-          "line": 79,
+          "line": 196,
           "column": 21,
           "class": "sql-artifact",
           "action": "rename",
           "context": "INSERT IGNORE INTO `visual_work_order_lookup_result`"
         },
         {
+          "path": "Database/Mock/AllSeeds.sql",
+          "line": 15505,
+          "column": 38,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "--                                  `visual_work_order_lookup_result` row already carries"
+        },
+        {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1421,
+          "line": 1436,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -10064,7 +10424,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1798,
+          "line": 1813,
           "column": 6,
           "class": "sql-artifact",
           "action": "rename",
@@ -10072,7 +10432,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1818,
+          "line": 1833,
           "column": 29,
           "class": "sql-artifact",
           "action": "rename",
@@ -10080,7 +10440,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1918,
+          "line": 1933,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -10088,7 +10448,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1919,
+          "line": 1934,
           "column": 59,
           "class": "sql-artifact",
           "action": "rename",
@@ -10120,7 +10480,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 711,
+          "line": 715,
           "column": 8,
           "class": "sql-artifact",
           "action": "rename",
@@ -10128,7 +10488,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 782,
+          "line": 786,
           "column": 8,
           "class": "sql-artifact",
           "action": "rename",
@@ -10136,7 +10496,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 853,
+          "line": 857,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -10144,7 +10504,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 857,
+          "line": 861,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -10152,7 +10512,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 888,
+          "line": 892,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
@@ -10160,7 +10520,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 974,
+          "line": 978,
           "column": 5,
           "class": "sql-artifact",
           "action": "rename",
@@ -10168,7 +10528,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 31,
+          "line": 34,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -10176,7 +10536,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 33,
+          "line": 36,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -10197,6 +10557,14 @@
           "class": "sql-artifact",
           "action": "rename",
           "context": "DELETE FROM visual_work_order_lookup_result     WHERE is_seed_content = 1;"
+        },
+        {
+          "path": "Database/Mock/Seeds/seed_work_order_search_mirror/create.sql",
+          "line": 28,
+          "column": 38,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "--                                  `visual_work_order_lookup_result` row already carries"
         },
         {
           "path": "Database/Mock/StoredProcedures/sp_visual_read_shape_freshness_get/create.sql",
@@ -10527,7 +10895,7 @@
           "context": "- **Reusing `visual_work_order_lookup_result` with a new procedure.** Rejected for the same reason \u2014 it needs a"
         }
       ],
-      "referenceCount": 63
+      "referenceCount": 65
     },
     {
       "table": "visual_work_order_lookup_result_stage",
@@ -10536,7 +10904,7 @@
       "references": [
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1874,
+          "line": 1889,
           "column": 20,
           "class": "sql-artifact",
           "action": "rename",
@@ -10544,7 +10912,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1879,
+          "line": 1894,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -10552,7 +10920,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1910,
+          "line": 1925,
           "column": 40,
           "class": "sql-artifact",
           "action": "rename",
@@ -10560,7 +10928,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1919,
+          "line": 1934,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -10568,7 +10936,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1920,
+          "line": 1935,
           "column": 59,
           "class": "sql-artifact",
           "action": "rename",
@@ -10600,7 +10968,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 748,
+          "line": 752,
           "column": 42,
           "class": "sql-artifact",
           "action": "rename",
@@ -10608,7 +10976,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 827,
+          "line": 831,
           "column": 42,
           "class": "sql-artifact",
           "action": "rename",
@@ -10616,7 +10984,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 901,
+          "line": 905,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -10624,7 +10992,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 905,
+          "line": 909,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -10632,7 +11000,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 926,
+          "line": 930,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
@@ -10640,7 +11008,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 42,
+          "line": 45,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -10648,7 +11016,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 44,
+          "line": 47,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -10831,8 +11199,16 @@
       "declaredBy": "Database/Mock/Tables/visual_work_order_search_result",
       "references": [
         {
+          "path": "Database/Mock/AllSeeds.sql",
+          "line": 15537,
+          "column": 21,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "INSERT IGNORE INTO `visual_work_order_search_result`"
+        },
+        {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1484,
+          "line": 1499,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -10840,7 +11216,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 1990,
+          "line": 2005,
           "column": 10,
           "class": "sql-artifact",
           "action": "rename",
@@ -10848,7 +11224,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 2029,
+          "line": 2044,
           "column": 29,
           "class": "sql-artifact",
           "action": "rename",
@@ -10856,7 +11232,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 2129,
+          "line": 2144,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -10864,7 +11240,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 2130,
+          "line": 2145,
           "column": 59,
           "class": "sql-artifact",
           "action": "rename",
@@ -10872,7 +11248,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 939,
+          "line": 943,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -10880,7 +11256,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 943,
+          "line": 947,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -10888,7 +11264,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 981,
+          "line": 985,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
@@ -10896,7 +11272,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 328,
+          "line": 331,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -10904,11 +11280,27 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 330,
+          "line": 333,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
           "context": "ALTER TABLE visual_work_order_search_result"
+        },
+        {
+          "path": "Database/Mock/Seeds/seed_work_order_search_mirror/create.sql",
+          "line": 60,
+          "column": 21,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "INSERT IGNORE INTO `visual_work_order_search_result`"
+        },
+        {
+          "path": "Database/Mock/Seeds/seed_work_order_search_mirror/rollback.sql",
+          "line": 18,
+          "column": 13,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "DELETE FROM visual_work_order_search_result"
         },
         {
           "path": "Database/Mock/StoredProcedures/sp_visual_read_shape_freshness_get/create.sql",
@@ -11031,7 +11423,7 @@
           "context": "`\u2026 (SELECT COUNT(*) FROM visual_work_order_search_result WHERE normalized_work_order LIKE p_pattern) AS TotalMatched"
         }
       ],
-      "referenceCount": 25
+      "referenceCount": 28
     },
     {
       "table": "visual_work_order_search_result_stage",
@@ -11040,7 +11432,7 @@
       "references": [
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 2073,
+          "line": 2088,
           "column": 20,
           "class": "sql-artifact",
           "action": "rename",
@@ -11048,7 +11440,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 2078,
+          "line": 2093,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -11056,7 +11448,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 2121,
+          "line": 2136,
           "column": 40,
           "class": "sql-artifact",
           "action": "rename",
@@ -11064,7 +11456,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 2130,
+          "line": 2145,
           "column": 18,
           "class": "sql-artifact",
           "action": "rename",
@@ -11072,7 +11464,7 @@
         },
         {
           "path": "Database/Mock/AllSPs.sql",
-          "line": 2131,
+          "line": 2146,
           "column": 59,
           "class": "sql-artifact",
           "action": "rename",
@@ -11080,7 +11472,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 1002,
+          "line": 1006,
           "column": 14,
           "class": "sql-artifact",
           "action": "rename",
@@ -11088,7 +11480,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 1006,
+          "line": 1010,
           "column": 17,
           "class": "sql-artifact",
           "action": "rename",
@@ -11096,7 +11488,7 @@
         },
         {
           "path": "Database/Mock/AllTables.sql",
-          "line": 1027,
+          "line": 1031,
           "column": 28,
           "class": "sql-artifact",
           "action": "rename",
@@ -11104,7 +11496,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 345,
+          "line": 348,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -11112,7 +11504,7 @@
         },
         {
           "path": "Database/Mock/Bootstrap/update_table_descriptions.sql",
-          "line": 347,
+          "line": 350,
           "column": 13,
           "class": "sql-artifact",
           "action": "rename",
@@ -11629,6 +12021,14 @@
           "class": "sql-artifact",
           "action": "rename",
           "context": "--     columns stopped existing when waitlist_requests_queue was re-keyed."
+        },
+        {
+          "path": "Database/Bootstrap/update_table_descriptions.sql",
+          "line": 1177,
+          "column": 18,
+          "class": "sql-artifact",
+          "action": "rename",
+          "context": "--     A read of waitlist_requests_queue for the caller's four draft values, filtered to the active statuses and"
         },
         {
           "path": "Database/Database-Ruleset.md",
@@ -12280,7 +12680,7 @@
         },
         {
           "path": "specs/026-dependency-modernization-apply/.spec-context.json",
-          "line": 1160,
+          "line": 1298,
           "column": 116,
           "class": "config",
           "action": "rename",
@@ -12293,6 +12693,22 @@
           "class": "doc-reference",
           "action": "rename",
           "context": "`waitlist_requests_queue` (113). The register's figures for the same tables (95, 57, 41) count artifact *rows* rather"
+        },
+        {
+          "path": "specs/026-dependency-modernization-apply/change-record.md",
+          "line": 1360,
+          "column": 22,
+          "class": "doc-reference",
+          "action": "rename",
+          "context": "waitlist.\"** Store: `waitlist_requests_queue` id 53, `is_generic = 1`, `input_value = FGT0602-01`. Raised a second time"
+        },
+        {
+          "path": "specs/026-dependency-modernization-apply/change-record.md",
+          "line": 1364,
+          "column": 34,
+          "class": "doc-reference",
+          "action": "rename",
+          "context": "**\"Request submitted.\"** Store: `waitlist_requests_queue` id 55, `is_generic = 0`, `answers_json = {\"# of Skids\": \"1\"}`."
         },
         {
           "path": "specs/026-dependency-modernization-apply/contracts/rename-tool-report.md",
@@ -12327,20 +12743,20 @@
           "context": "- Tables named by the rename: `waitlist_requests_queue`, `config_settings_history`, `visual_part_matches_result`. Mirror tables follow `visual_<shape>_result` and `visual_<shape>_result_stage`."
         }
       ],
-      "referenceCount": 114
+      "referenceCount": 117
     }
   ],
   "counts": {
     "byClass": {
-      "sql-artifact": 1126,
+      "sql-artifact": 1175,
       "code": 80,
       "config": 42,
-      "doc-reference": 251,
+      "doc-reference": 254,
       "doc-prose": 1,
       "unclassified": 0
     },
     "byAction": {
-      "rename": 1499,
+      "rename": 1551,
       "report-only": 1,
       "stop": 0
     }
