@@ -162,6 +162,18 @@ public sealed class InlineSqlAuditTests
         new("MTM_Database_Deployment.Core/Services/Service_MySqlGateway.cs", 4, "SELECT k.TABLE_NAME",
             "Reads every foreign key and its update and delete rules.",
             "justified-in-code", s_gatewayReason),
+        new("MTM_Database_Deployment.Core/Services/Service_MySqlGateway.cs", 5, "SELECT SPECIFIC_NAME",
+            "Reads each routine's parameter list, so a change to the arguments is not mistaken for an unchanged routine.",
+            "justified-in-code", s_gatewayReason),
+        new("MTM_Database_Deployment.Core/Services/Service_MySqlGateway.cs", 6, "SELECT ROUTINE_TYPE, ROUTINE_NAME",
+            "Reads the stored procedure and function bodies the store actually holds.",
+            "justified-in-code", s_gatewayReason),
+        new("MTM_Database_Deployment.Core/Services/Service_MySqlGateway.cs", 7, "SELECT TABLE_NAME, COALESCE(VIEW_DEFINITION",
+            "Reads the stored view definitions the store actually holds.",
+            "justified-in-code", s_gatewayReason),
+        new("MTM_Database_Deployment.Core/Services/Service_MySqlGateway.cs", 8, "SELECT TRIGGER_NAME, ACTION_TIMING",
+            "Reads each trigger's timing, event, table and body so a changed trigger is offered and an unchanged one is not.",
+            "justified-in-code", s_gatewayReason),
     ];
 
     /// <summary>

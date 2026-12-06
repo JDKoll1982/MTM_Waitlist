@@ -18,7 +18,8 @@ public enum Enum_ChangeKind
     ExtraColumn = 10,
     ExtraIndex = 11,
     ExtraObject = 12,
-    RebuildTable = 13
+    RebuildTable = 13,
+    UpdateFunction = 14
 }
 
 /// <summary>
@@ -52,6 +53,7 @@ public sealed class Model_SchemaChange
         Enum_ChangeKind.AddForeignKey => "Add foreign key",
         Enum_ChangeKind.UpdateView => "Update view",
         Enum_ChangeKind.UpdateProcedure => "Update procedure",
+        Enum_ChangeKind.UpdateFunction => "Update function",
         Enum_ChangeKind.UpdateTrigger => "Update trigger",
         Enum_ChangeKind.RunSeed => "Run seed",
         Enum_ChangeKind.ExtraTable => "Extra table",

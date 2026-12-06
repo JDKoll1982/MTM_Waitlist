@@ -33,6 +33,7 @@ public sealed class Model_SchemaChangeTests
     [DataRow(Enum_ChangeKind.AddForeignKey)]
     [DataRow(Enum_ChangeKind.UpdateView)]
     [DataRow(Enum_ChangeKind.UpdateProcedure)]
+    [DataRow(Enum_ChangeKind.UpdateFunction)]
     [DataRow(Enum_ChangeKind.UpdateTrigger)]
     [DataRow(Enum_ChangeKind.RunSeed)]
     public void Model_SchemaChangeTests_IsRemoval_IsFalseForAnythingThatOnlyAddsOrReplaces(Enum_ChangeKind kind)

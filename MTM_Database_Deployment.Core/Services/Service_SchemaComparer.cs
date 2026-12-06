@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using MTM_Database_Deployment.Models;
 
 namespace MTM_Database_Deployment.Services;
@@ -73,10 +74,23 @@ public sealed class Service_SchemaComparer
             progress?.Report("Reading expected schema metadata...");
             var expectedTables = await _gateway.ReadTableSnapshotsAsync(scratchDatabase, cancellationToken).ConfigureAwait(false);
 
+            // The maintained description file is part of the schema a deployment produces, so it belongs in the
+            // expected schema too. Without it every documented column reads as "comment differs", the plan offers
+            // to strip the wording the last run just wrote, and a store that was updated five minutes ago is
+            // reported as needing the same work again.
+            await ApplyDescriptionsToScratchAsync(scratchDatabase, cancellationToken).ConfigureAwait(false);
+            expectedTables = await _gateway.ReadTableSnapshotsAsync(scratchDatabase, cancellationToken).ConfigureAwait(false);
+
+            progress?.Report("Reading expected procedure and view text...");
+            var unbuildable = await BuildExpectedObjectsAsync(objects, scratchDatabase, cancellationToken).ConfigureAwait(false);
+            var expectedObjects = await _gateway.ReadObjectDefinitionsAsync(scratchDatabase, cancellationToken).ConfigureAwait(false);
+
             progress?.Report($"Reading {database} schema metadata...");
             var liveTables = await _gateway.ReadTableSnapshotsAsync(database, cancellationToken).ConfigureAwait(false);
 
-            BuildTableChanges(expectedTables, liveTables, database, changes);
+            BuildTableChanges(expectedTables, liveTables, database, await ReadSeedWorkingTablesAsync(objects, cancellationToken).ConfigureAwait(false), changes);
+
+            var liveObjects = await _gateway.ReadObjectDefinitionsAsync(database, cancellationToken).ConfigureAwait(false);
 
             var (alreadySeeded, _) = await AppliedSeedLedger
                 .ResolveAsync(
@@ -93,7 +107,15 @@ public sealed class Service_SchemaComparer
                 .StoreHasTablesAsync(_gateway, database, cancellationToken)
                 .ConfigureAwait(false);
 
-            BuildObjectChanges(objects, database, alreadySeeded, cleanInstall, changes);
+            BuildObjectChanges(
+                objects,
+                database,
+                alreadySeeded,
+                cleanInstall,
+                expectedObjects,
+                liveObjects,
+                unbuildable,
+                changes);
 
             return new Model_DeploymentPlan
             {
@@ -121,6 +143,7 @@ public sealed class Service_SchemaComparer
         Dictionary<string, Model_TableSnapshot> expected,
         Dictionary<string, Model_TableSnapshot> live,
         string database,
+        IReadOnlySet<string> seedWorkingTables,
         List<Model_SchemaChange> changes)
     {
         foreach (var (tableName, expectedTable) in expected.OrderBy(pair => pair.Key, StringComparer.OrdinalIgnoreCase))
@@ -238,6 +261,10 @@ public sealed class Service_SchemaComparer
                      .Where(name => !expected.ContainsKey(name))
                      // The tool's own seed ledger is bookkeeping, not a leftover: it is never offered for removal.
                      .Where(name => !string.Equals(name, AppliedSeedLedger.TableName, StringComparison.OrdinalIgnoreCase))
+                     // A table a seed creates and leaves behind is that seed's own record — one seed keeps a copy of
+                     // the rows it changed so its rollback can put them back. Offering to drop it would break that
+                     // rollback, and it would leave the plan non-empty on every run of a store that is up to date.
+                     .Where(name => !seedWorkingTables.Contains(name))
                      .OrderBy(name => name, StringComparer.OrdinalIgnoreCase))
         {
             changes.Add(new Model_SchemaChange
@@ -250,15 +277,153 @@ public sealed class Service_SchemaComparer
         }
     }
 
+    /// <summary>
+    /// The tables the shipped seeds create for their own use. A seed that copies the rows it is about to change keeps
+    /// that copy until its rollback has read it, so the table is the seed's record rather than a leftover.
+    /// </summary>
+    private static async Task<HashSet<string>> ReadSeedWorkingTablesAsync(
+        IReadOnlyList<Model_SqlObject> objects,
+        CancellationToken cancellationToken)
+    {
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var seed in objects.Where(item => item.Kind == Enum_SqlObjectKind.Seed))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var script = await File.ReadAllTextAsync(seed.FullPath, cancellationToken).ConfigureAwait(false);
+
+            foreach (Match match in s_createTablePattern.Matches(script))
+            {
+                names.Add(match.Groups["name"].Value);
+            }
+        }
+
+        return names;
+    }
+
+    private static readonly Regex s_createTablePattern = new(
+        @"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?`?(?<name>[A-Za-z0-9_]+)`?",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// Applies the maintained description file to the scratch schema, so the expected column comments are the ones a
+    /// deployment produces rather than the ones a table script happens to carry.
+    /// </summary>
+    private async Task ApplyDescriptionsToScratchAsync(string scratchDatabase, CancellationToken cancellationToken)
+    {
+        var path = Service_ObjectCatalog.DescriptionsScriptPath(_catalog.SqlRoot);
+        if (!File.Exists(path))
+        {
+            return;
+        }
+
+        var script = await File.ReadAllTextAsync(path, cancellationToken).ConfigureAwait(false);
+        var scopedUse = false;
+
+        await _gateway.ExecuteStatementsAsync(
+            scratchDatabase,
+            Service_DeploymentEngine.ScopeToDatabase(
+                Service_SqlScriptParser.SplitStatements(script), scratchDatabase, ref scopedUse),
+            continueOnError: true,
+            onError: null,
+            disableForeignKeyChecks: true,
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Builds every view, procedure, function and trigger from its script into the scratch schema, so their stored
+    /// text can be compared with what the store holds.
+    /// </summary>
+    /// <returns>The relative paths of the scripts that would not build, which are offered for deployment rather than
+    /// assumed equal to what the store holds.</returns>
+    private async Task<HashSet<string>> BuildExpectedObjectsAsync(
+        IReadOnlyList<Model_SqlObject> objects,
+        string scratchDatabase,
+        CancellationToken cancellationToken)
+    {
+        var unbuildable = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        // The same order the engine deploys in: a view may call a function, so the function has to exist first or the
+        // view cannot be built here and would be offered as a change on every run.
+        foreach (var kind in new[]
+                 {
+                     Enum_SqlObjectKind.Function,
+                     Enum_SqlObjectKind.View,
+                     Enum_SqlObjectKind.Procedure,
+                     Enum_SqlObjectKind.Trigger
+                 })
+        {
+            foreach (var sqlObject in objects.Where(item => item.Kind == kind))
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var script = await File.ReadAllTextAsync(sqlObject.FullPath, cancellationToken).ConfigureAwait(false);
+                var scopedUse = false;
+
+                try
+                {
+                    await _gateway.ExecuteStatementsAsync(
+                        scratchDatabase,
+                        Service_DeploymentEngine.ScopeToDatabase(
+                            Service_SqlScriptParser.SplitStatements(script), scratchDatabase, ref scopedUse),
+                        continueOnError: false,
+                        onError: null,
+                        disableForeignKeyChecks: false,
+                        cancellationToken).ConfigureAwait(false);
+                }
+                catch (Exception)
+                {
+                    unbuildable.Add(sqlObject.RelativePath);
+                }
+            }
+        }
+
+        return unbuildable;
+    }
+
+    /// <summary>
+    /// True when the store already runs the object this script creates, so deploying it would change nothing.
+    /// </summary>
+    /// <remarks>
+    /// Both sides are read back from MySQL: the expected copy was built by this same check, so a script and the object
+    /// it built produce identical text. A procedure that was edited by hand, created by an older tool, or is missing
+    /// from the store differs and is offered. A script that could not be built at all is offered too, because
+    /// "cannot prove it matches" is not "matches".
+    /// </remarks>
+    private static bool AlreadyMatches(
+        Model_SqlObject script,
+        string kindName,
+        IReadOnlyDictionary<string, string> expected,
+        IReadOnlyDictionary<string, string> live,
+        IReadOnlySet<string> unbuildable)
+    {
+        if (unbuildable.Contains(script.RelativePath))
+        {
+            return false;
+        }
+
+        var key = $"{kindName}:{script.Name}";
+        return expected.TryGetValue(key, out var expectedText)
+            && live.TryGetValue(key, out var liveText)
+            && string.Equals(expectedText, liveText, StringComparison.Ordinal);
+    }
+
     private static void BuildObjectChanges(
         IReadOnlyList<Model_SqlObject> objects,
         string database,
         IReadOnlySet<string> alreadySeeded,
         bool cleanInstall,
+        IReadOnlyDictionary<string, string> expectedObjects,
+        IReadOnlyDictionary<string, string> liveObjects,
+        IReadOnlySet<string> unbuildable,
         List<Model_SchemaChange> changes)
     {
         foreach (var view in objects.Where(item => item.Kind == Enum_SqlObjectKind.View))
         {
+            if (AlreadyMatches(view, "View", expectedObjects, liveObjects, unbuildable))
+            {
+                continue;
+            }
+
             changes.Add(new Model_SchemaChange
             {
                 Kind = Enum_ChangeKind.UpdateView,
@@ -270,6 +435,11 @@ public sealed class Service_SchemaComparer
 
         foreach (var procedure in objects.Where(item => item.Kind == Enum_SqlObjectKind.Procedure))
         {
+            if (AlreadyMatches(procedure, "Procedure", expectedObjects, liveObjects, unbuildable))
+            {
+                continue;
+            }
+
             changes.Add(new Model_SchemaChange
             {
                 Kind = Enum_ChangeKind.UpdateProcedure,
@@ -279,8 +449,29 @@ public sealed class Service_SchemaComparer
             });
         }
 
+        foreach (var function in objects.Where(item => item.Kind == Enum_SqlObjectKind.Function))
+        {
+            if (AlreadyMatches(function, "Function", expectedObjects, liveObjects, unbuildable))
+            {
+                continue;
+            }
+
+            changes.Add(new Model_SchemaChange
+            {
+                Kind = Enum_ChangeKind.UpdateFunction,
+                Target = function.RelativePath,
+                Detail = "DROP + CREATE FUNCTION",
+                SourcePath = function.FullPath
+            });
+        }
+
         foreach (var trigger in objects.Where(item => item.Kind == Enum_SqlObjectKind.Trigger))
         {
+            if (AlreadyMatches(trigger, "Trigger", expectedObjects, liveObjects, unbuildable))
+            {
+                continue;
+            }
+
             changes.Add(new Model_SchemaChange
             {
                 Kind = Enum_ChangeKind.UpdateTrigger,

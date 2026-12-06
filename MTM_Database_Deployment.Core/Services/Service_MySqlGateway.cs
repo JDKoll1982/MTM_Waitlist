@@ -361,6 +361,83 @@ public sealed class Service_MySqlGateway
         return result;
     }
 
+    /// <summary>
+    /// Every view, procedure, function and trigger in one schema, keyed <c>Kind:name</c> and valued with the text
+    /// MySQL itself stored for it.
+    /// </summary>
+    /// <remarks>
+    /// Comparing a script with the object it built needs no client-side formatting guesswork: the expected schema is
+    /// built by running the same scripts on the same server, so when the store already carries that object the two
+    /// stored texts are identical. Each definition is read with the schema's own name removed, because a view or a
+    /// body that names its database would otherwise differ between the scratch schema and the real one for no reason.
+    /// </remarks>
+    public async Task<Dictionary<string, string>> ReadObjectDefinitionsAsync(
+        string database,
+        CancellationToken cancellationToken)
+    {
+        var definitions = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        var parameterRows = await QueryAsync(
+            "information_schema",
+            "SELECT SPECIFIC_NAME, COALESCE(PARAMETER_MODE, ''), COALESCE(PARAMETER_NAME, ''), DTD_IDENTIFIER " +
+            $"FROM PARAMETERS WHERE SPECIFIC_SCHEMA = '{Escape(database)}' " +
+            "ORDER BY SPECIFIC_NAME, ORDINAL_POSITION;",
+            cancellationToken).ConfigureAwait(false);
+
+        var parameters = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var row in parameterRows)
+        {
+            if (!parameters.TryGetValue(row[0], out var list))
+            {
+                list = [];
+                parameters[row[0]] = list;
+            }
+
+            list.Add($"{row[1]} {row[2]} {row[3]}".Trim());
+        }
+
+        var routineRows = await QueryAsync(
+            "information_schema",
+            "SELECT ROUTINE_TYPE, ROUTINE_NAME, COALESCE(ROUTINE_DEFINITION, '') FROM ROUTINES " +
+            $"WHERE ROUTINE_SCHEMA = '{Escape(database)}';",
+            cancellationToken).ConfigureAwait(false);
+
+        foreach (var row in routineRows)
+        {
+            var kind = string.Equals(row[0], "FUNCTION", StringComparison.OrdinalIgnoreCase) ? "Function" : "Procedure";
+            var arguments = parameters.TryGetValue(row[1], out var list) ? string.Join(", ", list) : string.Empty;
+            definitions[$"{kind}:{row[1]}"] = Unqualify(row[2], database) + "(" + arguments + ")";
+        }
+
+        var viewRows = await QueryAsync(
+            "information_schema",
+            "SELECT TABLE_NAME, COALESCE(VIEW_DEFINITION, '') FROM VIEWS " +
+            $"WHERE TABLE_SCHEMA = '{Escape(database)}';",
+            cancellationToken).ConfigureAwait(false);
+
+        foreach (var row in viewRows)
+        {
+            definitions[$"View:{row[0]}"] = Unqualify(row[1], database);
+        }
+
+        var triggerRows = await QueryAsync(
+            "information_schema",
+            "SELECT TRIGGER_NAME, ACTION_TIMING, EVENT_MANIPULATION, EVENT_OBJECT_TABLE, " +
+            "COALESCE(ACTION_STATEMENT, '') FROM TRIGGERS " +
+            $"WHERE TRIGGER_SCHEMA = '{Escape(database)}';",
+            cancellationToken).ConfigureAwait(false);
+
+        foreach (var row in triggerRows)
+        {
+            definitions[$"Trigger:{row[0]}"] = $"{row[1]}|{row[2]}|{row[3]}|{Unqualify(row[4], database)}";
+        }
+
+        return definitions;
+    }
+
+    private static string Unqualify(string text, string database) =>
+        text.Replace("`" + database + "`.", string.Empty, StringComparison.Ordinal);
+
     private static List<Model_ForeignKeyDefinition> MergeForeignKeyColumns(List<Model_ForeignKeyDefinition> source)
     {
         return source

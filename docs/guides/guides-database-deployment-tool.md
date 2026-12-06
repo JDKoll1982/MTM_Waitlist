@@ -26,6 +26,11 @@ Seeds}/**/create.sql` — and compares it with what the chosen database holds. I
    rules, replaced stored instructions, reference lists, and anything that exists only in the database. Nothing is
    written while this page is open.
 3. **Save.** It copies the database, then applies the differences in an order that cannot bury a real error.
+4. **Finished.** A run ends on its own page, whether it succeeded, failed, was stopped or was refused: a headline
+   saying what happened, a plain list of what the run actually did (how many changes were saved, how many were
+   already in place, anything the database refused, and the copy it took first), and two ways on — **Start again**
+   returns to the beginning with the same database and sign-in, **Close** shuts the window. The details can still
+   be opened or saved from this page.
 
 Two modes exist. **Safe update** adds and replaces, and removes only what the operator ticks a box for.
 **Start over** drops and recreates the database from the scripts — and this is the one that needed the copy.
@@ -194,6 +199,28 @@ pasted into a client, and it arrives underneath the script's header comment.
 tables its baseline is skipped, because emptying a live table is not part of bringing a store up to date. Every
 other seed lives in `Database/Seeds/Migrate/`, inserts only what is missing, and is safe on any store.
 
+## What Check compares, and why the second run finds nothing
+
+Check builds the schema these scripts and the description file would produce — in a scratch database on the same
+server — and compares it with the store, so both sides are read back from MySQL rather than parsed by hand. That is
+what makes a check repeatable:
+
+- **Columns** are compared on type, nullability, default, extra, collation and comment, and the expected side has the
+  description file applied. A store that was updated a minute ago therefore matches, instead of reporting every
+  documented column as a difference the tool then "fixes" back and forth on every run.
+- **Views, procedures, functions and triggers** are compared on the text MySQL stored. An object the store already
+  runs is not offered again; one that was edited by hand, created by an older version, or is missing is.
+- **Seeds** are compared through the record of what this database has already received, so a shipped default is
+  never put back over an operator's value.
+- **Leftovers** are tables, columns, indexes and objects only the store has. A table a seed creates for its own use
+  is not a leftover: `seed_username_case_backup` holds the rows a username migration changed until its rollback
+  reads them, so offering to drop it would break that rollback.
+
+Save applies what Check found and nothing else, so the finished page and the review page agree. When the check
+finds nothing, **Save writes nothing at all** — no statement, no copy — and the finished page says the database was
+already up to date. A report that claims work the tool did not need to do is worse than no report: it hides the one
+difference that matters.
+
 ## The guardrail exemptions this module needed, and why they are narrow
 
 Three repository audits had to learn about the tool rather than be weakened:
@@ -213,6 +240,8 @@ Three repository audits had to learn about the tool rather than be weakened:
   `DeploymentDescriptionsLiveTests.cs`.
 - Those cases are gated twice: they need `MTM_DEPLOYMENT_TEST_CONNECTION_STRING`, and the server in it must be
   this machine. A production host never sees them.
+- A store a deployment has just rebuilt checks clean on the next run, and a procedure edited by hand is still
+  offered — `SchemaComparerIdempotenceLiveTests.cs`.
 - A practice copy built from this tree on 2026-11-16 matches the plant's `mtm_waitlist` in every structural
   respect — table set, all column shapes, 161 indexes, 23 foreign keys, engines and collations, database charset,
   2 views, 3 functions, 2 triggers, and the 107 procedure names. What remains different is the unreleased work on

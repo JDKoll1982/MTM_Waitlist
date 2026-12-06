@@ -140,7 +140,18 @@ public sealed class Service_DeploymentEngine
 
         // 3. Refresh functions, then the objects that may call them: a view that ranks by a function, a procedure
         //    that calls one, a trigger that writes through one. Functions come first because a fresh deployment
-        //    has none until they are created.
+        //    has none until they are created. Only the objects the check found different are deployed here: the plan
+        //    is the work, so a procedure whose stored text already matches its script is not re-created and reported
+        //    as a change that never happened.
+        var plannedObjects = plan.Changes
+            .Where(change => change.Kind is Enum_ChangeKind.UpdateFunction
+                or Enum_ChangeKind.UpdateView
+                or Enum_ChangeKind.UpdateProcedure
+                or Enum_ChangeKind.UpdateTrigger)
+            .Select(change => change.SourcePath)
+            .Where(path => !string.IsNullOrWhiteSpace(path))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
         foreach (var kind in new[]
                  {
                      Enum_SqlObjectKind.Function,
@@ -149,7 +160,9 @@ public sealed class Service_DeploymentEngine
                      Enum_SqlObjectKind.Trigger
                  })
         {
-            foreach (var sqlObject in objects.Where(item => item.Kind == kind))
+            foreach (var sqlObject in objects
+                         .Where(item => item.Kind == kind)
+                         .Where(item => plannedObjects.Contains(item.FullPath)))
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 progress?.Report($"Deploying: {sqlObject.RelativePath}");
