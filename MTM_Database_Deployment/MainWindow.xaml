@@ -127,13 +127,14 @@
             DisplayMode="Index"
             HeaderDisplayMode="Bottom"
             ShowStepIndex="True"
-            StepIndex="{x:Bind ViewModel.StepIndex, Mode=OneWay}">
+            StepIndex="{x:Bind ViewModel.TrailIndex, Mode=OneWay}">
             <dev:StepBarItem Content="Connect" />
             <dev:StepBarItem Content="Check" />
             <dev:StepBarItem Content="Save" />
         </dev:StepBar>
 
         <ScrollViewer
+            x:Name="StepScroll"
             Grid.Row="2"
             Padding="24,4,24,16"
             HorizontalScrollBarVisibility="Disabled"
@@ -429,8 +430,11 @@
                     </Border>
                 </StackPanel>
 
-                <!--  Outcome. Persistent, not a toast, because it can carry a "send this to IT" action.  -->
-                <Border Style="{StaticResource CardStyle}" Visibility="{x:Bind ui:Show.If(ViewModel.HasResult), Mode=OneWay}">
+                <!--
+                    A result that has not finished the run: the one case is a rebuild that was not confirmed, which
+                    must be said beside the box the operator has to tick.
+                -->
+                <Border Style="{StaticResource CardStyle}" Visibility="{x:Bind ui:Show.If(ViewModel.HasInlineWarning), Mode=OneWay}">
                     <StackPanel Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <FontIcon
@@ -442,18 +446,92 @@
                                 Text="{x:Bind ViewModel.ResultHeadline, Mode=OneWay}"
                                 VerticalAlignment="Center" />
                         </StackPanel>
-
                         <TextBlock Style="{StaticResource FriendlyBody}" Text="{x:Bind ViewModel.ResultDetail, Mode=OneWay}" />
-
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button
-                                Command="{x:Bind ViewModel.OpenReportCommand}"
-                                Content="Open the details"
-                                Visibility="{x:Bind ui:Show.If(ViewModel.HasReport), Mode=OneWay}" />
-                            <Button Command="{x:Bind ViewModel.SaveDetailsCopyCommand}" Content="Save a copy for IT" />
-                        </StackPanel>
                     </StackPanel>
                 </Border>
+
+                <!--  FINISHED - what the run did, and the two ways on: start again, or close.  -->
+                <StackPanel Spacing="16" Visibility="{x:Bind ui:Show.If(ViewModel.IsFinished), Mode=OneWay}">
+
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel Spacing="12">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <FontIcon
+                                    FontSize="34"
+                                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                    Glyph="{x:Bind ViewModel.ResultGlyph, Mode=OneWay}"
+                                    VerticalAlignment="Center"
+                                    Visibility="{x:Bind ui:Show.If(ViewModel.ResultIsFailure), Mode=OneWay}" />
+                                <FontIcon
+                                    FontSize="34"
+                                    Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                                    Glyph="{x:Bind ViewModel.ResultGlyph, Mode=OneWay}"
+                                    VerticalAlignment="Center"
+                                    Visibility="{x:Bind ui:Show.If(ViewModel.ResultSucceeded), Mode=OneWay}" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource TitleTextBlockStyle}"
+                                    Text="{x:Bind ViewModel.ResultHeadline, Mode=OneWay}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <TextBlock Style="{StaticResource FriendlyBody}" Text="{x:Bind ViewModel.ResultDetail, Mode=OneWay}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardStyle}" Visibility="{x:Bind ui:Show.If(ViewModel.HasDoneItems), Mode=OneWay}">
+                        <StackPanel Spacing="8">
+                            <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="What was done" />
+                            <ItemsControl ItemsSource="{x:Bind ViewModel.DoneItems}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <StackPanel
+                                            Margin="0,3"
+                                            Orientation="Horizontal"
+                                            Spacing="8">
+                                            <FontIcon
+                                                FontSize="{StaticResource RampBodyFontSize}"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Glyph="&#xE73E;"
+                                                VerticalAlignment="Center" />
+                                            <TextBlock
+                                                Text="{x:Bind}"
+                                                TextWrapping="Wrap"
+                                                VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel Spacing="12">
+                            <TextBlock Style="{StaticResource FriendlyBody}" Text="What would you like to do now?" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button
+                                    MinWidth="160"
+                                    AutomationProperties.Name="Start again"
+                                    Command="{x:Bind ViewModel.StartAgainCommand}"
+                                    Content="Start again" />
+                                <Button
+                                    MinWidth="160"
+                                    AutomationProperties.Name="Close"
+                                    Command="{x:Bind ViewModel.RequestCloseCommand}"
+                                    Content="Close"
+                                    Style="{StaticResource AccentButtonStyle}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button
+                            Command="{x:Bind ViewModel.OpenReportCommand}"
+                            Content="Open the details"
+                            Visibility="{x:Bind ui:Show.If(ViewModel.HasReport), Mode=OneWay}" />
+                        <Button Command="{x:Bind ViewModel.SaveDetailsCopyCommand}" Content="Save a copy for IT" />
+                    </StackPanel>
+                </StackPanel>
 
                 <!--  Technical detail stays folded away unless someone asks for it.  -->
                 <Expander

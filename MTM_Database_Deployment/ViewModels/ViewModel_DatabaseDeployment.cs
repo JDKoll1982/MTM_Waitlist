@@ -147,6 +147,9 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
 
     public ObservableCollection<Model_ChangeGroup> ChangeGroups { get; } = new();
 
+    /// <summary>The plain-language list of what the finished run actually did, drawn on the outcome page.</summary>
+    public ObservableCollection<string> DoneItems { get; } = new();
+
     /// <summary>
     /// The databases the operator can choose between: the configured ones in order, then anything the server holds
     /// that the settings file has not heard of, added once Connect has reached it.
@@ -196,9 +199,34 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
 
     public bool IsStep2 => StepIndex == 1;
 
-    public bool IsStep3 => StepIndex >= 2;
+    /// <summary>The save page: the recap, the mode choice and the Save button.</summary>
+    public bool IsStep3 => StepIndex == 2;
 
-    public bool CanGoBack => StepIndex > 0 && !IsBusy;
+    /// <summary>
+    /// The run has finished, so the wizard shows its outcome instead of its controls. A failure lands here
+    /// too: the operator needs the same way on whether the database took the changes or refused them.
+    /// </summary>
+    public bool IsFinished => StepIndex >= 3;
+
+    /// <summary>
+    /// A result that has not finished the run: the one case is a rebuild that was not confirmed, which has to
+    /// be said beside the box the operator must tick rather than on the finished page.
+    /// </summary>
+    public bool HasInlineWarning => HasResult && !IsFinished;
+
+    /// <summary>Whether the finished page has anything to list under what was done.</summary>
+    public bool HasDoneItems => DoneItems.Count > 0;
+
+    /// <summary>
+    /// The trail's own position. It stops at its last item: the finished page is not a fourth step, and a
+    /// control given a number past its item count has nothing sensible to draw.
+    /// </summary>
+    public int TrailIndex => Math.Min(StepIndex, 2);
+
+    /// <summary>The finished page draws a success glyph only for a run that succeeded.</summary>
+    public bool ResultSucceeded => IsFinished && !ResultIsFailure;
+
+    public bool CanGoBack => StepIndex is > 0 and < 3 && !IsBusy;
 
     public ViewModel_DatabaseDeployment()
     {
@@ -253,6 +281,8 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
         HasChecked = false;
         HasResult = false;
         IsConnected = false;
+        DoneItems.Clear();
+        OnPropertyChanged(nameof(HasDoneItems));
         _catalog = CreateCatalog(option.Name);
         OnPropertyChanged(nameof(FolderDetail));
         OnPropertyChanged(nameof(IsDatabaseSupported));
@@ -292,8 +322,20 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
         OnPropertyChanged(nameof(IsStep1));
         OnPropertyChanged(nameof(IsStep2));
         OnPropertyChanged(nameof(IsStep3));
+        OnPropertyChanged(nameof(IsFinished));
+        OnPropertyChanged(nameof(HasInlineWarning));
+        OnPropertyChanged(nameof(TrailIndex));
+        OnPropertyChanged(nameof(ResultSucceeded));
         OnPropertyChanged(nameof(CanGoBack));
     }
+
+    partial void OnHasResultChanged(bool value)
+    {
+        OnPropertyChanged(nameof(HasInlineWarning));
+        OnPropertyChanged(nameof(ResultSucceeded));
+    }
+
+    partial void OnResultIsFailureChanged(bool value) => OnPropertyChanged(nameof(ResultSucceeded));
 
     partial void OnTechnicalDetailsChanged(string value) => OnPropertyChanged(nameof(HasTechnicalDetails));
 
@@ -570,6 +612,24 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
             ResultGlyph = GlyphWarning;
             ResultHeadline = "Please confirm before anything is erased";
             ResultDetail = "Tick the box that says you understand every record will be erased.";
+            DoneItems.Clear();
+            OnPropertyChanged(nameof(HasDoneItems));
+            return;
+        }
+
+        // A check that found nothing is a finished run, not a job: writing nothing and saying so is the honest
+        // answer, and it stops a store that is already current from being reported as updated all over again.
+        if (!IsRebuildMode && _plan is { Changes.Count: 0 })
+        {
+            HasResult = true;
+            ResultIsFailure = false;
+            ResultGlyph = GlyphCheck;
+            ResultHeadline = "Already up to date - nothing was changed";
+            ResultDetail = "The check found nothing to do, so nothing was written and no copy was taken.";
+            DoneItems.Clear();
+            OnPropertyChanged(nameof(HasDoneItems));
+            AppendLog("Nothing to save: the database already matches the scripts.");
+            Finish();
             return;
         }
 
@@ -616,7 +676,10 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
             ResultGlyph = GlyphWarning;
             ResultHeadline = "Stopped before finishing";
             ResultDetail = "The database may be partly updated. Press Check the database, then Save again to finish.";
+            DoneItems.Clear();
+            OnPropertyChanged(nameof(HasDoneItems));
             AppendLog("Saving was stopped.");
+            Finish();
         }
         catch (Exception exception)
         {
@@ -626,7 +689,10 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
             ResultHeadline = "Something went wrong";
             ResultDetail = "Nothing was erased. Send the details below to IT and they can help.";
             TechnicalDetails = exception.Message;
+            DoneItems.Clear();
+            OnPropertyChanged(nameof(HasDoneItems));
             AppendLog("Saving failed: " + exception.Message);
+            Finish();
         }
         finally
         {
@@ -765,6 +831,47 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
         ApplyStepText();
     }
 
+    /// <summary>
+    /// Returns the wizard to its first page after a run, keeping the database and sign-in the operator already
+    /// chose. The connection is dropped so the next run starts by finding the server again rather than saving a
+    /// plan built minutes ago.
+    /// </summary>
+    [RelayCommand]
+    private void StartAgain()
+    {
+        _plan = null;
+        HasChecked = false;
+        HasResult = false;
+        ResultIsFailure = false;
+        ResultGlyph = GlyphCheck;
+        ResultHeadline = string.Empty;
+        ResultDetail = string.Empty;
+        DoneItems.Clear();
+        OnPropertyChanged(nameof(HasDoneItems));
+        TechnicalDetails = string.Empty;
+        ReportPath = string.Empty;
+        OnPropertyChanged(nameof(HasReport));
+        ChangeGroups.Clear();
+        ChangeHeadline = "Nothing checked yet";
+        ChangeDetail = "Connect first, then press Check the database.";
+        ConnectionHeadline = "Not connected yet";
+        ConnectionDetail = "Press Connect and we will check the database for you.";
+        IsConnected = false;
+        ServerDetail = $"First tries {PreferredServer}, then {FallbackServer}.";
+        RemoveDatabaseOnlyObjects = false;
+        ConfirmRebuild = false;
+        StepIndex = 0;
+        ApplyStepText();
+        UpdateSafetyLine();
+        AppendLog("Starting again from the beginning.");
+    }
+
+    /// <summary>Raised when the operator closes the finished page rather than running the tool again.</summary>
+    public event EventHandler? CloseRequested;
+
+    [RelayCommand]
+    private void RequestClose() => CloseRequested?.Invoke(this, EventArgs.Empty);
+
     [RelayCommand]
     private void SaveDetailsCopy()
     {
@@ -830,9 +937,12 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
                 "Step 2 of 3 - Check what will change",
                 "We will look at the database and tell you in plain words what is missing. Nothing is "
                 + "changed yet."),
-            _ => (
+            2 => (
                 "Step 3 of 3 - Save the changes",
                 "Read the list, then press Save the changes. Your existing records stay exactly as they are."),
+            _ => (
+                "Finished",
+                "This run is over. Start again to look at the database afresh, or close this window."),
         };
     }
 
@@ -879,7 +989,8 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
             "Saved queries and rules",
             GlyphRefresh,
             plan.Changes.Where(change => change.Kind is Enum_ChangeKind.UpdateView
-                or Enum_ChangeKind.UpdateProcedure or Enum_ChangeKind.UpdateTrigger).ToList(),
+                or Enum_ChangeKind.UpdateProcedure or Enum_ChangeKind.UpdateFunction
+                or Enum_ChangeKind.UpdateTrigger).ToList(),
             "The stored instructions the app runs are replaced with the current version.");
 
         AddGroup(
@@ -947,6 +1058,7 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
         var target = change.Target;
         if (change.Kind is Enum_ChangeKind.UpdateView
             or Enum_ChangeKind.UpdateProcedure
+            or Enum_ChangeKind.UpdateFunction
             or Enum_ChangeKind.UpdateTrigger
             or Enum_ChangeKind.RunSeed)
         {
@@ -978,6 +1090,7 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
     {
         HasResult = true;
         ResultIsFailure = !result.IsSuccess;
+        DescribeWhatWasDone(result);
 
         if (!result.IsSuccess)
         {
@@ -987,6 +1100,7 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
                 ? "The database refused one kind of change. Your records are untouched. Send the details to IT."
                 : $"The database refused {result.FailureCounts.Count} kinds of change. Your records are untouched. "
                   + "Send the details to IT.";
+            Finish();
             return;
         }
 
@@ -1002,6 +1116,55 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
             ? "Every table was recreated empty and the standard lists were filled in. " + backupNote
             : $"{result.AppliedCount} item(s) saved, {result.BenignSkipCount} were already in place. "
               + "Your records were not changed. " + backupNote;
+
+        Finish();
+    }
+
+    /// <summary>
+    /// The plain-language list the finished page shows: what was saved, what was already in place, what was
+    /// refused, and the copy this run took first. It reads from the run's own counts, so the page cannot claim
+    /// more than the report holds.
+    /// </summary>
+    private void DescribeWhatWasDone(Model_DeploymentResult result)
+    {
+        DoneItems.Clear();
+
+        AddDone($"{result.AppliedCount} change(s) saved", result.AppliedCount > 0);
+        AddDone($"{result.BenignSkipCount} were already in place", result.BenignSkipCount > 0);
+        AddDone($"{result.SkippedCount} were not needed this time", result.SkippedCount > 0);
+
+        foreach (var failure in result.Failures.Take(5))
+        {
+            var count = result.FailureCounts[failure];
+            DoneItems.Add(count > 1 ? $"Refused: {failure} (x{count})" : $"Refused: {failure}");
+        }
+
+        var backupNote = result.Messages.FirstOrDefault(message =>
+            message.Contains(DatabaseBackup.BackupName(Database), StringComparison.OrdinalIgnoreCase));
+        AddDone(backupNote ?? string.Empty, !string.IsNullOrWhiteSpace(backupNote));
+
+        OnPropertyChanged(nameof(HasDoneItems));
+    }
+
+    private void AddDone(string line, bool when) => AddWhen(DoneItems, line, when);
+
+    private static void AddWhen(ObservableCollection<string> items, string line, bool when)
+    {
+        if (when)
+        {
+            items.Add(line);
+        }
+    }
+
+    /// <summary>
+    /// Moves the wizard to its finished page. A run that succeeded, failed, was stopped or was refused all land
+    /// here, because the operator's next choice is the same: start again, or close.
+    /// </summary>
+    private void Finish()
+    {
+        StepIndex = 3;
+        ApplyStepText();
+        OnPropertyChanged(nameof(HasDoneItems));
     }
 
     private async Task<Model_DeploymentPlan> BuildPlanAsync(Service_MySqlGateway gateway)

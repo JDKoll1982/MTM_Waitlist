@@ -22,6 +22,22 @@ public sealed partial class MainWindow : Window
         TryResize(1120, 860);
         ApplyStepBarStyle();
         Closed += (_, _) => ViewModel.CancelCommand.Execute(null);
+        ViewModel.CloseRequested += (_, _) => Close();
+        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
+    }
+
+    /// <summary>
+    /// A step's content is much longer than the window, so the page the wizard moves to must start at its
+    /// beginning. Without this, arriving at the finished page leaves it scrolled where the save page ended.
+    /// </summary>
+    private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (!string.Equals(e.PropertyName, nameof(ViewModel_DatabaseDeployment.StepIndex), StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        StepScroll.ChangeView(null, 0, null, disableAnimation: true);
     }
 
     /// <summary>
