@@ -43,7 +43,7 @@
                         QueryIcon="Find"
                         QuerySubmitted="OnQuerySubmitted"
                         SuggestionChosen="OnSuggestionChosen"
-                        Text="{x:Bind ViewModel.SearchText, Mode=TwoWay}"
+                        Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                         TextChanged="OnSearchTextChanged"
                         TextMemberPath="PartNumber">
                         <AutoSuggestBox.ItemTemplate>

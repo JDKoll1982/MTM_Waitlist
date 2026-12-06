@@ -8,7 +8,6 @@ using Microsoft.UI.Xaml;
 
 using MTM_Waitlist.GenericRequest.Contracts;
 using MTM_Waitlist.GenericRequest.Models;
-using MTM_Waitlist.GenericRequest.Services;
 using MTM_Waitlist.Module_Core.Helpers;
 using MTM_Waitlist.Module_Settings.Models;
 using MTM_Waitlist.Module_Settings.Services;
@@ -29,6 +28,12 @@ namespace MTM_Waitlist.GenericRequest.ViewModels;
 /// finished good, and never types a quantity: the chosen sequence's operation state decides who owns the figure
 /// (FR-009, FR-012).
 /// </para>
+/// <para>
+/// <b>The box searches on every keystroke, as the die step does</b> (owner direction, 2026-12-05). That supersedes
+/// the single-read-per-typing-pause target recorded for this screen earlier: a person narrowing a part number expects
+/// the cards to follow what they type. The previous read is cancelled and a late answer is discarded by its
+/// generation number, so the extra reads cannot put another term's cards on screen.
+/// </para>
 /// </remarks>
 public sealed partial class GenericRequestPartViewModel : GenericRequestStepViewModel
 {
@@ -36,12 +41,19 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     private readonly IPartClassificationProvider _classifications;
 
     /// <summary>
-    /// Which completion read is the newest. A read that lands after a later one must not draw: the requester is
-    /// typing, and only the term currently on screen describes what they want to see. A read started by a typing pause
-    /// takes the pause's own number, so an answer is judged by the attempt it belongs to and never by the order the
-    /// answers happen to come back in (PERF-001).
+    /// Which completion read is the newest. Every keystroke starts a read, and a read that lands after a later one
+    /// must not draw: the requester is typing, and only the term currently on screen describes what they want to see.
+    /// An answer is judged by the attempt it belongs to and never by the order the answers happen to come back in
+    /// (PERF-001).
     /// </summary>
     private long _searchGeneration;
+
+    /// <summary>
+    /// The read in flight for the previous keystroke, cancelled when a new keystroke asks. Cancelling stops a read
+    /// nobody is waiting for; the generation above is what still protects the screen from an answer the plant had
+    /// already given.
+    /// </summary>
+    private CancellationTokenSource? _searchCancellation;
 
     /// <summary>
     /// How many characters the requester has to type before the plant system is asked. One: the die search reads from
@@ -49,14 +61,6 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     /// fewer rows.
     /// </summary>
     private const int MinimumSearchLength = 1;
-
-    /// <summary>
-    /// How long typing has to stop before the term is read. Short enough that a pause reads as the requester
-    /// finishing a word, long enough that ten characters typed at speed are one read rather than ten (PERF-001).
-    /// </summary>
-    private static readonly TimeSpan s_pauseAfterTyping = TimeSpan.FromMilliseconds(300);
-
-    private readonly PausedSearch _pausedSearch = new(s_pauseAfterTyping);
 
     public GenericRequestPartViewModel(
         IGenericRequestPartData data,
@@ -341,28 +345,39 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     }
 
     /// <summary>
-    /// Read the completions for the current term. Called as the requester types and when they submit.
+    /// Read the completions for the current term. Called on every keystroke and when the requester submits.
     /// </summary>
-    /// <param name="attempt">
-    /// The number of the typing pause that asked for this read, or zero when no pause asked. The answer is applied only
-    /// while this attempt is still the newest; a superseded one is discarded by its identity, because a read the plant
-    /// has already answered cannot be cancelled (PERF-001).
-    /// </param>
-    /// <param name="cancellationToken">Stops waiting for an answer once typing resumes.</param>
+    /// <param name="cancellationToken">Stops waiting for an answer when the step is left.</param>
     /// <remarks>
+    /// <para>
     /// A completion read is about one half-typed term, not about whether this step has anything to show. So a read
     /// that found nothing leaves the step populated and the box usable, because a number the requester has not
     /// finished typing legitimately matches nothing yet. Only a read that failed takes the body away, and then with
     /// the attempt time and a retry (FR-017). A term nobody knows is refused once it is submitted, by
     /// <see cref="RefuseTypedNumber"/> (FR-002).
+    /// </para>
+    /// <para>
+    /// <b>Every keystroke asks, as the die step does.</b> The previous read is cancelled so a term nobody is waiting
+    /// for stops asking, and the generation below discards an answer the plant had already given before the next
+    /// keystroke arrived — so the cards always describe the term on screen.
+    /// </para>
     /// </remarks>
-    public async Task SearchAsync(long attempt = 0, CancellationToken cancellationToken = default)
+    public async Task SearchAsync(CancellationToken cancellationToken = default)
     {
+        // Every keystroke is the newest question, including one that erased the term: the generation moves before
+        // anything is read so an answer for the erased term cannot repaint the cards.
+        var generation = ++_searchGeneration;
+
+        _searchCancellation?.Cancel();
+        _searchCancellation?.Dispose();
+        _searchCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var token = _searchCancellation.Token;
+
         HasNoMatch = false;
         CountText = string.Empty;
 
         var term = SearchText.Trim();
-        if (term.Length == 0)
+        if (term.Length < MinimumSearchLength)
         {
             Completions.Clear();
             Presentation = GenericRequestPresentation.Populated;
@@ -370,12 +385,19 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
             return;
         }
 
-        // A pause brings its own number; a submit takes the next one, so both are compared against the newest read
-        // this step started rather than against each other's arrival.
-        var generation = attempt > _searchGeneration ? attempt : ++_searchGeneration;
-        _searchGeneration = generation;
+        GenericRequestStepResult<GenericRequestPartOption> result;
 
-        var result = await _data.ReadCompletionsAsync(term, Draft.PartSystem ?? GenericRequestPartSystem.Visual, cancellationToken);
+        try
+        {
+            result = await _data
+                .ReadCompletionsAsync(term, Draft.PartSystem ?? GenericRequestPartSystem.Visual, token)
+                .ConfigureAwait(true);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            // A later keystroke asked a newer question, so this answer is no longer the one to draw.
+            return;
+        }
 
         // A read that lands after a later one describes a term the requester has already typed past. Applying it
         // would put the wrong suggestions on screen and, worse, could collapse the box while they are still typing.
@@ -419,16 +441,17 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     }
 
     /// <summary>
-    /// Restart the typing pause from what the search box reported: a change the requester typed, or one the control
-    /// made itself.
+    /// Search for what the box now holds, on every keystroke, as the die step does.
     /// </summary>
     /// <remarks>
-    /// The pacing lives here rather than in the page because what it protects is a plant-system read, and the pause's
-    /// own attempt number is what <see cref="SearchAsync"/> judges an answer by (PERF-001).
+    /// The box reports its own text as the requester types, and the read is driven from what the step holds. Taking
+    /// the text here is what makes typing search at all: the box's binding alone only writes back when focus leaves
+    /// it, so a read started before that would ask about the previous term — an empty one, on the first keystroke.
+    /// Setting it also withdraws an accepted part the term no longer names.
     /// </remarks>
     /// <param name="isUserInput">Whether the requester typed the change, as opposed to the control rewriting the box.</param>
     /// <param name="text">What the box holds now.</param>
-    /// <returns>A task that completes when the read the pause released has finished, when one was asked for.</returns>
+    /// <returns>A task that completes when the read for the term has finished.</returns>
     public async Task RestartSearchAsync(bool isUserInput, string text)
     {
         if (!isUserInput)
@@ -436,20 +459,9 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
             return;
         }
 
-        // The box reports its own text as the requester types, and the read is driven from what the step holds. Taking
-        // the text here is what makes typing search at all: the box's binding alone only writes back when focus
-        // leaves it, so a read started before that would ask about the previous term — an empty one, on the first
-        // keystroke. Setting it also withdraws an accepted part the term no longer names.
         SearchText = text;
 
-        if (text.Length < MinimumSearchLength)
-        {
-            // Nothing to read yet, and anything already in flight is about a term the requester has just erased.
-            _pausedSearch.Cancel();
-            return;
-        }
-
-        await _pausedSearch.RestartAsync((attempt, token) => SearchAsync(attempt, token));
+        await SearchAsync();
     }
 
     /// <summary>The part number a chosen suggestion puts in the box, or null when the item is not a part.</summary>
@@ -473,8 +485,9 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
             return;
         }
 
-        // A submitted term is one the requester is done typing, so its read is asked for now rather than after a pause.
-        await _pausedSearch.RunNowAsync((attempt, token) => SearchAsync(attempt, token));
+        // A submitted term is the term the requester is done typing, so its read is asked for before the answer is
+        // taken rather than relying on the keystroke that typed it.
+        await SearchAsync();
 
         await SubmitQueryAsync(null, text);
     }
