@@ -1,0 +1,97 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Today: one fact per screen</title>
+<style>
+@page { size: 8.5in 11in; margin: 0.5in 0.55in 0.72in; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  margin: 0; font-family: "Segoe UI", "Segoe UI Variable Text", sans-serif;
+  font-size: 9.4pt; line-height: 1.4; color: #1b1b1f; background: #fff;
+}
+.sheet { break-before: page; }
+.sheet:first-of-type { break-before: auto; }
+.eyebrow {
+  font-size: 7.8pt; letter-spacing: .09em; text-transform: uppercase; color: #7a4a00;
+  font-weight: 600; margin: 0 0 3px;
+}
+h1 { font-size: 18pt; line-height: 1.12; margin: 0 0 5px; letter-spacing: -.01em; }
+.pitch { margin: 0 0 9px; color: #3a3d44; font-size: 9.2pt; }
+.score { display: flex; gap: 7px; margin: 0 0 10px; flex-wrap: wrap; }
+.chip {
+  border: 1px solid #d7d9de; border-radius: 6px; padding: 3px 9px; background: #f7f8fa;
+  font-size: 8.4pt; min-width: 1.05in;
+}
+.chip b { display: block; font-size: 11.5pt; line-height: 1.15; color: #0f6cbd; }
+.chip span { color: #5f6168; font-size: 7.2pt; text-transform: uppercase; letter-spacing: .06em; }
+.flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.step { break-inside: avoid; }
+.badge {
+  width: 0.2in; height: 0.2in; border-radius: 50%; background: #0f6cbd; color: #fff;
+  font-size: 7.6pt; font-weight: 600; display: flex; align-items: center; justify-content: center;
+  margin-bottom: 3px;
+}
+.stepbody { border: 1px solid #dfe1e6; border-radius: 7px; padding: 6px 7px 7px; }
+.steptitle { font-size: 9.4pt; font-weight: 600; line-height: 1.25; }
+.tag {
+  display: inline-block; font-size: 6.6pt; font-weight: 600; text-transform: uppercase; letter-spacing: .05em;
+  color: #5f6168; background: #eef0f3; border-radius: 20px; padding: 1px 5px; margin: 2px 0 5px;
+}
+.stepbody p { margin: 4px 0 0; font-size: 8.1pt; line-height: 1.32; color: #33363c; }
+.stepbody .tap { color: #14335c; }
+.thumb { border: 1px solid #cfd2d8; border-radius: 5px; overflow: hidden; background: #fbfcfd; }
+.thumb .bar { background: #eceef1; padding: 2px 4px; display: flex; gap: 3px; }
+.thumb .bar span { width: 4px; height: 4px; border-radius: 50%; background: #c3c7cd; display: block; }
+.thumb .body { padding: 4px 5px 5px; font-size: 6.7pt; line-height: 1.3; color: #33363c; }
+.thumb .row { padding: 1.5px 0; border-bottom: 1px solid #eef0f3; display: flex; gap: 3px; align-items: baseline; }
+.thumb .row:last-child { border-bottom: 0; }
+.thumb .railwrap { display: grid; grid-template-columns: 0.44in 1fr; gap: 4px; }
+.thumb .rail { border-right: 1px solid #e5e7ea; padding-right: 3px; }
+.thumb .rail i { display: block; height: 3px; border-radius: 2px; background: #e3e6ea; margin-bottom: 2px; }
+.thumb .rail i.on { background: #0f6cbd; }
+.thumb .dot { width: 5px; height: 5px; border: 1px solid #9aa0a8; border-radius: 1px; flex: 0 0 auto; }
+.thumb .k { color: #6b6f77; min-width: .55in; }
+.thumb .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.thumb .tile {
+  border: 1px solid #c9ccd2; border-radius: 3px; padding: 3px 2px; text-align: center; background: #fff;
+}
+.thumb .tile em { display: block; font-style: normal; font-size: 5.9pt; color: #8a8f97; }
+.thumb .pill {
+  border: 1px solid #c9ccd2; border-radius: 20px; padding: 1px 5px; color: #8a8f97; margin-bottom: 2px;
+}
+.thumb .btn { margin-top: 3px; background: #0f6cbd; color: #fff; border-radius: 3px; text-align: center; padding: 2px; }
+.thumb .muted { color: #6b6f77; }
+.thumb .done { font-weight: 600; }
+.blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 11px 0 0; break-inside: avoid; }
+.block { border-top: 2px solid #0f6cbd; padding-top: 6px; }
+.block h3 { font-size: 8.6pt; margin: 0 0 4px; text-transform: uppercase; letter-spacing: .07em; color: #14335c; }
+.block ul { margin: 0; padding-left: 13px; }
+.block li { font-size: 8.5pt; margin-bottom: 3px; color: #33363c; }
+.verdict {
+  margin: 10px 0 0; border-left: 3px solid #0f6cbd; background: #f4f7fb; padding: 7px 10px;
+  font-size: 9pt; color: #14335c; break-inside: avoid;
+}
+table.sum { width: 100%; border-collapse: collapse; font-size: 8.6pt; margin: 5px 0 0; }
+table.sum th {
+  text-align: left; font-size: 7.3pt; text-transform: uppercase; letter-spacing: .06em; color: #5f6168;
+  border-bottom: 1px solid #c9ccd2; padding: 4px 6px;
+}
+table.sum td { border-bottom: 1px solid #eef0f3; padding: 4px 6px; vertical-align: top; }
+table.sum td.n { font-weight: 600; color: #0f6cbd; }
+table.sum tr.today td { background: #fdf7ef; }
+h2 { font-size: 11.5pt; margin: 16px 0 3px; }
+.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 0; }
+.legend div { font-size: 8.5pt; color: #33363c; }
+.legend b { color: #1b1b1f; }
+.note { font-size: 8.3pt; color: #6b6f77; margin: 9px 0 0; }
+</style></head><body>
+<section class="sheet">
+<p class="eyebrow">Sheet 1 of 6 - what happens today</p>
+<h1>Today: one fact per screen</h1>
+<p class="pitch">The request is built one answer at a time. Every request walks six screens, and three of them ask the person to press a button to confirm what they just tapped.</p>
+<div class="score">
+<div class="chip"><b>6</b><span>Screens</span></div><div class="chip"><b>8 to 9</b><span>Taps</span></div><div class="chip"><b>3</b><span>Confirm presses</span></div><div class="chip"><b>1 to 2 boxes</b><span>Typing</span></div>
+</div>
+<div class="flow"><div class="step"><div class="badge">1</div><div class="stepbody"><div class="steptitle">Choose a work center</div><div class="tag">always</div><div class="thumb"><div class="bar"><span></span><span></span><span></span></div><div class="body"><div class="row"><span class="dot"></span>Die Shop</div><div class="row"><span class="dot"></span>Assembly</div><div class="row"><span class="dot"></span>Press Room</div></div></div><p>The work centers this building runs, with the building under each name.</p><p class="tap"><b>You tap:</b> The work center, then Continue.</p></div></div><div class="step"><div class="badge">2</div><div class="stepbody"><div class="steptitle">Choose a category</div><div class="tag">always</div><div class="thumb"><div class="bar"><span></span><span></span><span></span></div><div class="body"><div class="tiles"><div class="tile">Pickup</div><div class="tile">Deliver</div><div class="tile">Assist</div><div class="tile">Other</div></div></div></div><p>Pickup, Deliver, Assist, Other.</p><p class="tap"><b>You tap:</b> The category. This one leaves on the tap.</p></div></div><div class="step"><div class="badge">3</div><div class="stepbody"><div class="steptitle">Choose an item</div><div class="tag">always</div><div class="thumb"><div class="bar"><span></span><span></span><span></span></div><div class="body"><div class="tiles"><div class="tile">Coil<em>pickup-coil</em></div><div class="tile">Die<em>pickup-die</em></div><div class="tile">Dunnage<em>pickup-dunnage</em></div><div class="tile">Finished<em>pickup-fg</em></div></div></div></div><p>Only the items in that category. Some ask a question inside the card.</p><p class="tap"><b>You tap:</b> The item. It may ask, then wait for an answer.</p></div></div><div class="step"><div class="badge">4</div><div class="stepbody"><div class="steptitle">The one detail it needs</div><div class="tag">depends on the item</div><div class="thumb"><div class="bar"><span></span><span></span><span></span></div><div class="body"><div class="pill">type a number</div><div class="row"><span class="dot"></span>Sequence 10 &middot; on hand 42</div><div class="row"><span class="dot"></span>Sequence 20 &middot; on hand 8</div></div></div><p>A part, a die, dunnage or a scrap type - or, if it needs none, a lone quantity box on its own screen.</p><p class="tap"><b>You tap:</b> The number or the card, then Continue.</p></div></div><div class="step"><div class="badge">5</div><div class="stepbody"><div class="steptitle">Review the request</div><div class="tag">always</div><div class="thumb"><div class="bar"><span></span><span></span><span></span></div><div class="body"><div class="row"><span class="k">Work center</span> Die Shop</div><div class="row"><span class="k">Item</span> pickup-die</div><div class="row"><span class="k">Quantity</span> 1</div><div class="btn">Raise the request</div></div></div><p>Every answer on one list, with the estimated minutes.</p><p class="tap"><b>You tap:</b> Raise the request.</p></div></div><div class="step"><div class="badge">6</div><div class="stepbody"><div class="steptitle">Result</div><div class="tag">always</div><div class="thumb"><div class="bar"><span></span><span></span><span></span></div><div class="body"><div class="done">Request completed</div><div class="muted">It is on the waitlist.</div><div class="btn quiet">Return to Waitlist</div></div></div><p>Whether it went on the waitlist, or why it did not.</p><p class="tap"><b>You tap:</b> Return to Waitlist.</p></div></div></div>
+<div class="blocks"><div class="block"><h3>Where it hurts</h3><ul><li>Which screens appear depends on the item, and nothing on the screen says how many are left.</li><li>Two screens only confirm a tap: the work center, and the one detail.</li><li>One screen asks a single number, and only for the items that need no part, die, dunnage or scrap.</li><li>Going back keeps the answers, but there is no way to jump to the screen you want.</li></ul></div><div class="block"><h3>What it gets right</h3><ul><li>Every screen asks one thing, so nothing on it is got wrong by rushing.</li><li>The review screen is complete before the request is sent.</li></ul></div></div>
+<div class="verdict">Ten possible screens, six of them walked on any request. The flow is not broken; it is longer than the work.</div>
+</section>
+</body></html>
