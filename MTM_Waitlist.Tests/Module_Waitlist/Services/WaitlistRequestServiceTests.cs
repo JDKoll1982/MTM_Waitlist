@@ -557,18 +557,6 @@ public sealed class WaitlistRequestServiceTests
     }
 
     [TestMethod]
-    public void Service_WaitlistRequestServiceTests_NewRequestFlowRules_ValidateCurrentJobStateRequiresRestartWhenWorkCenterIsNoLongerActive()
-    {
-        var valid = NewRequestFlowRules.ValidateCurrentJobState("Press 12", "JOB-1001");
-        var stale = NewRequestFlowRules.ValidateCurrentJobState("No active job", "JOB-1001");
-        var missingJob = NewRequestFlowRules.ValidateCurrentJobState("Press 12", string.Empty);
-
-        Assert.IsTrue(valid.IsValid);
-        Assert.IsFalse(stale.IsValid);
-        Assert.IsFalse(missingJob.IsValid);
-    }
-
-    [TestMethod]
     public void Service_WaitlistRequestServiceTests_NewRequestFlowRules_ValidateActiveJobsForWorkCenterRejectsMultipleActiveJobs()
     {
         var valid = NewRequestFlowRules.ValidateActiveJobsForWorkCenter("Press 12", new[] { "JOB-1001" });

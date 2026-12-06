@@ -224,13 +224,13 @@ A path named as *the command an operator runs* (`Database/DeployDatabase.cmd`, `
 
 **Wave 3 — the store-backed duplicate check:**
 
-- [ ] **T023** [US1] 4.2 Call the new procedure from `SubmitAsync` ahead of the insert, keep the in-memory check as the fast path in front of it, and treat a failed or timed-out read as no match · `MTM_Waitlist.Waitlist.View/Services/WaitlistRequestService.cs` (FR-003, FR-004, FR-005)
+- [x] **T023** [US1] 4.2 Call the new procedure from `SubmitAsync` ahead of the insert, keep the in-memory check as the fast path in front of it, and treat a failed or timed-out read as no match · `MTM_Waitlist.Waitlist.View/Services/WaitlistRequestService.cs` (FR-003, FR-004, FR-005)
 
 **⟶ Wait for Wave 3 to finish, then:**
 
 **Wave 4 — the duplicate tests:**
 
-- [ ] **T024** [US1] 4.2 Test FR-003, FR-004 and FR-005 with a duplicate present, absent and unreadable, and with the in-memory fast path proven to answer before the store is asked · `MTM_Waitlist.Tests/Module_Waitlist/Services/WaitlistRequestDuplicateSubmitTests.cs` (FR-003, FR-004, FR-005)
+- [x] **T024** [US1] 4.2 Test FR-003, FR-004 and FR-005 with a duplicate present, absent and unreadable, and with the in-memory fast path proven to answer before the store is asked · `MTM_Waitlist.Tests/Module_Waitlist/Services/WaitlistRequestDuplicateSubmitTests.cs` (FR-003, FR-004, FR-005)
 
 **Checkpoint**: a refusal now means something was actually compared, and a duplicate cannot slip through because it came from another workstation. US1 is independently complete.
 
@@ -570,7 +570,7 @@ A path named as *the command an operator runs* (`Database/DeployDatabase.cmd`, `
 
 **Wave 8 — independent, the catalogue and the proof:**
 
-- [ ] **T086** [P] [US6] 9.3 Confirm the object catalogue discovers the renamed folders with no code change, and record that its folder-based discovery is why · `MTM_Database_Deployment.Core/Services/Service_ObjectCatalog.cs`, `change-record.md` (FR-023)
+- [x] **T086** [P] [US6] 9.3 Confirm the object catalogue discovers the renamed folders with no code change, and record that its folder-based discovery is why · `MTM_Database_Deployment.Core/Services/Service_ObjectCatalog.cs`, `change-record.md` (FR-023)
 - [ ] **T087** [P] [US6] 9.3 Re-run the tool and confirm it reports zero references to any old name, and run the deployment tool's drift check to confirm it reports none · `scripts/database/rename-report.json`, `MTM_Database_Deployment/`, `change-record.md` (FR-025)
 
 **Checkpoint**: the table names read correctly, the tool that did it is repeatable, and every store write went through the command that backs up first. US6 is independently complete.
@@ -621,7 +621,7 @@ A path named as *the command an operator runs* (`Database/DeployDatabase.cmd`, `
 
 **Wave 5 — the security property of everything that stayed:**
 
-- [ ] **T094** [US7] 10.2 Confirm every statement that stays in code still routes its values through the existing quoting and escaping helper, that none gained a path where a request-supplied value becomes statement text, and record the confirmation per statement · `MTM_Database_Deployment.Core/Services/AppliedSeedLedger.cs`, `DatabaseBackup.cs`, `Service_MySqlGateway.cs`, `change-record.md` (FR-028)
+- [x] **T094** [US7] 10.2 Confirm every statement that stays in code still routes its values through the existing quoting and escaping helper, that none gained a path where a request-supplied value becomes statement text, and record the confirmation per statement · `MTM_Database_Deployment.Core/Services/AppliedSeedLedger.cs`, `DatabaseBackup.cs`, `Service_MySqlGateway.cs`, `change-record.md` (FR-028)
 
 **⟶ Wait for Wave 5 to finish, then:**
 
@@ -810,5 +810,5 @@ finding the independent requirement review produced and that no existing task co
 to 11 already carry the deployment, rename and gate work, so none is repeated here.
 
 - [ ] **T102** [US3] Reconcile the shipped handler conversion with FR-036: `GenericRequestPartPage`'s `async void` handlers were converted to `void` with `_ =` forwarding, which FR-036 says must not happen. Either restore the permitted handlers or record the owner's agreement to the conversion in `spec.md` (contradicts, FR-036)
-- [ ] **T103** [US1] Remove the inert self-comparison `ValidateCurrentJobState(workCenter, workCenter)` from `NewRequestSummaryViewModel.SubmitAsync`, or state in the change record why it stays, so the guard the defect named is gone from the code (partial, FR-001, FR-002)
-- [ ] **T104** [US7] Record the owner's decision that wireframes are planned, so FR-046's "unless wireframes are planned" condition is stated rather than contradicted by the six agents re-added in `3b36509f` (unrequested, FR-046, SC-019)
+- [x] **T103** [US1] Remove the inert self-comparison `ValidateCurrentJobState(workCenter, workCenter)` from `NewRequestSummaryViewModel.SubmitAsync`, or state in the change record why it stays, so the guard the defect named is gone from the code (partial, FR-001, FR-002)
+- [x] **T104** [US7] Record the owner's decision that wireframes are planned, so FR-046's "unless wireframes are planned" condition is stated rather than contradicted by the six agents re-added in `3b36509f` (unrequested, FR-046, SC-019)

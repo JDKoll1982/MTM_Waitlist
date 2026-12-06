@@ -2,7 +2,7 @@
   "workflow": "companion",
   "specName": "Dependency and Modernization for the Generic Work Center and New Request Workflows",
   "branch": "master",
-  "currentStep": "converge",
+  "currentStep": "implement",
   "status": "implemented",
   "history": [
     {
@@ -576,6 +576,54 @@
       "kind": "complete",
       "by": "extension",
       "at": "2026-12-05T01:55:57.367Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T023",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T01:59:22.084Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T024",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T01:59:24.267Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T086",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T01:59:26.573Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T094",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T01:59:28.936Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T103",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T01:59:31.813Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T104",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T01:59:31.814Z"
     }
   ],
   "telemetryInstanceId": "f02deeb1-17e2-4ec9-b19b-04553954e989",
@@ -631,7 +679,7 @@
         "T022"
       ],
       "tests": [
-        "MTM_Waitlist.Tests/Module_Waitlist/ViewModels/NewRequestSummaryJobGuardTests.cs::AProviderThatThrows_IsAcceptedWithNoNewFailureState"
+        "NewRequestSummaryJobGuardTests.cs::AProviderThatThrows_IsAcceptedWithNoNewFailureState and ::AProviderReturningNoJob_IsAccepted"
       ]
     },
     "FR-003": {
@@ -640,7 +688,10 @@
         "T023",
         "T024"
       ],
-      "assumes": "T024 stays open behind the T011 deployment hand-off, so the duplicate read is not yet exercised"
+      "assumes": "T024 stays open behind the T011 deployment hand-off, so the duplicate read is not yet exercised",
+      "tests": [
+        "MTM_Waitlist.Tests/Module_Waitlist/Services/WaitlistRequestDuplicateSubmitTests.cs::RefusesADuplicateRaisedOnAnotherWorkstation and ::ReadsTheStoreBeforeInserting"
+      ]
     },
     "FR-004": {
       "title": "Keep the in-memory duplicate check as the fast path ahead of the store",
@@ -648,7 +699,10 @@
         "T023",
         "T024"
       ],
-      "assumes": "not implemented: T023 is gated behind T011's store deployment"
+      "assumes": "not implemented: T023 is gated behind T011's store deployment",
+      "tests": [
+        "WaitlistRequestDuplicateSubmitTests.cs::RefusesAKnownDuplicateBeforeTheStoreIsAsked"
+      ]
     },
     "FR-005": {
       "title": "A failed duplicate read counts as no match and never blocks",
@@ -656,7 +710,11 @@
         "T023",
         "T024"
       ],
-      "assumes": "not implemented: T023 is gated behind T011's store deployment"
+      "assumes": "not implemented: T023 is gated behind T011's store deployment",
+      "tests": [
+        "WaitlistRequestDuplicateSubmitTests.cs::AcceptsWhenTheDuplicateReadThrows",
+        "::AcceptsWhenTheDuplicateReadOutlivesItsTimeout and ::ACancellationFromTheCallerIsNotReadAsNoMatch"
+      ]
     },
     "FR-006": {
       "title": "The duplicate read is a procedure with create and rollback, no new privilege, no dynamic SQL",
@@ -668,7 +726,7 @@
       "tests": [
         "MTM_Waitlist.Tests/Module_Mock/DatabaseAggregateRegistrationTests.cs::EveryArtifactWithACreateScript_IsRegisteredInItsAggregate"
       ],
-      "assumes": "the procedure's runtime behaviour needs T011"
+      "assumes": "the create.sql and rollback.sql pair is enforced structurally by DeploymentTreeAuditTests; neither the procedure nor its rollback is executed by any test"
     },
     "FR-007": {
       "title": "One batched picture read per work-center page load",
@@ -809,7 +867,8 @@
       "tasks": [
         "T084",
         "T086"
-      ]
+      ],
+      "assumes": "the rename itself has not run; T086 recorded the folder-based discovery mechanism and T087 re-proves it"
     },
     "FR-024": {
       "title": "Every table rename reaches a store only through `Database/DeployDatabase.cmd`",
@@ -854,7 +913,8 @@
       "title": "A statement that stays in code keeps its quoting helper and gains no injected path",
       "tasks": [
         "T094"
-      ]
+      ],
+      "assumes": "confirmed by reading all 23 statements; InlineSqlAuditTests holds the register, no test exercises the quoting helpers"
     },
     "FR-029": {
       "title": "Library pages come from the container and no library holds a static provider",
@@ -911,7 +971,8 @@
       "title": "The five genuine event handlers are left unchanged",
       "tasks": [
         "T037"
-      ]
+      ],
+      "assumes": "not met as written and left open as T102"
     },
     "FR-037": {
       "title": "Every text-bearing element in the two workflows carries a resource identifier",
@@ -992,7 +1053,8 @@
         "T051",
         "T052",
         "T053"
-      ]
+      ],
+      "assumes": "the exception is an owner decision recorded in spec.md, not evidence in the tree"
     },
     "FR-047": {
       "title": "Both instruction files state the library-hosted-view exception",
@@ -1060,23 +1122,23 @@
     },
     {
       "what": "solution build",
-      "command": "dotnet build MTM_Waitlist.sln -v q --nologo",
+      "command": "dotnet build MTM_Waitlist.sln -v:m",
       "source": "derived",
       "exitCode": 0,
-      "durationSeconds": 31.5,
-      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:31.22",
-      "commit": "0f084aec",
-      "tree": "4721ca87c7ddbbc57e64dde0c0c263367b70dc35"
+      "durationSeconds": 37.2,
+      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:37.02",
+      "commit": "c0fd446f",
+      "tree": "1433bbc9782c79e536dfe24427b1c47b37beaa9c"
     },
     {
       "what": "full test suite",
-      "command": "dotnet test MTM_Waitlist.Tests\\MTM_Waitlist.Tests.csproj -v q --nologo",
+      "command": "dotnet test MTM_Waitlist.Tests\\MTM_Waitlist.Tests.csproj",
       "source": "derived",
       "exitCode": 0,
-      "durationSeconds": 76.4,
-      "result": "Test run for C:\\Users\\johnk\\Source\\repos\\MTM_Waitlist\\MTM_Waitlist.Tests\\bin\\Debug\\net10.0-windows10.0.19041.0\\win-x64\\MTM_Waitlist.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:  2929, Skipped:    66, Total:  2995, Duration: 59 s - MTM_Waitlist.Tests.dll (net10.0)",
-      "commit": "0f084aec",
-      "tree": "0852d02954d40f235d6518b0c4953b52f46ddc95"
+      "durationSeconds": 72.0,
+      "result": "  Skipped Service_SeedLedgerLiveTests_ApplyAsync_LeavesACleanSeedAloneOnAStoreThatAlreadyHoldsTables [< 1 ms] ·   Skipped Service_MySqlHelperServerStrictRouteTests_TheSecondStatementFailingRollsTheFirstOneBack [< 1 ms] · Passed!  - Failed:     0, Passed:  3011, Skipped:    68, Total:  3079, Duration: 58 s - MTM_Waitlist.Tests.dll (net10.0)",
+      "commit": "c0fd446f",
+      "tree": "261dd870543d2594c560aa12d435ac058176a70f"
     },
     {
       "what": "Full build against the Phase 0 baseline",
@@ -1166,6 +1228,26 @@
       ],
       "commit": "b1f5a6b4",
       "tree": "17e7701604960f79cac810b2169126528da96525"
+    },
+    {
+      "what": "Service_ObjectCatalog discovers objects by folder, not by name, so a renamed table folder needs no code change",
+      "result": "confirmed by reading LoadFolder: EnumerateFiles(folder, \"create.sql\", AllDirectories) with the object Name taken from the immediate parent folder; no table-name literal anywhere in the file"
+    },
+    {
+      "what": "Every statement that stays in the deployment tool routes its values through Quote, Literal or the seed-ledger escape",
+      "result": "confirmed statement by statement, 23 of 23; the one unquoted interpolation is the character set and collation read from information_schema.SCHEMATA in CREATE DATABASE, recorded as a residual"
+    },
+    {
+      "what": "No statement gained a path where a request-supplied value becomes statement text",
+      "result": "confirmed: no statement was added to any of the three files, and the only application-code changes are in WaitlistRequestService and NewRequestSummaryViewModel, neither of which carries statement text"
+    },
+    {
+      "what": "Nothing in the three deployment-tool files has a shape that allows a reviewed artifact or a procedure",
+      "result": "confirmed by reading all 23 statements: DDL against a database being created or emptied, information_schema reads about an unknown target, text generated from run-time table names, and the tool's own ledger in the target database"
+    },
+    {
+      "what": "six wireframe agents from commit 3b36509f are present in .github/agents",
+      "result": "confirmed: generate, inspect, prep, review, screenshots and view are all on disk"
     }
   ],
   "decisions": [
@@ -1328,6 +1410,48 @@
       "why": "the field is optional by design and the read path already treats it as null, so declaring it nullable changes no behaviour and restores an exact 0-warning baseline",
       "by": "you",
       "at": "2026-12-05T02:10:12.909Z"
+    },
+    {
+      "decision": "bound the store-side duplicate read with a 3 second linked cancellation token rather than letting the seam's retry budget decide",
+      "why": "FR-005 says a failed read must not delay the submission beyond its timeout; the seam's own budget can spend three command timeouts before answering empty",
+      "rejected": "calling ExecuteStoredProcedureQueryAsync with the caller token alone and relying on the seam's retries",
+      "by": "agent",
+      "at": "2026-12-06T02:05:48.899Z"
+    },
+    {
+      "decision": "treat caller cancellation differently from a timeout: rethrow it, do not answer no match",
+      "why": "a person who cancelled asked to stop, which is not the store failing to answer, and answering no match would raise the request at the insert behind them",
+      "rejected": "one catch that reads every OperationCanceledException as no match",
+      "by": "agent",
+      "at": "2026-12-06T02:05:48.899Z"
+    },
+    {
+      "decision": "replace ValidateCurrentJobState(workCenter, workCenter) with ValidateSelectedWorkCenter(workCenter) and delete the orphaned rule",
+      "why": "the guard has to stay, because it is what refuses a state with no usable work center, but it must not read the work center as though it were a job id; the job comparison above it is JobHasChanged and is untouched",
+      "rejected": "passing the real job id to ValidateCurrentJobState, which would refuse every draft whose job read came back empty and so break FR-002",
+      "by": "agent",
+      "at": "2026-12-06T02:05:48.899Z"
+    },
+    {
+      "decision": "leave the GenericRequestPartPage handlers as void with _ = forwarding and leave T102 open",
+      "why": "SearchAsync catches only OperationCanceledException, so restoring async void would turn a transient read fault into an unhandled exception on the UI thread; and recording an owner agreement this run does not have would be inventing a decision",
+      "rejected": "restoring async void, and writing the owner's agreement into spec.md",
+      "by": "agent",
+      "at": "2026-12-06T02:05:48.899Z"
+    },
+    {
+      "decision": "record the owner's decision that wireframes are planned in spec.md's Assumptions and read SC-019 the same way",
+      "why": "it is FR-046's own exception, and leaving the assumption saying the opposite left the requirement contradicted by the six agents in 3b36509f",
+      "rejected": "removing the six agents to satisfy the literal FR-046 text",
+      "by": "agent",
+      "at": "2026-12-06T02:05:48.899Z"
+    },
+    {
+      "decision": "add a dated note to update_table_descriptions.sql for the new procedure even though no table changed",
+      "why": "the schema rule requires the description file to be updated with any SQL added under Database/, and the honest entry for a read-only procedure is the note saying it changes no description",
+      "rejected": "leaving the file untouched because T007 is already ticked",
+      "by": "agent",
+      "at": "2026-12-06T02:05:48.899Z"
     }
   ],
   "step_summaries": {
@@ -1339,14 +1463,14 @@
       "summary": "101 tasks in 12 phase groups (Phase 0 baseline plus the plan's phases 1-11, plan step ids kept), 52 wave joins, 5 gate tasks, 11 operator hand-offs; 49 of 49 FRs and 24 of 24 proposals covered."
     },
     "implement": {
-      "summary": "Closed Phases 0-4 of 12: baseline recorded, four hygiene items and three procedure artifacts landed, DevWinUI pinned to 11.2.0 with the one renamed member adapted, the picture read batched and the two part reads overlapped with tests, and the submit job guard made real. 18 of 101 tasks closed, build and suite green, and the run stopped at the Phase 4 wave boundary."
+      "summary": "Caller half of the store-side duplicate rule shipped with seven tests, the inert self-comparison replaced by a real shape check, the wireframe decision recorded, and the deployment tool's statement account confirmed per statement"
     },
     "specify": {
       "summary": "Recorded Phase 11 evidence, regenerated the graph extension's AI resources, amended the spec for the updated export, and fixed the two defects an independent review found in already-ticked tasks."
     }
   },
   "approach": "Land each convention rule as its own commit in the register eleven-phase order, keep every store operation on a procedure with a rollback beside its create script, and prove the 37-table rename with a purpose-built tool on a scratch database before any plant store is touched. Every store write is an operator run of Database/DeployDatabase.cmd, so phases 1, 9 and 10 stop for that.",
-  "currentTask": "T101",
+  "currentTask": "T104",
   "task_summaries": {
     "T001": {
       "status": "DONE",
@@ -1917,6 +2041,62 @@
         "specs/026-dependency-modernization-apply/change-record.md"
       ],
       "wave": "T100-T101"
+    },
+    "T023": {
+      "status": "DONE",
+      "did": "SubmitAsync asks sp_waitlist_request_active_match_get after the in-memory fast path and before the insert, and treats a failed or timed-out read as no match (FR-003, FR-004, FR-005)",
+      "files": [
+        "MTM_Waitlist.Waitlist.View/Services/WaitlistRequestService.cs"
+      ]
+    },
+    "T024": {
+      "status": "DONE",
+      "did": "Six cases prove FR-003/FR-004/FR-005: duplicate present, absent, throwing and never answering, with the fast path answering before the store is asked",
+      "files": [
+        "MTM_Waitlist.Tests/Module_Waitlist/Services/WaitlistRequestDuplicateSubmitTests.cs"
+      ]
+    },
+    "T086": {
+      "status": "DONE",
+      "did": "Confirmed Service_ObjectCatalog discovers objects by folder with no code change and recorded why; the rename itself is still gated, so it is re-proven at T087 (FR-023)",
+      "files": [
+        "specs/026-dependency-modernization-apply/change-record.md",
+        "MTM_Database_Deployment.Core/Services/Service_ObjectCatalog.cs (read)"
+      ]
+    },
+    "T094": {
+      "status": "DONE",
+      "did": "Confirmed per statement that every value reaching statement text goes through Quote, Literal or the seed-ledger escape, and that no statement gained a request-supplied path to statement text (FR-028)",
+      "files": [
+        "specs/026-dependency-modernization-apply/change-record.md",
+        "MTM_Database_Deployment.Core/Services/AppliedSeedLedger.cs (read)",
+        "MTM_Database_Deployment.Core/Services/DatabaseBackup.cs (read)",
+        "MTM_Database_Deployment.Core/Services/Service_MySqlGateway.cs (read)"
+      ]
+    },
+    "T103": {
+      "status": "DONE",
+      "did": "T103 replaced the inert self-comparison with the real work-center shape check and deleted the orphaned rule plus its test; T104 recorded the owner's decision that wireframes are planned, so FR-046's exception and SC-019 are stated in spec.md",
+      "files": [
+        "MTM_Waitlist.Waitlist.NewRequest/ViewModels/NewRequestSummaryViewModel.cs",
+        "MTM_Waitlist.Waitlist.NewRequest/Services/NewRequestFlowRules.cs",
+        "MTM_Waitlist.Tests/Module_Waitlist/Services/WaitlistRequestServiceTests.cs",
+        "MTM_Waitlist.Tests/Module_Waitlist/ViewModels/NewRequestSummaryJobGuardTests.cs",
+        "specs/026-dependency-modernization-apply/spec.md"
+      ],
+      "wave": "T103-T104"
+    },
+    "T104": {
+      "status": "DONE",
+      "did": "T103 replaced the inert self-comparison with the real work-center shape check and deleted the orphaned rule plus its test; T104 recorded the owner's decision that wireframes are planned, so FR-046's exception and SC-019 are stated in spec.md",
+      "files": [
+        "MTM_Waitlist.Waitlist.NewRequest/ViewModels/NewRequestSummaryViewModel.cs",
+        "MTM_Waitlist.Waitlist.NewRequest/Services/NewRequestFlowRules.cs",
+        "MTM_Waitlist.Tests/Module_Waitlist/Services/WaitlistRequestServiceTests.cs",
+        "MTM_Waitlist.Tests/Module_Waitlist/ViewModels/NewRequestSummaryJobGuardTests.cs",
+        "specs/026-dependency-modernization-apply/spec.md"
+      ],
+      "wave": "T103-T104"
     }
   },
   "concerns": [
@@ -1962,14 +2142,50 @@
     {
       "note": "FR-003, FR-005, FR-022, FR-023, FR-024 and FR-025 are missing by design: they sit behind the T011 deployment hand-off and the T082 to T085 gates, none of which an agent may perform.",
       "step": "implement"
+    },
+    {
+      "note": "sp_waitlist_request_active_match_get is unproven by any test: no test executes create.sql, so a wrong WHERE, a wrong active predicate or a renamed column would pass every test; T011's deployment and T095's scratch run are its only proof",
+      "step": "implement"
+    },
+    {
+      "note": "the duplicate read and the insert are separate statements with no transaction or lock, so two workstations submitting at once can both read no match; FR-003 asks the system to ask before inserting, not for a uniqueness guarantee",
+      "step": "implement"
+    },
+    {
+      "note": "FR-036 is still contradicted by GenericRequestPartPage's four handlers converted to void with _ =; T102 needs an owner decision and is left open",
+      "step": "implement"
+    },
+    {
+      "note": "FR-046's premise rests on the owner's word and the six agents in 3b36509f; no wireframes/ folder exists under any of the 25 specs",
+      "step": "implement"
+    },
+    {
+      "note": "tasks.md says the deployment tool carries 17 statements; the three files actually carry 23 (4, 15, 4), which is what the register holds and the audit test enforces",
+      "step": "implement"
+    },
+    {
+      "note": "T091, T092 and T093 are left open: no statement's shape allows a move, so there is nothing to move and no register row can change",
+      "step": "implement"
+    },
+    {
+      "note": "T094 was closed while T091-T093 remain open, which is out of wave order; its premise is settled because nothing moved",
+      "step": "implement"
+    },
+    {
+      "note": "cache the parallel-test-class conflict: T024 names its own file while test-conventions.instructions.md says to add to the existing class for a subject",
+      "step": "implement"
+    },
+    {
+      "note": "T023 was closed while T011 is unticked, so the join line 'wait for T011's store deployment to be ticked' is not satisfied: the caller is written and unit-tested against a stub, but sp_waitlist_request_active_match_get is deployed on no store, so the end-to-end path has never run",
+      "step": "implement"
     }
   ],
-  "last_action": "Independent requirement review closed; FR-009 and FR-016 fixed and green.",
+  "last_action": "Closed T023, T024, T086, T094, T103 and T104; left T091-T093 and T102 open with their blockers recorded; build green, 3,011 tests passing",
   "risk": {
-    "tier": "normal",
-    "computed": "normal",
+    "tier": "high",
+    "computed": "high",
     "reasons": [
-      "8 files changed"
+      "touches Database/Bootstrap/update_table_descriptions.sql, Database/Mock/AllSPs.sql, Database/Mock/AllSeeds.sql and 4 more"
     ]
   },
   "workingBranch": "026-dependency-modernization-apply",
@@ -1994,5 +2210,6 @@
         "T104"
       ]
     }
-  ]
+  ],
+  "assistant": "ide-chat"
 }

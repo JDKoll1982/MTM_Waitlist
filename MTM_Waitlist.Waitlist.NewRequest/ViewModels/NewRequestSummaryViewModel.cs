@@ -390,9 +390,8 @@ public partial class NewRequestSummaryViewModel : ObservableRecipient, INavigati
 
         // Ask the store what job the work center is running now and refuse only on a proven difference (FR-001).
         // `_state.Availability.WorkOrder` is the job the draft was captured against: it is exactly what every draft
-        // this state produces writes into its own `ActiveSetupJobId`. The rule below is left as it was: it is the
-        // shape check, and it is what catches a state that names no job at all. A read that fails or answers nothing
-        // compares as no change, so it cannot block a submission the floor can raise today (FR-002).
+        // this state produces writes into its own `ActiveSetupJobId`. A read that fails or answers nothing compares
+        // as no change, so it cannot block a submission the floor can raise today (FR-002).
         var currentJobId = await ReadCurrentJobIdAsync().ConfigureAwait(true);
         if (NewRequestFlowRules.JobHasChanged(_state.Availability.WorkOrder, currentJobId))
         {
@@ -405,13 +404,18 @@ public partial class NewRequestSummaryViewModel : ObservableRecipient, INavigati
             return;
         }
 
-        var jobValidation = NewRequestFlowRules.ValidateCurrentJobState(_state.WorkCenter, _state.WorkCenter);
-        if (!jobValidation.IsValid)
+        // What is left is a shape check on the work center alone, which is the one thing this state still has to
+        // guarantee before a draft is built: a state that names no real work center has no draft to raise, and
+        // `ToDrafts` would read a blank one as work. It deliberately does not consult the job — an absent job is
+        // allowed by FR-002, so a job-shaped check here would refuse work the floor can raise today, which is the
+        // defect this guard used to have when it was handed the work center twice and compared it with itself.
+        var workCenterCheck = NewRequestFlowRules.ValidateSelectedWorkCenter(_state.WorkCenter);
+        if (!workCenterCheck.IsValid)
         {
-            StatusMessage = jobValidation.Message;
+            StatusMessage = workCenterCheck.Message;
             IsStatusError = true;
             IsStatusVisible = true;
-            AppLog.Info("NewRequestSummary", $"Submission blocked because the active job changed for work center '{_state.WorkCenter}'.");
+            AppLog.Info("NewRequestSummary", $"Submission blocked because the request has no usable work center ('{_state.WorkCenter}').");
             return;
         }
 

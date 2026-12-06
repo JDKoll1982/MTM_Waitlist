@@ -42,6 +42,22 @@ public sealed class WaitlistRequestService : IWaitlistRequestService
     /// </summary>
     internal const int MaximumResolvedRetentionDays = 3650;
 
+    /// <summary>The store-side duplicate read, whose contract is `contracts/sp_waitlist_request_active_match_get.md`.</summary>
+    internal const string ActiveMatchProcedure = "sp_waitlist_request_active_match_get";
+
+    /// <summary>
+    /// How long the store-side duplicate read may take before the submission stops waiting for it.
+    /// </summary>
+    /// <remarks>
+    /// The read exists for a duplicate raised on a different workstation, so it is a courtesy around the
+    /// person's own submission rather than part of it. The seam's retry budget alone can spend three command
+    /// timeouts on a store that will not answer, and three seconds is long enough for the one indexed row this
+    /// procedure looks for while still short enough that a stuck store reads as no match with the person still at
+    /// the button (FR-005). A missed duplicate costs the floor a second request it can cancel; a submit that hangs
+    /// costs the person the work in front of them.
+    /// </remarks>
+    internal static readonly TimeSpan DuplicateReadTimeout = TimeSpan.FromSeconds(3);
+
     /// <summary>
     /// The one place this service asks what a person may do, so a handler action is refused at the action and
     /// not only at the control that offered it (FR-056, FR-117). A caller that never drew the screen is refused
@@ -1208,6 +1224,18 @@ public sealed class WaitlistRequestService : IWaitlistRequestService
             return WaitlistRequestSubmitResult.DuplicateWarning(duplicate);
         }
 
+        // The in-memory check above only knows what this session has loaded, so a duplicate raised on another
+        // workstation is invisible to it. Ask the store before inserting (FR-003); the fast path keeps answering
+        // first, so a duplicate this workstation knows about never costs a round trip (FR-004).
+        var storeDuplicate = await FindActiveRequestInStoreAsync(draft, resolvedItem, normalizedDraftInput, cancellationToken)
+            .ConfigureAwait(false);
+
+        if (storeDuplicate is not null)
+        {
+            AppLog.Info("WaitlistRequest", $"Duplicate request refused by the store. Building='{draft.Building}', WorkCenter='{draft.WorkCenter}', Category='{draft.Category}', Item='{resolvedItem}', MatchedPublicId='{storeDuplicate.Id}'.");
+            return WaitlistRequestSubmitResult.DuplicateWarning(storeDuplicate);
+        }
+
         // Workflow 08: if the flow did not already set a due time, derive one from the request's created time and
         // its sub-type's max-allotted time (UrgencyDeadlineService) so every submitted request carries a deadline.
         var resolvedTargetUtc = draft.TargetTimeUtc;
@@ -1301,6 +1329,82 @@ public sealed class WaitlistRequestService : IWaitlistRequestService
         AppLog.Info("WaitlistRequest", $"Request stored in session and production route acknowledged. Id='{request.Id}', Building='{request.Building}', WorkCenter='{request.WorkCenter}', Category='{request.Category}', Item='{request.Item}', ActiveJobId='{request.ActiveSetupJobId}', Requester='{request.RequesterEmployeeNumber}'.");
         await NotifyRequestCreatedAsync(request).ConfigureAwait(false);
         return WaitlistRequestSubmitResult.Success(request);
+    }
+
+    /// <summary>
+    /// Asks the store whether an active request already holds this draft's place, and answers it, or
+    /// <see langword="null" /> when nothing matches or the read could not be used.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <b>Failure is not a refusal.</b> A thrown error, an unreachable store or a read that outlives
+    /// <see cref="DuplicateReadTimeout"/> all answer "no match" and the submission carries on unchanged (FR-005).
+    /// Blocking a legitimate request because the store was slow is the failure this rule exists to prevent, and
+    /// the insert that follows is the operation that must be told about a real problem — it already is.
+    /// </para>
+    /// <para>
+    /// The caller's own cancellation still travels: a person who cancelled the submit asked to stop, which is a
+    /// different thing from the store not answering in time.
+    /// </para>
+    /// </remarks>
+    private async Task<WaitlistRequest?> FindActiveRequestInStoreAsync(
+        WaitlistRequestDraft draft,
+        string resolvedItem,
+        string? normalizedInputValue,
+        CancellationToken cancellationToken)
+    {
+        if (_mySqlHelperServer is null)
+        {
+            return null;
+        }
+
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(DuplicateReadTimeout);
+
+        try
+        {
+            var rows = await _mySqlHelperServer.ExecuteStoredProcedureQueryAsync(
+                ActiveMatchProcedure,
+                new Dictionary<string, object?>
+                {
+                    ["p_building"] = draft.Building.Trim(),
+                    ["p_work_center"] = draft.WorkCenter.Trim(),
+                    ["p_item"] = resolvedItem,
+
+                    // A draft with no input value is stored as NULL (see the insert below), and the procedure
+                    // compares NULL-safely, so a blank answer is asked for as NULL rather than as an empty string
+                    // the store would never hold. Without this the two checks would disagree about the one value a
+                    // person is most likely to leave out.
+                    ["p_input_value"] = string.IsNullOrWhiteSpace(normalizedInputValue) ? null : normalizedInputValue,
+                },
+                MySqlDatabaseTarget.MtmWaitlist,
+                timeout.Token).ConfigureAwait(false);
+
+            // The procedure answers at most one row, and a row that cannot be read as a request is not one this
+            // submission can be refused for.
+            return rows.Count == 0 ? null : MapRowToRequest(rows[0]);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // The person cancelled the submit. That is not the store failing to answer, so it travels as it would
+            // from any other awaited call on this path rather than being read as "no match".
+            throw;
+        }
+        catch (OperationCanceledException)
+        {
+            AppLog.Info(
+                "WaitlistRequest",
+                $"The duplicate read did not answer within {DuplicateReadTimeout.TotalSeconds:0} seconds, so the submission continued as if no active request matched. Building='{draft.Building}', WorkCenter='{draft.WorkCenter}', Item='{resolvedItem}'.");
+            return null;
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error(
+                "WaitlistRequest",
+                ex,
+                $"The duplicate read failed, so the submission continued as if no active request matched. Building='{draft.Building}', WorkCenter='{draft.WorkCenter}', Item='{resolvedItem}'.");
+            return null;
+        }
     }
 
     /// <summary>

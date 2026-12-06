@@ -394,7 +394,7 @@ Coverage: 24 of 24 proposals traced. No proposal is deferred, rejected or unaddr
 - **SC-016**: Zero stale references to the old table names remain, and the deployment tool reports no drift.
 - **SC-017**: All 17 deployment-tool statements are accounted for, moved or justified, and the inline-SQL audit test passes.
 - **SC-018**: The package is pinned at its target version, no other package changed, no vulnerable or deprecated package is reported for any of the 17 projects, and the three dialogs open and close.
-- **SC-019**: No wireframe hook or agent remains loaded, and both instruction files state the view-placement exception.
+- **SC-019**: Where FR-046's removal applies, no wireframe hook or agent remains loaded, and both instruction files state the view-placement exception. Wireframes are planned for this release (owner decision, 2026-12-05), so the removal half does not arise and the six wireframe agents stay.
 - **SC-020**: A written finding exists for each of the four unmeasured extensions.
 - **SC-021**: The full build is green and the full test suite passes, including all 18 architecture guardrail tests.
 - **SC-022**: Nothing outside the 24 approved proposals changed behaviour.
@@ -468,7 +468,7 @@ guard. Re-running the export is the one step that closes it.
 - "In scope" for the convention work means the 24 named XAML files and the named code files, not the repository.
 - The two real colour findings outside these workflows stay backlog, and the 11 findings inside the two tooltip dictionaries stay recorded as false positives.
 - The table set is 37 tables across 76 artifact rows, as audited. If the dry run finds a different set, the tool's report governs and the difference is recorded rather than forced to match.
-- Wireframes are not planned for this release, which is what permits the removal under FR-046.
+- **Wireframes are planned for this release** (owner decision, 2026-12-05). FR-046 makes its removal obligation conditional on the opposite — "unless wireframes are planned for this release" — so the obligation does not arise: the wireframe extension's hook entries, agents and skills stay, and the six agents restored in `3b36509f` are the planned tooling rather than an unrequested change. SC-019 is read the same way, because its removal half is the same condition.
 - The four unmeasured extensions may each conclude "keep". Removal would be a separate change with its own approval.
 - Where the audit states a behaviour must not change, today's behaviour is the specification, and a test that captures today's behaviour is the proof.
 - No performance claim in this feature is a number. Every timing acceptance is stated as a method to be run on the plant network.

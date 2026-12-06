@@ -110,6 +110,34 @@ public sealed class NewRequestSummaryJobGuardTests
         Assert.AreEqual(1, requestService.SubmitCount, "Only two known, different jobs are a proven change (FR-001).");
     }
 
+    [TestMethod]
+    public async Task ViewModel_NewRequestSummaryJobGuardTests_AWorkCenterThatIsNotARealOne_IsRefusedBeforeTheSubmission()
+    {
+        // The guard below the job comparison is a shape check on the work center, and it has to be the shape check
+        // rather than the job comparison wearing its name: handed the work center twice, the old call read the work
+        // center AS the job id and refused with the job-changed sentence. The assertions below tell the two apart,
+        // because the shape check answers in its own words while the job comparison answers in JobChangedMessage.
+        var requestService = new RecordingRequestService();
+        var viewModel = BuildViewModel(requestService, new FixedJobProvider(DraftJob));
+        var state = BuildState(DraftJob);
+        state.WorkCenter = "No active job";
+
+        viewModel.OnNavigatedTo(state);
+        await viewModel.SubmitCommand.ExecuteAsync(null);
+
+        Assert.AreEqual(0, requestService.SubmitCount, "A state with no real work center must not reach the store.");
+        Assert.IsTrue(viewModel.IsStatusError);
+        Assert.IsTrue(viewModel.IsStatusVisible);
+        Assert.AreNotEqual(
+            NewRequestFlowRules.JobChangedMessage,
+            viewModel.StatusMessage,
+            "A work center that is not a real one is not a changed job, so the job comparison must not be the rule that refuses.");
+        Assert.AreEqual(
+            NewRequestFlowRules.ValidateSelectedWorkCenter("No active job").Message,
+            viewModel.StatusMessage,
+            "The refusal must come from the work-center shape check.");
+    }
+
     // ── Fixtures ────────────────────────────────────────────────────────────────────────────────────────────
 
     private static NewRequestSummaryViewModel BuildViewModel(

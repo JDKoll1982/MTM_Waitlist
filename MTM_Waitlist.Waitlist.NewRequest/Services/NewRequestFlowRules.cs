@@ -122,30 +122,6 @@ public static class NewRequestFlowRules
             && !string.Equals(draft, current, StringComparison.OrdinalIgnoreCase);
     }
 
-    public static (bool IsValid, string Message) ValidateCurrentJobState(string? selectedWorkCenter, string? activeSetupJobId)
-    {
-        if (string.IsNullOrWhiteSpace(selectedWorkCenter))
-        {
-            return (false, "A valid work center is required before continuing.");
-        }
-
-        var normalized = selectedWorkCenter.Trim();
-        if (string.Equals(normalized, "No active job", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(normalized, "No active setup job", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(activeSetupJobId?.Trim(), "No active job", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(activeSetupJobId?.Trim(), "No active setup job", StringComparison.OrdinalIgnoreCase))
-        {
-            return (false, JobChangedMessage);
-        }
-
-        if (string.IsNullOrWhiteSpace(activeSetupJobId))
-        {
-            return (false, JobChangedMessage);
-        }
-
-        return ValidateActiveJobsForWorkCenter(selectedWorkCenter, new[] { activeSetupJobId.Trim() });
-    }
-
     public static (bool IsValid, string Message) ValidateActiveJobsForWorkCenter(string? selectedWorkCenter, IEnumerable<string?> activeSetupJobIds)
     {
         if (string.IsNullOrWhiteSpace(selectedWorkCenter))

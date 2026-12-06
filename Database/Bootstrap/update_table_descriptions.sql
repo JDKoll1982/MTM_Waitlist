@@ -1172,3 +1172,11 @@ SET FOREIGN_KEY_CHECKS = 1;
 --     rows, so no seed is needed for it. A fresh store has no `setup_active_jobs` rows and every work centre
 --     reads "None" until a real Setup save records one. The remaining rollback is the cleanup for a database
 --     restored from an older seed.
+
+-- 2026-12-05: sp_waitlist_request_active_match_get added (feature 026-dependency-modernization-apply, DB-001, FR-006).
+--     A read of waitlist_requests_queue for the caller's four draft values, filtered to the active statuses and
+--     LIMIT 1, so a submission made on one workstation is refused when the same work was already raised on another.
+--     It changes no table and no column: the columns it returns are the ones sp_waitlist_request_get already
+--     returns, and the active predicate is the one sp_waitlist_request_list already uses, so every description in
+--     this file still holds. Owning artifact: Database/StoredProcedures/sp_waitlist_request_active_match_get/create.sql,
+--     with its rollback beside it.

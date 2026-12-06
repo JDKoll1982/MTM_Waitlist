@@ -1010,3 +1010,211 @@ The reviewer's remaining findings, and why each is recorded rather than fixed:
 - **FR-046** is the wireframe extension: its six agents were re-added on 2026-12-04 by `3b36509f`, after `bf7d1be6` removed them. That is the owner's later decision, and SC-019 is recorded as not met rather than the commit being undone.
 
 Suite after the fixes: **3,013 passed, 0 failed, 68 skipped, 3,081 total** — one more test than the run above, which is the clock test FR-009 gained.
+---
+
+## Phase 12 — convergence follow-up (T023, T024, T086, T091–T094, T102–T104) — 2026-12-05
+
+Run on this workstation from `026-dependency-modernization-apply` against the tree as it stood at the start of the
+run, which already held the day's uncommitted work (mock mirror seed, startup hand-over, per-keystroke part search,
+one UI design run). Nothing in that work was reverted, stashed or committed. The nine open tasks this run can reach
+are the ones that need no store, no plant network, no running application and no signature.
+
+### What was built
+
+| Task | What changed | Requirement |
+| --- | --- | --- |
+| T023 | `WaitlistRequestService.SubmitAsync` asks `sp_waitlist_request_active_match_get` after the in-memory check and before `sp_waitlist_request_insert`, through a new `FindActiveRequestInStoreAsync`. The in-memory check stays first and answers a duplicate this workstation knows about without a round trip. A failed read, an unreadable row and a read that outlives `DuplicateReadTimeout` (3 s) each answer "no match" and the submission continues; the caller's own cancellation still travels. The matched row is mapped through the existing `MapRowToRequest` and returned as `WaitlistRequestSubmitResult.DuplicateWarning`, so the operator sees the sentence they see today. | FR-003, FR-004, FR-005 |
+| T024 | `MTM_Waitlist.Tests/Module_Waitlist/Services/WaitlistRequestDuplicateSubmitTests.cs`, six cases: a duplicate raised on another workstation is refused and nothing is inserted; the store is asked before the insert and with the draft's four values; no active match is accepted; a read that throws is accepted with the ordinary success message; a read that never answers is accepted and the submission returns well inside its bound; a duplicate this session already holds is refused with no store read at all. | FR-003, FR-004, FR-005 |
+| T103 | The inert self-comparison is gone. `SubmitAsync` no longer calls `ValidateCurrentJobState(_state.WorkCenter, _state.WorkCenter)`; it calls `ValidateSelectedWorkCenter(_state.WorkCenter)`, which is the shape check the old call was pretending to be. `ValidateCurrentJobState` had no caller left, so it is deleted with its test — it existed only to be handed a work center as though it were a job id, which is the defect. `JobHasChanged` above it is untouched and remains the only job comparison, so FR-002's allow-on-unreadable behaviour is exactly as it was. A new test drives a state whose work center is the `No active job` sentinel and proves the refusal comes from the shape check rather than from the job comparison: it asserts the message is the shape check's own wording and explicitly *not* `JobChangedMessage`, which is the sentence the old self-comparison produced for that input. | FR-001, FR-002 |
+| T104 | `spec.md`'s Assumptions now state the owner's decision that wireframes are planned for this release, which is FR-046's own exception, and SC-019 is read the same way. The six wireframe agents restored in `3b36509f` are the planned tooling rather than an unrequested change, and the removal obligation does not arise. No agent or prompt was removed or restored. | FR-046, SC-019 |
+| T086 | `Service_ObjectCatalog` discovers objects by folder, not by name, and needs no change for the rename. `LoadFolder` enumerates `create.sql` under `Tables`, `Views`, `StoredProcedures`, `Functions`, `Triggers` and `Seeds` with `SearchOption.AllDirectories`, takes the object's `Name` from the immediate parent folder (`Path.GetFileName(Path.GetDirectoryName(path))`) and its `RelativePath` from the path relative to the SQL root. Nothing in the file holds a table name or a lookup by one, so a renamed folder is discovered under its new name and nothing else has to know. Confirmed by reading the file; **the rename has not run (T084 is gated), so this is the mechanism rather than an observation of renamed folders**, and it is re-proven at T087 against the real tree. | FR-023 |
+| T094 | See the per-statement confirmation below. | FR-028 |
+
+### T091, T092, T093 — nothing on this classification is movable, so nothing moved
+
+All 23 statements the three files carry were read one by one, and each falls into one of four shapes:
+
+| Shape | Where | Why no artifact and no procedure can carry it |
+| --- | --- | --- |
+| DDL against the database the run is creating, dropping or emptying | `AppliedSeedLedger` 3; `DatabaseBackup` 1, 2, 9, 10, 11 | A procedure cannot be installed in a database that does not exist yet or is the one being replaced, and the ledger's table is created before the rebuild that would delete it. |
+| `information_schema` catalogue reads about a target whose contents are unknown | `AppliedSeedLedger` 2; `DatabaseBackup` 4–8, 13–15; `Service_MySqlGateway` 1–4 | The catalogue is server metadata about an arbitrary database; a procedure installed into that database cannot be the thing that asks whether it exists. |
+| Statements whose text is generated per run from names discovered at run time | `DatabaseBackup` 3, 12; the `SHOW CREATE` read | No fixed text exists to check in, and a procedure taking a table name needs dynamic SQL, which the register forbids. |
+| The tool's own ledger reads and writes | `AppliedSeedLedger` 1, 4 | Fixed shape, but in the target database, which may be mid-rebuild or absent, and it must not become application schema because every deployment would then carry the tool's bookkeeping. |
+
+No register row changed to `artifact`, because no statement moved. The register still reconciles with the code by
+construction: `Audit_InlineSqlAuditTests_EveryRegisteredStatementStillExistsInItsFile` asserts that each of the three
+files carries exactly as many statements as it has rows, so the account cannot drift. Ticking these three would record
+a move that did not happen, so they stay open with this table as their outcome.
+
+**A count the task text and the code disagree on.** `tasks.md` says 17 statements (3 seed ledger, 13 backup, 2
+gateway). The files actually carry 23 (4, 15, 4), which is what T088's register holds and what the audit test
+enforces. The register is right and the task text's figure predates it, so the figure — not the register — is stale.
+
+### T094 — the confirmation, one line per statement that stayed
+
+Values reach statement text only through a helper, in every case:
+
+| File | Statement | How its values arrive |
+| --- | --- | --- |
+| `AppliedSeedLedger` 1 | `SELECT seed_name FROM` | the table name is the `TableName` constant; no value is interpolated |
+| `AppliedSeedLedger` 2 | `SELECT COUNT(*) FROM TABLES` | the database name through `Replace("'", "''")` |
+| `AppliedSeedLedger` 3 | `CREATE TABLE IF NOT EXISTS` | the table name is the `TableName` constant; the column definitions carry no value |
+| `AppliedSeedLedger` 4 | `INSERT INTO` | the seed name through `Replace("'", "''")`, in a quoted literal |
+| `DatabaseBackup` 1, 9 | `DROP DATABASE IF EXISTS` | the copy's name through `Quote`, after `EnsureCopyNameIsUsable` has held it to letters, digits and underscores |
+| `DatabaseBackup` 2, 10 | `CREATE DATABASE` | the copy's name through `Quote`; the character set and collation come from the source's own `information_schema` row, not from a request (see the residual below) |
+| `DatabaseBackup` 3, 12 | `INSERT INTO` | the target, source and table names through `Quote` |
+| `DatabaseBackup` 4, 13 | `SELECT … FROM SCHEMATA` | the database name through `Literal` |
+| `DatabaseBackup` 5–8 | `SELECT … FROM ROUTINES / VIEWS / TRIGGERS` | the source database through `Literal` |
+| `DatabaseBackup` 11 | `CREATE TABLE` | the copy's and the table's names through `Quote` |
+| `DatabaseBackup` 14 | `SELECT TABLE_NAME FROM TABLES` | the database name through `Literal` |
+| `DatabaseBackup` 15 | `SELECT COUNT(*) FROM` | the database and table names through `Quote` |
+| the `SHOW CREATE` read | `SHOW CREATE` | the kind is one of five compile-time keywords chosen by a `switch`; the database and object names through `Quote` |
+| `Service_MySqlGateway` 1–4 | the four catalogue reads | the database name through `Escape` |
+
+**No statement gained a path where a request-supplied value becomes statement text.** Nothing in this change added a
+statement to any of the three files: the register and its audit are test code, and the only application-code change in
+this run is in `WaitlistRequestService` and `NewRequestSummaryViewModel`, neither of which carries statement text.
+
+**The one residual, named rather than smoothed over.** `CREATE DATABASE … CHARACTER SET {charset} COLLATE {collation}`
+interpolates two strings read from `information_schema.SCHEMATA` without a quoting helper. They are not
+request-supplied — they are the server's own report of its own collation, and MySQL rejects anything that is not a
+character set it knows — so FR-028 is not breached. It is still the one place in the tool where a value read at run
+time becomes statement text unquoted, and it is recorded here so the next reader finds it rather than rediscovering it.
+
+### T102 — left open: the code and FR-036 still disagree
+
+FR-036 says the five genuine event handlers the rule permits "MUST be left unchanged". `GenericRequestPartPage` has
+five handler methods, and four of them — `OnSearchTextChanged`, `OnQuerySubmitted`, `OnPartClicked`,
+`OnSequenceClicked` — are `void` with `_ =` forwarding rather than the `async void` bodies they had before this
+feature's async work. This is the same conflict the 2026-12-04 review recorded, and it is left recorded rather than
+resolved for a reason that only became visible on reading the current file:
+
+- **Restoring `async void` would make the page worse, not more compliant.** `GenericRequestPartViewModel.SearchAsync`
+  catches `OperationCanceledException` and nothing else, so a fault from the part read would reach an `async void`
+  handler as an unhandled exception on the UI thread and take the process down. With `_ =` the same fault is
+  unobserved instead. The page reads on every keystroke as of today's owner direction, so this is a live path, not a
+  theoretical one.
+- **The owner's agreement is not something this run can record.** Writing "the owner agreed to the conversion" into
+  `spec.md` would be inventing a decision, which is worse than an open task.
+
+So T102 stays open and needs one of two owner actions: say the conversion is accepted, in which case the sentence is
+recorded in `spec.md` and the task closes; or say the handlers must be restored, in which case the four methods go
+back to `async void` and the read paths need their own exception containment first.
+
+### Verification observed
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Solution build | `dotnet build MTM_Waitlist.sln` | **0 Warning(s), 0 Error(s)** |
+| This run's tests | `dotnet test … --filter "…NewRequestSummaryJobGuardTests\|…WaitlistRequestDuplicateSubmitTests"` | **13 passed, 0 failed** (7 job-guard cases, 6 duplicate-submit cases) |
+| Full suite | `dotnet test MTM_Waitlist.Tests\MTM_Waitlist.Tests.csproj` | **3,009 passed, 0 failed, 68 skipped, 3,077 total**, 52 s |
+| Against the 2026-12-04 run (3,013 / 68 / 3,081) | — | 10 fewer tests on entry, which is the `PausedSearch` debounce suite deleted by today's owner direction; this run adds 7 and removes 1 |
+
+`InlineSqlAuditTests` and `RetiredSymbolAuditTests` are part of that green suite, so the stored-procedure rule and the
+retired-symbol rule both hold with the Phase 10 register unchanged.
+
+### Left open after this run
+
+| Task | Blocker |
+| --- | --- |
+| T010, T011, T083, T085, T095 | Hand-off: a store write through `Database/DeployDatabase.cmd`, which no agent may run. |
+| T013, T046, T078, T099 | A driven run of the signed-in application; sign-in needs the operator's PIN. |
+| T018, T082, T090, T098 | A gate: plant-network measurement, a reference-by-reference audit, a person's sign-off on the register, a working convention export. |
+| T084 | Gated behind T082 and T083; `rename-tables.py --apply` has not been run. |
+| T091, T092, T093 | Nothing on this classification is movable; the table above is the outcome. |
+| T102 | FR-036 and the shipped handler conversion still disagree; needs an owner decision. |
+
+### Independent review of this run's diff, and the three fixes it caused
+
+One worker was given the ten requirements this run claims, the diff, and the project's conventions, and nothing
+else. Its verdicts: FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-028 and SC-019 met; FR-023 missing (expected —
+T084 is gated); FR-036 at risk (T102, still open); FR-046 at risk (see below). Three of its findings were real and are
+fixed here.
+
+| Finding | What was wrong | What changed |
+| --- | --- | --- |
+| The caller's cancellation was swallowed | The catch filter `when (!cancellationToken.IsCancellationRequested)` let a cancelled read fall through to `catch (Exception)`, which answered "no match" — the opposite of what the method's own remark promised. The submit would then have raised the request at the insert, behind a person who had cancelled it. | `FindActiveRequestInStoreAsync` now rethrows caller cancellation in its own catch before the timeout catch. `SubmitAsync_ACancellationFromTheCallerIsNotReadAsNoMatch` drives it: a cancelled submit throws and writes nothing. |
+| The timeout test was too loose to be evidence | It asserted `elapsed < 20 s` against a 3 s constant, so a seam timeout of 15 s would also have passed. | The test now asserts against `WaitlistRequestService.DuplicateReadTimeout` in both directions: the read must have been given at least 80% of it and no more than 5 s beyond it. |
+| The new procedure had no entry in `update_table_descriptions.sql` | The schema rule and this run's own constraints require the description file to be updated with any SQL added under `Database/`. The procedure changes no table, so the correct entry is the note saying exactly that. | A dated ledger note records the procedure, what it reads, that no column or description changes, and which artifact owns it. Nothing else in the file moved. |
+
+Its remaining findings are recorded rather than fixed, each for a stated reason:
+
+- **The procedure is unproven by any test.** No test and no `Validation/*.sql` executes
+  `create.sql`; the only description of the row shape the caller expects is the test's own fixture, so a wrong
+  `WHERE`, a wrong active predicate or a renamed column would pass every test. That is true of every procedure in
+  this repository, and it is what T011's deployment and T095's scratch-database run are for. It is named here
+  because FR-003's store half rests on it and no unit test can stand in.
+- **Two workstations can still both insert.** The read and the insert are separate statements with no transaction or
+  lock, so a simultaneous submit on two machines can both read "no match". FR-003 asks the system to ask before
+  inserting; it does not ask for a uniqueness guarantee, and adding one would be a schema change this feature does
+  not carry.
+- **A drifted row fails open.** `MapRowToRequest` answers null when `public_id` is not a GUID, so a changed column
+  reads as "no match". The contract says a row that cannot be read as a request is not one to refuse a submission
+  for, so this is the recorded behaviour rather than a defect.
+- **FR-046's premise is a decision, not evidence.** The worker is right that no `wireframes/` folder exists under any
+  of the 25 specs, so "wireframes are planned" rests on the owner's word and on the six agents restored in
+  `3b36509f`. That is what T104 asked the record to hold, and it is stated in `spec.md` as an owner decision rather
+  than presented as a finding.
+- **A second test class sits beside the first.** `test-conventions.instructions.md` says to add to the existing test
+  class for a subject; T024 names `WaitlistRequestDuplicateSubmitTests.cs` as its file, and this run followed the task.
+  The two records disagree and the task won; the file is in the same folder and covers the same production type, so
+  nothing is untested either way.
+
+### Verification after those fixes
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Solution build | `dotnet build MTM_Waitlist.sln` | **0 Warning(s), 0 Error(s)** |
+| Duplicate-submit cases | `dotnet test … --filter "…WaitlistRequestDuplicateSubmitTests"` | **7 passed, 0 failed** |
+| Full suite | `dotnet test MTM_Waitlist.Tests\MTM_Waitlist.Tests.csproj` | **3,010 passed, 0 failed, 68 skipped, 3,078 total**, 49 s |
+
+### One more residual found while reading the diff, and fixed
+
+The store-side read asked for the draft's input value exactly as the wizard held it, so a blank answer was sent as
+`''`. The insert stores a blank answer as `NULL`, and the procedure compares `input_value <=> p_input_value` — NULL
+matches only NULL — so a draft with no detail could never have matched the very row the check exists to find, while
+the in-memory fast path treats a blank and a stored-null as the same request. The read now asks for a blank answer as
+`NULL`, which is the value a blank draft is actually stored as, and
+`SubmitAsync_AsksForABlankInputValueAsNull` proves the parameter. The two checks now agree about the one field a
+person is most likely to leave out.
+
+### Verification at the close of the run
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Solution build | `dotnet build MTM_Waitlist.sln` | **0 Warning(s), 0 Error(s)** |
+| Duplicate-submit cases | `dotnet test … --filter "…WaitlistRequestDuplicateSubmitTests"` | **8 passed, 0 failed** |
+| Full suite | `dotnet test MTM_Waitlist.Tests\MTM_Waitlist.Tests.csproj` | **3,011 passed, 0 failed, 68 skipped, 3,079 total**, 59 s |
+
+### The second independent review (high risk tier), and what it corrected
+
+The changed files call for the high tier, so a second reviewer read the diff adversarially, traced every branch of
+`FindActiveRequestInStoreAsync` and `SubmitAsync`, and read the deployment tool's statement splitter. It found no
+defect in either production path: the read is bounded (the seam rethrows `OperationCanceledException` before its
+retry catch, so the 3 s bound is neither retried nor stretched), every failure path ends in the submission continuing,
+the caller's cancellation travels, the parameters match what the insert stores, and the comment-only append to
+`update_table_descriptions.sql` is dropped by the parser as a comment-only buffer. It also confirmed that replacing
+the guard changes no outcome for any reachable input.
+
+It did find one thing, and it was right:
+
+| Finding | What was wrong | What changed |
+| --- | --- | --- |
+| The new shape-check test could not tell the two guards apart | `AWorkCenterThatIsNotARealOne_IsRefusedBeforeTheSubmission` asserted only that the submission was refused. The old `ValidateCurrentJobState(wc, wc)` refused the `No active job` sentinel too — with `JobChangedMessage` — so the test would have passed against the code it claims to have replaced, and the change record claimed the opposite. | The test now asserts that the refusal names the shape check's own wording and explicitly is *not* `JobChangedMessage`, which is the sentence the old self-comparison produced for that input. The claim in this record is corrected. |
+| The no-match acceptance was vacuous on its own | `AcceptsWhenTheStoreAnswersNoActiveMatch` would have stayed green if the read were deleted. | It now also asserts that the active-match read was actually made, so the acceptance had to come from a read that answered. |
+
+**One wording disagreement it exposed, recorded rather than smoothed over.** `spec.md`'s MOD-001 row says "the guard
+cannot fail". Precisely, the old guard could not fail for a *real* work center — it could, and did, refuse a blank or
+sentinel one by reading it as a job id. The defect is the self-comparison, not an absolute inability to refuse, and
+that is the property the new test now proves is gone.
+
+**The discriminating assertion was proved by mutation, not argued.** The guard was temporarily changed to answer with
+`JobChangedMessage`, the shape-check test was run, and it failed exactly on the new assertion; the change was then
+reverted and the test passed. That is the evidence that the test now separates the shape check from the job
+comparison, which the previous version could not.
+
+**A trap worth recording, because it cost this run twenty minutes.** Reverting that mutation with `Move-Item`
+restored the source with its *original* timestamp, so MSBuild judged the project up to date and kept testing the
+mutated binary — the suite then reported a failure in code that no longer existed. The tell is a failure whose
+message contains text no source file holds. It is cleared by removing the project's `obj\Debug` and `bin\Debug`, or by
+running with `-t:Rebuild`; nothing in the product was wrong at any point.
