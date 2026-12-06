@@ -3,7 +3,7 @@
   "specName": "Dependency and Modernization for the Generic Work Center and New Request Workflows",
   "branch": "master",
   "currentStep": "implement",
-  "status": "implemented",
+  "status": "completed",
   "history": [
     {
       "step": "specify",
@@ -624,6 +624,13 @@
       "kind": "complete",
       "by": "ai",
       "at": "2026-12-06T01:59:31.814Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-06T18:43:32.478Z"
     }
   ],
   "telemetryInstanceId": "f02deeb1-17e2-4ec9-b19b-04553954e989",
@@ -1135,7 +1142,7 @@
       "command": "dotnet test MTM_Waitlist.Tests\\MTM_Waitlist.Tests.csproj",
       "source": "derived",
       "exitCode": 0,
-      "durationSeconds": 72.0,
+      "durationSeconds": 72,
       "result": "  Skipped Service_SeedLedgerLiveTests_ApplyAsync_LeavesACleanSeedAloneOnAStoreThatAlreadyHoldsTables [< 1 ms] ·   Skipped Service_MySqlHelperServerStrictRouteTests_TheSecondStatementFailingRollsTheFirstOneBack [< 1 ms] · Passed!  - Failed:     0, Passed:  3011, Skipped:    68, Total:  3079, Duration: 58 s - MTM_Waitlist.Tests.dll (net10.0)",
       "commit": "c0fd446f",
       "tree": "261dd870543d2594c560aa12d435ac058176a70f"
