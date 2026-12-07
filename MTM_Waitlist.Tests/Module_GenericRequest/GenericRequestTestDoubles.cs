@@ -12,6 +12,37 @@ using MTM_Waitlist.Module_Waitlist.Services;
 namespace MTM_Waitlist.Tests.Module_GenericRequest;
 
 /// <summary>
+/// Builds the two-column completion answer a test wants from one flat result: the rows the floor supplied go right,
+/// everything else goes left, and a failed read is failed on both sides.
+/// </summary>
+/// <remarks>
+/// A test that only cares what the step does with a given set of cards can write that set once. A test that needs one
+/// column to fail while the other answers builds <see cref="GenericRequestPartCompletions"/> itself.
+/// </remarks>
+internal static class GenericRequestPartCompletionsTest
+{
+    public static GenericRequestPartCompletions From(
+        GenericRequestStepResult<GenericRequestPartOption> result)
+    {
+        if (result.Presentation == GenericRequestPresentation.Unavailable)
+        {
+            return new GenericRequestPartCompletions(result, result);
+        }
+
+        return new GenericRequestPartCompletions(
+            Split(result, part => part.Source != SequenceSource.WipFloor),
+            Split(result, part => part.Source == SequenceSource.WipFloor));
+    }
+
+    private static GenericRequestStepResult<GenericRequestPartOption> Split(
+        GenericRequestStepResult<GenericRequestPartOption> result,
+        Func<GenericRequestPartOption, bool> belongs) =>
+        result.Items.Where(belongs).ToArray() is { Length: > 0 } rows
+            ? GenericRequestStepResult<GenericRequestPartOption>.Populated(rows, result.AttemptedAtUtc)
+            : GenericRequestStepResult<GenericRequestPartOption>.Empty(result.AttemptedAtUtc);
+}
+
+/// <summary>
 /// The answers a generic request step talks to, held in memory, so a test can say what a store would answer without
 /// a database.
 /// </summary>
@@ -246,11 +277,11 @@ internal sealed class StubPartClassificationProvider : IPartClassificationProvid
 /// <summary>The part data seam, answering nothing, so a test never reaches a plant system.</summary>
 internal sealed class StubGenericRequestPartData : IGenericRequestPartData
 {
-    public Task<GenericRequestStepResult<GenericRequestPartOption>> ReadCompletionsAsync(
+    public Task<GenericRequestPartCompletions> ReadCompletionsAsync(
         string searchText,
-        GenericRequestPartSystem system,
         CancellationToken cancellationToken = default) =>
-        Task.FromResult(GenericRequestStepResult<GenericRequestPartOption>.Unavailable(DateTimeOffset.UtcNow));
+        Task.FromResult(GenericRequestPartCompletionsTest.From(
+            GenericRequestStepResult<GenericRequestPartOption>.Unavailable(DateTimeOffset.UtcNow)));
 
     public Task<GenericRequestStepResult<GenericRequestSequenceOption>> ReadSequencesAsync(
         string partNumber,

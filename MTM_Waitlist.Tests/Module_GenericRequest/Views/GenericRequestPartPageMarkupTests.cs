@@ -20,16 +20,23 @@ public sealed class GenericRequestPartPageMarkupTests
 {
     private const string PagePath = @"MTM_Waitlist.GenericRequest\Views\GenericRequestPartPage.xaml";
 
+    private const string ResourcePath = @"MTM_Waitlist.GenericRequest\Strings\en-us\Resources.resw";
+
+    private static readonly XNamespace s_xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
+
     [TestMethod]
     public void UI_GenericRequestPartPageMarkupTests_TheSequences_AreBeneathThePartNumberBox()
     {
         var markup = ReadMarkup();
 
-        var searchBox = markup.IndexOf("<AutoSuggestBox", StringComparison.Ordinal);
+        var searchBox = markup.IndexOf("<TextBox", StringComparison.Ordinal);
         var sequences = markup.IndexOf("ItemsSource=\"{x:Bind ViewModel.Sequences}\"", StringComparison.Ordinal);
 
         Assert.IsTrue(searchBox >= 0, "the part number box must still be on the page");
         Assert.IsTrue(sequences > searchBox, "the sequences must follow the part number box, not sit beside it");
+        Assert.IsFalse(
+            markup.Contains("<AutoSuggestBox", StringComparison.Ordinal),
+            "the box draws no list of its own: the cards beneath it are the suggestions");
 
         var cardGrid = XDocument.Parse(markup)
             .Descendants()
@@ -42,6 +49,42 @@ public sealed class GenericRequestPartPageMarkupTests
         Assert.IsNull(
             cardGrid.Parent?.Attribute("Orientation"),
             "that stack is vertical, which is what puts the sequences below the box");
+    }
+
+    /// <summary>
+    /// Every question drawn as a checkbox says what it is asking. The label comes from the resource file, so an entry
+    /// that has slipped inside another one leaves the box bare with nothing on screen to show the mistake.
+    /// </summary>
+    [TestMethod]
+    public void UI_GenericRequestPartPageMarkupTests_EachCheckbox_CarriesALabelFromResources()
+    {
+        var labels = XDocument
+            .Load(Path.Combine(RepositoryPatternScan.FindRepositoryRoot(), ResourcePath))
+            .Root!
+            .Elements("data")
+            .ToDictionary(
+                element => (string)element.Attribute("name")!,
+                element => (string?)element.Element("value"),
+                StringComparer.Ordinal);
+
+        var checkboxKeys = XDocument
+            .Parse(ReadMarkup())
+            .Descendants()
+            .Where(element => element.Name.LocalName == "CheckBox")
+            .Select(element => (string?)element.Attribute(s_xaml + "Uid"))
+            .Where(key => !string.IsNullOrEmpty(key))
+            .ToArray();
+
+        Assert.IsTrue(checkboxKeys.Length >= 2, "both part questions on this step are checkboxes");
+
+        foreach (var key in checkboxKeys)
+        {
+            var label = key + ".Content";
+
+            Assert.IsTrue(
+                labels.TryGetValue(label, out var value) && !string.IsNullOrWhiteSpace(value),
+                $"the checkbox '{key}' has no label a person can read; '{label}' must be a top-level entry in Resources.resw");
+        }
     }
 
     [TestMethod]
@@ -87,6 +130,37 @@ public sealed class GenericRequestPartPageMarkupTests
             markup,
             "{x:Bind ViewModel.SequenceSectionVisibility, Mode=OneWay}",
             "the sequence choices give way to the card, so a coil is never asked for a sequence");
+    }
+
+    /// <summary>
+    /// The parts are drawn as two columns: Infor Visual's answer on the left and the WIP floor's on the right. A
+    /// number both systems hold is two parts to this plant, so neither answer may be folded into the other, and the
+    /// column itself says which system supplied the card (owner direction, 2026-12-07).
+    /// </summary>
+    [TestMethod]
+    public void UI_GenericRequestPartPageMarkupTests_ThePartsAreDrawnAsTwoColumnsBySystem()
+    {
+        var markup = ReadMarkup();
+        var grids = XDocument.Parse(markup).Descendants().Where(element => element.Name.LocalName == "GridView");
+
+        var visual = grids.Single(element =>
+            (string?)element.Attribute("ItemsSource") == "{x:Bind ViewModel.VisualCompletions}");
+        var wip = grids.Single(element =>
+            (string?)element.Attribute("ItemsSource") == "{x:Bind ViewModel.WipCompletions}");
+
+        Assert.AreEqual("0", (string?)visual.Parent?.Attribute("Grid.Column"), "Infor Visual's parts are the left column");
+        Assert.AreEqual("1", (string?)wip.Parent?.Attribute("Grid.Column"), "the WIP application's parts are the right column");
+        Assert.IsFalse(
+            markup.Contains("{x:Bind SourceDisplay}", StringComparison.Ordinal),
+            "the column says which system supplied the card, so the card carries no source pill");
+        StringAssert.Contains(
+            markup,
+            "{x:Bind OperationDisplay}",
+            "a floor card says which operation the part stands at, because the sequence and the operation are one thing");
+        StringAssert.Contains(
+            markup,
+            "{x:Bind QuantityDisplay}",
+            "and every card states how much of it is on hand");
     }
 
     private static string ReadMarkup() =>

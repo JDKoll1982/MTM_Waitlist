@@ -151,9 +151,10 @@ public static partial class ServiceRegistrationExtensions
             MTM_Waitlist.Module_Core.Contracts.Services.IEmployeeDirectoryService,
             MTM_Waitlist.Module_Waitlist.Services.EmployeeDirectoryService>();
 
-        // Infor Visual read fallback: the reachability detector and the six shape fallbacks, so every
-        // Visual read is attempted live and transparently falls back to the mtm_mock mirror only when
-        // the source is unreachable (FR-002, FR-004).
+        // Infor Visual read fallback: the reachability detector and every read shape's fallback, so each Visual
+        // read is attempted live and transparently falls back to the mtm_mock mirror only when the source is
+        // unreachable (FR-002, FR-004). The generic work centre request's five shapes (7, 9, 10, 11 and 12) are
+        // among them, which is what lets that whole workflow run with the plant system down.
         services.AddVisualReadFallback();
 
         // The bridge between the startup module's plant-system employee read and the sixth read shape (feature

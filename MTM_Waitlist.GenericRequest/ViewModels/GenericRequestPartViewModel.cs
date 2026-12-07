@@ -91,7 +91,18 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     public override string EmptyKey => "GenericRequest_Part_Empty.Text";
 
     /// <summary>The completions the typed term produced, each with the system that supplied it.</summary>
+    /// <remarks>
+    /// Drawn as two columns rather than one list: <see cref="VisualCompletions"/> on the left and
+    /// <see cref="WipCompletions"/> on the right. This collection is the two of them together, ordered with the system
+    /// the item step named first, and is what a typed number is accepted against.
+    /// </remarks>
     public ObservableCollection<GenericRequestPartOption> Completions { get; } = new();
+
+    /// <summary>The parts Infor Visual answered, drawn in the left column.</summary>
+    public ObservableCollection<GenericRequestPartOption> VisualCompletions { get; } = new();
+
+    /// <summary>The parts the WIP floor answered, drawn in the right column.</summary>
+    public ObservableCollection<GenericRequestPartOption> WipCompletions { get; } = new();
 
     /// <summary>Every sequence attributable to the accepted part, each number once.</summary>
     public ObservableCollection<GenericRequestSequenceOption> Sequences { get; } = new();
@@ -155,6 +166,35 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
 
     /// <summary>Whether the match count is drawn.</summary>
     public bool HasCount => CountText.Length > 0;
+
+    /// <summary>What Infor Visual's own read reported, independent of the floor's (plan OD-1).</summary>
+    [ObservableProperty]
+    public partial GenericRequestPresentation VisualPresentation { get; set; } = GenericRequestPresentation.Empty;
+
+    /// <summary>What the WIP floor's own read reported, independent of Visual's (plan OD-1).</summary>
+    [ObservableProperty]
+    public partial GenericRequestPresentation WipPresentation { get; set; } = GenericRequestPresentation.Empty;
+
+    /// <summary>Whether Infor Visual's column says its read failed.</summary>
+    public Visibility VisualUnavailableVisibility =>
+        VisualPresentation == GenericRequestPresentation.Unavailable ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>Whether the floor's column says its read failed.</summary>
+    public Visibility WipUnavailableVisibility =>
+        WipPresentation == GenericRequestPresentation.Unavailable ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>
+    /// Whether the two columns are drawn at all: once a search has produced a card, or once one side has a failure of
+    /// its own to report. Before the requester types there is nothing to say about either system.
+    /// </summary>
+    public bool HasCompletions =>
+        VisualCompletions.Count > 0
+        || WipCompletions.Count > 0
+        || VisualPresentation == GenericRequestPresentation.Unavailable
+        || WipPresentation == GenericRequestPresentation.Unavailable;
+
+    /// <summary>Whether the two columns are drawn.</summary>
+    public Visibility CompletionsVisibility => HasCompletions ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>
     /// Where the product is, as the requester chose it. Only a product part asks, and only a pickup uses the answer;
@@ -403,19 +443,20 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         var term = SearchText.Trim();
         if (term.Length < MinimumSearchLength)
         {
-            Completions.Clear();
+            ClearCompletions();
+            VisualPresentation = GenericRequestPresentation.Empty;
+            WipPresentation = GenericRequestPresentation.Empty;
             Presentation = GenericRequestPresentation.Populated;
             AttemptedAtUtc = null;
+            NotifyCompletionColumnsChanged();
             return;
         }
 
-        GenericRequestStepResult<GenericRequestPartOption> result;
+        GenericRequestPartCompletions result;
 
         try
         {
-            result = await _data
-                .ReadCompletionsAsync(term, Draft.PartSystem ?? GenericRequestPartSystem.Visual, token)
-                .ConfigureAwait(true);
+            result = await _data.ReadCompletionsAsync(term, token).ConfigureAwait(true);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
@@ -430,28 +471,30 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
             return;
         }
 
-        Completions.Clear();
-        foreach (var part in result.Items)
-        {
-            // The item decides which kinds of part it can be about, where it names one: a coil-or-flatstock item
-            // offers only those two and a die or dunnage item offers neither. The inventoried-goods card names no
-            // item yet, so every proved number is offered and the number itself decides what the request becomes
-            // (owner decision, 2026-11-23).
-            if (GenericRequestPartKind.AllowsPart(Draft.ItemCode, PartTypeOf(part)))
-            {
-                Completions.Add(part);
-            }
-        }
+        ClearCompletions();
+
+        // Each system's own answer fills its own column, and the two are then joined into the pool a typed number is
+        // accepted against. The item decides which kinds of part it can be about, where it names one: a coil-or-
+        // flatstock item offers only those two and a die or dunnage item offers neither. The inventoried-goods card
+        // names no item yet, so every proved number is offered and the number itself decides what the request
+        // becomes (owner decision, 2026-11-23).
+        AddCompletions(VisualCompletions, result.Visual);
+        AddCompletions(WipCompletions, result.Wip);
+        FillAcceptedPool();
+
+        VisualPresentation = result.Visual.Presentation;
+        WipPresentation = result.Wip.Presentation;
 
         var failed = result.Presentation == GenericRequestPresentation.Unavailable;
         Presentation = failed ? GenericRequestPresentation.Unavailable : GenericRequestPresentation.Populated;
         AttemptedAtUtc = failed ? result.AttemptedAtUtc : null;
 
         // A search that answered and matched nothing says so now, as the die step does, rather than leaving the
-        // requester looking at a blank space under the box and wondering whether it searched at all.
+        // requester looking at a blank space under the box and wondering whether it searched at all. One system
+        // failing is not a miss: the other's cards are on screen and the failed column says so in its own place.
         if (!failed)
         {
-            HasNoMatch = Completions.Count == 0;
+            HasNoMatch = Completions.Count == 0 && !result.IsVisualUnavailable && !result.IsWipUnavailable;
 
             CountText = Completions.Count > 0
                 ? string.Format(
@@ -461,17 +504,90 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
                 : string.Empty;
         }
 
+        NotifyCompletionColumnsChanged();
         NotifyAnswerChanged();
     }
 
+    /// <summary>Empty every completion collection, including the pool a typed number is accepted against.</summary>
+    private void ClearCompletions()
+    {
+        Completions.Clear();
+        VisualCompletions.Clear();
+        WipCompletions.Clear();
+    }
+
+    /// <summary>Copy one system's answer into its own column, keeping only the kinds the item can be about.</summary>
+    /// <param name="column">The column the rows are drawn in.</param>
+    /// <param name="result">One system's answer.</param>
+    private void AddCompletions(
+        ObservableCollection<GenericRequestPartOption> column,
+        GenericRequestStepResult<GenericRequestPartOption> result)
+    {
+        var options = new List<GenericRequestPartOption>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var part in result.Items)
+        {
+            // A Visual part is one card per part; a floor part is one card per operation it stands at, so the
+            // operation is what keeps two of the floor's cards apart.
+            if (seen.Add(part.PartNumber + "\u0000" + part.Operation)
+                && GenericRequestPartKind.AllowsPart(Draft.ItemCode, PartTypeOf(part)))
+            {
+                column.Add(part);
+            }
+        }
+    }
+
     /// <summary>
-    /// Search for what the box now holds, on every keystroke, as the die step does.
+    /// Build the pool a typed number is accepted against: the system the item step named first, then the other. A
+    /// number both systems hold is two parts here, so each keeps its own row and the requester's own system is the
+    /// one a bare submission resolves to.
+    /// </summary>
+    private void FillAcceptedPool()
+    {
+        if (Draft.PartSystem == GenericRequestPartSystem.Wip)
+        {
+            foreach (var part in WipCompletions)
+            {
+                Completions.Add(part);
+            }
+
+            foreach (var part in VisualCompletions)
+            {
+                Completions.Add(part);
+            }
+
+            return;
+        }
+
+        foreach (var part in VisualCompletions)
+        {
+            Completions.Add(part);
+        }
+
+        foreach (var part in WipCompletions)
+        {
+            Completions.Add(part);
+        }
+    }
+
+    /// <summary>Tell the page what the two columns now hold, and whether either has a failure of its own to state.</summary>
+    private void NotifyCompletionColumnsChanged()
+    {
+        OnPropertyChanged(nameof(HasCompletions));
+        OnPropertyChanged(nameof(CompletionsVisibility));
+        OnPropertyChanged(nameof(VisualUnavailableVisibility));
+        OnPropertyChanged(nameof(WipUnavailableVisibility));
+    }
+
+    /// <summary>
+    /// Search for the term the requester typed, on every keystroke, as the die step does.
     /// </summary>
     /// <remarks>
     /// The box reports its own text as the requester types, and the read is driven from what the step holds. Taking
-    /// the text here is what makes typing search at all: the box's binding alone only writes back when focus leaves
-    /// it, so a read started before that would ask about the previous term — an empty one, on the first keystroke.
-    /// Setting it also withdraws an accepted part the term no longer names.
+    /// the text here is what makes typing search at all: a read started before the term reached the step would ask
+    /// about the previous term — an empty one, on the first keystroke. Setting it also withdraws an accepted part the
+    /// term no longer names.
     /// </remarks>
     /// <param name="isUserInput">Whether the requester typed the change, as opposed to the control rewriting the box.</param>
     /// <param name="text">What the box holds now.</param>
@@ -488,27 +604,14 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         await SearchAsync();
     }
 
-    /// <summary>The part number a chosen suggestion puts in the box, or null when the item is not a part.</summary>
-    /// <param name="suggestion">The item the control reported as chosen.</param>
-    /// <returns>The part number to show, or null to leave the box as it is.</returns>
-    public string? SuggestionTextFor(object? suggestion) =>
-        suggestion is GenericRequestPartOption part ? part.PartNumber : null;
-
     /// <summary>
-    /// Take what the requester submitted from the search box, reading the typed term first when the submission was
-    /// typed rather than picked.
+    /// Take a number the requester submitted from the box, reading the typed term first so the acceptance is
+    /// answered against the matching it produced.
     /// </summary>
-    /// <param name="chosenSuggestion">The suggestion the control reported as chosen, when there was one.</param>
     /// <param name="text">What the box holds.</param>
     /// <returns>A task that completes when the answer has been taken or refused.</returns>
-    public async Task SubmitSearchAsync(object? chosenSuggestion, string text)
+    public async Task SubmitSearchAsync(string text)
     {
-        if (chosenSuggestion is GenericRequestPartOption chosen)
-        {
-            await SubmitQueryAsync(chosen, text);
-            return;
-        }
-
         // A submitted term is the term the requester is done typing, so its read is asked for before the answer is
         // taken rather than relying on the keystroke that typed it.
         await SearchAsync();
@@ -571,6 +674,22 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         }
 
         Draft.PartNumber = part.PartNumber;
+
+        // A floor card names the operation the part is standing at, and a sequence and an operation are the same
+        // thing in this flow: taking that card states the sequence too, so the requester does not have to choose the
+        // same number twice. A card that names no operation withdraws any sequence the requester had stated, because
+        // what they just accepted does not say where the part stands.
+        if (NeedsSequence)
+        {
+            if (part.HasOperation)
+            {
+                Draft.Sequence = part.Operation;
+            }
+            else if (!changed)
+            {
+                Draft.Sequence = string.Empty;
+            }
+        }
 
         // A product is the one kind of part whose state the number cannot carry: the same number is a finished good,
         // work in process, or work at a vendor. The step asks, and the card the requester clicked no longer does.
@@ -637,7 +756,8 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     public void RefuseTypedNumber()
     {
         HasNoMatch = true;
-        Completions.Clear();
+        ClearCompletions();
+        NotifyCompletionColumnsChanged();
         NotifyAnswerChanged();
     }
 
@@ -669,8 +789,14 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         }
 
         var typed = (typedNumber ?? string.Empty).Trim();
+
+        // A typed number states the part and nothing about where it stands, so a card that names no operation is
+        // preferred; only when every card for the number came from the floor does its own operation answer.
         var exact = Completions.FirstOrDefault(
-            part => string.Equals(part.PartNumber, typed, StringComparison.OrdinalIgnoreCase));
+                part => !part.HasOperation
+                    && string.Equals(part.PartNumber, typed, StringComparison.OrdinalIgnoreCase))
+            ?? Completions.FirstOrDefault(
+                part => string.Equals(part.PartNumber, typed, StringComparison.OrdinalIgnoreCase));
 
         if (exact is not null)
         {
@@ -740,8 +866,19 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
             return;
         }
 
-        var restored = Completions.FirstOrDefault(
-            part => string.Equals(part.PartNumber, wanted, StringComparison.OrdinalIgnoreCase));
+        var candidates = Completions
+            .Where(part => string.Equals(part.PartNumber, wanted, StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+
+        // A number both systems hold is offered twice — once as the part master's record and once per floor
+        // operation — so the row that reproduces what the draft recorded is the one the requester accepted: the same
+        // kind, and, for a floor card, the same operation. Falling back to the kind alone and then to the first match
+        // keeps a number only one system answered restorable.
+        var restored = candidates.FirstOrDefault(part =>
+                PartTypeOf(part) == Draft.PartType
+                && string.Equals(part.Operation, Draft.Sequence, StringComparison.OrdinalIgnoreCase))
+            ?? candidates.FirstOrDefault(part => PartTypeOf(part) == Draft.PartType)
+            ?? candidates.FirstOrDefault();
 
         if (restored is null)
         {

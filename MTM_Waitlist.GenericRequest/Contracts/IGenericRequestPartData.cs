@@ -21,25 +21,25 @@ namespace MTM_Waitlist.GenericRequest.Contracts;
 public interface IGenericRequestPartData
 {
     /// <summary>
-    /// The parts a typed term completes to, drawn from <paramref name="system"/> and named with the system that
-    /// supplied each row (FR-001). A term that system does not hold is asked of the other one before the answer is
-    /// that nothing matched.
+    /// The parts a typed term completes to, each system's answer kept apart and named with the system that supplied
+    /// it: Infor Visual's rows and the WIP floor's rows (FR-001).
     /// </summary>
     /// <param name="term">What the requester typed.</param>
-    /// <param name="system">
-    /// Which plant system to search first. The item step asked it, so it is the one the requester's own number is
-    /// expected to be in, and its rows are always offered first. It is not the only system read: a term it has never
-    /// heard of is asked of the other one before the step says nothing matched, because the number in the
-    /// requester's hand is still the part they are collecting.
-    /// </param>
     /// <param name="cancellationToken">A token to cancel the read.</param>
     /// <remarks>
-    /// Each row carries the plant's own classification of the part as well, because what kind of part the accepted
-    /// number is decides whether it stands at a sequence at all.
+    /// <para>
+    /// Both systems are asked, together, on every term. The step draws them as two columns, so neither answer can
+    /// stand in for the other: a number the plant's part master holds and a number the floor holds are two different
+    /// parts here, and the requester is offered both rather than whichever system happened to answer first.
+    /// </para>
+    /// <para>
+    /// Each row carries the plant's own classification of the part where the supplying system has one, because what
+    /// kind of part the accepted number is decides whether it stands at a sequence at all. A failed read is reported
+    /// on its own side; the step is unavailable only when both sides failed.
+    /// </para>
     /// </remarks>
-    Task<GenericRequestStepResult<GenericRequestPartOption>> ReadCompletionsAsync(
+    Task<GenericRequestPartCompletions> ReadCompletionsAsync(
         string term,
-        GenericRequestPartSystem system,
         CancellationToken cancellationToken = default);
 
     /// <summary>

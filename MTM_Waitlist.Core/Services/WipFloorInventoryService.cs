@@ -18,6 +18,18 @@ public sealed record WipLocationQuantity(string Location, decimal Quantity);
 public sealed record WipOperationQuantity(decimal Quantity, int LocationCount);
 
 /// <summary>
+/// One place the floor holds a part: the part and the operation (sequence) it is standing at, so each is its own
+/// choice in the part step.
+/// </summary>
+/// <param name="PartNumber">The part's number, as the floor holds it.</param>
+/// <param name="Operation">
+/// The operation as the plant writes a sequence, or empty when the floor's row carries no usable operation (blank,
+/// NULL, or the literal 'N/A') and the part is therefore offered without one.
+/// </param>
+/// <param name="QuantityOnHand">The floor's stock for this part at this operation, summed over every location.</param>
+public sealed record WipPartOperation(string PartNumber, string Operation, decimal QuantityOnHand);
+
+/// <summary>
 /// What one floor read answered: whether it succeeded, and the rows when it did.
 /// </summary>
 /// <remarks>
@@ -196,28 +208,36 @@ public sealed class WipFloorInventoryService
     }
 
     /// <summary>
-    /// The parts the floor holds that a typed term matches, or <see cref="WipFloorReadResult{T}.Unavailable"/>
-    /// when the floor could not be asked.
+    /// The part-and-operation pairs the floor holds that a typed term matches, or
+    /// <see cref="WipFloorReadResult{T}.Unavailable"/> when the floor could not be asked.
     /// </summary>
     /// <param name="term">The term the requester typed.</param>
     /// <param name="cancellationToken">A token to cancel the read.</param>
-    public async Task<WipFloorReadResult<string>> FindPartMatchesAsync(
+    /// <remarks>
+    /// One row per operation the part is standing at, because a sequence and an operation are the same thing in
+    /// this flow. A row whose operation is not a usable sequence number answers an empty operation, so the part is
+    /// still offered and simply names no operation.
+    /// </remarks>
+    public async Task<WipFloorReadResult<WipPartOperation>> FindPartMatchesAsync(
         string term,
         CancellationToken cancellationToken = default)
     {
         var normalized = (term ?? string.Empty).Trim();
         if (normalized.Length == 0)
         {
-            return WipFloorReadResult<string>.Answered(Array.Empty<string>());
+            return WipFloorReadResult<WipPartOperation>.Answered(Array.Empty<WipPartOperation>());
         }
 
         return await ReadAsync(
             PartMatchesScriptName,
             new Dictionary<string, object?> { ["PartNumber"] = normalized },
             rows => rows
-                .Select(row => GetString(row, "PartNumber"))
-                .Where(value => value.Length > 0)
-                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Select(row => new WipPartOperation(
+                    GetString(row, "PartNumber"),
+                    GetString(row, "Operation"),
+                    GetDecimal(row, "QuantityOnHand")))
+                .Where(pair => pair.PartNumber.Length > 0)
+                .Distinct()
                 .ToArray(),
             cancellationToken).ConfigureAwait(false);
     }

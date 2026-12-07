@@ -139,6 +139,40 @@ public sealed class WipFloorInventoryServiceTests
         CollectionAssert.AreEqual(new[] { "MMC0001000" }, (await service.GetInventoryPartNumbersAsync()).ToArray());
     }
 
+    /// <summary>
+    /// The floor holds a part at several operations at once, and a sequence and an operation are one thing in the
+    /// generic request, so each place the part stands is its own pair. A repeated pair, a blank part and a part-level
+    /// row claiming the same operation are all one pair.
+    /// </summary>
+    [TestMethod]
+    public async Task Service_WipFloorInventoryServiceTests_FindPartMatchesAsync_AnswersOnePairPerOperation()
+    {
+        var stub = new StubReviewedScriptReader(new[]
+        {
+            new Dictionary<string, object?> { ["PartNumber"] = "21-28841-006", ["Operation"] = "10", ["QuantityOnHand"] = 4m },
+            new Dictionary<string, object?> { ["PartNumber"] = "21-28841-006", ["Operation"] = "20", ["QuantityOnHand"] = 7m },
+            new Dictionary<string, object?> { ["PartNumber"] = "21-28841-006", ["Operation"] = "10", ["QuantityOnHand"] = 4m },
+            new Dictionary<string, object?> { ["PartNumber"] = "21-28841-006", ["Operation"] = "", ["QuantityOnHand"] = 0m },
+            new Dictionary<string, object?> { ["PartNumber"] = "   ", ["Operation"] = "10", ["QuantityOnHand"] = 1m },
+        });
+
+        var service = new WipFloorInventoryService(stub);
+
+        var result = await service.FindPartMatchesAsync("21-2884");
+
+        Assert.IsTrue(result.Succeeded);
+        CollectionAssert.AreEqual(
+            new[]
+            {
+                new WipPartOperation("21-28841-006", "10", 4m),
+                new WipPartOperation("21-28841-006", "20", 7m),
+                new WipPartOperation("21-28841-006", "", 0m),
+            },
+            result.Rows.ToArray(),
+            "each operation the part stands at is its own pair with its own stock, the repeat is one pair, and the blank part is none");
+        Assert.AreEqual("GetWipInventoryPartMatches", stub.LastScriptName);
+    }
+
     private static Dictionary<string, object?> FloorRow(
         decimal finishedGoods = 0m,
         decimal outsideService = 0m,

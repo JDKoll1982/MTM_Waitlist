@@ -442,6 +442,7 @@
   </data>
   <data name="GenericRequest_Part_System_Wip.Text" xml:space="preserve">
     <value>WIP Application</value>
+  </data>
   <data name="GenericRequest_Part_ProductState_Title.Text" xml:space="preserve">
     <value>Where is the product?</value>
   </data>
@@ -460,5 +461,34 @@
   <data name="GenericRequest_Part_WrongMaterial.Content" xml:space="preserve">
     <value>This is the material that should have been here</value>
   </data>
+  <data name="GenericRequest_Part_Visual_Header.Text" xml:space="preserve">
+    <value>Infor Visual</value>
+  </data>
+  <data name="GenericRequest_Part_Wip_Header.Text" xml:space="preserve">
+    <value>WIP application</value>
+  </data>
+  <data name="GenericRequest_Part_Visual_Unavailable.Text" xml:space="preserve">
+    <value>Infor Visual could not be reached, so its parts are not listed. The WIP application's parts are still shown.</value>
+  </data>
+  <data name="GenericRequest_Part_Wip_Unavailable.Text" xml:space="preserve">
+    <value>The WIP application could not be reached, so its parts are not listed. Infor Visual's parts are still shown.</value>
+  </data>
+  <data name="GenericRequest_Part_Visual_Retry.Content" xml:space="preserve">
+    <value>Retry Infor Visual</value>
+  </data>
+  <data name="GenericRequest_Part_Wip_Retry.Content" xml:space="preserve">
+    <value>Retry WIP application</value>
+  </data>
+  <data name="GenericRequest_Part_Visual_List.AutomationProperties.Name" xml:space="preserve">
+    <value>Infor Visual parts</value>
+  </data>
+  <data name="GenericRequest_Part_Wip_List.AutomationProperties.Name" xml:space="preserve">
+    <value>WIP application parts</value>
+  </data>
+  <data name="GenericRequest_Part_Card_Operation.Text" xml:space="preserve">
+    <value>Operation {0}</value>
+  </data>
+  <data name="GenericRequest_Part_Card_OnHand.Text" xml:space="preserve">
+    <value>On hand: {0}</value>
   </data>
 </root>

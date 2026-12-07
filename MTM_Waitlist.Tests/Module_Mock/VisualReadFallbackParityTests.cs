@@ -348,7 +348,7 @@ public sealed class VisualReadFallbackParityTests
     [TestMethod]
     public async Task Service_VisualReadFallbackParityTests_PartMatches_UnreachableServesMirrorThroughShapeProcedure()
     {
-        var cache = new RecordingMirrorCache((System.Collections.Generic.Dictionary<string, object?>[])[Row(("PartNumber", "100-AAA"), ("Description", "Bracket"))]);
+        var cache = new RecordingMirrorCache((System.Collections.Generic.Dictionary<string, object?>[])[Row(("PartNumber", "100-AAA"), ("Description", "Bracket"), ("WarehouseQuantity", 42m))]);
         var fallback = new VisualPartMatchesFallback(new FakeVisualQueryExecutor(VisualQueryOutcome.Unreachable("down")), cache);
 
         var rows = await fallback.ReadAsync(new VisualPartMatchesRequest("100-AAA"));
@@ -356,6 +356,7 @@ public sealed class VisualReadFallbackParityTests
         Assert.AreEqual(1, rows.Count);
         Assert.AreEqual("100-AAA", rows[0].PartNumber);
         Assert.AreEqual("Bracket", rows[0].Description);
+        Assert.AreEqual(42m, rows[0].WarehouseQuantity, "the mirror's on-hand figure reaches the card unchanged");
         Assert.AreEqual("sp_visual_part_matches_get", cache.LastProcedureName);
         Assert.AreEqual(MySqlDatabaseTarget.MtmMock, cache.LastTarget);
         Assert.AreEqual("100-AAA", cache.LastParameters?["p_term"]);

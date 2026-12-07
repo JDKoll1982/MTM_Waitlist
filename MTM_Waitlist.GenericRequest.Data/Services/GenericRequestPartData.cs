@@ -78,39 +78,30 @@ public sealed class GenericRequestPartData : IGenericRequestPartData
     }
 
     /// <inheritdoc />
-    public async Task<GenericRequestStepResult<GenericRequestPartOption>> ReadCompletionsAsync(
+    public async Task<GenericRequestPartCompletions> ReadCompletionsAsync(
         string term,
-        GenericRequestPartSystem system,
         CancellationToken cancellationToken = default)
     {
         var attemptedAtUtc = DateTimeOffset.UtcNow;
         var normalized = (term ?? string.Empty).Trim();
         if (normalized.Length == 0)
         {
-            return GenericRequestStepResult<GenericRequestPartOption>.Empty(attemptedAtUtc);
+            return new GenericRequestPartCompletions(
+                GenericRequestStepResult<GenericRequestPartOption>.Empty(attemptedAtUtc),
+                GenericRequestStepResult<GenericRequestPartOption>.Empty(attemptedAtUtc));
         }
 
-        // The system the item step asked is read first, because that is where the requester expects their number to
-        // be. It is not the only one read: a term the chosen system has never heard of is asked of the other one
-        // before the step says nothing matched, because the number in the requester's hand is still the part they
-        // are collecting, and a card for it is what the die step already gives them. The chosen system's rows are
-        // always offered first, so a number both systems know is not reordered under the reader.
-        var chosen = system == GenericRequestPartSystem.Wip
-            ? await ReadFloorCompletionsAsync(normalized, attemptedAtUtc, cancellationToken).ConfigureAwait(false)
-            : await ReadVisualCompletionsAsync(normalized, attemptedAtUtc, cancellationToken).ConfigureAwait(false);
+        // Both systems are asked at once, because the step draws each answer in its own column. Awaiting them one
+        // after the other would make every keystroke cost two round trips in sequence, and neither answer can stand
+        // in for the other: the part master's entry and the floor's record for the same number are two parts here.
+        var visualTask = ReadVisualCompletionsAsync(normalized, attemptedAtUtc, cancellationToken);
+        var floorTask = ReadFloorCompletionsAsync(normalized, attemptedAtUtc, cancellationToken);
 
-        if (chosen.Presentation != GenericRequestPresentation.Empty)
-        {
-            return chosen;
-        }
+        await Task.WhenAll(visualTask, floorTask).ConfigureAwait(false);
 
-        var other = system == GenericRequestPartSystem.Wip
-            ? await ReadVisualCompletionsAsync(normalized, attemptedAtUtc, cancellationToken).ConfigureAwait(false)
-            : await ReadFloorCompletionsAsync(normalized, attemptedAtUtc, cancellationToken).ConfigureAwait(false);
-
-        // A failed second read is not a reason to hide the answer that worked: the chosen system answered, and its
-        // answer was that it knows nothing. Only the other system's rows are offered when it has any.
-        return other.Presentation == GenericRequestPresentation.Populated ? other : chosen;
+        return new GenericRequestPartCompletions(
+            await visualTask.ConfigureAwait(false),
+            await floorTask.ConfigureAwait(false));
     }
 
     /// <summary>The completions Infor Visual answers, carrying the plant's classification of each part.</summary>
@@ -144,7 +135,8 @@ public sealed class GenericRequestPartData : IGenericRequestPartData
                     row.Description,
                     SequenceSource.VisualOwnPart,
                     row.ProductCode,
-                    row.CommodityCode));
+                    row.CommodityCode,
+                    QuantityOnHand: row.WarehouseQuantity));
             }
         }
 
@@ -154,9 +146,16 @@ public sealed class GenericRequestPartData : IGenericRequestPartData
     }
 
     /// <summary>
-    /// The completions the WIP floor answers. The floor holds numbers, not the plant's part master, so these rows
-    /// carry no classification and the accepted part's kind is then unknown rather than guessed.
+    /// The completions the WIP floor answers, one card per operation the part is standing at. A sequence and an
+    /// operation are the same thing in this flow, so the card names both; its description is the operation's own
+    /// name as Infor Visual records it, and stays blank when Visual has no row for that part and operation.
     /// </summary>
+    /// <remarks>
+    /// The floor holds numbers, not the plant's part master, so these rows carry no classification and the accepted
+    /// part's kind is then unknown rather than guessed. The descriptions are the one thing read from Visual here:
+    /// they are asked per part, because that is the shape Visual answers them in, and a failed or absent answer
+    /// leaves the card's description blank rather than taking the floor's cards away.
+    /// </remarks>
     private async Task<GenericRequestStepResult<GenericRequestPartOption>> ReadFloorCompletionsAsync(
         string normalized,
         DateTimeOffset attemptedAtUtc,
@@ -170,15 +169,108 @@ public sealed class GenericRequestPartData : IGenericRequestPartData
             return GenericRequestStepResult<GenericRequestPartOption>.Unavailable(attemptedAtUtc);
         }
 
-        var options = floor.Rows
-            .Where(partNumber => !string.IsNullOrWhiteSpace(partNumber))
-            .Select(partNumber => new GenericRequestPartOption(partNumber, string.Empty, SequenceSource.WipFloor))
-            .ToArray();
+        if (floor.Rows.Count == 0)
+        {
+            return GenericRequestStepResult<GenericRequestPartOption>.Empty(attemptedAtUtc);
+        }
 
-        return options.Length == 0
+        var descriptions = await ReadOperationDescriptionsAsync(floor.Rows, cancellationToken).ConfigureAwait(false);
+
+        var options = new List<GenericRequestPartOption>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var pair in floor.Rows)
+        {
+            if (!seen.Add(pair.PartNumber + "\u0000" + pair.Operation))
+            {
+                continue;
+            }
+
+            var description = pair.Operation.Length > 0
+                && descriptions.TryGetValue(DescriptionKey(pair.PartNumber, pair.Operation), out var text)
+                    ? text
+                    : string.Empty;
+
+            options.Add(new GenericRequestPartOption(
+                pair.PartNumber,
+                description,
+                SequenceSource.WipFloor,
+                Operation: pair.Operation,
+                QuantityOnHand: pair.QuantityOnHand));
+        }
+
+        return options.Count == 0
             ? GenericRequestStepResult<GenericRequestPartOption>.Empty(attemptedAtUtc)
             : GenericRequestStepResult<GenericRequestPartOption>.Populated(options, attemptedAtUtc);
     }
+
+    /// <summary>How many parts' operation descriptions are asked of Infor Visual at once.</summary>
+    private const int MaximumDescriptionReads = 4;
+
+    /// <summary>
+    /// Each floor part's operation descriptions, keyed by part and normalized sequence, read from the shape Infor
+    /// Visual answers them in.
+    /// </summary>
+    /// <remarks>
+    /// One read per distinct part is the fewest this shape allows, and they run together under a small concurrency
+    /// cap so a term matching many floor parts neither serialises the keystroke nor opens a connection per row. A
+    /// part Visual cannot answer simply contributes no descriptions: the floor's card is still offered, without one.
+    /// When both relations name a sequence the part's own routing is the first row Visual returns, so the first
+    /// description stored is the one the part's own operation prints.
+    /// </remarks>
+    private async Task<Dictionary<string, string>> ReadOperationDescriptionsAsync(
+        IReadOnlyList<WipPartOperation> pairs,
+        CancellationToken cancellationToken)
+    {
+        var descriptions = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var parts = pairs
+            .Select(pair => pair.PartNumber)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        using var gate = new SemaphoreSlim(MaximumDescriptionReads, MaximumDescriptionReads);
+
+        var reads = parts.Select(async part =>
+        {
+            await gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                var rows = await TryReadAsync(
+                    _partSequences,
+                    new VisualPartSequencesRequest(part),
+                    $"the operation descriptions for '{part}'",
+                    cancellationToken).ConfigureAwait(false);
+
+                return (Part: part, Rows: rows);
+            }
+            finally
+            {
+                gate.Release();
+            }
+        });
+
+        foreach (var (part, rows) in await Task.WhenAll(reads).ConfigureAwait(false))
+        {
+            if (rows is null)
+            {
+                continue;
+            }
+
+            foreach (var row in rows)
+            {
+                var sequence = NormalizeSequence(row.Sequence);
+                if (sequence.Length > 0 && row.Description.Length > 0)
+                {
+                    descriptions.TryAdd(DescriptionKey(part, sequence), row.Description);
+                }
+            }
+        }
+
+        return descriptions;
+    }
+
+    private static string DescriptionKey(string partNumber, string sequence) =>
+        partNumber + "\u0000" + NormalizeSequence(sequence);
 
     /// <inheritdoc />
     public async Task<GenericRequestStepResult<GenericRequestSequenceOption>> ReadSequencesAsync(

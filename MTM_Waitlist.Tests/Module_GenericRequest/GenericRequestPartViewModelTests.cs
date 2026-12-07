@@ -44,6 +44,52 @@ public sealed class GenericRequestPartViewModelTests
     }
 
     [TestMethod]
+    public async Task Audit_GenericRequestPartViewModelTests_AcceptingAFloorCard_StatesItsOperationAsTheSequence()
+    {
+        // A sequence and an operation are the same thing in this flow, so the floor's card that names one states both
+        // the part and the sequence: the requester does not have to choose the same number a second time.
+        var floorCard = new GenericRequestPartOption("200-BBB", "CNC LATHE", SequenceSource.WipFloor, Operation: "20");
+        var (viewModel, navigator) = Create(
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[floorCard],
+            sequences: GenericRequestStepResult<GenericRequestSequenceOption>.Populated(
+                (MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20"), Sequence("30")],
+                DateTimeOffset.UtcNow),
+            reading: GenericRequestQuantityReading.OnHand(5m, SequenceSource.WipFloor, GenericRequestPartStage.Wip, DateTimeOffset.UtcNow));
+        navigator.Draft.Category = "Pickup";
+        navigator.Draft.PartSystem = GenericRequestPartSystem.Wip;
+
+        await viewModel.LoadAsync();
+        await viewModel.SelectPartFromItemAsync(floorCard);
+
+        Assert.AreEqual("200-BBB", navigator.Draft.PartNumber);
+        Assert.AreEqual("20", navigator.Draft.Sequence, "the card's operation is the sequence the request records");
+        Assert.AreEqual("20", viewModel.SelectedSequence?.Sequence);
+        Assert.IsNotNull(viewModel.QuantityReading, "and the quantity is read for it straight away");
+    }
+
+    [TestMethod]
+    public async Task Audit_GenericRequestPartViewModelTests_AcceptingAPartLevelCard_WithdrawsAFloorCardsOperation()
+    {
+        var floorCard = new GenericRequestPartOption("200-BBB", "CNC LATHE", SequenceSource.WipFloor, Operation: "20");
+        var partCard = Part("200-BBB");
+        var (viewModel, navigator) = Create(
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[floorCard, partCard],
+            sequences: GenericRequestStepResult<GenericRequestSequenceOption>.Populated(
+                (MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20")],
+                DateTimeOffset.UtcNow),
+            reading: GenericRequestQuantityReading.OnHand(5m, SequenceSource.WipFloor, GenericRequestPartStage.Wip, DateTimeOffset.UtcNow));
+        navigator.Draft.Category = "Pickup";
+        navigator.Draft.PartSystem = GenericRequestPartSystem.Wip;
+
+        await viewModel.LoadAsync();
+        await viewModel.SelectPartFromItemAsync(floorCard);
+        await viewModel.SelectPartFromItemAsync(partCard);
+
+        Assert.AreEqual(string.Empty, navigator.Draft.Sequence, "the card just accepted names no operation");
+        Assert.IsNull(viewModel.SelectedSequence);
+    }
+
+    [TestMethod]
     public async Task Audit_GenericRequestPartViewModelTests_ChangingThePartClearsTheSequenceAndTheReading()
     {
         var (viewModel, navigator) = Create(
@@ -621,11 +667,16 @@ public sealed class GenericRequestPartViewModelTests
         /// <summary>The part numbers a part-wide read was made for, so a test can prove the sequence path was not used.</summary>
         public List<string> PartWideReads { get; } = new();
 
-        public Task<GenericRequestStepResult<GenericRequestPartOption>> ReadCompletionsAsync(
+        public Task<GenericRequestPartCompletions> ReadCompletionsAsync(
             string term,
-            GenericRequestPartSystem system,
             CancellationToken cancellationToken = default) =>
-            CompletionsFactory is { } factory ? factory(term) : Task.FromResult(Completions);
+            CompletionsFactory is { } factory
+                ? Answer(factory(term))
+                : Task.FromResult(GenericRequestPartCompletionsTest.From(Completions));
+
+        private static async Task<GenericRequestPartCompletions> Answer(
+            Task<GenericRequestStepResult<GenericRequestPartOption>> answer) =>
+            GenericRequestPartCompletionsTest.From(await answer.ConfigureAwait(false));
 
         public Task<GenericRequestStepResult<GenericRequestSequenceOption>> ReadSequencesAsync(
             string partNumber,

@@ -356,16 +356,15 @@ public sealed class GenericRequestJobFillSeedingTests
 
         public int QuantityReads { get; private set; }
 
-        public Task<GenericRequestStepResult<GenericRequestPartOption>> ReadCompletionsAsync(
+        public Task<GenericRequestPartCompletions> ReadCompletionsAsync(
             string term,
-            GenericRequestPartSystem system,
             CancellationToken cancellationToken = default)
         {
             CompletionReads++;
 
-            return Task.FromResult(Completions.Count == 0
+            return Task.FromResult(GenericRequestPartCompletionsTest.From(Completions.Count == 0
                 ? GenericRequestStepResult<GenericRequestPartOption>.Empty(DateTimeOffset.UtcNow)
-                : GenericRequestStepResult<GenericRequestPartOption>.Populated(Completions, DateTimeOffset.UtcNow));
+                : GenericRequestStepResult<GenericRequestPartOption>.Populated(Completions, DateTimeOffset.UtcNow)));
         }
 
         public Task<GenericRequestStepResult<GenericRequestSequenceOption>> ReadSequencesAsync(

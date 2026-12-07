@@ -131,19 +131,20 @@ public sealed class GenericRequestPartSearchTimingTests
         /// <summary>Completes when a read reaches the seam.</summary>
         public Task WaitForReadAsync() => _asked.WaitAsync(TimeSpan.FromSeconds(10));
 
-        public Task<GenericRequestStepResult<GenericRequestPartOption>> ReadCompletionsAsync(
+        public async Task<GenericRequestPartCompletions> ReadCompletionsAsync(
             string term,
-            GenericRequestPartSystem system,
             CancellationToken cancellationToken = default)
         {
             Asked.Add(term);
             _asked.Release();
 
-            return _stalled.TryGetValue(term, out var stalled)
-                ? stalled
-                : Task.FromResult(GenericRequestStepResult<GenericRequestPartOption>.Populated(
+            var answer = _stalled.TryGetValue(term, out var stalled)
+                ? await stalled.ConfigureAwait(false)
+                : GenericRequestStepResult<GenericRequestPartOption>.Populated(
                     (GenericRequestPartOption[])[Part(term)],
-                    DateTimeOffset.UtcNow));
+                    DateTimeOffset.UtcNow);
+
+            return GenericRequestPartCompletionsTest.From(answer);
         }
 
         public Task<GenericRequestStepResult<GenericRequestSequenceOption>> ReadSequencesAsync(
