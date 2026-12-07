@@ -7,11 +7,10 @@ namespace MTM_Waitlist.GenericRequest.Models;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>The part number decides the item, not the card.</b> The item step offers the category's inventoried goods as two
-/// cards — one per plant system — rather than one card per material kind, because a person on the floor knows the
-/// number they are collecting and not which catalogue item the plant files it under. Once the number is stated, the
-/// kind of part it names is read from the plant's own classification (<c>waitlist_part_classifications</c>) and this
-/// type answers the catalogue item that kind belongs to.
+/// <b>The part number decides the item, not the card.</b> The item step offers one part card rather than one card per
+/// material kind, because a person on the floor knows the number they are collecting and not which catalogue item the
+/// plant files it under. Once the number is stated, the kind of part it names is read from the plant's own
+/// classification (<c>waitlist_part_classifications</c>) and this type answers the catalogue item that kind belongs to.
 /// </para>
 /// <para>
 /// <b>Pickup states one coil-or-flatstock item; Deliver names the two separately.</b> That is the catalogue's own
@@ -21,9 +20,9 @@ namespace MTM_Waitlist.GenericRequest.Models;
 /// </para>
 /// <para>
 /// <b>The gate stays for the items that still name one thing.</b> A wrong-coil replacement, a die, a dunnage part and
-/// the rest keep their own cards and their own rules, so a coil number typed against a die request is still refused.
-/// A card that names no item yet — the inventoried-goods card — accepts any proved number, because the number is what
-/// decides what the request is.
+/// the rest keep their own rules, so a coil number typed against a die request is still refused. The part card, which
+/// names no material of its own, accepts any proved number — the number is what decides which item the request is —
+/// and a product stated there lands on the same product item the thing card's route would have chosen.
 /// </para>
 /// </remarks>
 public static class GenericRequestPartKind
@@ -90,11 +89,16 @@ public static class GenericRequestPartKind
     /// Whether the stock sits at a non-conforming location. It outranks the product state for a pickup, because
     /// quarantined stock is never reported as finished goods or work in process.
     /// </param>
+    /// <param name="isWrongMaterial">
+    /// Whether the requester is bringing the material that should have been there rather than the one that was. Only
+    /// Deliver has an item for it, and only for a material: a component has no wrong-material counterpart.
+    /// </param>
     public static string? ItemCodeFor(
         string? category,
         RequestPartType partType,
         GenericRequestProductState productState = GenericRequestProductState.Unknown,
-        bool isNonConforming = false)
+        bool isNonConforming = false,
+        bool isWrongMaterial = false)
     {
         var name = (category ?? string.Empty).Trim();
         var isCoilOrFlatstock = partType is RequestPartType.Coil or RequestPartType.Flatstock;
@@ -116,13 +120,18 @@ public static class GenericRequestPartKind
                 };
             }
 
-            // Pickup's one material item covers both materials, which is exactly what a request raised from the
-            // inventoried-goods card is about.
+            // Pickup's one material item covers both materials, which is exactly what a request raised from the part
+            // card is about.
             return isCoilOrFlatstock ? "pickup-coil" : "pickup-component";
         }
 
         if (string.Equals(name, RequestCategory.Deliver.ToString(), StringComparison.OrdinalIgnoreCase))
         {
+            if (isWrongMaterial && isCoilOrFlatstock)
+            {
+                return partType == RequestPartType.Flatstock ? "deliver-wrong-flatstock" : "deliver-wrong-coil";
+            }
+
             return partType switch
             {
                 RequestPartType.Coil => "deliver-coil",
@@ -135,9 +144,9 @@ public static class GenericRequestPartKind
     }
 
     /// <summary>
-    /// Whether the chosen Item's requester may state a part of this kind. An item that names no item of its own yet —
-    /// the inventoried-goods card — accepts anything, because the number is what decides what the request is; every
-    /// other item keeps its own rule, so a coil is still refused against a die or dunnage request.
+    /// Whether the chosen card's requester may state a part of this kind. A card that names no item of its own yet —
+    /// the part card — accepts any proved number, because the number is what decides what the request is; every other
+    /// card keeps its own rule, so a coil is still refused against a die or dunnage request.
     /// </summary>
     /// <param name="itemCode">The catalogued item the request carries, or empty when the part decides it.</param>
     /// <param name="partType">What kind of part the plant says the stated number is.</param>

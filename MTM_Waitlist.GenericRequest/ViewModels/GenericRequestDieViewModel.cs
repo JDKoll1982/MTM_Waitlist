@@ -262,6 +262,7 @@ public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewM
 
         AdoptFreshRows();
         AdoptPendingJobDie();
+        SelectFirstWhenNothingChosen();
 
         MatchCount = result.Count;
         OnPropertyChanged(nameof(CountText));
@@ -379,6 +380,19 @@ public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewM
     }
 
     private bool IsChosen(string dieNumber) => _chosen.Any(chosen => SameDie(chosen.DieNumber, dieNumber));
+
+    /// <summary>
+    /// One die is offered by default, so the common case — one die, one search — needs no further click. A request that
+    /// already names dies keeps them, and a click on another die marks it as well rather than replacing the first
+    /// (FR-006).
+    /// </summary>
+    private void SelectFirstWhenNothingChosen()
+    {
+        if (_chosen.Count == 0 && Options.Count > 0 && !Options[0].IsSelected)
+        {
+            Options[0].IsSelected = true;
+        }
+    }
 
     private void OnOptionChanged(object? sender, PropertyChangedEventArgs args)
     {

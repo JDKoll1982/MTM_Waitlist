@@ -24,14 +24,13 @@ namespace MTM_Waitlist.GenericRequest.ViewModels;
 /// </remarks>
 public sealed partial class GenericRequestItemViewModel : GenericRequestStepViewModel
 {
-    /// <summary>The plant systems a part can be looked up in, in the order their cards are drawn.</summary>
-    private static readonly GenericRequestPartSystem[] s_partSystems =
-    [
-        GenericRequestPartSystem.Visual,
-        GenericRequestPartSystem.Wip,
-    ];
-
     private readonly IGenericRequestStepData _data;
+
+    /// <summary>Whether an answer is being restored from a draft rather than given by the requester.</summary>
+    private bool _restoring;
+
+    /// <summary>The card the request is currently raised as, so a different card can be told from the same one.</summary>
+    private string _cardCode = string.Empty;
 
     public GenericRequestItemViewModel(IGenericRequestStepData data, IGenericRequestNavigator navigator)
         : base(navigator)
@@ -108,14 +107,12 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
     public string AnswerIncompleteText => "GenericRequest_Item_Answer_Incomplete.Text".GetLocalized();
 
     /// <summary>
-    /// A question that does not apply is answered, so the step can be left. A card that names no item of its own can
-    /// only be left once the thing behind it has named one: the inventoried-goods cards once the part step has stated
-    /// the number that decides which item the request is.
+    /// A question that does not apply is answered, so the step can be left. A shape card that asks nothing is
+    /// answered the moment it is chosen: the page behind it asks what it needs, so nothing is left unanswered here.
     /// </summary>
     protected override bool CanAnswer =>
         Selected switch
         {
-            { IsInventoriedGoodsGroup: true } => true,
             null => false,
             _ => IsAnswerComplete,
         };
@@ -173,103 +170,147 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
         var result = await _data.ReadItemsAsync(Draft.Category);
 
         Options.Clear();
-        var inventoriedGoodsCardsAdded = false;
 
-        foreach (var option in result.Items)
+        foreach (var card in GenericRequestItemShapes.CardsFor(
+            Draft.Category,
+            result.Items,
+            Draft.PartSystem ?? GenericRequestPartSystem.Visual))
         {
-            if (GenericRequestPartKind.IsInventoriedItem(option.Code))
-            {
-                // The material items are one card per plant system: the requester knows the number they are
-                // collecting, and the number decides which of these items the request becomes.
-                if (!inventoriedGoodsCardsAdded)
-                {
-                    inventoriedGoodsCardsAdded = true;
-                    AddInventoriedGoodsCards();
-                }
-
-                continue;
-            }
-
-            Options.Add(option);
+            Options.Add(card);
         }
 
-        // The card is matched on what the draft says the request is, not on a code the card carries: a card that
-        // names no item of its own is found again by the item behind it and, when the draft recorded one, the system
-        // it was looked up in. A draft written before the system was recorded reads as the first of the pair rather
-        // than as no card at all.
-        Selected = Options.FirstOrDefault(option => string.Equals(option.Code, Draft.ItemCode, StringComparison.OrdinalIgnoreCase))
-            ?? Options.FirstOrDefault(option =>
-                option.IsInventoriedGoodsGroup
-                && GenericRequestPartKind.IsInventoriedItem(Draft.ItemCode)
-                && (Draft.PartSystem is null || option.PartSystem == Draft.PartSystem));
+        _restoring = true;
 
-        if (Selected is not null && string.Equals(Selected.Code, Draft.ItemCode, StringComparison.OrdinalIgnoreCase))
+        Selected = MatchCard();
+        _cardCode = Selected?.Code ?? string.Empty;
+
+        if (Selected is { } selected && AnswerForCard(selected) is { } answer)
         {
-            Answer = Draft.Answer;
+            Answer = answer;
         }
+
+        _restoring = false;
 
         Apply(result);
     }
 
     /// <summary>
-    /// Adds the two inventoried-goods cards, one per plant system, each of which replaces that category's per-material
-    /// items: the part number stated on the next step decides whether the request is about a coil, a flatstock, a
-    /// component or the job's own product.
+    /// The card that owns what the draft already says, so a request resumed from a draft opens on the question it was
+    /// raised with.
     /// </summary>
-    private void AddInventoriedGoodsCards()
+    /// <remarks>
+    /// The match is by shape rather than by the card's own code, because a card's code names a question while the
+    /// draft holds a stored item code. A draft written before the collapse therefore still finds its card: it holds
+    /// one of the twenty-one codes, and the shape that produces that code is the card to select.
+    /// </remarks>
+    private GenericRequestItemOption? MatchCard()
     {
-        var name = GenericRequestItemCardText.InventoriedGoods;
-        var caption = GenericRequestItemCardText.InventoriedWith;
-
-        foreach (var system in s_partSystems)
+        if (string.IsNullOrWhiteSpace(Draft.ItemCode))
         {
-            Options.Add(GenericRequestItemOption.InventoriedGoods(
-                name,
-                system,
-                caption,
-                GenericRequestPartSystemNames.CardNameOf(system)));
+            return null;
         }
+
+        foreach (var option in Options)
+        {
+            if (option.Shape is not { } shape
+                || GenericRequestItemShapes.Find(Draft.Category, shape) is not { } definition)
+            {
+                continue;
+            }
+
+            if (definition.Produces.Any(code => string.Equals(code, Draft.ItemCode, StringComparison.OrdinalIgnoreCase)))
+            {
+                return option;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// The answer the draft recorded, when the card that owns it is the one asking a question on this step: the
+    /// thing the draft names, or the description an <c>Other</c> request carries.
+    /// </summary>
+    private string? AnswerForCard(GenericRequestItemOption selected)
+    {
+        if (!selected.RequiresAnswer)
+        {
+            return null;
+        }
+
+        if (selected.Shape != GenericRequestItemShape.Thing)
+        {
+            return Draft.Answer.Length == 0 ? null : Draft.Answer;
+        }
+
+        // The thing card's answer is the name of the thing the draft recorded, so it is rebuilt from the draft rather
+        // than echoed: a fixed thing is named by its own code, and a product by the fact that the part step is the one
+        // that names it.
+        var choices = GenericRequestItemShapes.ThingChoices(Draft.Category);
+        var choice = choices.FirstOrDefault(
+                candidate => string.Equals(candidate.ItemCode, Draft.ItemCode, StringComparison.OrdinalIgnoreCase))
+            ?? (Draft.RequiresPart ? choices.FirstOrDefault(candidate => candidate.AsksProductKind) : null);
+
+        return choice is null ? null : GenericRequestItemCardText.ThingChoiceLabel(choice);
     }
 
     protected override void CommitToDraft()
     {
-        if (Selected is not { } selected)
+        if (Selected is not { Shape: { } shape } selected)
         {
-            return;
-        }
-
-        // A card that names no item of its own records where the part is looked up and nothing else. The
-        // finished-product card's item was already named by the page behind it, and the inventoried-goods card's item
-        // is named by the part step once the number says what kind of part it is.
-        if (selected.IsGroup)
-        {
-            RecordPartSystem(selected.PartSystem);
-
-            if (selected.IsInventoriedGoodsGroup)
-            {
-                Draft.ItemName = selected.Name;
-                Draft.RequiresPart = true;
-                Draft.RequiresDunnage = false;
-                Draft.RequiresScrap = false;
-                Draft.RequiresDie = false;
-                Draft.Answer = string.Empty;
-                Draft.EstimatedMinutes = null;
-            }
-
             return;
         }
 
         RecordPartSystem(selected.PartSystem);
 
-        Draft.ItemCode = selected.Code;
+        _cardCode = selected.Code;
+
         Draft.ItemName = selected.Name;
         Draft.RequiresPart = selected.NeedsPart;
         Draft.RequiresDunnage = selected.NeedsDunnage;
         Draft.RequiresScrap = selected.NeedsScrap;
         Draft.RequiresDie = selected.NeedsDie;
-        Draft.Answer = Answer.Trim();
+        Draft.Answer = selected.RequiresAnswer ? Answer.Trim() : string.Empty;
         Draft.EstimatedMinutes = selected.AllottedMinutes;
+
+        // The item code is stated only where the card itself names it: a fixed thing, or a card that stands for a
+        // single stored row such as the description. A card that produces several codes keeps the one the draft
+        // already holds, because re-picking the same card is not a statement that the request is now something else —
+        // it is only ever cleared when the chosen card does not own it.
+        var code = shape == GenericRequestItemShape.Thing ? ThingCode(selected) : SingleCodeFor(shape);
+        Draft.ItemCode = code.Length > 0 || !ShapeOwnsCurrentCode(shape) ? code : Draft.ItemCode;
+
+        if (shape == GenericRequestItemShape.Thing)
+        {
+            Draft.RequiresPart = ThingAsksForPart(selected);
+        }
     }
+
+    /// <summary>Whether the chosen card's shape produces the item code the draft already holds.</summary>
+    private bool ShapeOwnsCurrentCode(GenericRequestItemShape shape) =>
+        GenericRequestItemShapes.Find(Draft.Category, shape) is { } definition
+        && definition.Produces.Any(
+            produced => string.Equals(produced, Draft.ItemCode, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>The one stored code a shape records, or empty when the page behind the card decides which of several.</summary>
+    private string SingleCodeFor(GenericRequestItemShape shape) =>
+        GenericRequestItemShapes.Find(Draft.Category, shape) is { Produces.Length: 1 } definition
+            ? definition.Produces[0]
+            : string.Empty;
+
+    /// <summary>The stored code the thing card's answer records, or empty when the part step derives it.</summary>
+    private string ThingCode(GenericRequestItemOption selected) =>
+        ThingChoice(selected)?.ItemCode ?? string.Empty;
+
+    /// <summary>Whether the thing card's answer sends the request down the part step's product questions.</summary>
+    private bool ThingAsksForPart(GenericRequestItemOption selected) => ThingChoice(selected)?.AsksProductKind == true;
+
+    private GenericRequestThingChoice? ThingChoice(GenericRequestItemOption selected) =>
+        GenericRequestItemShapes.ThingChoices(Draft.Category)
+            .FirstOrDefault(candidate => string.Equals(
+                GenericRequestItemCardText.ThingChoiceLabel(candidate),
+                Answer.Trim(),
+                StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// Records which plant system the part is looked up in, and forgets a part that was looked up in the other one.
@@ -307,17 +348,16 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
             AnswerOptions.Add(option);
         }
 
-        // A different item asks a different question, so an answer given for the previous item is not an answer to
+        // A different card asks a different question, so an answer given for the previous one is not an answer to
         // this one and is cleared rather than carried across. The fill goes with it, because every answer it
-        // supplied was a statement about the item the request no longer carries (FR-009). Only a *changed* item
-        // counts: the first item a request ever picks has nothing before it to carry anything over from, and a card
-        // that names no item at all changes nothing the step holds.
-        if (value?.IsGroup != true
-            && !string.Equals(value?.Code, Draft.ItemCode, StringComparison.OrdinalIgnoreCase))
+        // supplied was a statement about the item the request no longer carries (FR-009). Only a *changed* card
+        // counts: the first card a request ever picks has nothing before it to carry anything over from, and a card
+        // restored from a draft is not a change the requester made.
+        if (!_restoring && !string.Equals(value?.Code, _cardCode, StringComparison.OrdinalIgnoreCase))
         {
             Answer = string.Empty;
 
-            if (Draft.ItemCode.Length > 0)
+            if (Draft.ItemCode.Length > 0 || _cardCode.Length > 0)
             {
                 Draft.JobFill = null;
             }
@@ -342,6 +382,14 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
         OnPropertyChanged(nameof(IsAnswerIncomplete));
         OnPropertyChanged(nameof(IncompleteVisibility));
         NotifyAnswerChanged();
+
+        // A chosen answer is the answer, so the step leaves on it the way it leaves on a card click: choosing the
+        // thing and saying which one is two clicks, not three. An answer restored from a draft is not a choice the
+        // requester just made, so it never moves the step.
+        if (!_restoring && IsChoiceAnswer && ContinueCommand.CanExecute(null))
+        {
+            ContinueCommand.Execute(null);
+        }
     }
 
     private bool IsTextAnswerWithinLimits(GenericRequestItemOption selected)

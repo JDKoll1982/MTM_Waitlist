@@ -179,6 +179,16 @@
                             IsChecked="{x:Bind ViewModel.IsNonConforming, Mode=TwoWay}" />
                     </StackPanel>
 
+                    <!--
+                        The wrong-material correction: only Deliver carries an item for it, and only for a material, so
+                        the question is drawn only when the answer can change which stored item the request is.
+                    -->
+                    <CheckBox
+                        x:Uid="GenericRequest_Part_WrongMaterial"
+                        AutomationProperties.Name="{x:Bind ViewModel.Title}"
+                        IsChecked="{x:Bind ViewModel.IsWrongMaterial, Mode=TwoWay}"
+                        Visibility="{x:Bind ViewModel.WrongMaterialVisibility, Mode=OneWay}" />
+
                     <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.SequenceSectionVisibility, Mode=OneWay}">
                         <TextBlock
                             x:Uid="GenericRequest_Part_Sequence_Title"

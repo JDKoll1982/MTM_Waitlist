@@ -428,6 +428,121 @@ public sealed class GenericRequestPartViewModelTests
     }
 
     /// <summary>
+    /// The one part card reaches every material: the plant's classification of the number, not the card, chooses the
+    /// stored item.
+    /// </summary>
+    [TestMethod]
+    [DataRow("MMC0000658", "M Matl Coil", "pickup-coil", DisplayName = "a coil becomes the material item")]
+    [DataRow("100-AAA", "", "pickup-component", DisplayName = "anything else becomes the component item")]
+    public async Task Audit_GenericRequestPartViewModelTests_ThePartCardReachesEveryMaterial(
+        string partNumber,
+        string commodityCode,
+        string expectedItemCode)
+    {
+        var part = Part(partNumber, commodityCode: commodityCode);
+        var (viewModel, navigator) = Create(
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[part],
+            partWideReading: GenericRequestQuantityReading.OnHand(
+                40m,
+                SequenceSource.VisualOwnPart,
+                GenericRequestPartStage.Unknown,
+                DateTimeOffset.UtcNow));
+        navigator.Draft.Category = "Pickup";
+        navigator.Draft.RequiresPart = true;
+
+        await viewModel.LoadAsync();
+        await viewModel.AcceptPartAsync(part);
+        await viewModel.ContinueCommand.ExecuteAsync(null);
+
+        Assert.AreEqual(expectedItemCode, navigator.Draft.ItemCode);
+    }
+
+    /// <summary>
+    /// A product stated on the part card lands on the product item the thing card's own route would have chosen, so the
+    /// two ways to a product agree instead of competing.
+    /// </summary>
+    [TestMethod]
+    public async Task Audit_GenericRequestPartViewModelTests_AProductStatedOnThePartCardRecordsTheFinishedProductItem()
+    {
+        var stamped = StampedPart("100-AAA");
+        var (viewModel, navigator) = Create(
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[stamped],
+            sequences: GenericRequestStepResult<GenericRequestSequenceOption>.Populated(
+                (MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20")],
+                DateTimeOffset.UtcNow),
+            partWideReading: GenericRequestQuantityReading.OnHand(
+                10m,
+                SequenceSource.VisualOwnPart,
+                GenericRequestPartStage.Unknown,
+                DateTimeOffset.UtcNow));
+        navigator.Draft.Category = "Pickup";
+        navigator.Draft.RequiresPart = true;
+
+        await viewModel.LoadAsync();
+        await viewModel.AcceptPartAsync(stamped);
+        await viewModel.ChooseSequenceAsync(Sequence("20"));
+        await viewModel.ContinueCommand.ExecuteAsync(null);
+
+        Assert.AreEqual("pickup-fg", navigator.Draft.ItemCode);
+    }
+
+    /// <summary>
+    /// The wrong-material correction is a question on the part page, not a card on the item step: Deliver keeps both
+    /// wrong-material items, and the answer selects between them.
+    /// </summary>
+    [TestMethod]
+    public async Task Audit_GenericRequestPartViewModelTests_TheWrongMaterialAnswerNamesTheWrongMaterialItem()
+    {
+        var coil = Coil("MMC0000658");
+        var (viewModel, navigator) = Create(
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[coil],
+            partWideReading: GenericRequestQuantityReading.OnHand(
+                40m,
+                SequenceSource.VisualOwnPart,
+                GenericRequestPartStage.Unknown,
+                DateTimeOffset.UtcNow));
+        navigator.Draft.Category = "Deliver";
+        navigator.Draft.RequiresPart = true;
+
+        await viewModel.LoadAsync();
+        await viewModel.AcceptPartAsync(coil);
+
+        Assert.AreEqual(
+            Microsoft.UI.Xaml.Visibility.Visible,
+            viewModel.WrongMaterialVisibility,
+            "a delivered material is the only thing the question applies to");
+
+        viewModel.IsWrongMaterial = true;
+        await viewModel.ContinueCommand.ExecuteAsync(null);
+
+        Assert.AreEqual("deliver-wrong-coil", navigator.Draft.ItemCode);
+        Assert.IsTrue(navigator.Draft.IsWrongMaterial);
+    }
+
+    [TestMethod]
+    public async Task Audit_GenericRequestPartViewModelTests_TheWrongMaterialQuestion_IsNotAskedOfAPickupOrAProduct()
+    {
+        var coil = Coil("MMC0000658");
+        var (viewModel, navigator) = Create(
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[coil],
+            partWideReading: GenericRequestQuantityReading.OnHand(
+                40m,
+                SequenceSource.VisualOwnPart,
+                GenericRequestPartStage.Unknown,
+                DateTimeOffset.UtcNow));
+        navigator.Draft.Category = "Pickup";
+        navigator.Draft.RequiresPart = true;
+
+        await viewModel.LoadAsync();
+        await viewModel.AcceptPartAsync(coil);
+
+        Assert.AreEqual(
+            Microsoft.UI.Xaml.Visibility.Collapsed,
+            viewModel.WrongMaterialVisibility,
+            "Pickup has no wrong-material item, so the question would have nowhere to go");
+    }
+
+    /// <summary>
     /// A part row. Its kind is the plant's classification of it, so a row that should read as a coil or a flatstock
     /// carries the commodity code the plant gives one — never a number prefix, which the plant's own master
     /// contradicts (<c>MMC</c> holds flatstock parts and <c>MMF</c> holds coils).

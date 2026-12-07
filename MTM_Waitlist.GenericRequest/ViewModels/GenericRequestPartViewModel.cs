@@ -167,6 +167,21 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     [ObservableProperty]
     public partial bool IsNonConforming { get; set; }
 
+    /// <summary>
+    /// Whether the requester is bringing the material that should have been there rather than the one that was.
+    /// </summary>
+    /// <remarks>
+    /// Only Deliver carries an item for this, and only for a coil or a flatstock: it selects between the two
+    /// wrong-material codes that already exist rather than raising a new kind of request. A component has no
+    /// wrong-material counterpart, so the question is not asked for one.
+    /// </remarks>
+    [ObservableProperty]
+    public partial bool IsWrongMaterial { get; set; }
+
+    /// <summary>Whether the wrong-material question is drawn: a delivered material, and nothing else.</summary>
+    public Visibility WrongMaterialVisibility =>
+        AcceptedPart is not null && IsDeliver && IsMaterialPart ? Visibility.Visible : Visibility.Collapsed;
+
     /// <summary>The product states a requester may choose, in the order the step offers them.</summary>
     public ObservableCollection<string> ProductStateChoices { get; } = new();
 
@@ -264,6 +279,15 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
 
     /// <summary>Whether the step asks which sequence the part stands at.</summary>
     public bool NeedsSequence => IsPickup && !IsCoilOrFlatstock;
+
+    /// <summary>Whether the request is a delivery, the only category with a wrong-material item.</summary>
+    public bool IsDeliver => string.Equals(
+        Draft.Category?.Trim(),
+        RequestCategory.Deliver.ToString(),
+        StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Whether the stated part is a material, which is the only kind that has a wrong-material item.</summary>
+    public bool IsMaterialPart => IsCoilOrFlatstock;
 
     /// <summary>Whether the step reads a quantity at all, either at a sequence or across the whole part.</summary>
     public bool ReadsQuantity => IsCoilOrFlatstock || NeedsSequence;
@@ -743,6 +767,7 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         }
 
         IsNonConforming = Draft.IsNonConforming;
+        IsWrongMaterial = Draft.IsWrongMaterial;
 
         if (_pendingJobSequence.Length > 0 && Draft.Sequence.Length == 0)
         {
@@ -770,13 +795,20 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         // with it, so the request carries the statement the person made rather than a default.
         Draft.ProductState = ChosenProductState;
         Draft.IsNonConforming = IsNonConforming;
+        Draft.IsWrongMaterial = IsWrongMaterial;
 
-        // A card that named no item — the inventoried-goods card — takes the catalogue item the plant's own
-        // classification of the number selects, and for a product the state the requester stated selects which of
-        // the four product pickups the request becomes. The four used to be cards of their own on the item step.
+        // A card that named no item — the part card — takes the catalogue item the plant's own classification of the
+        // number selects, and for a product the state the requester stated selects which of the four product pickups
+        // the request becomes. The four used to be cards of their own on the item step. On Deliver, the requester's
+        // wrong-material answer selects between the two items that already exist for it.
         if (AcceptedPart is not null
             && string.IsNullOrWhiteSpace(Draft.ItemCode)
-            && GenericRequestPartKind.ItemCodeFor(Draft.Category, Draft.PartType, Draft.ProductState, Draft.IsNonConforming) is { } itemCode)
+            && GenericRequestPartKind.ItemCodeFor(
+                Draft.Category,
+                Draft.PartType,
+                Draft.ProductState,
+                Draft.IsNonConforming,
+                Draft.IsWrongMaterial) is { } itemCode)
         {
             Draft.ItemCode = itemCode;
             Draft.ItemName = RequestItemCatalog.ResolveCatalogItemName(itemCode);
@@ -886,6 +918,7 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         OnPropertyChanged(nameof(PartDetailVisibility));
         OnPropertyChanged(nameof(ProductStateVisibility));
         OnPropertyChanged(nameof(NonConformingVisibility));
+        OnPropertyChanged(nameof(WrongMaterialVisibility));
         OnPropertyChanged(nameof(QuantityHeadingVisibility));
         OnPropertyChanged(nameof(DetailPartNumber));
         OnPropertyChanged(nameof(DetailDescription));

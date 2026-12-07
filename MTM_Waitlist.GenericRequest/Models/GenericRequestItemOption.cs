@@ -22,11 +22,10 @@ namespace MTM_Waitlist.GenericRequest.Models;
 /// configured time produces no estimate rather than a default (FR-013, FR-014).
 /// </param>
 /// <remarks>
-/// <b>A card is not always an item.</b> Two of them stand for a family: the finished-product card stands for the four
-/// catalogue pickups of one plant system and opens the page that asks which, and the inventoried-goods card stands
-/// for the category's material items and names its item only once the part number says what kind of part it is.
-/// Neither writes a code of its own to a request, which is why <see cref="Code"/> can name a group rather than an
-/// item.
+/// <b>A card is not always an item.</b> A shape card stands for a question rather than for one catalogue row, and
+/// names no item of its own: what the requester states on the page behind it decides which stored item code the
+/// request becomes. That is why <see cref="Code"/> can name a question rather than an item, and why only a card that
+/// stands for exactly one row writes a code here.
 /// </remarks>
 public sealed record GenericRequestItemOption(
     string Code,
@@ -42,11 +41,6 @@ public sealed record GenericRequestItemOption(
     int MaxLength,
     int? AllottedMinutes)
 {
-    /// <summary>
-    /// The code the inventoried-goods cards carry. It is never written to a request either: the part number the
-    /// requester states decides which catalogue item the request becomes.
-    /// </summary>
-    public const string InventoriedGoodsGroupCode = "inventoried-goods";
 
     /// <summary>
     /// The smaller line above the card's detail, e.g. <c>Inventoried with:</c>, or empty for a card that carries a
@@ -80,45 +74,96 @@ public sealed record GenericRequestItemOption(
     /// </summary>
     public string IconGlyph => GenericRequestItemGlyphs.For(Code);
 
-    /// <summary>Whether this card stands for the category's inventoried goods rather than naming one item.</summary>
-    public bool IsInventoriedGoodsGroup =>
-        Code.StartsWith(InventoriedGoodsGroupCode, StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>Whether this card names no item of its own, so the step behind it decides which one it is.</summary>
-    public bool IsGroup => IsInventoriedGoodsGroup;
-
     /// <summary>Whether answering this item's question is required before the flow continues.</summary>
     public bool RequiresAnswer => AnswerKind != GenericRequestAnswerKind.None;
 
     /// <summary>
-    /// The card that stands for a category's inventoried goods looked up in one system. It names no item: the part
-    /// number decides whether the request is about a coil, a flatstock or a component, and the part step records the
-    /// catalogue item that matches what the plant says the number is.
+    /// The prefix every shape card's code carries, so a card that stands for a question can be told from a card that
+    /// names a catalogue item.
     /// </summary>
-    /// <param name="name">The name the card prints.</param>
-    /// <param name="system">Which plant system the part numbers are looked up in.</param>
-    /// <param name="caption">The card's smaller line, e.g. <c>Inventoried with:</c>.</param>
-    /// <param name="detail">The card's third line, e.g. <c>VISUAL</c>.</param>
-    public static GenericRequestItemOption InventoriedGoods(
-        string name,
-        GenericRequestPartSystem system,
-        string caption,
-        string detail) => new(
-        Code: $"{InventoriedGoodsGroupCode}-{system.ToString().ToLowerInvariant()}",
-        Name: name,
-        NeedsPart: true,
-        NeedsDunnage: false,
-        NeedsScrap: false,
-        NeedsDie: false,
-        PromptText: string.Empty,
-        AnswerKind: GenericRequestAnswerKind.None,
-        AnswerOptions: Array.Empty<string>(),
-        MinLength: 0,
-        MaxLength: 0,
-        AllottedMinutes: null)
+    public const string ShapeCodePrefix = "shape-";
+
+    /// <summary>
+    /// Which of the six questions this card asks, or null for the older cards that name a catalogue item directly.
+    /// </summary>
+    public GenericRequestItemShape? Shape { get; init; }
+
+    /// <summary>Whether this card asks one shape's question rather than naming one catalogue item.</summary>
+    public bool IsShapeCard => Shape is not null;
+
+    /// <summary>
+    /// The card that asks one shape's question. It names no catalogue item: what the requester answers on the pages
+    /// behind it decides which stored code the request records, which is why one card can stand for several codes.
+    /// </summary>
+    /// <param name="definition">The shape the card asks.</param>
+    /// <param name="system">
+    /// Which plant system the part card looks its number up in, or null for a card that is not about a part.
+    /// </param>
+    /// <param name="thingChoices">
+    /// The answers the thing card offers on this category, or null for every other shape.
+    /// </param>
+    /// <param name="configuredItem">
+    /// The configured catalogue row this shape stands for, when it stands for exactly one. A shape that resolves to a
+    /// single stored code keeps that code's own question, so the words, the length limits and the allotment still come
+    /// from the plant's configuration rather than from code here.
+    /// </param>
+    public static GenericRequestItemOption ForShape(
+        GenericRequestItemShapeDefinition definition,
+        GenericRequestPartSystem? system = null,
+        GenericRequestThingChoice[]? thingChoices = null,
+        GenericRequestItemOption? configuredItem = null)
     {
-        CardCaption = caption,
-        CardDetail = detail,
-        PartSystem = system,
-    };
+        var question = QuestionFor(definition.Shape, thingChoices, configuredItem);
+
+        return new(
+            Code: $"{ShapeCodePrefix}{definition.Shape.ToString().ToLowerInvariant()}",
+            Name: GenericRequestItemCardText.ShapeTitle(definition),
+            NeedsPart: definition.NeedsPart,
+            NeedsDunnage: definition.NeedsDunnage,
+            NeedsScrap: definition.NeedsScrap,
+            NeedsDie: definition.NeedsDie,
+            PromptText: question.Prompt,
+            AnswerKind: question.Kind,
+            AnswerOptions: question.Options,
+            MinLength: question.MinLength,
+            MaxLength: question.MaxLength,
+            AllottedMinutes: question.Minutes)
+        {
+            CardCaption = GenericRequestItemCardText.ShapeCaption(definition),
+            PartSystem = system,
+            Shape = definition.Shape,
+        };
+    }
+
+    /// <summary>
+    /// The question a shape card asks on the item step. Only two shapes ask one there: the thing card, because its
+    /// answer decides which stored code is recorded, and a card that stands for one configured item, which keeps that
+    /// item's own question. A part, a die, a dunnage pair and a scrap type are asked by the page behind the card.
+    /// </summary>
+    private static (string Prompt, GenericRequestAnswerKind Kind, string[] Options, int MinLength, int MaxLength, int? Minutes) QuestionFor(
+        GenericRequestItemShape shape,
+        GenericRequestThingChoice[]? thingChoices,
+        GenericRequestItemOption? configuredItem)
+    {
+        if (shape == GenericRequestItemShape.Thing && thingChoices is { Length: > 0 })
+        {
+            return (
+                GenericRequestItemCardText.ThingPrompt,
+                GenericRequestAnswerKind.Choice,
+                [.. thingChoices.Select(GenericRequestItemCardText.ThingChoiceLabel)],
+                0,
+                0,
+                null);
+        }
+
+        return configuredItem is null
+            ? (string.Empty, GenericRequestAnswerKind.None, [], 0, 0, null)
+            : (
+                configuredItem.PromptText,
+                configuredItem.AnswerKind,
+                [.. configuredItem.AnswerOptions],
+                configuredItem.MinLength,
+                configuredItem.MaxLength,
+                configuredItem.AllottedMinutes);
+    }
 }

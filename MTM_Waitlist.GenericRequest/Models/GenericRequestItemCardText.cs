@@ -17,6 +17,24 @@ public static class GenericRequestItemCardText
     /// <summary>The smaller line above the system's name, e.g. <c>Inventoried with:</c>.</summary>
     public static string InventoriedWith => Resolve("GenericRequest_Item_Card_InventoriedWith.Text", "Inventoried with:");
 
+    /// <summary>A shape card's title, e.g. <c>Thing at this work centre</c>.</summary>
+    /// <param name="definition">The shape the card stands for.</param>
+    public static string ShapeTitle(GenericRequestItemShapeDefinition definition) =>
+        Resolve(definition.TitleKey, definition.Title);
+
+    /// <summary>A shape card's one-line caption, e.g. <c>riser table, hopper</c>.</summary>
+    /// <param name="definition">The shape the card stands for.</param>
+    public static string ShapeCaption(GenericRequestItemShapeDefinition definition) =>
+        Resolve(definition.CaptionKey, definition.Caption);
+
+    /// <summary>The thing card's question, asked on the item step because its answer decides the stored code.</summary>
+    public static string ThingPrompt => Resolve("GenericRequest_Item_Card_Thing_Prompt.Text", "Which thing?");
+
+    /// <summary>One of the thing card's answers, e.g. <c>Riser table</c>.</summary>
+    /// <param name="choice">The answer.</param>
+    public static string ThingChoiceLabel(GenericRequestThingChoice choice) =>
+        Resolve(choice.LabelKey, choice.Label);
+
     /// <summary>One resource's text, with the approved wording as the fallback.</summary>
     private static string Resolve(string key, string fallback)
     {

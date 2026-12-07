@@ -173,14 +173,14 @@ public sealed class GenericRequestJobFillSeedingTests
         };
         var navigator = Draft(GenericRequestJobFill.FromJob("WO-9001", "PART-1", "20"));
         navigator.Draft.Category = "Pickup";
-        navigator.Draft.ItemCode = "pickup-part";
+        navigator.Draft.ItemCode = "pickup-coil";
 
         var viewModel = new GenericRequestItemViewModel(data, navigator);
 
         await viewModel.LoadAsync();
-        viewModel.Selected = viewModel.Options.Single(option => option.Code == "pickup-part-two");
+        viewModel.Selected = viewModel.Options.Single(option => option.Name == "Die");
 
-        Assert.IsNull(navigator.Draft.JobFill, "every answer the job supplied belonged to the previous item (FR-009)");
+        Assert.IsNull(navigator.Draft.JobFill, "every answer the job supplied belonged to the previous card (FR-009)");
     }
 
     [TestMethod]
@@ -215,15 +215,16 @@ public sealed class GenericRequestJobFillSeedingTests
 
         await viewModel.LoadAsync();
 
-        // The first item a request ever picks is not a change: there is nothing before it to carry anything over from.
-        viewModel.Selected = viewModel.Options.Single(option => option.Code == "pickup-part");
+        // The first card a request ever picks is not a change: there is nothing before it to carry anything over
+        // from.
+        viewModel.Selected = viewModel.Options.Single(option => option.Name == "Part");
 
-        Assert.IsNotNull(navigator.Draft.JobFill, "picking the first item must not throw the fill away");
+        Assert.IsNotNull(navigator.Draft.JobFill, "picking the first card must not throw the fill away");
 
         await viewModel.ContinueCommand.ExecuteAsync(null);
-        viewModel.Selected = viewModel.Options.Single(option => option.Code == "pickup-part-two");
+        viewModel.Selected = viewModel.Options.Single(option => option.Name == "Die");
 
-        Assert.IsNull(navigator.Draft.JobFill, "a changed item drops every answer that belonged to the previous one (FR-009)");
+        Assert.IsNull(navigator.Draft.JobFill, "a changed card drops every answer that belonged to the previous one (FR-009)");
     }
 
     [TestMethod]

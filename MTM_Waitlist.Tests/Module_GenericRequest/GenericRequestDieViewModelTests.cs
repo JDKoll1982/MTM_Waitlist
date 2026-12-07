@@ -100,7 +100,9 @@ public sealed class GenericRequestDieViewModelTests
         Assert.IsFalse(viewModel.HasNoMatch);
         Assert.AreEqual(1, viewModel.MatchCount);
         Assert.IsTrue(viewModel.HasCount);
-        Assert.IsTrue(viewModel.HasHint, "nothing is marked yet, so the step says why Continue is not available");
+        Assert.IsTrue(viewModel.Options[0].IsSelected, "one die is offered by default, so the common case is one click");
+        Assert.IsFalse(viewModel.HasHint, "a die is already marked, so the step has nothing to explain");
+        Assert.IsTrue(viewModel.ContinueCommand.CanExecute(null), "one die on offer is enough to continue (FR-006)");
     }
 
     [TestMethod]
@@ -114,13 +116,15 @@ public sealed class GenericRequestDieViewModelTests
         viewModel.SearchText = "FGT0602";
         await viewModel.LoadAsync();
 
+        Assert.IsTrue(
+            viewModel.ContinueCommand.CanExecute(null),
+            "One die is offered by default, so the step is already answerable (FR-006).");
+        Assert.IsFalse(viewModel.HasHint);
+
+        viewModel.Options[0].IsSelected = false;
+
         Assert.IsFalse(viewModel.ContinueCommand.CanExecute(null), "No die chosen does not advance (FR-013).");
         Assert.IsTrue(viewModel.HasHint, "The step says why it cannot continue.");
-
-        viewModel.Options[0].IsSelected = true;
-
-        Assert.IsTrue(viewModel.ContinueCommand.CanExecute(null), "One chosen die is enough to continue (FR-010).");
-        Assert.IsFalse(viewModel.HasHint);
     }
 
     [TestMethod]
@@ -164,15 +168,14 @@ public sealed class GenericRequestDieViewModelTests
         viewModel.SearchText = "FGT0602";
         await viewModel.LoadAsync();
         viewModel.Options[2].IsSelected = true;
-        viewModel.Options[0].IsSelected = true;
         await viewModel.ContinueCommand.ExecuteAsync(null);
 
         var draft = navigator.Draft;
         CollectionAssert.AreEqual(
-            new[] { "FGT0603-01", "FGT0602-01" },
+            new[] { "FGT0602-01", "FGT0603-01" },
             draft.SelectedDies.Select(die => die.DieNumber).ToArray(),
-            "Every chosen die is kept, in the order the requester chose them (FR-010).");
-        Assert.AreEqual("FGT0603-01", draft.DieNumber, "The first chosen die is the one a single-die screen reads.");
+            "Every chosen die is kept, in the order the requester chose them (FR-010), and a second click adds to the die already offered");
+        Assert.AreEqual("FGT0602-01", draft.DieNumber, "The first chosen die is the one a single-die screen reads.");
         Assert.AreEqual(GenericRequestStep.Summary, navigator.CurrentStep);
     }
 

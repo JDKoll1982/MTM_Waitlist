@@ -25,6 +25,12 @@ public static class GenericRequestItemGlyphs
     /// <summary>A bin: offal and waste being removed.</summary>
     public const string Waste = "\uE74D";
 
+    /// <summary>A package: the packing a part travels in, which is what a dunnage card stands for.</summary>
+    public const string Packing = "\uE8B7";
+
+    /// <summary>A pencil: a card that asks the requester to write the thing in their own words.</summary>
+    public const string Written = "\uE70F";
+
     /// <summary>The glyph an item card draws for its catalogue code.</summary>
     /// <param name="code">The item's stable catalogue code.</param>
     public static string For(string code)
@@ -37,6 +43,16 @@ public static class GenericRequestItemGlyphs
         if (HasSegment(code, "scrap"))
         {
             return Waste;
+        }
+
+        if (HasSegment(code, "dunnage"))
+        {
+            return Packing;
+        }
+
+        if (HasSegment(code, "other"))
+        {
+            return Written;
         }
 
         return HasSegment(code, "die") ? Tooling : Goods;

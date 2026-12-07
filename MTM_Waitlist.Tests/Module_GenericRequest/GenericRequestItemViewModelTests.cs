@@ -9,16 +9,23 @@ using MTM_Waitlist.Module_Settings.Models;
 namespace MTM_Waitlist.Tests.Module_GenericRequest;
 
 /// <summary>
-/// The item step records the answer its item's own configuration asks for, refuses to move on without one, and reports
-/// an answer source it cannot read instead of offering a substitute (016-generic-wc-request-foundation, FR-006,
-/// FR-007, FR-012, FR-021).
+/// The item step offers one card per question — six on Pickup — and carries the one answer a card asks: the thing a
+/// thing card names, or the description the <c>Other</c> card keeps from its configured question. Every other card's
+/// question is asked by the page behind it, so the card itself asks nothing.
 /// </summary>
 [TestClass]
 public sealed class GenericRequestItemViewModelTests
 {
     private const string AskedText = "What are you bringing?";
 
-    private static GenericRequestItemOption TextAnswerItem(int minLength = 5) => new(
+    private const string PartCard = "Part";
+
+    private const string OtherCard = "Other";
+
+    private const string ThingCard = "Thing at this work centre";
+
+    /// <summary>The configured <c>other</c> row: the one card that keeps a configured question of its own.</summary>
+    private static GenericRequestItemOption OtherItem(int minLength = 5) => new(
         Code: "other",
         Name: "Other",
         NeedsPart: false,
@@ -32,40 +39,31 @@ public sealed class GenericRequestItemViewModelTests
         MaxLength: 200,
         AllottedMinutes: 15);
 
-    private static GenericRequestItemOption ItemThatAsksNothing() => new(
-        Code: "pickup-riser-table",
-        Name: "Riser Table",
-        NeedsPart: false,
-        NeedsDunnage: false,
-        NeedsScrap: false,
-        NeedsDie: false,
-        PromptText: string.Empty,
-        AnswerKind: GenericRequestAnswerKind.None,
-        AnswerOptions: Array.Empty<string>(),
-        MinLength: 0,
-        MaxLength: 0,
-        AllottedMinutes: null);
-
     private static (GenericRequestItemViewModel ViewModel, StubGenericRequestNavigator Navigator) Create(
-        params GenericRequestItemOption[] options)
+        params GenericRequestItemOption[] configuredItems)
     {
         var data = new StubGenericRequestStepData
         {
-            Items = options.Length == 0
+            Items = configuredItems.Length == 0
                 ? GenericRequestStepResult<GenericRequestItemOption>.Unavailable(DateTimeOffset.UtcNow)
-                : GenericRequestStepResult<GenericRequestItemOption>.Populated(options, DateTimeOffset.UtcNow),
+                : GenericRequestStepResult<GenericRequestItemOption>.Populated(configuredItems, DateTimeOffset.UtcNow),
         };
         var navigator = new StubGenericRequestNavigator();
+        navigator.Draft.Category = RequestCategory.Pickup.ToString();
 
         return (new GenericRequestItemViewModel(data, navigator), navigator);
     }
 
+    private static GenericRequestItemOption Card(GenericRequestItemViewModel viewModel, string title) =>
+        viewModel.Options.Single(option => option.Name == title);
+
     [TestMethod]
     public async Task Unit_GenericRequestItemViewModelTests_AnAnswerShorterThanTheQuestionAllowsWillNotAdvance()
     {
-        var (viewModel, navigator) = Create(TextAnswerItem(minLength: 10));
+        var (viewModel, navigator) = Create(OtherItem(minLength: 10));
         await viewModel.LoadAsync();
-        viewModel.Selected = viewModel.Options[0];
+
+        viewModel.Selected = Card(viewModel, OtherCard);
 
         viewModel.Answer = "short";
 
@@ -78,23 +76,23 @@ public sealed class GenericRequestItemViewModelTests
         await viewModel.ContinueCommand.ExecuteAsync(null);
 
         Assert.AreEqual("a full sentence", navigator.Draft.Answer, "the answer should be recorded on the draft");
-        Assert.AreEqual("other", navigator.Draft.ItemCode, "the item's catalogue code should be recorded, not its label");
-        Assert.AreEqual(15, navigator.Draft.EstimatedMinutes, "the item's configured allotment should be recorded");
+        Assert.AreEqual("other", navigator.Draft.ItemCode, "the description's stored item code should be recorded");
+        Assert.AreEqual(15, navigator.Draft.EstimatedMinutes, "the configured allotment should be recorded");
     }
 
     [TestMethod]
-    public async Task Unit_GenericRequestItemViewModelTests_AnItemThatAsksNothingAdvancesWithoutAnAnswer()
+    public async Task Unit_GenericRequestItemViewModelTests_ACardThatAsksNothingAdvancesWithoutAnAnswer()
     {
-        var (viewModel, navigator) = Create(ItemThatAsksNothing());
+        var (viewModel, navigator) = Create(OtherItem());
         await viewModel.LoadAsync();
-        viewModel.Selected = viewModel.Options[0];
 
-        Assert.IsTrue(viewModel.ContinueCommand.CanExecute(null), "an item that asks nothing needs no answer");
-
+        viewModel.Selected = Card(viewModel, PartCard);
         await viewModel.ContinueCommand.ExecuteAsync(null);
 
-        Assert.AreEqual(string.Empty, navigator.Draft.Answer);
-        Assert.IsNull(navigator.Draft.EstimatedMinutes, "an item that configures no time must record none, not a default");
+        Assert.AreEqual(
+            string.Empty,
+            navigator.Draft.Answer,
+            "a card whose question the page behind it asks records no answer here");
     }
 
     [TestMethod]
@@ -112,102 +110,66 @@ public sealed class GenericRequestItemViewModelTests
     }
 
     [TestMethod]
-    public async Task Unit_GenericRequestItemViewModelTests_ChoosingADifferentItemClearsThePreviousAnswer()
+    public async Task Unit_GenericRequestItemViewModelTests_ChoosingADifferentCardClearsThePreviousAnswer()
     {
-        var second = TextAnswerItem() with { Code = "pickup-hopper", Name = "Hopper" };
-        var (viewModel, _) = Create(TextAnswerItem(), second);
+        var (viewModel, _) = Create(OtherItem());
         await viewModel.LoadAsync();
 
-        viewModel.Selected = viewModel.Options[0];
+        viewModel.Selected = Card(viewModel, OtherCard);
         viewModel.Answer = "bring the cracked riser table";
-        viewModel.Selected = viewModel.Options[1];
+        viewModel.Selected = Card(viewModel, PartCard);
 
         Assert.AreEqual(
             string.Empty,
             viewModel.Answer,
-            "an answer given for one item is not an answer to another item's question");
+            "an answer given for one card is not an answer to another card's question");
     }
 
     [TestMethod]
-    public async Task Unit_GenericRequestItemViewModelTests_TheMaterialItemsAreOfferedAsInventoriedGoodsCards()
+    public async Task Unit_GenericRequestItemViewModelTests_ThePartCard_RecordsTheSystemAndNamesNoMaterial()
     {
-        // The per-material items are replaced by one card per plant system: the requester knows the number they are
-        // collecting, and the number decides which of those items the request becomes.
-        var (viewModel, _) = Create(
-            MaterialItem("pickup-coil", "Coil or flatstock"),
-            MaterialItem("pickup-component", "Component"),
-            DieItem());
+        var (viewModel, navigator) = Create(OtherItem());
 
         await viewModel.LoadAsync();
 
-        Assert.AreEqual(3, viewModel.Options.Count, "two material items and one die answer as two cards and a die");
-        Assert.IsTrue(viewModel.Options[0].IsInventoriedGoodsGroup);
-        Assert.AreEqual("Inventoried Goods", viewModel.Options[0].Name);
-        Assert.AreEqual("Inventoried with:", viewModel.Options[0].CardCaption);
-        Assert.AreEqual("VISUAL", viewModel.Options[0].CardDetail);
-        Assert.AreEqual(GenericRequestPartSystem.Visual, viewModel.Options[0].PartSystem);
-        Assert.IsTrue(viewModel.Options[0].NeedsPart, "the part number is what the card is about");
-
-        Assert.IsTrue(viewModel.Options[1].IsInventoriedGoodsGroup);
-        Assert.AreEqual("WIP App", viewModel.Options[1].CardDetail);
-        Assert.AreEqual(GenericRequestPartSystem.Wip, viewModel.Options[1].PartSystem);
-
-        Assert.AreEqual("pickup-die", viewModel.Options[2].Code, "the die keeps its own card");
-        Assert.IsFalse(viewModel.Options[2].IsGroup, "a die card names the die, so it is not a group");
-    }
-
-    [TestMethod]
-    public async Task Unit_GenericRequestItemViewModelTests_TheInventoriedGoodsCard_RecordsTheSystemAndNamesNoItem()
-    {
-        var (viewModel, navigator) = Create(
-            MaterialItem("pickup-coil", "Coil or flatstock"),
-            MaterialItem("pickup-component", "Component"));
-
-        await viewModel.LoadAsync();
-
-        viewModel.Selected = viewModel.Options.Single(option => option.PartSystem == GenericRequestPartSystem.Wip);
+        viewModel.Selected = Card(viewModel, PartCard);
         await viewModel.ContinueCommand.ExecuteAsync(null);
 
         Assert.AreEqual(
-            GenericRequestPartSystem.Wip,
+            GenericRequestPartSystem.Visual,
             navigator.Draft.PartSystem,
-            "the card says which system the number is looked up in");
+            "the part card says which system the number is looked up in first");
         Assert.IsTrue(navigator.Draft.RequiresPart, "the part number is stated on the next step");
         Assert.AreEqual(
             string.Empty,
             navigator.Draft.ItemCode,
-            "the card writes no code of its own: the part number decides which item the request becomes");
-        Assert.AreEqual("Inventoried Goods", navigator.Draft.ItemName);
+            "the card writes no code of its own: the number decides which material item the request becomes");
+        Assert.AreEqual(PartCard, navigator.Draft.ItemName);
     }
 
     [TestMethod]
-    public async Task Unit_GenericRequestItemViewModelTests_ChangingTheSystemForgetsAPartLookedUpInTheOther()
+    public async Task Unit_GenericRequestItemViewModelTests_ThePartCard_KeepsTheSystemTheDraftRecorded()
     {
-        var (viewModel, navigator) = Create(
-            MaterialItem("pickup-coil", "Coil or flatstock"),
-            MaterialItem("pickup-component", "Component"));
+        var (viewModel, navigator) = Create(OtherItem());
+        navigator.Draft.PartSystem = GenericRequestPartSystem.Wip;
         navigator.Draft.ItemCode = "pickup-coil";
         navigator.Draft.ItemName = "Coil or flatstock";
         navigator.Draft.PartNumber = "MMC0000658";
         navigator.Draft.PartType = RequestPartType.Coil;
         navigator.Draft.Sequence = "10";
-        navigator.Draft.PartSystem = GenericRequestPartSystem.Visual;
 
         await viewModel.LoadAsync();
 
-        Assert.IsNotNull(viewModel.Selected, "the draft's item reads as the card it came from");
-        Assert.AreEqual(GenericRequestPartSystem.Visual, viewModel.Selected.PartSystem);
+        Assert.IsNotNull(viewModel.Selected, "the draft's item code reads as the card that produces it");
+        Assert.AreEqual(PartCard, viewModel.Selected.Name);
 
-        viewModel.Selected = viewModel.Options.Single(option => option.PartSystem == GenericRequestPartSystem.Wip);
         await viewModel.ContinueCommand.ExecuteAsync(null);
 
-        Assert.AreEqual(GenericRequestPartSystem.Wip, navigator.Draft.PartSystem);
         Assert.AreEqual(
-            string.Empty,
-            navigator.Draft.PartNumber,
-            "a number proved in one system is not a number proved in the other");
-        Assert.AreEqual(RequestPartType.Unknown, navigator.Draft.PartType);
-        Assert.AreEqual(string.Empty, navigator.Draft.Sequence);
+            GenericRequestPartSystem.Wip,
+            navigator.Draft.PartSystem,
+            "re-picking the same card must not move a proved part to the other system");
+        Assert.AreEqual("MMC0000658", navigator.Draft.PartNumber, "and must not forget the part that was proved");
     }
 
     /// <summary>
@@ -217,29 +179,32 @@ public sealed class GenericRequestItemViewModelTests
     [TestMethod]
     public async Task Unit_GenericRequestItemViewModelTests_TheChoice_IsTheLastCardClickedAndNothingElse()
     {
-        var (viewModel, _) = Create(TextAnswerItem(), ItemThatAsksNothing());
+        var (viewModel, _) = Create(OtherItem());
         await viewModel.LoadAsync();
+        var part = Card(viewModel, PartCard);
+        var thing = Card(viewModel, ThingCard);
 
-        viewModel.Selected = viewModel.Options[1];
+        viewModel.Selected = part;
 
-        Assert.AreSame(viewModel.Options[1], viewModel.Selected);
+        Assert.AreSame(part, viewModel.Selected);
 
-        viewModel.Selected = viewModel.Options[0];
+        viewModel.Selected = thing;
 
-        Assert.AreSame(viewModel.Options[0], viewModel.Selected, "the card moved to is the choice");
-        Assert.AreNotSame(viewModel.Options[1], viewModel.Selected, "and the card left behind is not");
+        Assert.AreSame(thing, viewModel.Selected, "the card moved to is the choice");
+        Assert.AreNotSame(part, viewModel.Selected, "and the card left behind is not");
     }
 
     /// <summary>A click on a card that asks nothing chooses it and leaves, in one gesture.</summary>
     [TestMethod]
     public async Task Unit_GenericRequestItemViewModelTests_AClickOnACardThatAsksNothing_ChoosesItAndAdvancesTheStep()
     {
-        var (viewModel, navigator) = Create(ItemThatAsksNothing());
+        var (viewModel, navigator) = Create(OtherItem());
         await viewModel.LoadAsync();
+        var part = Card(viewModel, PartCard);
 
-        viewModel.SelectFromItem(viewModel.Options[0]);
+        viewModel.SelectFromItem(part);
 
-        Assert.AreEqual(viewModel.Options[0], viewModel.Selected, "the clicked card is the choice");
+        Assert.AreEqual(part, viewModel.Selected, "the clicked card is the choice");
         Assert.AreEqual(1, navigator.Visited.Count, "the step moves on once, on the click");
         Assert.AreEqual(
             GenericRequestFlowRules.NextStep(navigator.Draft, GenericRequestStep.Item),
@@ -251,12 +216,13 @@ public sealed class GenericRequestItemViewModelTests
     [TestMethod]
     public async Task Unit_GenericRequestItemViewModelTests_AClickOnACardThatAsksAQuestion_ChoosesItAndWaitsForTheAnswer()
     {
-        var (viewModel, navigator) = Create(TextAnswerItem(minLength: 10));
+        var (viewModel, navigator) = Create(OtherItem(minLength: 10));
         await viewModel.LoadAsync();
+        var other = Card(viewModel, OtherCard);
 
-        viewModel.SelectFromItem(viewModel.Options[0]);
+        viewModel.SelectFromItem(other);
 
-        Assert.AreEqual(viewModel.Options[0], viewModel.Selected, "the card is chosen");
+        Assert.AreEqual(other, viewModel.Selected, "the card is chosen");
         Assert.IsTrue(viewModel.QuestionVisibility == Microsoft.UI.Xaml.Visibility.Visible, "its question is shown");
         Assert.AreEqual(0, navigator.Visited.Count, "nothing is left with: a question left unanswered keeps the step");
     }
@@ -268,14 +234,14 @@ public sealed class GenericRequestItemViewModelTests
     [TestMethod]
     public async Task Unit_GenericRequestItemViewModelTests_AClickOnAnotherCard_SwitchesTheChoiceRatherThanLeavingOnTheOldOne()
     {
-        var (viewModel, navigator) = Create(TextAnswerItem(), ItemThatAsksNothing());
+        var (viewModel, navigator) = Create(OtherItem());
         await viewModel.LoadAsync();
-        viewModel.Selected = viewModel.Options[0];
+        viewModel.Selected = Card(viewModel, OtherCard);
         viewModel.Answer = "a qualified answer";
 
-        viewModel.SelectFromItem(viewModel.Options[1]);
+        viewModel.SelectFromItem(Card(viewModel, PartCard));
 
-        Assert.AreEqual(viewModel.Options[1], viewModel.Selected, "the card that was clicked is the choice now");
+        Assert.AreEqual(PartCard, viewModel.Selected.Name, "the card that was clicked is the choice now");
         Assert.AreEqual(1, navigator.Visited.Count, "the step leaves on that click, with the new choice");
     }
 
@@ -286,25 +252,23 @@ public sealed class GenericRequestItemViewModelTests
     [TestMethod]
     public async Task Unit_GenericRequestItemViewModelTests_TheContinueButton_AppearsOnlyBesideAQuestion()
     {
-        var (viewModel, _) = Create(ItemThatAsksNothing(), TextAnswerItem());
+        var (viewModel, _) = Create(OtherItem());
         await viewModel.LoadAsync();
+
+        viewModel.Selected = Card(viewModel, PartCard);
 
         Assert.IsFalse(viewModel.ShowsContinue, "the cards alone are the way on, so nothing else is offered");
 
-        viewModel.SelectFromItem(viewModel.Options[1]);
+        viewModel.Selected = Card(viewModel, OtherCard);
 
         Assert.IsTrue(viewModel.ShowsContinue, "the card asked a question and cannot be left without an answer");
-
-        viewModel.SelectFromItem(viewModel.Options[0]);
-
-        Assert.IsFalse(viewModel.ShowsContinue, "the card that asks nothing is left on its click, so the button goes");
     }
 
     /// <summary>A click payload that is not a card changes nothing and does not move the step.</summary>
     [TestMethod]
     public async Task Unit_GenericRequestItemViewModelTests_AClickThatIsNotACard_ChoosesNothingAndStaysPut()
     {
-        var (viewModel, navigator) = Create(ItemThatAsksNothing());
+        var (viewModel, navigator) = Create(OtherItem());
         await viewModel.LoadAsync();
         var stepBefore = navigator.CurrentStep;
 
@@ -315,50 +279,17 @@ public sealed class GenericRequestItemViewModelTests
     }
 
     /// <summary>
-    /// A card with no subtitle and no badge draws no block beneath its title, which is what lets its icon and name
-    /// centre in the card rather than sit under empty rows.
+    /// Every card says what it asks, so each one draws its caption beneath its title rather than centring a bare name.
     /// </summary>
     [TestMethod]
-    public async Task Unit_GenericRequestItemViewModelTests_ACardWithNoSubtitleOrBadge_PrintsNothingBeneathItsName()
+    public async Task Unit_GenericRequestItemViewModelTests_EveryCard_PrintsItsCaptionBeneathItsName()
     {
-        var (viewModel, _) = Create(ItemThatAsksNothing(), MaterialItem("pickup-coil", "Coil or flatstock"));
+        var (viewModel, _) = Create(OtherItem());
         await viewModel.LoadAsync();
 
-        Assert.IsFalse(
-            viewModel.Options.Single(option => !option.IsGroup).HasCardMetadata,
-            "an item that names itself draws no second block");
-        Assert.IsTrue(
-            viewModel.Options.First(option => option.IsInventoriedGoodsGroup).HasCardMetadata,
-            "an inventoried-goods card carries its system beneath the name");
+        CollectionAssert.AreEquivalent(
+            viewModel.Options.ToArray(),
+            viewModel.Options.Where(option => option.HasCardCaption).ToArray(),
+            "every card says what it asks");
     }
-
-    /// <summary>A catalogue item the inventoried-goods cards stand for.</summary>
-    private static GenericRequestItemOption MaterialItem(string code, string name) => new(
-        Code: code,
-        Name: name,
-        NeedsPart: true,
-        NeedsDunnage: false,
-        NeedsScrap: false,
-        NeedsDie: false,
-        PromptText: string.Empty,
-        AnswerKind: GenericRequestAnswerKind.None,
-        AnswerOptions: Array.Empty<string>(),
-        MinLength: 0,
-        MaxLength: 0,
-        AllottedMinutes: null);
-
-    /// <summary>The die item, which keeps its own card.</summary>
-    private static GenericRequestItemOption DieItem() => new(
-        Code: "pickup-die",
-        Name: "Die",
-        NeedsPart: false,
-        NeedsDunnage: false,
-        NeedsScrap: false,
-        NeedsDie: true,
-        PromptText: string.Empty,
-        AnswerKind: GenericRequestAnswerKind.None,
-        AnswerOptions: Array.Empty<string>(),
-        MinLength: 0,
-        MaxLength: 0,
-        AllottedMinutes: null);
 }

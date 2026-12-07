@@ -369,6 +369,7 @@ public sealed partial class GenericRequestCategoryViewModel : GenericRequestStep
         Draft.PartStage = GenericRequestPartStage.Unknown;
         Draft.QuantityReading = null;
         Draft.Quantity = 1;
+        Draft.IsWrongMaterial = false;
 
         Draft.DunnageType = string.Empty;
         Draft.DunnagePart = string.Empty;

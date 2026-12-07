@@ -86,6 +86,15 @@ public sealed class GenericRequestDraft
     public bool IsNonConforming { get; set; }
 
     /// <summary>
+    /// Whether the requester is bringing the material that should have been there rather than the one that was.
+    /// </summary>
+    /// <remarks>
+    /// Only Deliver has an item for this, and only for a material: it selects between the two wrong-material codes that
+    /// already exist, so it is an answer about which of two stored items the request is, not a new kind of request.
+    /// </remarks>
+    public bool IsWrongMaterial { get; set; }
+
+    /// <summary>
     /// Which plant system the part is looked up in, chosen on the item step, or null for an item that carries no part.
     /// </summary>
     /// <remarks>

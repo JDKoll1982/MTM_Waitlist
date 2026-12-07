@@ -1,0 +1,817 @@
+{
+  "workflow": "companion",
+  "specName": "One card per request shape",
+  "branch": "027-generic-request-screen-cuts",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-06T20:10:02.210Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-06T20:11:02.962Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-06T20:11:08.674Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:13:22.620Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-06T20:13:26.644Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:14:07.639Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-06T20:14:11.227Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:15:30.327Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:15:30.328Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:15:30.328Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:16:36.846Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:16:36.847Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:22:04.554Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:22:04.554Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:22:04.555Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:22:07.017Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:22:07.260Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:25:51.727Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:25:51.728Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:25:51.728Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T015",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:25:51.961Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T016",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:25:51.961Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T017",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:25:51.962Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T018",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:25:54.483Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T019",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:26:35.132Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T020",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:26:35.133Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T021",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:26:35.133Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T022",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:28:09.988Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T023",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:28:09.988Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T024",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:28:23.031Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T025",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:28:23.031Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T026",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:30:16.295Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-06T20:30:16.373Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-06T20:37:39.238Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-06T20:38:02.738Z"
+    }
+  ],
+  "telemetryInstanceId": "bee97016-c7af-41d7-95af-fa45a3b200bd",
+  "request": "[generic-request-what-can-be-requested.pdf](file:///c%3A/Users/johnk/Source/repos/MTM_Waitlist/docs/ui-designs/generic-request/request-inventory/generic-request-what-can-be-requested.pdf)",
+  "unattended": true,
+  "expectations": [
+    "Removing the four finished-product codes from the catalogue, or deciding whether a handler acts differently on them",
+    "Turning the riser table and the hopper into ordinary part numbers",
+    "Changing the handler queue screen, the printed request, or the audit",
+    "Changing the category step, the work-centre step, or later steps beyond what the reduced card set requires",
+    "Rewriting requests already in the queue"
+  ],
+  "context": [
+    "area: MTM_Waitlist.Settings/Models/RequestItemCatalog.cs - the 24-row catalogue and its per-item card text keys",
+    "area: MTM_Waitlist.GenericRequest/ViewModels/GenericRequestItemViewModel.cs - the item step that turns catalogue rows into cards, including the two Inventoried Goods family cards",
+    "area: MTM_Waitlist.GenericRequest/Models/GenericRequestCategoryCatalog.cs - Pickup, Deliver, Other; Assist is deliberately not offered",
+    "constraint: `mtm_waitlist.waitlist_request_item_configs` and the handler queue read the stored item code, so the code set cannot shrink"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The item step offers one card per request shape, not one per catalogue row.",
+      "tasks": [
+        "T001",
+        "T009"
+      ]
+    },
+    "FR-002": {
+      "title": "Exactly six shapes exist.",
+      "tasks": [
+        "T001",
+        "T004"
+      ]
+    },
+    "FR-003": {
+      "title": "A category offers only the shapes its own requests can produce.",
+      "tasks": [
+        "T001",
+        "T006",
+        "T007"
+      ]
+    },
+    "FR-004": {
+      "title": "The Part card reaches every material; no two cards share a title.",
+      "tasks": [
+        "T007",
+        "T012",
+        "T015"
+      ]
+    },
+    "FR-005": {
+      "title": "The wrong-material correction is a question on the Part card.",
+      "tasks": [
+        "T014",
+        "T017",
+        "T018"
+      ]
+    },
+    "FR-006": {
+      "title": "The Die card offers one die by default and allows several.",
+      "tasks": [
+        "T022",
+        "T024"
+      ]
+    },
+    "FR-007": {
+      "title": "The Thing card offers a riser table, a hopper and a finished product, asking kind and quantity.",
+      "tasks": [
+        "T001",
+        "T023"
+      ]
+    },
+    "FR-008": {
+      "title": "Every card asks the question its shape needs and no more.",
+      "tasks": [
+        "T023",
+        "T024",
+        "T025"
+      ]
+    },
+    "FR-009": {
+      "title": "Each stored request still carries a category, an item code, an answer and a quantity, derived not chosen.",
+      "tasks": [
+        "T015",
+        "T019"
+      ]
+    },
+    "FR-010": {
+      "title": "Every pre-existing item code remains resolvable and producible.",
+      "tasks": [
+        "T019",
+        "T021"
+      ]
+    },
+    "FR-011": {
+      "title": "The three Assist items stay in the catalogue and stay unofferable.",
+      "tasks": [
+        "T021"
+      ]
+    },
+    "FR-012": {
+      "title": "The review step still lists every answer and keeps the quantity editable.",
+      "tasks": [
+        "T020"
+      ]
+    },
+    "FR-013": {
+      "title": "Pickup and Deliver remain distinct requests.",
+      "tasks": [
+        "T001",
+        "T007"
+      ]
+    },
+    "FR-014": {
+      "title": "The Other card records the description and asks for a quantity.",
+      "tasks": [
+        "T001",
+        "T004"
+      ]
+    },
+    "FR-015": {
+      "title": "A resumed draft selects the card and answer it recorded.",
+      "tasks": [
+        "T020",
+        "T011"
+      ]
+    },
+    "FR-016": {
+      "title": "The item step shows every card without scrolling at the smallest supported window.",
+      "tasks": [
+        "T026"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 10,
+    "projectedTasks": 18,
+    "scopeSignal": "none",
+    "verdict": "normal"
+  },
+  "intent": "Collapse the generic request's twenty item-step cards into six cards, one per request shape, without shrinking the stored item-code vocabulary the queue and handler screens read.",
+  "size": "normal",
+  "concerns": [
+    {
+      "note": "Plant question: does a handler act differently on finished goods, work in process, outside-service stock and a non-conforming item? Assumed no-deletion: all four codes are kept and the kind is asked on the Thing card.",
+      "step": "specify"
+    },
+    {
+      "note": "Plant question: is a riser table or a hopper a thing to ask for, or a part number like any other? Assumed a thing, kept as their own entries on the Thing card.",
+      "step": "specify"
+    },
+    {
+      "note": "Plant question: is bringing the right coil instead of the wrong one a separate request, or a note on a delivery? Assumed a question on the Part card, not a card of its own.",
+      "step": "specify"
+    },
+    {
+      "note": "Plant question: does any report or audit key on the item code? Assumed yes, so the derived codes reuse the existing catalogue values rather than inventing new ones.",
+      "step": "specify"
+    },
+    {
+      "note": "FR-016's smallest-window check was reasoned from the card count (six cards where twenty sat before) rather than driven in the running app."
+    },
+    {
+      "note": "The submitted request still carries no quantity: GenericRequestSubmitRequest has no quantity field, which is pre-existing and untouched by this change."
+    },
+    {
+      "note": "The part page gained one conditional checkbox for the wrong-material answer, which the approved wireframes did not show."
+    }
+  ],
+  "planBlocks": [
+    "calls",
+    "screens"
+  ],
+  "planBlocksPicked": [
+    "calls",
+    "screens"
+  ],
+  "verified": [
+    {
+      "what": "plan blocks check out",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/027-generic-request-item-catalogue --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "[plan-check] plan.md: 3 call paths, 9 lines, 1 screen, 11 parts. Every cited file and line checks out."
+    },
+    {
+      "what": "solution build",
+      "command": "dotnet build MTM_Waitlist.sln",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 24.8,
+      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:24.60",
+      "commit": "82c77e81",
+      "tree": "dec523f38207f2a7f51057e19b40d5c98a9200bd"
+    },
+    {
+      "what": "generic-request suite",
+      "command": "dotnet test MTM_Waitlist.Tests\\MTM_Waitlist.Tests.csproj --filter FullyQualifiedName~Module_GenericRequest",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 14.7,
+      "result": "Test run for C:\\Users\\johnk\\Source\\repos\\MTM_Waitlist\\MTM_Waitlist.Tests\\bin\\Debug\\net10.0-windows10.0.19041.0\\win-x64\\MTM_Waitlist.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:   293, Skipped:     0, Total:   293, Duration: 2 s - MTM_Waitlist.Tests.dll (net10.0)",
+      "commit": "82c77e81",
+      "tree": "dec523f38207f2a7f51057e19b40d5c98a9200bd"
+    },
+    {
+      "what": "whole suite",
+      "command": "dotnet test MTM_Waitlist.Tests\\MTM_Waitlist.Tests.csproj",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 62.3,
+      "result": "  Skipped Service_SeedLedgerLiveTests_ApplyAsync_LeavesACleanSeedAloneOnAStoreThatAlreadyHoldsTables [< 1 ms] ·   Skipped Service_MySqlHelperServerStrictRouteTests_TheSecondStatementFailingRollsTheFirstOneBack [< 1 ms] · Passed!  - Failed:     0, Passed:  3045, Skipped:    71, Total:  3116, Duration: 49 s - MTM_Waitlist.Tests.dll (net10.0)",
+      "commit": "82c77e81",
+      "tree": "dec523f38207f2a7f51057e19b40d5c98a9200bd"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "Put the six-shape list in MTM_Waitlist.GenericRequest and leave RequestItemCatalog at 24 rows",
+      "why": "the catalogue is the stored vocabulary that the seed alignment test, the catalogue count test and the work-order picker all read",
+      "rejected": "trimming RequestItemCatalog to six rows, which would need a seed migration and relabel the work-order picker",
+      "by": "agent",
+      "at": "2026-12-06T20:13:20.373Z"
+    },
+    {
+      "decision": "Move the finished product onto the Thing at this work centre card, leaving Part to the materials",
+      "why": "the proposal's mapping sends all four product codes to Thing and the product's number, sequence and on-hand reading are still collected on the part step",
+      "rejected": "keeping products on Part, which contradicts the mapping the request was written from",
+      "by": "agent",
+      "at": "2026-12-06T20:13:20.373Z"
+    },
+    {
+      "decision": "Deliver offers five shapes, with no Scrap and no product entry on Thing",
+      "why": "Deliver has no scrape item and ItemCodeFor returns a product code only for Pickup, so either offering would invent a code",
+      "rejected": "offering Scrap on Deliver and deriving a new code, which would have no configuration row",
+      "by": "agent",
+      "at": "2026-12-06T20:13:20.373Z"
+    },
+    {
+      "decision": "One Part card passes the recorded system and lets the existing cross-system fallback find the number",
+      "why": "ReadCompletionsAsync already asks the other system before answering that nothing matched",
+      "rejected": "adding a Visual/WIP toggle on the part page, which reinstates the choice the collapse removes",
+      "by": "agent",
+      "at": "2026-12-06T20:13:20.373Z"
+    },
+    {
+      "decision": "The wrong-material correction becomes an answer on the Part card",
+      "why": "deliver-wrong-coil and deliver-wrong-flatstock already exist as stored codes, so the change is one draft field, not a new code",
+      "rejected": "leaving both as their own cards",
+      "by": "agent",
+      "at": "2026-12-06T20:13:20.373Z"
+    },
+    {
+      "decision": "Quantity stays on the existing details step",
+      "why": "BuildOrder skips the details step for dunnage, scrap and die, and no quantity is stored for them today",
+      "rejected": "adding a quantity to every card, which would change the stored request for three shapes",
+      "by": "agent",
+      "at": "2026-12-06T20:13:20.373Z"
+    },
+    {
+      "decision": "Shape cards are synthesized in the view model after the configuration gate",
+      "why": "ReadItemsAsync marks the whole step unavailable when any offered row lacks a configuration, and the shape cards produce only rows that already passed",
+      "rejected": "moving the filter into the data seam, which puts a presentation decision in the data layer",
+      "by": "agent",
+      "at": "2026-12-06T20:13:20.373Z"
+    },
+    {
+      "decision": "Draft resume matches by shape as well as by code",
+      "why": "a draft saved before the change can hold any of the 24 codes, including the four product codes and the two wrong-material codes",
+      "rejected": "matching only on the code, which would open an old draft with no card selected",
+      "by": "agent",
+      "at": "2026-12-06T20:13:20.373Z"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "Plan keeps the catalogue as the stored vocabulary and adds a six-shape offering layer in the generic flow, with the finished product on the Thing card and one Part card using the existing cross-system part lookup.",
+      "key_finding": "The item step already folds catalogue rows into synthetic cards, so the shape layer copies that seam rather than inventing one, and nothing has to be deleted from the store."
+    },
+    "tasks": {
+      "summary": "26 tasks in 7 phases: empty setup, foundational shape model and card factories, four story phases with tests first, then a build-and-test polish."
+    }
+  },
+  "approach": "Add a six-shape model to the generic flow that says which shapes each category offers and which stored codes each produces. The item view model builds its cards from that model instead of from the catalogue rows, the finished product moves to the Thing card while its number is still collected on the part step, and the wrong-material correction becomes an answer on the Part card. The catalogue, its seeds and every stored code stay exactly as they are.",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Added the six-shape vocabulary, the card-title resolver and the resource entries, including the pinned item-step intro; the GenericRequest library builds clean.",
+      "files": [
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestItemShape.cs",
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestItemShapes.cs",
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestItemCardText.cs",
+        "MTM_Waitlist.GenericRequest/Strings/en-us/Resources.resw",
+        "specs/027-generic-request-item-catalogue/tasks.md"
+      ],
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Added the six-shape vocabulary, the card-title resolver and the resource entries, including the pinned item-step intro; the GenericRequest library builds clean.",
+      "files": [
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestItemShape.cs",
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestItemShapes.cs",
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestItemCardText.cs",
+        "MTM_Waitlist.GenericRequest/Strings/en-us/Resources.resw",
+        "specs/027-generic-request-item-catalogue/tasks.md"
+      ],
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Added the six-shape vocabulary, the card-title resolver and the resource entries, including the pinned item-step intro; the GenericRequest library builds clean.",
+      "files": [
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestItemShape.cs",
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestItemShapes.cs",
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestItemCardText.cs",
+        "MTM_Waitlist.GenericRequest/Strings/en-us/Resources.resw",
+        "specs/027-generic-request-item-catalogue/tasks.md"
+      ],
+      "wave": "T001-T003"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Added one card factory per shape, the thing card's three answers, the two new glyphs and their resource entries.",
+      "files": [
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestItemOption.cs",
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestItemShapes.cs",
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestItemCardText.cs",
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestItemGlyphs.cs",
+        "MTM_Waitlist.GenericRequest/Strings/en-us/Resources.resw"
+      ],
+      "wave": "T004-T005"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Added one card factory per shape, the thing card's three answers, the two new glyphs and their resource entries.",
+      "files": [
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestItemOption.cs",
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestItemShapes.cs",
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestItemCardText.cs",
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestItemGlyphs.cs",
+        "MTM_Waitlist.GenericRequest/Strings/en-us/Resources.resw"
+      ],
+      "wave": "T004-T005"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Wrote the shape card tests and rewrote the item step's own tests around the six cards; 270 generic-request tests pass.",
+      "files": [
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestItemShapeTests.cs",
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestItemViewModelTests.cs",
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestJobFillSeedingTests.cs"
+      ],
+      "wave": "T006-T008"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Wrote the shape card tests and rewrote the item step's own tests around the six cards; 270 generic-request tests pass.",
+      "files": [
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestItemShapeTests.cs",
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestItemViewModelTests.cs",
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestJobFillSeedingTests.cs"
+      ],
+      "wave": "T006-T008"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Wrote the shape card tests and rewrote the item step's own tests around the six cards; 270 generic-request tests pass.",
+      "files": [
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestItemShapeTests.cs",
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestItemViewModelTests.cs",
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestJobFillSeedingTests.cs"
+      ],
+      "wave": "T006-T008"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "The item step now builds its cards from the shape list and the two inventoried-goods cards are gone.",
+      "files": [
+        "MTM_Waitlist.GenericRequest/ViewModels/GenericRequestItemViewModel.cs",
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestItemOption.cs"
+      ]
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "A resumed draft is matched to its card by the shape that produces its stored code, and the answer and thing are restored without moving the step.",
+      "files": [
+        "MTM_Waitlist.GenericRequest/ViewModels/GenericRequestItemViewModel.cs"
+      ]
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Added the part card's material, product and wrong-material tests; 275 generic-request tests pass.",
+      "files": [
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestPartViewModelTests.cs"
+      ],
+      "wave": "T012-T014"
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Added the part card's material, product and wrong-material tests; 275 generic-request tests pass.",
+      "files": [
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestPartViewModelTests.cs"
+      ],
+      "wave": "T012-T014"
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Added the part card's material, product and wrong-material tests; 275 generic-request tests pass.",
+      "files": [
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestPartViewModelTests.cs"
+      ],
+      "wave": "T012-T014"
+    },
+    "T015": {
+      "status": "DONE",
+      "did": "The part card carries no system choice, the wrong-material derivation selects between Deliver's two existing codes, and the answer lives on the draft and clears with the category.",
+      "files": [
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestPartKind.cs",
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestDraft.cs",
+        "MTM_Waitlist.GenericRequest/ViewModels/GenericRequestCategoryViewModel.cs",
+        "MTM_Waitlist.GenericRequest/ViewModels/GenericRequestItemViewModel.cs"
+      ],
+      "wave": "T015-T017"
+    },
+    "T016": {
+      "status": "DONE",
+      "did": "The part card carries no system choice, the wrong-material derivation selects between Deliver's two existing codes, and the answer lives on the draft and clears with the category.",
+      "files": [
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestPartKind.cs",
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestDraft.cs",
+        "MTM_Waitlist.GenericRequest/ViewModels/GenericRequestCategoryViewModel.cs",
+        "MTM_Waitlist.GenericRequest/ViewModels/GenericRequestItemViewModel.cs"
+      ],
+      "wave": "T015-T017"
+    },
+    "T017": {
+      "status": "DONE",
+      "did": "The part card carries no system choice, the wrong-material derivation selects between Deliver's two existing codes, and the answer lives on the draft and clears with the category.",
+      "files": [
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestPartKind.cs",
+        "MTM_Waitlist.GenericRequest/Models/GenericRequestDraft.cs",
+        "MTM_Waitlist.GenericRequest/ViewModels/GenericRequestCategoryViewModel.cs",
+        "MTM_Waitlist.GenericRequest/ViewModels/GenericRequestItemViewModel.cs"
+      ],
+      "wave": "T015-T017"
+    },
+    "T018": {
+      "status": "DONE",
+      "did": "The part page asks the wrong-material question for a delivered material and passes the answer into the item-code derivation.",
+      "files": [
+        "MTM_Waitlist.GenericRequest/ViewModels/GenericRequestPartViewModel.cs",
+        "MTM_Waitlist.GenericRequest/Views/GenericRequestPartPage.xaml",
+        "MTM_Waitlist.GenericRequest/Strings/en-us/Resources.resw"
+      ]
+    },
+    "T019": {
+      "status": "DONE",
+      "did": "Proved every requestable code is still produced by exactly one shape, Assist is produced by none, and an older draft reopens on its card without losing its item; the catalogue and seed-alignment tests pass untouched.",
+      "files": [
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestItemShapeTests.cs"
+      ],
+      "wave": "T019-T021"
+    },
+    "T020": {
+      "status": "DONE",
+      "did": "Proved every requestable code is still produced by exactly one shape, Assist is produced by none, and an older draft reopens on its card without losing its item; the catalogue and seed-alignment tests pass untouched.",
+      "files": [
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestItemShapeTests.cs"
+      ],
+      "wave": "T019-T021"
+    },
+    "T021": {
+      "status": "DONE",
+      "did": "Proved every requestable code is still produced by exactly one shape, Assist is produced by none, and an older draft reopens on its card without losing its item; the catalogue and seed-alignment tests pass untouched.",
+      "files": [
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestItemShapeTests.cs"
+      ],
+      "wave": "T019-T021"
+    },
+    "T022": {
+      "status": "DONE",
+      "did": "The die step offers one die by default and still takes several, and the thing card asks which thing with a product only on Pickup; 286 generic-request tests pass.",
+      "files": [
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestDieViewModelTests.cs",
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestItemShapeTests.cs"
+      ],
+      "wave": "T022-T023"
+    },
+    "T023": {
+      "status": "DONE",
+      "did": "The die step offers one die by default and still takes several, and the thing card asks which thing with a product only on Pickup; 286 generic-request tests pass.",
+      "files": [
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestDieViewModelTests.cs",
+        "MTM_Waitlist.Tests/Module_GenericRequest/GenericRequestItemShapeTests.cs"
+      ],
+      "wave": "T022-T023"
+    },
+    "T024": {
+      "status": "DONE",
+      "did": "The die step offers the first match as the chosen die and adds more on request; the dunnage step already filters through FilterText and DisplayedParts, so it needed no change.",
+      "files": [
+        "MTM_Waitlist.GenericRequest/ViewModels/GenericRequestDieViewModel.cs"
+      ],
+      "wave": "T024-T025"
+    },
+    "T025": {
+      "status": "DONE",
+      "did": "The die step offers the first match as the chosen die and adds more on request; the dunnage step already filters through FilterText and DisplayedParts, so it needed no change.",
+      "files": [
+        "MTM_Waitlist.GenericRequest/ViewModels/GenericRequestDieViewModel.cs"
+      ],
+      "wave": "T024-T025"
+    },
+    "T026": {
+      "status": "DONE",
+      "did": "Full solution build clean and the whole suite green (3038 passed, 0 failed, 71 skipped); the smallest-window card check was reasoned from the card count rather than driven in the running app.",
+      "files": [
+        "MTM_Waitlist.sln"
+      ]
+    }
+  },
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "87 files changed"
+    ]
+  },
+  "convergeStartedAt": "2026-12-06T20:37:39.326Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-06T20:37:39.436Z",
+      "by": "extension",
+      "finishedAt": "2026-12-06T20:38:02.929Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

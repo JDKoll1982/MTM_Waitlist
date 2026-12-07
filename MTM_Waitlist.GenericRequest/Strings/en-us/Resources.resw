@@ -237,7 +237,58 @@
     <value>Pick the scrap type the request needs.</value>
   </data>
   <data name="GenericRequest_Item_Intro.Text" xml:space="preserve">
-    <value>Pick the item this request is about.</value>
+    <value>Six things a request can be about.</value>
+  </data>
+  <data name="GenericRequest_Item_Card_Part.Text" xml:space="preserve">
+    <value>Part</value>
+  </data>
+  <data name="GenericRequest_Item_Card_Part_Caption.Text" xml:space="preserve">
+    <value>a part, its sequence, how many</value>
+  </data>
+  <data name="GenericRequest_Item_Card_Die.Text" xml:space="preserve">
+    <value>Die</value>
+  </data>
+  <data name="GenericRequest_Item_Card_Die_Caption.Text" xml:space="preserve">
+    <value>one die, or several</value>
+  </data>
+  <data name="GenericRequest_Item_Card_Dunnage.Text" xml:space="preserve">
+    <value>Dunnage</value>
+  </data>
+  <data name="GenericRequest_Item_Card_Dunnage_Caption.Text" xml:space="preserve">
+    <value>a type, then the part</value>
+  </data>
+  <data name="GenericRequest_Item_Card_Scrap.Text" xml:space="preserve">
+    <value>Scrap</value>
+  </data>
+  <data name="GenericRequest_Item_Card_Scrap_Caption.Text" xml:space="preserve">
+    <value>one scrap type</value>
+  </data>
+  <data name="GenericRequest_Item_Card_Thing.Text" xml:space="preserve">
+    <value>Thing at this work centre</value>
+  </data>
+  <data name="GenericRequest_Item_Card_Thing_Caption.Text" xml:space="preserve">
+    <value>riser table, hopper</value>
+  </data>
+  <data name="GenericRequest_Item_Card_ThingProduct_Caption.Text" xml:space="preserve">
+    <value>riser table, hopper, finished product</value>
+  </data>
+  <data name="GenericRequest_Item_Card_Other.Text" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="GenericRequest_Item_Card_Other_Caption.Text" xml:space="preserve">
+    <value>described in your own words</value>
+  </data>
+  <data name="GenericRequest_Item_Card_Thing_Prompt.Text" xml:space="preserve">
+    <value>Which thing?</value>
+  </data>
+  <data name="GenericRequest_Item_Card_Thing_RiserTable.Text" xml:space="preserve">
+    <value>Riser table</value>
+  </data>
+  <data name="GenericRequest_Item_Card_Thing_Hopper.Text" xml:space="preserve">
+    <value>Hopper</value>
+  </data>
+  <data name="GenericRequest_Item_Card_Thing_Product.Text" xml:space="preserve">
+    <value>Finished product</value>
   </data>
   <data name="GenericRequest_Part_Stage.Header" xml:space="preserve">
     <value>Stage</value>
@@ -405,6 +456,9 @@
   </data>
   <data name="GenericRequest_Part_Ncm.Content" xml:space="preserve">
     <value>This stock is non-conforming (NCM)</value>
+  </data>
+  <data name="GenericRequest_Part_WrongMaterial.Content" xml:space="preserve">
+    <value>This is the material that should have been here</value>
   </data>
   </data>
 </root>
