@@ -154,17 +154,18 @@ public sealed class GenericRequestPartRuleTests
     }
 
     /// <summary>
-    /// The box's own report is what drives the read: typing reaches the search without the box having to lose focus
-    /// first, which is what used to leave the screen showing nothing however much was typed.
+    /// The box's own report is what the read is about: the term reaches the step as it is typed, and the read that
+    /// loses focus makes asks about exactly that term.
     /// </summary>
     [TestMethod]
-    public async Task ViewModel_GenericRequestPartRuleTests_TypingReachesTheSearchWithoutLeavingTheBox()
+    public async Task ViewModel_GenericRequestPartRuleTests_TheTypedTermIsWhatTheSearchAsksAbout()
     {
         var (viewModel, _) = Create(GenericRequestStepResult<GenericRequestPartOption>.Populated(
             s_completions,
             DateTimeOffset.UtcNow));
 
-        await viewModel.RestartSearchAsync(isUserInput: true, text: "1");
+        viewModel.NoteTypedTerm("1");
+        await viewModel.SearchOnFocusLostAsync();
 
         Assert.AreEqual("1", viewModel.SearchText, "the typed term is the term the step holds");
         Assert.AreEqual(2, viewModel.Completions.Count, "and the matches for it are drawn as cards");
@@ -190,7 +191,7 @@ public sealed class GenericRequestPartRuleTests
     }
 
     /// <summary>
-    /// A search that answers and matches nothing says so as it settles, rather than leaving the space under the box
+    /// A search that answers and matches nothing says so once it lands, rather than leaving the space under the box
     /// blank — which is what made the step look as though it had not searched at all.
     /// </summary>
     [TestMethod]
@@ -199,7 +200,8 @@ public sealed class GenericRequestPartRuleTests
         var (viewModel, _) = Create(GenericRequestStepResult<GenericRequestPartOption>.Empty(DateTimeOffset.UtcNow));
 
         await viewModel.LoadAsync();
-        await viewModel.RestartSearchAsync(isUserInput: true, text: "21-2884");
+        viewModel.NoteTypedTerm("21-2884");
+        await viewModel.SearchOnFocusLostAsync();
 
         Assert.IsTrue(viewModel.HasNoMatch, "the step says the term matched nothing");
         Assert.IsFalse(viewModel.HasCount, "and draws no match count");
@@ -215,7 +217,8 @@ public sealed class GenericRequestPartRuleTests
             DateTimeOffset.UtcNow));
 
         await viewModel.LoadAsync();
-        await viewModel.RestartSearchAsync(isUserInput: true, text: "100");
+        viewModel.NoteTypedTerm("100");
+        await viewModel.SearchOnFocusLostAsync();
 
         Assert.IsFalse(viewModel.HasNoMatch);
         Assert.IsTrue(viewModel.HasCount, "a term that matched draws its count");

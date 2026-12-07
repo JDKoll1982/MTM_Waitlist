@@ -66,13 +66,15 @@
                     <!--
                         A plain box, as the die step has: the matches it finds are drawn as cards beneath it, and the
                         box keeps no list of its own. The text is driven by the step rather than the box, so a card
-                        that is clicked or a part that is restored writes the box without being read back as typing.
-                        A number submitted with Enter states the part, exactly as clicking its card does.
+                        that is clicked or a part is restored writes the box without being read back as typing.
+                        The plant is asked when the requester is done: on Enter, which also states the part, or when
+                        the box loses focus, which only reads (owner direction, 2026-12-07).
                     -->
                     <TextBox
                         x:Uid="GenericRequest_Part_Search"
                         AutomationProperties.Name="{x:Bind ViewModel.Title}"
                         KeyDown="OnSearchKeyDown"
+                        LostFocus="OnSearchLostFocus"
                         PlaceholderText="{x:Bind ViewModel.Title}"
                         Text="{x:Bind ViewModel.SearchText, Mode=OneWay}"
                         TextChanged="OnSearchTextChanged" />
@@ -103,86 +105,117 @@
                         A number both systems hold is two different parts to this plant, so it is offered in both
                         places rather than one shadowing the other. A column whose own read failed says so in its own
                         place, because the other system's cards are still worth reading.
+                        A system that answered with no part at all keeps no column: the other takes the whole width,
+                        and the bordered panel around each side is what tells them apart (owner direction,
+                        2026-12-07). The progress bar sits in the middle of the space the cards will fill.
                     -->
-                    <Grid ColumnSpacing="16" Visibility="{x:Bind ViewModel.CompletionsVisibility, Mode=OneWay}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
+                    <Grid>
+                        <Grid Visibility="{x:Bind ViewModel.CompletionsVisibility, Mode=OneWay}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
 
-                        <StackPanel Grid.Column="0" Spacing="8">
-                            <TextBlock
-                                x:Uid="GenericRequest_Part_Visual_Header"
-                                Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <Border
+                                Grid.Column="{x:Bind ViewModel.VisualColumnIndex, Mode=OneWay}"
+                                Grid.ColumnSpan="{x:Bind ViewModel.VisualColumnSpan, Mode=OneWay}"
+                                Padding="12"
+                                Margin="0,0,8,0"
+                                BorderBrush="{StaticResource GenericRequestVisualColumnBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Visibility="{x:Bind ViewModel.VisualColumnVisibility, Mode=OneWay}">
+                                <StackPanel Spacing="8">
+                                    <TextBlock
+                                        x:Uid="GenericRequest_Part_Visual_Header"
+                                        Style="{StaticResource BodyStrongTextBlockStyle}" />
 
-                            <TextBlock
-                                x:Uid="GenericRequest_Part_Visual_Unavailable"
-                                Foreground="{ThemeResource SystemFillColorCautionBrush}"
-                                TextWrapping="Wrap"
-                                Visibility="{x:Bind ViewModel.VisualUnavailableVisibility, Mode=OneWay}"
-                                Style="{StaticResource BodyTextBlockStyle}" />
+                                    <TextBlock
+                                        x:Uid="GenericRequest_Part_Visual_Unavailable"
+                                        Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                                        TextWrapping="Wrap"
+                                        Visibility="{x:Bind ViewModel.VisualUnavailableVisibility, Mode=OneWay}"
+                                        Style="{StaticResource BodyTextBlockStyle}" />
 
-                            <Button
-                                x:Uid="GenericRequest_Part_Visual_Retry"
-                                Command="{x:Bind ViewModel.RetryCommand}"
-                                Visibility="{x:Bind ViewModel.VisualUnavailableVisibility, Mode=OneWay}" />
+                                    <Button
+                                        x:Uid="GenericRequest_Part_Visual_Retry"
+                                        Command="{x:Bind ViewModel.RetryCommand}"
+                                        Visibility="{x:Bind ViewModel.VisualUnavailableVisibility, Mode=OneWay}" />
 
-                            <GridView
-                                x:Uid="GenericRequest_Part_Visual_List"
-                                IsItemClickEnabled="True"
-                                ItemClick="OnPartClicked"
-                                ItemContainerStyle="{StaticResource GenericRequestCardClickItemStyle}"
-                                ItemTemplate="{StaticResource PartCardTemplate}"
-                                ItemsSource="{x:Bind ViewModel.VisualCompletions}"
-                                ScrollViewer.VerticalScrollBarVisibility="Disabled"
-                                ScrollViewer.VerticalScrollMode="Disabled"
-                                SelectionMode="None"
-                                shared:CardGridSizing.MaximumColumns="3"
-                                shared:CardGridSizing.MinimumCardWidth="240">
-                                <GridView.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <ItemsWrapGrid HorizontalAlignment="Stretch" Orientation="Horizontal" />
-                                    </ItemsPanelTemplate>
-                                </GridView.ItemsPanel>
-                            </GridView>
-                        </StackPanel>
+                                    <GridView
+                                        x:Uid="GenericRequest_Part_Visual_List"
+                                        IsItemClickEnabled="True"
+                                        ItemClick="OnPartClicked"
+                                        ItemContainerStyle="{StaticResource GenericRequestPartVisualItemStyle}"
+                                        ItemTemplate="{StaticResource PartCardTemplate}"
+                                        ItemsSource="{x:Bind ViewModel.VisualCompletions}"
+                                        ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                        ScrollViewer.VerticalScrollMode="Disabled"
+                                        SelectionMode="None"
+                                        shared:CardGridSizing.MaximumColumns="3"
+                                        shared:CardGridSizing.MinimumCardWidth="240">
+                                        <GridView.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <ItemsWrapGrid HorizontalAlignment="Stretch" Orientation="Horizontal" />
+                                            </ItemsPanelTemplate>
+                                        </GridView.ItemsPanel>
+                                    </GridView>
+                                </StackPanel>
+                            </Border>
 
-                        <StackPanel Grid.Column="1" Spacing="8">
-                            <TextBlock
-                                x:Uid="GenericRequest_Part_Wip_Header"
-                                Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <Border
+                                Grid.Column="{x:Bind ViewModel.WipColumnIndex, Mode=OneWay}"
+                                Grid.ColumnSpan="{x:Bind ViewModel.WipColumnSpan, Mode=OneWay}"
+                                Padding="12"
+                                Margin="8,0,0,0"
+                                BorderBrush="{StaticResource GenericRequestWipColumnBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Visibility="{x:Bind ViewModel.WipColumnVisibility, Mode=OneWay}">
+                                <StackPanel Spacing="8">
+                                    <TextBlock
+                                        x:Uid="GenericRequest_Part_Wip_Header"
+                                        Style="{StaticResource BodyStrongTextBlockStyle}" />
 
-                            <TextBlock
-                                x:Uid="GenericRequest_Part_Wip_Unavailable"
-                                Foreground="{ThemeResource SystemFillColorCautionBrush}"
-                                TextWrapping="Wrap"
-                                Visibility="{x:Bind ViewModel.WipUnavailableVisibility, Mode=OneWay}"
-                                Style="{StaticResource BodyTextBlockStyle}" />
+                                    <TextBlock
+                                        x:Uid="GenericRequest_Part_Wip_Unavailable"
+                                        Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                                        TextWrapping="Wrap"
+                                        Visibility="{x:Bind ViewModel.WipUnavailableVisibility, Mode=OneWay}"
+                                        Style="{StaticResource BodyTextBlockStyle}" />
 
-                            <Button
-                                x:Uid="GenericRequest_Part_Wip_Retry"
-                                Command="{x:Bind ViewModel.RetryCommand}"
-                                Visibility="{x:Bind ViewModel.WipUnavailableVisibility, Mode=OneWay}" />
+                                    <Button
+                                        x:Uid="GenericRequest_Part_Wip_Retry"
+                                        Command="{x:Bind ViewModel.RetryCommand}"
+                                        Visibility="{x:Bind ViewModel.WipUnavailableVisibility, Mode=OneWay}" />
 
-                            <GridView
-                                x:Uid="GenericRequest_Part_Wip_List"
-                                IsItemClickEnabled="True"
-                                ItemClick="OnPartClicked"
-                                ItemContainerStyle="{StaticResource GenericRequestCardClickItemStyle}"
-                                ItemTemplate="{StaticResource PartCardTemplate}"
-                                ItemsSource="{x:Bind ViewModel.WipCompletions}"
-                                ScrollViewer.VerticalScrollBarVisibility="Disabled"
-                                ScrollViewer.VerticalScrollMode="Disabled"
-                                SelectionMode="None"
-                                shared:CardGridSizing.MaximumColumns="3"
-                                shared:CardGridSizing.MinimumCardWidth="240">
-                                <GridView.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <ItemsWrapGrid HorizontalAlignment="Stretch" Orientation="Horizontal" />
-                                    </ItemsPanelTemplate>
-                                </GridView.ItemsPanel>
-                            </GridView>
-                        </StackPanel>
+                                    <GridView
+                                        x:Uid="GenericRequest_Part_Wip_List"
+                                        IsItemClickEnabled="True"
+                                        ItemClick="OnPartClicked"
+                                        ItemContainerStyle="{StaticResource GenericRequestPartWipItemStyle}"
+                                        ItemTemplate="{StaticResource PartCardTemplate}"
+                                        ItemsSource="{x:Bind ViewModel.WipCompletions}"
+                                        ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                        ScrollViewer.VerticalScrollMode="Disabled"
+                                        SelectionMode="None"
+                                        shared:CardGridSizing.MaximumColumns="3"
+                                        shared:CardGridSizing.MinimumCardWidth="240">
+                                        <GridView.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <ItemsWrapGrid HorizontalAlignment="Stretch" Orientation="Horizontal" />
+                                            </ItemsPanelTemplate>
+                                        </GridView.ItemsPanel>
+                                    </GridView>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Grid
+                            MinHeight="120"
+                            Visibility="{x:Bind ViewModel.SearchingVisibility, Mode=OneWay}">
+                            <ProgressBar IsIndeterminate="True" VerticalAlignment="Center" />
+                        </Grid>
                     </Grid>
 
                     <!--

@@ -7,68 +7,113 @@ using MTM_Waitlist.GenericRequest.ViewModels;
 namespace MTM_Waitlist.Tests.Module_GenericRequest;
 
 /// <summary>
-/// The part box searches on every keystroke, as the die box does, and the newest answer is the one that draws
-/// (PERF-001).
+/// The part box asks the plant once, when the requester is done: on Enter, which also states the part, or when the
+/// box loses focus. The progress bar follows that read, and the newest answer is the one that draws (PERF-001).
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>The behaviour this pins.</b> The cards under the box used to change only after typing stopped, so a person
-/// narrowing a part number watched a still screen and then a jump. They now follow the term as it is typed: each
-/// keystroke asks, the previous read is cancelled, and an answer the plant had already given is discarded by its own
-/// generation number rather than being allowed to repaint a newer term.
+/// <b>The behaviour this pins.</b> The cards under the box used to change on every keystroke, which spent two reads
+/// per typed character on questions nobody asked. They now follow Enter or the box losing focus (owner direction,
+/// 2026-12-07). A read that is superseded — Enter followed by focus loss, say — is still discarded by its own
+/// generation number rather than being allowed to repaint a newer answer.
 /// </para>
 /// <para>
-/// The tests drive exactly what the page drives: <see cref="GenericRequestPartViewModel.RestartSearchAsync"/> for a
-/// typed change, with the box's own text.
+/// The tests drive exactly what the page drives: <see cref="GenericRequestPartViewModel.NoteTypedTerm"/> for a typed
+/// change, then <see cref="GenericRequestPartViewModel.SubmitSearchAsync"/> for Enter or
+/// <see cref="GenericRequestPartViewModel.SearchOnFocusLostAsync"/> for focus loss.
 /// </para>
 /// </remarks>
 [TestClass]
 public sealed class GenericRequestPartSearchTimingTests
 {
     [TestMethod]
-    public async Task Audit_GenericRequestPartSearchTimingTests_EveryKeystrokeAsksTheReaderAndTheNewestAnswerDraws()
+    public void Audit_GenericRequestPartSearchTimingTests_TypingAloneAsksNothing()
     {
         var data = new RecordingPartData();
-        var viewModel = new GenericRequestPartViewModel(
-            data,
-            new StubGenericRequestNavigator(),
-            new StubPartClassificationProvider());
+        var viewModel = Create(data);
 
-        var typed = string.Empty;
-        foreach (var character in "MTC123")
+        const string Term = "MTC123";
+        for (var length = 1; length <= Term.Length; length++)
         {
-            typed += character;
-            await viewModel.RestartSearchAsync(isUserInput: true, text: typed);
+            viewModel.NoteTypedTerm(Term[..length]);
         }
 
         CollectionAssert.AreEqual(
-            new[] { "M", "MT", "MTC", "MTC1", "MTC12", "MTC123" },
-            data.Asked,
-            "each keystroke is its own read, as the die step asks on each keystroke");
-        Assert.AreEqual(
-            "MTC123",
-            viewModel.Completions.Single().PartNumber,
-            "the newest term's answer is the one on screen");
+            Array.Empty<string>(),
+            data.Asked.ToArray(),
+            "a keystroke records the term and asks nothing: the read waits for Enter or focus loss");
+        Assert.AreEqual(Term, viewModel.SearchText, "the typed term is the term the step holds");
+        Assert.AreEqual(0, viewModel.Completions.Count);
+        Assert.IsFalse(viewModel.IsSearching, "nothing is being asked, so no progress is drawn");
+    }
+
+    [TestMethod]
+    public async Task Audit_GenericRequestPartSearchTimingTests_FocusLeavingTheBoxReadsTheTermOnceWithoutStatingIt()
+    {
+        var data = new RecordingPartData();
+        var viewModel = Create(data);
+
+        viewModel.NoteTypedTerm("MTC123");
+        await viewModel.SearchOnFocusLostAsync();
+
+        CollectionAssert.AreEqual(new[] { "MTC123" }, data.Asked.ToArray(), "the term on screen is asked about once");
+        Assert.AreEqual("MTC123", viewModel.Completions.Single().PartNumber, "and its cards are drawn");
+        Assert.IsNull(viewModel.AcceptedPart, "losing focus reads the term; it does not state the part");
+        Assert.IsFalse(viewModel.IsSearching, "the progress bar goes when the read lands");
+    }
+
+    [TestMethod]
+    public async Task Audit_GenericRequestPartSearchTimingTests_EnterReadsTheTermOnceAndStatesThePart()
+    {
+        var data = new RecordingPartData();
+        var viewModel = Create(data);
+
+        viewModel.NoteTypedTerm("MTC123");
+        await viewModel.SubmitSearchAsync("MTC123");
+
+        CollectionAssert.AreEqual(new[] { "MTC123" }, data.Asked.ToArray(), "Enter is one read, not one per keystroke");
+        Assert.AreEqual("MTC123", viewModel.AcceptedPart?.PartNumber, "and it states the part the way a card click does");
+    }
+
+    [TestMethod]
+    public async Task Audit_GenericRequestPartSearchTimingTests_TheProgressBarFollowsTheReadItBelongsTo()
+    {
+        var stalled = new TaskCompletionSource<GenericRequestStepResult<GenericRequestPartOption>>();
+        var data = new RecordingPartData();
+        data.Stall("MTC123", stalled.Task);
+        var viewModel = Create(data);
+
+        viewModel.NoteTypedTerm("MTC123");
+        var read = viewModel.SearchOnFocusLostAsync();
+
+        Assert.IsTrue(viewModel.IsSearching, "the bar is drawn while the plant is being asked");
+        await data.WaitForReadAsync();
+
+        stalled.SetResult(GenericRequestStepResult<GenericRequestPartOption>.Populated(
+            (GenericRequestPartOption[])[Part("MTC123")],
+            DateTimeOffset.UtcNow));
+        await read;
+
+        Assert.IsFalse(viewModel.IsSearching, "and goes once the answer has been drawn");
     }
 
     [TestMethod]
     public async Task Audit_GenericRequestPartSearchTimingTests_AnAnswerThePlantAlreadyGaveCannotOverwriteTheNewerOne()
     {
-        // A read the plant has already answered comes back as an answer, not as a cancellation: the older read is
-        // cancelled but its result still arrives, and only its own generation tells the two apart.
+        // A read the plant has already answered comes back as an answer, not as a cancellation: only its own
+        // generation tells it apart from the answer that replaced it.
         var stalled = new TaskCompletionSource<GenericRequestStepResult<GenericRequestPartOption>>();
         var data = new RecordingPartData();
         data.Stall("MTC12", stalled.Task);
 
-        var viewModel = new GenericRequestPartViewModel(
-            data,
-            new StubGenericRequestNavigator(),
-            new StubPartClassificationProvider());
+        var viewModel = Create(data);
 
-        var older = viewModel.RestartSearchAsync(isUserInput: true, text: "MTC12");
+        viewModel.NoteTypedTerm("MTC12");
+        var older = viewModel.SearchOnFocusLostAsync();
         await data.WaitForReadAsync();
 
-        await viewModel.RestartSearchAsync(isUserInput: true, text: "MTC1234567");
+        viewModel.NoteTypedTerm("MTC1234567");
+        await viewModel.SearchOnFocusLostAsync();
 
         Assert.AreEqual(1, viewModel.Completions.Count, "the newer answer drew while the older read was still in flight.");
 
@@ -90,15 +135,14 @@ public sealed class GenericRequestPartSearchTimingTests
         var data = new RecordingPartData();
         data.Stall("MTC12", stalled.Task);
 
-        var viewModel = new GenericRequestPartViewModel(
-            data,
-            new StubGenericRequestNavigator(),
-            new StubPartClassificationProvider());
+        var viewModel = Create(data);
 
-        var older = viewModel.RestartSearchAsync(isUserInput: true, text: "MTC12");
+        viewModel.NoteTypedTerm("MTC12");
+        var older = viewModel.SearchOnFocusLostAsync();
         await data.WaitForReadAsync();
 
-        await viewModel.RestartSearchAsync(isUserInput: true, text: string.Empty);
+        viewModel.NoteTypedTerm(string.Empty);
+        await viewModel.SearchOnFocusLostAsync();
 
         Assert.AreEqual(0, viewModel.Completions.Count, "an erased term has nothing to offer");
         Assert.IsFalse(viewModel.HasNoMatch, "an erased term is not a miss, it is no question");
@@ -110,6 +154,9 @@ public sealed class GenericRequestPartSearchTimingTests
 
         Assert.AreEqual(0, viewModel.Completions.Count, "the erased term's answer cannot put its cards back");
     }
+
+    private static GenericRequestPartViewModel Create(RecordingPartData data) =>
+        new(data, new StubGenericRequestNavigator(), new StubPartClassificationProvider());
 
     private static GenericRequestPartOption Part(string partNumber) =>
         new(partNumber, string.Empty, SequenceSource.VisualOwnPart);

@@ -637,6 +637,83 @@ public sealed class GenericRequestPartViewModelTests
     }
 
     /// <summary>
+    /// A system that answered with no part keeps no column, so the other system's cards take the whole width — while
+    /// a system that could not answer keeps its column, because its own failure and retry belong there (owner
+    /// direction, 2026-12-07).
+    /// </summary>
+    [TestMethod]
+    public async Task Audit_GenericRequestPartViewModelTests_ASystemWithNoPartGivesItsHalfToTheOther()
+    {
+        var (visualOnly, _) = Create(completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[Part("100-AAA")]);
+
+        await visualOnly.LoadAsync();
+        visualOnly.NoteTypedTerm("100");
+        await visualOnly.SearchOnFocusLostAsync();
+
+        Assert.AreEqual(
+            Microsoft.UI.Xaml.Visibility.Collapsed,
+            visualOnly.WipColumnVisibility,
+            "the floor answered with no part, so its column is not drawn");
+        Assert.AreEqual(
+            Microsoft.UI.Xaml.Visibility.Visible,
+            visualOnly.VisualColumnVisibility,
+            "and Infor Visual's is");
+        Assert.AreEqual(0, visualOnly.VisualColumnIndex, "which starts at the left");
+        Assert.AreEqual(2, visualOnly.VisualColumnSpan, "and takes both columns' width");
+
+        var floorCard = new GenericRequestPartOption("200-BBB", "CNC LATHE", SequenceSource.WipFloor, Operation: "20");
+        var (floorOnly, _) = Create(completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[floorCard]);
+
+        await floorOnly.LoadAsync();
+        floorOnly.NoteTypedTerm("200");
+        await floorOnly.SearchOnFocusLostAsync();
+
+        Assert.AreEqual(
+            Microsoft.UI.Xaml.Visibility.Collapsed,
+            floorOnly.VisualColumnVisibility,
+            "Infor Visual answered with no part, so its column is not drawn");
+        Assert.AreEqual(0, floorOnly.WipColumnIndex, "the floor's column takes the left, which is the only place left");
+        Assert.AreEqual(2, floorOnly.WipColumnSpan, "and the whole width");
+    }
+
+    /// <summary>
+    /// A read that failed is not an empty answer: the column stays so its own failure and retry can be read there,
+    /// while a search that answered with nothing on either side draws no column at all.
+    /// </summary>
+    [TestMethod]
+    public async Task Audit_GenericRequestPartViewModelTests_AFailedReadKeepsItsColumnAndAnEmptyAnswerDrawsNone()
+    {
+        var (failed, _) = Create(
+            completions: [],
+            answer: GenericRequestStepResult<GenericRequestPartOption>.Unavailable(DateTimeOffset.UtcNow));
+
+        await failed.LoadAsync();
+        failed.NoteTypedTerm("100");
+        await failed.SearchOnFocusLostAsync();
+
+        Assert.AreEqual(
+            Microsoft.UI.Xaml.Visibility.Visible,
+            failed.VisualColumnVisibility,
+            "a failed read keeps its column so the retry is drawn where the failure is");
+        Assert.AreEqual(
+            Microsoft.UI.Xaml.Visibility.Visible,
+            failed.WipColumnVisibility,
+            "and so does the floor's");
+
+        var (empty, _) = Create(completions: []);
+
+        await empty.LoadAsync();
+        empty.NoteTypedTerm("100");
+        await empty.SearchOnFocusLostAsync();
+
+        Assert.AreEqual(
+            Microsoft.UI.Xaml.Visibility.Collapsed,
+            empty.CompletionsVisibility,
+            "a search that answered with nothing on either side draws no column, and says the term matched nothing");
+        Assert.IsTrue(empty.HasNoMatch);
+    }
+
+    /// <summary>
     /// A part row. Its kind is the plant's classification of it, so a row that should read as a coil or a flatstock
     /// carries the commodity code the plant gives one — never a number prefix, which the plant's own master
     /// contradicts (<c>MMC</c> holds flatstock parts and <c>MMF</c> holds coils).
@@ -656,13 +733,14 @@ public sealed class GenericRequestPartViewModelTests
     private static (GenericRequestPartViewModel ViewModel, StubGenericRequestNavigator Navigator) Create(
         IReadOnlyList<GenericRequestPartOption> completions,
         GenericRequestQuantityReading? reading = null,
-        GenericRequestQuantityReading? partWideReading = null)
+        GenericRequestQuantityReading? partWideReading = null,
+        GenericRequestStepResult<GenericRequestPartOption>? answer = null)
     {
         var data = new StubPartData
         {
-            Completions = completions.Count == 0
+            Completions = answer ?? (completions.Count == 0
                 ? GenericRequestStepResult<GenericRequestPartOption>.Empty(DateTimeOffset.UtcNow)
-                : GenericRequestStepResult<GenericRequestPartOption>.Populated(completions, DateTimeOffset.UtcNow),
+                : GenericRequestStepResult<GenericRequestPartOption>.Populated(completions, DateTimeOffset.UtcNow)),
             Reading = reading ?? GenericRequestQuantityReading.Unavailable(DateTimeOffset.UtcNow),
             PartWideReading = partWideReading ?? GenericRequestQuantityReading.Unavailable(DateTimeOffset.UtcNow),
         };

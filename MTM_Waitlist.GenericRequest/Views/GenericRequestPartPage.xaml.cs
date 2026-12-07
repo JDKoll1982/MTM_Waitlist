@@ -1,3 +1,4 @@
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 
@@ -19,9 +20,10 @@ public sealed partial class GenericRequestPartPage : Page
     public GenericRequestPartViewModel ViewModel { get; }
 
     /// <summary>
-    /// Search as the term is typed, which is what narrows the cards beneath the box. A change the step itself made —
-    /// restoring a part, or writing the number of the card that was clicked — is already what the step holds, so it
-    /// is not a new question and is not asked again.
+    /// Record the term as it is typed, without asking the plant. The reads happen on Enter and when the box loses
+    /// focus, which are the two moments the requester is done typing (owner direction, 2026-12-07). A change the step
+    /// itself made — restoring a part, or writing the number of the card that was clicked — is already what the step
+    /// holds, so it is not recorded again.
     /// </summary>
     private void OnSearchTextChanged(object sender, TextChangedEventArgs e)
     {
@@ -31,7 +33,21 @@ public sealed partial class GenericRequestPartPage : Page
             return;
         }
 
-        _ = ViewModel.RestartSearchAsync(isUserInput: true, box.Text);
+        ViewModel.NoteTypedTerm(box.Text);
+    }
+
+    /// <summary>
+    /// Read the term when the box loses focus, so a requester who types and then clicks elsewhere still sees the
+    /// cards without having to press Enter.
+    /// </summary>
+    private void OnSearchLostFocus(object sender, RoutedEventArgs e)
+    {
+        if (sender is TextBox box)
+        {
+            ViewModel.NoteTypedTerm(box.Text);
+        }
+
+        _ = ViewModel.SearchOnFocusLostAsync();
     }
 
     /// <summary>Take a typed number submitted with Enter, exactly as clicking the part's card takes it.</summary>

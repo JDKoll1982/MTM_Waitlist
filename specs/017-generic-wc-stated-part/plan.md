@@ -72,7 +72,8 @@ step data.
 
 ```text
 calls prove-part
-The completion box hands the typed term to the part seam, which asks Infor Visual and the WIP floor together and draws each answer in its own column: Visual's parts on the left, the floor's parts on the right.
+The box asks when the requester is done, not on every keystroke: Enter reads the term and states the part, and losing focus reads it, with a progress bar in the card area for the read in between (owner direction, 2026-12-07).
+The completion box hands the term to the part seam, which asks Infor Visual and the WIP floor together and draws each answer in its own bordered column: Visual's parts on the left in green, the floor's parts on the right in yellow, and a side that answered with no part gives its half to the other.
 Infor Visual answers one card per part; the WIP floor answers one card per operation the part is standing at, because a sequence and an operation are the same thing in this flow, and taking that card states the part and the sequence at once.
 A card from the floor carries the operation's own description as Infor Visual records it for that part and operation, and no description when Visual has no row for the pair.
 Every card states how much is on hand, drawn as "On hand: 5": the part's stock summed over every location for a Visual card, and the floor's stock for that part at that operation for a floor card. Both figures travel on the read that already found the card, so no extra round trip is spent per card.

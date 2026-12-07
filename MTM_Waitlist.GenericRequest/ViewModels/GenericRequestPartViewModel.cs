@@ -31,10 +31,11 @@ namespace MTM_Waitlist.GenericRequest.ViewModels;
 /// 2026-12-07).
 /// </para>
 /// <para>
-/// <b>The box searches on every keystroke, as the die step does</b> (owner direction, 2026-12-05). That supersedes
-/// the single-read-per-typing-pause target recorded for this screen earlier: a person narrowing a part number expects
-/// the cards to follow what they type. The previous read is cancelled and a late answer is discarded by its
-/// generation number, so the extra reads cannot put another term's cards on screen.
+/// <b>The box asks when the requester is done</b> (owner direction, 2026-12-07). Enter reads the term and states the
+/// part, and losing focus reads it; typing only records what is in the box. A part number is typed in one go from a
+/// tag, so a read per character spent two trips to the plant per letter to answer questions nobody asked. The
+/// progress bar sits where the cards will land for the read in between. A read that is superseded is discarded by
+/// its own generation number, so an answer for a replaced term cannot paint over the current one.
 /// </para>
 /// </remarks>
 public sealed partial class GenericRequestPartViewModel : GenericRequestStepViewModel
@@ -43,12 +44,14 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     private readonly IPartClassificationProvider _classifications;
 
     /// <summary>
-    /// Which completion read is the newest. Every keystroke starts a read, and a read that lands after a later one
-    /// must not draw: the requester is typing, and only the term currently on screen describes what they want to see.
-    /// An answer is judged by the attempt it belongs to and never by the order the answers happen to come back in
-    /// (PERF-001).
+    /// Which completion read is the newest. A read is judged by the attempt it belongs to and never by the order the
+    /// answers happen to come back in (PERF-001). Two asks can overlap — Enter followed by the box losing focus — and
+    /// only the newest one owns the cards and the progress bar.
     /// </summary>
     private long _searchGeneration;
+
+    /// <summary>The term the cards on screen describe, so losing focus does not ask about it a second time.</summary>
+    private string _lastReadTerm = string.Empty;
 
     /// <summary>
     /// The read in flight for the previous keystroke, cancelled when a new keystroke asks. Cancelling stops a read
@@ -138,9 +141,16 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     [ObservableProperty]
     public partial string StageLabel { get; set; } = string.Empty;
 
-    /// <summary>True when the typed number is one neither system knows (FR-002).</summary>
+    /// <summary>Whether the typed number is one neither system knows (FR-002).</summary>
     [ObservableProperty]
     public partial bool HasNoMatch { get; set; }
+
+    /// <summary>
+    /// Whether the plant is being asked for the current term. The box reads on Enter and on losing focus rather than
+    /// on every keystroke, so this is what the progress bar in the card area follows (owner direction, 2026-12-07).
+    /// </summary>
+    [ObservableProperty]
+    public partial bool IsSearching { get; set; }
 
     /// <summary>
     /// How many parts the term matched, as the die step counts its matches. Empty while nothing has been searched, so
@@ -180,6 +190,44 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
 
     /// <summary>Whether the two columns are drawn.</summary>
     public Visibility CompletionsVisibility => HasCompletions ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>
+    /// Whether the progress bar is drawn. The plant is asked when the requester is done — on Enter or when the box
+    /// loses focus — so the bar is on screen for exactly those reads and says the step is working rather than empty.
+    /// </summary>
+    public Visibility SearchingVisibility => IsSearching ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>
+    /// Whether Infor Visual's column is drawn: it keeps its place while it has cards, and while its own read failed
+    /// and has a retry to offer. A system that answered with no part at all keeps no column, so the other takes the
+    /// whole width (owner direction, 2026-12-07).
+    /// </summary>
+    public Visibility VisualColumnVisibility => ColumnVisibility(VisualCompletions.Count, VisualPresentation);
+
+    /// <summary>Whether the WIP floor's column is drawn, by the same rule as Infor Visual's.</summary>
+    public Visibility WipColumnVisibility => ColumnVisibility(WipCompletions.Count, WipPresentation);
+
+    /// <summary>Where Infor Visual's column starts: the left, unless it is the only column left.</summary>
+    public int VisualColumnIndex => 0;
+
+    /// <summary>How many columns Infor Visual's panel takes: both when the floor has nothing to show.</summary>
+    public int VisualColumnSpan => WipColumnIsDrawn ? 1 : 2;
+
+    /// <summary>Where the floor's column starts: the right, or the left when Visual has nothing to show.</summary>
+    public int WipColumnIndex => VisualColumnIsDrawn ? 1 : 0;
+
+    /// <summary>How many columns the floor's panel takes: both when Visual has nothing to show.</summary>
+    public int WipColumnSpan => VisualColumnIsDrawn ? 1 : 2;
+
+    private bool VisualColumnIsDrawn => IsColumnDrawn(VisualCompletions.Count, VisualPresentation);
+
+    private bool WipColumnIsDrawn => IsColumnDrawn(WipCompletions.Count, WipPresentation);
+
+    private static bool IsColumnDrawn(int count, GenericRequestPresentation presentation) =>
+        count > 0 || presentation == GenericRequestPresentation.Unavailable;
+
+    private static Visibility ColumnVisibility(int count, GenericRequestPresentation presentation) =>
+        IsColumnDrawn(count, presentation) ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>
     /// Where the product is, as the requester chose it. Only a product part asks, and only a pickup uses the answer;
@@ -372,27 +420,27 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     }
 
     /// <summary>
-    /// Read the completions for the current term. Called on every keystroke and when the requester submits.
+    /// Read the completions for the term the box holds. Called when the requester presses Enter and when the box
+    /// loses focus, which is the two moments they are done typing.
     /// </summary>
     /// <param name="cancellationToken">Stops waiting for an answer when the step is left.</param>
     /// <remarks>
     /// <para>
-    /// A completion read is about one half-typed term, not about whether this step has anything to show. So a read
-    /// that found nothing leaves the step populated and the box usable, because a number the requester has not
-    /// finished typing legitimately matches nothing yet. Only a read that failed takes the body away, and then with
-    /// the attempt time and a retry (FR-017). A term nobody knows is refused once it is submitted, by
+    /// A completion read is about one term, not about whether this step has anything to show. So a read that found
+    /// nothing leaves the step populated and the box usable. Only a read that failed takes the body away, and then
+    /// with the attempt time and a retry (FR-017). A term nobody knows is refused once it is submitted, by
     /// <see cref="RefuseTypedNumber"/> (FR-002).
     /// </para>
     /// <para>
-    /// <b>Every keystroke asks, as the die step does.</b> The previous read is cancelled so a term nobody is waiting
-    /// for stops asking, and the generation below discards an answer the plant had already given before the next
-    /// keystroke arrived — so the cards always describe the term on screen.
+    /// <b>The plant is asked once, not per keystroke</b> (owner direction, 2026-12-07). A part number is typed in one
+    /// go by someone reading it off a tag, and asking on every character spent two reads per letter to answer
+    /// questions nobody asked. Enter and losing focus are the two moments the requester is done; the progress bar is
+    /// on screen for the read in between.
     /// </para>
     /// </remarks>
     public async Task SearchAsync(CancellationToken cancellationToken = default)
     {
-        // Every keystroke is the newest question, including one that erased the term: the generation moves before
-        // anything is read so an answer for the erased term cannot repaint the cards.
+        // The newest question wins: an answer for a term already replaced cannot repaint the cards.
         var generation = ++_searchGeneration;
 
         _searchCancellation?.Cancel();
@@ -406,6 +454,8 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         var term = SearchText.Trim();
         if (term.Length < MinimumSearchLength)
         {
+            IsSearching = false;
+            _lastReadTerm = string.Empty;
             ClearCompletions();
             VisualPresentation = GenericRequestPresentation.Empty;
             WipPresentation = GenericRequestPresentation.Empty;
@@ -415,6 +465,8 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
             return;
         }
 
+        IsSearching = true;
+
         GenericRequestPartCompletions result;
 
         try
@@ -423,17 +475,24 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
-            // A later keystroke asked a newer question, so this answer is no longer the one to draw.
+            // A later ask (or the step being left) ended this read; only the newest one owns the progress bar.
             return;
         }
+        finally
+        {
+            // The bar follows the newest read, so a superseded one leaves it to its successor.
+            if (generation == _searchGeneration)
+            {
+                IsSearching = false;
+            }
+        }
 
-        // A read that lands after a later one describes a term the requester has already typed past. Applying it
-        // would put the wrong suggestions on screen and, worse, could collapse the box while they are still typing.
         if (generation != _searchGeneration)
         {
             return;
         }
 
+        _lastReadTerm = term;
         ClearCompletions();
 
         // Each system's own answer fills its own column, and the two are then joined into the pool a typed number is
@@ -541,31 +600,35 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         OnPropertyChanged(nameof(CompletionsVisibility));
         OnPropertyChanged(nameof(VisualUnavailableVisibility));
         OnPropertyChanged(nameof(WipUnavailableVisibility));
+        OnPropertyChanged(nameof(VisualColumnVisibility));
+        OnPropertyChanged(nameof(WipColumnVisibility));
+        OnPropertyChanged(nameof(VisualColumnIndex));
+        OnPropertyChanged(nameof(VisualColumnSpan));
+        OnPropertyChanged(nameof(WipColumnIndex));
+        OnPropertyChanged(nameof(WipColumnSpan));
     }
 
     /// <summary>
-    /// Search for the term the requester typed, on every keystroke, as the die step does.
+    /// Take the term the requester has typed so far without asking the plant. The reads happen on Enter and when the
+    /// box loses focus, so this only records what is in the box; a term that no longer names the accepted part
+    /// withdraws that part.
     /// </summary>
-    /// <remarks>
-    /// The box reports its own text as the requester types, and the read is driven from what the step holds. Taking
-    /// the text here is what makes typing search at all: a read started before the term reached the step would ask
-    /// about the previous term — an empty one, on the first keystroke. Setting it also withdraws an accepted part the
-    /// term no longer names.
-    /// </remarks>
-    /// <param name="isUserInput">Whether the requester typed the change, as opposed to the control rewriting the box.</param>
     /// <param name="text">What the box holds now.</param>
-    /// <returns>A task that completes when the read for the term has finished.</returns>
-    public async Task RestartSearchAsync(bool isUserInput, string text)
-    {
-        if (!isUserInput)
-        {
-            return;
-        }
+    public void NoteTypedTerm(string text) => SearchText = text;
 
-        SearchText = text;
-
-        await SearchAsync();
-    }
+    /// <summary>
+    /// Read the term the box holds when it loses focus, which is the other moment the requester is done typing.
+    /// </summary>
+    /// <returns>A task that completes when the read has landed.</returns>
+    /// <remarks>
+    /// Only a term the cards do not already describe is read. Clicking a card takes the focus out of the box, and
+    /// re-asking about the number that is already on screen would send a read the click has already made pointless. A
+    /// read still in flight never short-circuits: the newer term is what the step should be waiting for.
+    /// </remarks>
+    public Task SearchOnFocusLostAsync() =>
+        !IsSearching && string.Equals(SearchText.Trim(), _lastReadTerm, StringComparison.Ordinal)
+            ? Task.CompletedTask
+            : SearchAsync();
 
     /// <summary>
     /// Take a number the requester submitted from the box, reading the typed term first so the acceptance is
@@ -1019,6 +1082,8 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         OnPropertyChanged(nameof(DetailQuantityOnHand));
 
     partial void OnHasNoMatchChanged(bool value) => OnPropertyChanged(nameof(NoMatchVisibility));
+
+    partial void OnIsSearchingChanged(bool value) => OnPropertyChanged(nameof(SearchingVisibility));
 
     partial void OnCountTextChanged(string value) => OnPropertyChanged(nameof(HasCount));
 
