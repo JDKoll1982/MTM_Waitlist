@@ -3,16 +3,18 @@
 **Date**: 2026-11-03 | **Plan**: [plan.md](./plan.md) | **Research**: [research.md](./research.md) | **Spec**: [spec.md](./spec.md)
 
 This feature persists nothing. Every entity below is an in-memory shape: what the part step needs in
-order to prove a part, list its sequences and read its quantity, and what the card draws. All three
-reads are live-only (FR-017): no mirror shape, result table or `sp_visual_*` procedure is added for any
-of them, and the shipped `VisualReadFallback` is bypassed for these values.
+order to prove a part and read its quantity, and what the card draws. Every read travels a Visual read
+shape, so the cached fallback applies exactly as it does to the rest of the flow (shapes 7, 9, 10, 11);
+the floor's reads are always live.
 
 ---
 
 ## 1. Step state machine (the part step)
 
-The part screen is one step with three independent reads. Its state is the part read's state; the
-sequence list and the quantity region each carry their own inline unavailable line (plan OD-1).
+The part screen is one step with its reads independent: the completion columns and the quantity region
+each carry their own inline unavailable line (plan OD-1). The sequence question was removed on
+2026-12-07 — a floor card already names the operation it stands at, and a part card states the part
+alone — so no state lists sequences any more.
 
 | State | Cause | Rule | Source |
 | --- | --- | --- | --- |
@@ -21,35 +23,33 @@ sequence list and the quantity region each carry their own inline unavailable li
 | `NoMatch` | read succeeded, neither system named the term | refuse to advance, name both sources | FR-002 |
 | `Searched` | at least one system named the part | every row shows the system that supplied it | FR-001 |
 | `PartUnavailable` | one or both systems could not be reached for the part read | carry attempt time + retry, accept no unverified part | FR-017 |
-| `Sequences` | a part is accepted | every attributable sequence listed once with its sources | FR-004 |
-| `NoSequence` | the part is known, no sequence attributable | refuse to advance, say so | FR-003 |
-| `SequenceChosen` | a sequence is chosen | its quantity is being read | FR-007 |
 | `OnHand` | the owner holds a figure, including zero | show the figure, name the system that answered | FR-013 |
 | `QuantityUnavailable` | the owning system could not be reached for the quantity | carry attempt time + retry, do not advance | FR-017 |
-| `Cleared` | the part changed | chosen sequence and reading are gone, back at `Sequences` | FR-008 |
+| `Cleared` | the part changed | the reading is gone, back to `Searched` | FR-008 |
 
 **Transitions**: `Idle → Completing →` (`NoMatch` · `Searched` · `PartUnavailable`) ·
-`Searched → Sequences → SequenceChosen →` (`OnHand` · `QuantityUnavailable`) ·
-`Sequences → NoSequence` · any state after `Sequences` `→ Cleared → Sequences` when the part changes.
+`Searched →` (`OnHand` · `QuantityUnavailable`) · any state after `Searched` `→ Cleared → Searched`
+when the part changes.
 
 **Invariants** — violations are defects:
 
 1. `NoMatch` and `PartUnavailable` never advance; neither caches, fabricates or estimates the part.
 2. `OnHand` shows `0` when the owner holds none, never a blank, a dash or an estimate (FR-013).
-3. `QuantityUnavailable` is per value: the sequence list stays visible while the quantity region
-   reports its own attempt time and retry (plan OD-1).
+3. `QuantityUnavailable` is per value: the cards stay visible while the quantity region reports its own
+   attempt time and retry (plan OD-1).
 
 ---
 
 ## 2. Stated part and attributable sequence
 
-The three entities the spec names, reshaped from spec 015.
+The entities the spec names, reshaped from spec 015.
 
 ### GenericRequestPartOption (reshaped)
 
 The completion row the requester picks, drawn from both systems. Spec 015 carried `PartNumber`,
-`Description`, `QuantityOnHand`; the quantity leaves this shape because it belongs to a chosen
-sequence (FR-007), and a source is added because every row must say which system supplied it (FR-001).
+`Description`, `QuantityOnHand`; the quantity leaves this shape because it belonged to a chosen
+sequence (FR-007) and returns on the card as the stock the supplying system holds for it, and a source
+is added because every row must say which system supplied it (FR-001).
 
 | Field | Type | Rule | Source |
 | --- | --- | --- | --- |
@@ -66,32 +66,18 @@ for that part and operation, and is empty when Visual has no row for the pair.
 Validation: a term is accepted only when at least one returned row carries it; a number neither system
 named is `NoMatch` (FR-002).
 
-### GenericRequestSequenceOption (reshaped)
+### GenericRequestSequenceOption (removed 2026-12-07)
 
-One attributable sequence number with every source that supplied it. Spec 015 carried `Sequence`,
-`Description`; this chunk adds the ordered source set and keeps the description optional.
+The sequence card and the read behind it were removed when the floor column took over stating the
+operation: the step no longer lists sequences, so nothing produces this shape. `SequenceSource` stays,
+because a part row, a quantity reading and the draft still name the system that supplied a fact.
 
-| Field | Type | Rule | Source |
-| --- | --- | --- | --- |
-| `Sequence` | string | a usable sequence number; `N/A`, blank and non-numeric floor operations are excluded | FR-004, FR-006 |
-| `Description` | string? | shown where one exists | FR-004 |
-| `Sources` | ordered set of `SequenceSource` | every source that supplied the number, once each | FR-004 |
-| `OperationStatus` | string? | the Visual status code, present only for the list's cancel filter | FR-005 |
+### SequenceSource (kept)
 
-Validation:
-- A sequence whose every operation is cancelled (`X` is cancelled, in neither open nor closed set) is
-  not offered (FR-005, R5).
-- The same part number carrying different sequence numbers on different orders yields the distinct
-  union, each number once (spec edge case).
-- The source order is fixed — `InforVisual (own part)`, `InforVisual (requirement)`, `WIP floor` —
-  and the joined string is what is recorded on the request (plan OD-5).
-
-### SequenceSource (new)
-
-Enumeration naming who supplied a sequence. Values: `VisualOwnPart`, `VisualRequirement`, `WipFloor`.
-`VisualOwnPart` is Visual's sequence where the part is the work order's own part; `VisualRequirement`
-is Visual's sequence where the part is a requirement at an operation; `WipFloor` is the floor's held
-operation (FR-004, R4).
+Enumeration naming who supplied a fact. Values: `VisualOwnPart`, `VisualRequirement`, `WipFloor`.
+`VisualOwnPart` is Visual's own part master; `VisualRequirement` is Visual where the part is a
+requirement at an operation; `WipFloor` is the floor's held operation, and is the only value a recorded
+sequence source can now carry (FR-004, R4).
 
 ---
 
@@ -108,6 +94,7 @@ could not be read — so the reading is its own result type rather than a reused
 | `Kind` | `OnHand` · `Unavailable` | one of the two outcomes | FR-013 |
 | `Figure` | decimal? | units on hand, `0` where none; null when `Unavailable` | FR-013 |
 | `AnsweredBy` | `WipFloor` · `InforVisual` | the system that supplied the figure; null when `Unavailable` | FR-013, FR-016 |
+| `NextResource` | string | the resource the operation hands the part to next, which is the line a WIP tag prints; empty for a part-wide reading | FR-009 |
 | `Presentation` | `Populated` · `Empty` · `Unavailable` | inherited from the step result; `Unavailable` carries the attempt time and yields no figure | FR-017 |
 
 Validation: `OnHand` requires a `Figure` and an `AnsweredBy`; `Unavailable` requires neither.
@@ -115,8 +102,9 @@ Validation: `OnHand` requires a `Figure` and an `AnsweredBy`; `Unavailable` requ
 ### GenericRequestPartStage (reshaped meaning)
 
 Spec 015's `Wip` / `FinishedGood` pair is no longer chosen by the requester. It keeps its meaning but
-is derived from the chosen sequence, read again at quantity time because the operation may have closed
-since the list was drawn (FR-009, FR-014, R4, spec edge case).
+is derived from the stated operation, read again at quantity time because the operation may have closed
+since the card was drawn (FR-009, FR-014, R4, spec edge case). A part-wide reading — a part card, a coil,
+a flatstock — carries `Unknown`.
 
 Two types, decided the way the plant's own tagging decides them (IT, 2026-11-04): review the
 operations, and the **last operation the work order still has to run** produces the finished good; every
@@ -147,8 +135,8 @@ Spec 015's answer bag gains the values this chunk produces, and loses the reques
 | Field | Type | Rule | Source |
 | --- | --- | --- | --- |
 | `PartNumber` | string? | set by the part read | FR-001 |
-| `ChosenSequence` | string? | must be chosen before any quantity is read | FR-007 |
-| `SequenceSource` | string? | the joined, ordered source string recorded with the sequence | FR-016, plan OD-5 |
+| `Sequence` | string? | stated by a floor card's operation, or restored from the job; never asked for on the part step | FR-007 (owner direction, 2026-12-07) |
+| `SequenceSource` | string? | the system that supplied the sequence, which is `WipFloor` for a floor card | FR-016, plan OD-5 |
 | `PartStage` | `GenericRequestPartStage` | derived by the reading, not set by the requester | FR-009, R9 |
 | `QuantityReading` | `GenericRequestQuantityReading`? | the on-hand reading | FR-013 |
 | `Quantity` | decimal? | the requested quantity, unchanged from spec 015 and distinct from on-hand | R8 |
@@ -156,8 +144,9 @@ Spec 015's answer bag gains the values this chunk produces, and loses the reques
 | `SkidCount` | string? | the "# of Skids" answer a returning pickup's declaration asks for | FR-018 |
 | `Reason` | string? | the wrong-material `Reason` answer a wrong-material delivery's declaration requires | FR-018 |
 
-Validation: changing the part clears `ChosenSequence`, `SequenceSource`, `PartStage` and
-`QuantityReading` (FR-008). A field set by its step is never cleared by navigation (spec 015 US1 §4).
+Validation: changing the part clears `Sequence`, `SequenceSource`, `PartStage` and `QuantityReading`
+(FR-008), and the card just accepted then states its own sequence when it names one. A field set by its
+step is never cleared by navigation (spec 015 US1 §4).
 
 ### Declared answers (`GenericRequestDeclaredAnswers`, new)
 
@@ -203,21 +192,21 @@ Validation (`WaitlistSessionOrderFactory.AddGenericPartCells`):
 ## 5. Live-read shapes (query projections)
 
 These are the row shapes the checked-in scripts return; they feed the entities above and persist
-nothing. `SequenceSource` below is the column `GetPartSequences.sql` adds; the floor's operation
-column is unconfirmed and must yield no sequence when `N/A`, blank or non-numeric (R11, FR-006).
+nothing. The floor's operation column must yield no sequence when `N/A`, blank or non-numeric
+(R11, FR-006).
 
 | Script | System | Returns | Feeds |
 | --- | --- | --- | --- |
 | `GetPartMatches.sql` (extended) | Infor Visual | `PartNumber`, `Description`, `ProductCode`, `CommodityCode`, `WarehouseQuantity` | `GenericRequestPartOption` |
 | `GetWipInventoryPartMatches.sql` (new) | WIP floor | `PartNumber`, `Operation` (one row per operation the part stands at; empty when the floor's value is not a usable sequence), `QuantityOnHand` | `GenericRequestPartOption` |
-| `GetPartSequences.sql` (extended) | Infor Visual | `Sequence`, `Description?`, `OperationStatus`, `IsLastOperation`, `NextResource`, `SequenceSource`, `CancelledOnly` | `GenericRequestSequenceOption` |
-| `GetWipPartOperations.sql` (new) | WIP floor | `Sequence` (distinct, usable) | `GenericRequestSequenceOption` |
+| `GetPartSequences.sql` | Infor Visual | `Sequence`, `Description`, `OperationStatus`, `IsLastOperation`, `NextResource`, `SequenceSource`, `CancelledOnly` — the part step reads it for the **operation descriptions** a floor card shows, not for a sequence list | `GenericRequestPartOption.Description` |
 | `GetPartSequenceState.sql` (new) | Infor Visual | `OperationStatus`, `IsLastOperation`, `NextResource` | `GenericRequestPartStage` and the next-resource line at read time |
 | `GetWipOperationQuantity.sql` (new) | WIP floor | quantity by part and sequence, plus success | `GenericRequestQuantityReading` (open) |
-| `GetPartWarehouseQuantities.sql` (reused, live-only) | Infor Visual | `WarehouseQuantity` (part-wide sum) | `GenericRequestQuantityReading` (closed) |
+| `GetPartWarehouseQuantities.sql` (reused) | Infor Visual | `WarehouseQuantity` (part-wide sum) | `GenericRequestQuantityReading` (closed, and part-wide) |
+| `GetWipInventoryLocations.sql` | WIP floor | stock by location for the part | `GenericRequestQuantityReading` (part-wide) |
 
 Rules: `GetPartSequenceState.sql` re-reads the state because the owner is decided from the state at
-read time, never from the list's status (R4). Every floor read reports whether it succeeded, so "the
+read time, never from the card's own figure (R4). Every floor read reports whether it succeeded, so "the
 floor holds none" and "the floor could not be asked" stay distinct (R6, FR-017).
 
 ---
@@ -230,9 +219,9 @@ The narrow seam the part view model depends on, with exactly the three reads the
 
 | Member | Returns |
 | --- | --- |
-| `Completions(term)` | `GenericRequestStepResult<GenericRequestPartOption>` |
-| `Sequences(part)` | `GenericRequestStepResult<GenericRequestSequenceOption>` |
-| `Quantity(part, sequence)` | `GenericRequestQuantityReading` |
+| `ReadCompletionsAsync(term)` | `GenericRequestPartCompletions` |
+| `ReadQuantityAsync(part, sequence)` | `GenericRequestQuantityReading` |
+| `ReadPartQuantityAsync(part)` | `GenericRequestQuantityReading` |
 
 The wide `IGenericRequestStepData` from spec 015 is left untouched; spec 016's live implementation
 forwards its part methods to the same data class (R7). `Unavailable` results carry the attempt time

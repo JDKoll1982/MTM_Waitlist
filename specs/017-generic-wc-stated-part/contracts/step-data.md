@@ -3,8 +3,11 @@
 **Feature**: 017 Generic Work Center — Stated Part, Sequences and Quantity
 **Plan**: [plan.md](../plan.md) | **Research**: [research.md](../research.md) | **Data model**: [data-model.md](../data-model.md)
 
-The part step asks three questions and nothing else. This contract fixes their names, their arguments
+The part step asks three reads and nothing else. This contract fixes their names, their arguments
 and their return shapes, so the screen, its live implementation and its test double cannot drift.
+
+The step asks no question about where the part stands: the sequence cards were removed on 2026-12-07
+because a floor card already names its operation and a part card states the part alone.
 
 ## 1. The seam
 
@@ -13,8 +16,8 @@ and their return shapes, so the screen, its live implementation and its test dou
 | Member | Argument | Returns |
 | --- | --- | --- |
 | `ReadCompletionsAsync` | `string term` | `Task<GenericRequestPartCompletions>` |
-| `ReadSequencesAsync` | `string partNumber` | `Task<GenericRequestStepResult<GenericRequestSequenceOption>>` |
 | `ReadQuantityAsync` | `string partNumber, string sequence` | `Task<GenericRequestQuantityReading>` |
+| `ReadPartQuantityAsync` | `string partNumber` | `Task<GenericRequestQuantityReading>` |
 
 Rules that hold for every member:
 
@@ -26,9 +29,9 @@ Rules that hold for every member:
   retry.
 - No member reads a mirror, a sample or a cached shape (FR-017, R1).
 
-The wide `IGenericRequestStepData` from spec 015 is untouched. `GenericRequestLiveStepData` forwards
-its `ReadPartsAsync` and `ReadSequencesAsync` to this seam so a caller holding the wide interface
-reaches the same live implementation (R7).
+The wide `IGenericRequestStepData` from spec 015 is untouched by this seam. `GenericRequestLiveStepData`
+forwards the part reads to this seam so a caller holding the wide interface reaches the same live
+implementation (R7).
 
 ## 2. Row shapes
 
@@ -40,23 +43,14 @@ reaches the same live implementation (R7).
 | `Description` | `string` | empty when the source holds none |
 | `Source` | `SequenceSource` | the system that supplied the row (FR-001) |
 
-`QuantityOnHand` is **removed**: a quantity belongs to a chosen sequence, not to a part (FR-007).
+`QuantityOnHand` is the stock the supplying system holds for the row, which shape 9 carries on the same
+read that finds the card. It was `0`-removed at one point in favour of a sequence-based read; the cards
+carry it again (owner direction, 2026-12-07).
 
-### `GenericRequestSequenceOption`
+### `SequenceSource`
 
-| Field | Type | Rule |
-| --- | --- | --- |
-| `Sequence` | `string` | a usable sequence number; `N/A`, blank and non-numeric floor operations never appear (FR-006) |
-| `Description` | `string` | empty when no source holds one |
-| `Sources` | `IReadOnlyList<SequenceSource>` | every source that supplied the number, once each, in the fixed order below (FR-004) |
-| `OperationStatus` | `string` | the Visual status code, or empty when Visual records none |
-| `IsLastOperation` | `bool` | true when the work order has nothing later still to run, which is what makes it the finished good (FR-014, R4) |
-| `NextResource` | `string` | the resource the part goes to after this operation, which is the line a WIP tag prints; empty for the last operation |
-| `HasCancelledOnlyOperations` | `bool` | true when every operation behind the number is cancelled (`X`), which keeps it off the list (FR-005) |
-| `SourcesDisplay` | `string` (computed) | the joined source names, localized, which is what the list draws |
-| `SourceCodes` | `string` (computed) | the joined source names by their stable names, which is what the request records (FR-016) |
-
-Source order is fixed: `VisualOwnPart`, `VisualRequirement`, `WipFloor`.
+Still the value a part row, a reading and the draft use to name the system that supplied a fact. A
+sequence now comes only from a floor card's operation, so a recorded sequence source is `WipFloor`.
 
 ## 3. `SequenceSource`
 
@@ -77,7 +71,8 @@ owner holds none or could not be read.
 | `Kind` | `GenericRequestQuantityKind` | `OnHand` when the presentation is `Populated`; meaningless otherwise |
 | `Figure` | `decimal?` | units on hand, `0` where none; null when `Unavailable` |
 | `AnsweredBy` | `SequenceSource?` | `WipFloor` or `VisualOwnPart` (the system, not the relation); null when `Unavailable` |
-| `Stage` | `GenericRequestPartStage` | the stage the operation state gave at this read, which the review shows and the request records (FR-009, FR-016) |
+| `Stage` | `GenericRequestPartStage` | the stage the operation state gave at this read, which the review shows and the request records (FR-009, FR-016); `Unknown` for a part-wide reading |
+| `NextResource` | `string` | the resource the part goes to after the operation it was read at, which is the line a WIP tag prints; empty for a part-wide reading and for the last operation |
 | `Presentation` | `GenericRequestPresentation` | `Populated` for a successful read, `Unavailable` for a failed one (FR-017) |
 | `AttemptedAtUtc` | `DateTimeOffset` | when the read was attempted |
 
@@ -87,12 +82,14 @@ Validation:
   absence (FR-013).
 - `Unavailable` carries neither, and the caller shows the attempt time with a retry (FR-017).
 
-Factory members: `OnHand(figure, answeredBy, stage, attemptedAtUtc)`, `Unavailable(attemptedAtUtc)`.
+Factory members: `OnHand(figure, answeredBy, stage, attemptedAtUtc, nextResource = null)`,
+`Unavailable(attemptedAtUtc)`.
 
 ## 5. `GenericRequestPartStage`
 
-The requester no longer answers this; the quantity read derives it from the chosen sequence's
-operation state, re-read at the moment of the reading (FR-009, FR-014, R4).
+The requester no longer answers this; the quantity read derives it from the stated operation's state,
+re-read at the moment of the reading (FR-009, FR-014, R4). A part-wide reading, which is what a part card
+and a coil or flatstock produce, carries `Unknown`.
 
 Two types, decided the way the plant's own tagging decides them (IT, 2026-11-04): review the
 operations, and the **last operation the work order still has to run** produces the finished good;
@@ -125,12 +122,15 @@ part clears `Sequence`, `SequenceSource`, `PartStage` and `QuantityReading` (FR-
 | Read | Infor Visual | WIP floor |
 | --- | --- | --- |
 | completions | `GetPartMatches.sql` (`PartNumber`, `Description`) | `GetWipInventoryPartMatches.sql` |
-| sequences | `GetPartSequences.sql` | `GetWipPartOperations.sql` |
-| quantity | `GetPartWarehouseQuantities.sql` (closed) and `GetPartSequenceState.sql` (state at read time) | `GetWipOperationQuantity.sql` (open) |
+| quantity at an operation | `GetPartWarehouseQuantities.sql` (closed) and `GetPartSequenceState.sql` (state at read time) | `GetWipOperationQuantity.sql` (open) |
+| quantity across the part | `GetPartWarehouseQuantities.sql` | `GetWipInventoryLocations.sql` |
 
-The completion read asks both systems and keeps their answers apart; the sequence read merges three
-sources and counts a number once. A read that one system could not answer still returns the other's
-rows when it found any, and reports `Unavailable` only when neither system answered.
+The completion read asks both systems and keeps their answers apart. A read that one system could not
+answer still returns the other's rows when it found any, and reports `Unavailable` only when neither
+system answered.
+
+`ReadQuantityAsync` is asked when the stated card names an operation, and `ReadPartQuantityAsync` when
+it does not — which is every part card, every coil and every flatstock.
 
 ### `GenericRequestPartCompletions`
 
@@ -169,8 +169,8 @@ choose the same number twice. A card that names no operation withdraws any seque
 A Visual card names one part and no operation.
 
 **The step leaves on the click that answers it.** A card click is the requester's decision, so the step
-advances when that click completes it — the floor card that carries the operation, the sequence card on a
-pickup, or the part card of a coil, a flatstock or a delivery. No Continue button is drawn beside cards
-that leave by themselves. It is drawn only when a click cannot be the way on: the product's state or the
-non-conforming and wrong-material statements are on screen, no sequence could be found to choose, or a
-read failed and its own retry is still the next step.
+advances when that click completes it — a floor card that carries the operation, and every other part
+card, because nothing else is asked once the figure has been read. No Continue button is drawn beside
+cards that leave by themselves. It is drawn only when a click cannot be the way on: the product's state
+or the non-conforming and wrong-material statements are on screen, or a read failed and its own retry is
+still the next step.

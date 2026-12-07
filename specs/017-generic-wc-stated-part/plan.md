@@ -34,11 +34,11 @@ unavailable, which is exactly the hole this chunk fills for the part.
 ```text
 MTM_Waitlist.GenericRequest/
   Contracts/            IGenericRequestPartData (new), GenericRequestStep (stage meaning documented)
-  Models/               GenericRequestOptions (part, sequence, source, reading), GenericRequestDraft,
+  Models/               GenericRequestOptions (part, source, operation, reading), GenericRequestDraft,
                         GenericRequestQuantityReading (new result type)
   ViewModels/           GenericRequestPartViewModel (its body rewritten around three reads)
-  Views/                GenericRequestPartPage (completion box, sequence list, quantity region)
-  Strings/en-us/        Resources.resw (new part, sequence and quantity keys)
+  Views/                GenericRequestPartPage (completion box, two part columns, quantity region)
+  Strings/en-us/        Resources.resw (new part and quantity keys)
 MTM_Waitlist.GenericRequest.Controls/
   Models/               GenericRequestCardModel (chosen sequence, on-hand figure with its system)
   Helpers/              GenericRequestCardRules (draws the new cells, keeps the no-placeholder rule)
@@ -76,18 +76,18 @@ The completion box hands the typed term to the part seam, which asks Infor Visua
 Infor Visual answers one card per part; the WIP floor answers one card per operation the part is standing at, because a sequence and an operation are the same thing in this flow, and taking that card states the part and the sequence at once.
 A card from the floor carries the operation's own description as Infor Visual records it for that part and operation, and no description when Visual has no row for the pair.
 Every card states how much is on hand, drawn as "On hand: 5": the part's stock summed over every location for a Visual card, and the floor's stock for that part at that operation for a floor card. Both figures travel on the read that already found the card, so no extra round trip is spent per card.
-The click that answers the step leaves it: a floor card carries the operation, a pickup's sequence card carries the sequence, and a coil, a flatstock or a delivery answers with its part card. A Continue button is drawn only when a click cannot be the way on — a state or statement question on screen, no sequence found, or a failed read with its retry.
+The click that answers the step leaves it: every card answers, because a floor card carries its operation and a part card states the part alone — nothing asks for a sequence afterwards (owner direction, 2026-12-07). A Continue button is drawn only when a click cannot be the way on — a state or statement question on screen, or a failed read with its retry.
 A part both systems hold is offered in both columns, because the part master's entry and the floor's record are two parts to this plant.
 A row the requester picks becomes the stated part, and the part is only accepted when at least one source named it.
-The seam then reads every sequence attributable to that part: Visual's own-part sequences, Visual's sequences where the part is a requirement at an operation, and the floor's held operations.
-The merge counts a sequence number once and keeps every source that supplied it, so a number two systems agree on is one row with two sources.
+A floor card's operation is recorded as the sequence, with `WipFloor` as its source; a card that names no operation states the part alone and records no sequence.
 ```
 
 ```text
 calls read-quantity
-Choosing a sequence asks the seam for the quantity, which re-reads that sequence's operation state because it may have closed since the list was drawn.
-An open operation reads the floor by part and sequence; a closed one reads Infor Visual by part number; an outside-service operation is answered as not inventoried without reading anything.
-Where Visual records no state for the sequence, the floor is read first and Visual only when the floor holds none, and the reading names the system that answered.
+The seam is asked for the quantity as soon as a card is accepted: at the operation when the card named one, and across the whole part otherwise.
+Reading at an operation re-reads that operation's state, because it may have closed since the card was drawn; an open operation reads the floor by part and sequence, a closed one reads Infor Visual by part number, and an outside-service operation is answered as not inventoried without reading anything.
+Where Visual records no state for the operation, the floor is read first and Visual only when the floor holds none, and the reading names the system that answered. The reading also carries the next-resource line a WIP tag prints.
+Reading across the whole part asks the floor's locations first and Infor Visual's warehouse total when the floor holds none; a part-wide reading carries no stage and no next resource.
 ```
 
 ```text
@@ -104,22 +104,19 @@ Completing: A term is typed and both sources are being read for it. shows part
 NoMatch: The read succeeded and neither system named the term; the flow refuses to advance and names both sources. shows part
 Searched: At least one system named the part; each row shows the system that supplied it. shows part
 PartUnavailable: One or both systems could not be reached for the part read; the step carries the attempt time and a retry and accepts no unverified part. shows part
-Sequences: A part is accepted and every attributable sequence is listed once with its sources. shows part
-NoSequence: The part is known and no sequence can be attributed to it; the step says so and refuses to advance. shows part
-SequenceChosen: A sequence is chosen and its quantity is being read. shows part
 OnHand: The owner holds a figure, including zero, and the step names the system that answered. shows part
 QuantityUnavailable: The owning system could not be reached for the quantity; the step carries the attempt time and a retry and the flow does not advance. shows part
-Cleared: The part changed, so the chosen sequence and the reading are gone and the step is back at Sequences. shows part
+Cleared: The part changed, so the reading is gone and the step is back at Searched. shows part
 ```
 
 ```text
-Readable: The card draws the part, the chosen sequence and the on-hand figure with its system, or one not-inventoried cell, or no quantity cell at all. shows card
+Readable: The card draws the part, the stated sequence and the on-hand figure with its system, or one not-inventoried cell, or no quantity cell at all. shows card
 ```
 
 ## Screens
 
 ```text
-screen part State the part, choose its sequence and read the quantity on hand.
+screen part State the part and read the quantity on hand; a floor card states the operation with it.
 screen card Read one generic part request: its part, its sequence and its quantity on hand with the system that answered.
 ```
 
