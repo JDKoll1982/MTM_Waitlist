@@ -19,8 +19,11 @@
 -- stores the work order it searched by, and the read procedure filters on the OUTPUT column.
 --
 -- Projection contract (must match VisualReadShapeCatalog + sp_visual_part_matches_refresh):
---   Term, PartNumber, Description, ProductCode, CommodityCode.
+--   Term, PartNumber, Description, ProductCode, CommodityCode, WarehouseQuantity.
 -- GetPartMatches.sql is the per-key live read this projection is copied verbatim from.
+--
+-- WarehouseQuantity is the part's stock summed over every location, so a completion read off the mirror states
+-- the same on-hand figure the live read answers. A part stocked nowhere answers zero rather than NULL.
 -- ========================================
 
 SET NOCOUNT ON;
@@ -30,8 +33,15 @@ SELECT
     LTRIM(RTRIM(part.ID)) AS PartNumber,
     LTRIM(RTRIM(COALESCE(part.DESCRIPTION, ''))) AS Description,
     LTRIM(RTRIM(COALESCE(part.PRODUCT_CODE, ''))) AS ProductCode,
-    LTRIM(RTRIM(COALESCE(part.COMMODITY_CODE, ''))) AS CommodityCode
+    LTRIM(RTRIM(COALESCE(part.COMMODITY_CODE, ''))) AS CommodityCode,
+    CAST(COALESCE(stock.WarehouseQuantity, 0) AS decimal(18, 4)) AS WarehouseQuantity
 FROM PART AS part
+OUTER APPLY
+(
+    SELECT SUM(pl.QTY) AS WarehouseQuantity
+    FROM PART_LOCATION AS pl
+    WHERE pl.PART_ID = part.ID
+) AS stock
 WHERE
     part.ID IS NOT NULL
     AND LTRIM(RTRIM(part.ID)) <> ''

@@ -53,15 +53,17 @@ SET NAMES utf8mb4;
 -- Shape 9: part_matches
 -- One row per part. `term` is the shape's declared input and holds the part's own number, exactly as the
 -- population read projects it; the get procedure filters on the output column.
+-- `warehouse_quantity` is the part-wide stock the completion card states, and is the same figure
+-- `visual_part_warehouse_quantities_result` holds for the part, so the card and the quantity step agree.
 INSERT IGNORE INTO `visual_part_matches_result`
-    (`term`, `part_number`, `description`, `product_code`, `commodity_code`, `refreshed_utc`, `is_seed_content`)
+    (`term`, `part_number`, `description`, `product_code`, `commodity_code`, `warehouse_quantity`, `refreshed_utc`, `is_seed_content`)
 VALUES
-    ('13272-3994',     '13272-3994',     'Plate',                            'FG_PRESS', 'E Stamped Item', '2026-12-05 00:00:00', 1),
-    ('A18-57345-000',  'A18-57345-000',  'Plate Assy-nut, B Plr, Grab Hdl',  'FG_PRESS', 'E Assy Item',    '2026-12-05 00:00:00', 1),
-    ('29507757',       '29507757',       'Bracket-Shipping, Converter',      'FG_PRESS', 'E Stamped Item', '2026-12-05 00:00:00', 1),
-    ('485801',         '485801',         'Supp, PP, 60-160XP',               'FG_PRESS', 'E Mach Item',    '2026-12-05 00:00:00', 1),
-    ('78597A-ISE',     '78597A-ISE',     'Shredder, Rotating CPL',           'FG_PRESS', 'E Assy Item',    '2026-12-05 00:00:00', 1),
-    ('24 090 05',      '24 090 05',      'Lever, Choke',                     'FG_PRESS', 'E Mach Item',    '2026-12-05 00:00:00', 1);
+    ('13272-3994',     '13272-3994',     'Plate',                            'FG_PRESS', 'E Stamped Item', 130215.0000, '2026-12-05 00:00:00', 1),
+    ('A18-57345-000',  'A18-57345-000',  'Plate Assy-nut, B Plr, Grab Hdl',  'FG_PRESS', 'E Assy Item',    123311.0000, '2026-12-05 00:00:00', 1),
+    ('29507757',       '29507757',       'Bracket-Shipping, Converter',      'FG_PRESS', 'E Stamped Item',  43264.0000, '2026-12-05 00:00:00', 1),
+    ('485801',         '485801',         'Supp, PP, 60-160XP',               'FG_PRESS', 'E Mach Item',     45321.0000, '2026-12-05 00:00:00', 1),
+    ('78597A-ISE',     '78597A-ISE',     'Shredder, Rotating CPL',           'FG_PRESS', 'E Assy Item',     78008.0000, '2026-12-05 00:00:00', 1),
+    ('24 090 05',      '24 090 05',      'Lever, Choke',                     'FG_PRESS', 'E Mach Item',     60398.0000, '2026-12-05 00:00:00', 1);
 
 -- Shape 10: part_sequences
 -- One row per (part, sequence, relation). The descriptions are the operation's shop resource, as the live read

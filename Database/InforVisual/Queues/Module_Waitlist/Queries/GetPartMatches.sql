@@ -33,6 +33,13 @@
 --   `MMC` also holds flatstock parts and `MMF` holds coils on this install. The words a person reads for
 --   each code come from the application's waitlist_part_classifications table, not from this script.
 --
+-- WarehouseQuantity is the part's own stock summed over every location, so a completion can state what is
+-- on hand beside the number (owner direction, 2026-12-07). It is the same figure GetPartWarehouseQuantities.sql
+-- answers for one part, computed here for all of the term's matches in the same read: the caller would otherwise
+-- ask Visual once per card, on every keystroke. A part known but stocked nowhere answers zero, exactly as that
+-- script does. The sum is applied per matched part with OUTER APPLY, so it costs nothing for a part the term
+-- never matches.
+--
 -- LIKE wildcards a part number could contain are escaped, so a term holding '%', '_' or '[' matches those
 -- characters rather than being read as a pattern.
 -- ========================================
@@ -50,8 +57,15 @@ SELECT TOP (200)
     part.ID AS PartNumber,
     LTRIM(RTRIM(part.DESCRIPTION)) AS Description,
     LTRIM(RTRIM(ISNULL(part.PRODUCT_CODE, ''))) AS ProductCode,
-    LTRIM(RTRIM(ISNULL(part.COMMODITY_CODE, ''))) AS CommodityCode
+    LTRIM(RTRIM(ISNULL(part.COMMODITY_CODE, ''))) AS CommodityCode,
+    CAST(COALESCE(stock.WarehouseQuantity, 0) AS decimal(18, 4)) AS WarehouseQuantity
 FROM PART AS part
+OUTER APPLY
+(
+    SELECT SUM(pl.QTY) AS WarehouseQuantity
+    FROM PART_LOCATION AS pl
+    WHERE pl.PART_ID = part.ID
+) AS stock
 WHERE
     part.ID IS NOT NULL
     AND part.ID <> ''

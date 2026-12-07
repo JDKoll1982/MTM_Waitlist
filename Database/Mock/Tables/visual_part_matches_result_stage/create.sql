@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS visual_part_matches_result_stage (
     description VARCHAR(255) NULL,
     product_code VARCHAR(15) NULL,
     commodity_code VARCHAR(15) NULL,
+    warehouse_quantity DECIMAL(18,4) NOT NULL DEFAULT 0,
     refreshed_utc DATETIME NOT NULL,
     is_seed_content TINYINT(1) NOT NULL DEFAULT 0,
     PRIMARY KEY (id),

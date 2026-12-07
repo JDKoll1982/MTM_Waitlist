@@ -92,8 +92,8 @@ CALL sp_visual_work_order_search_get('0451', '', '');
 -- Shape 9: part_matches  (added by the generic request's part page, 2026-11-15)
 -- ------------------------------------------------------------
 CALL sp_visual_part_matches_refresh(
-    '[{"Term":"VAL-P1","PartNumber":"VAL-P1","Description":"Validation part"},
-      {"Term":"VAL-P2","PartNumber":"VAL-P2","Description":"Validation bracket"}]');
+    '[{"Term":"VAL-P1","PartNumber":"VAL-P1","Description":"Validation part","WarehouseQuantity":42},
+      {"Term":"VAL-P2","PartNumber":"VAL-P2","Description":"Validation bracket","WarehouseQuantity":0}]');
 SELECT '9. part_matches' AS shape;
 CALL sp_visual_part_matches_get('VAL-P');
 

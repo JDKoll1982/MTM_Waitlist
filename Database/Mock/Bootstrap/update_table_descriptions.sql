@@ -367,7 +367,8 @@ MODIFY COLUMN is_seed_content TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 for basel
 -- ------------------------------------------------------------
 --
 -- The generic part search carries the plant's own classification of each part (`PRODUCT_CODE` and
--- `COMMODITY_CODE`), which arrived after the shape's first deployment. The guarded blocks below add the two
+-- `COMMODITY_CODE`), which arrived after the shape's first deployment. It also carries the part's on-hand
+-- figure (`warehouse_quantity`) so a completion states it beside the number. The guarded blocks below add the
 -- columns to a mirror that predates them; a fresh deployment already has them from the table's create script.
 
 SET @has_column := (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'visual_part_matches_result' AND column_name = 'product_code');
@@ -376,6 +377,10 @@ PREPARE stmt FROM @sql_stmt; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 SET @has_column := (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'visual_part_matches_result' AND column_name = 'commodity_code');
 SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_part_matches_result ADD COLUMN commodity_code VARCHAR(15) NULL COMMENT ''Infor Visual PART.COMMODITY_CODE: the material or part kind (E Stamped Item, M Matl Coil, M Fast Fastener...).'' AFTER product_code', 'SELECT ''visual_part_matches_result.commodity_code already exists''');
+PREPARE stmt FROM @sql_stmt; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @has_column := (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'visual_part_matches_result' AND column_name = 'warehouse_quantity');
+SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_part_matches_result ADD COLUMN warehouse_quantity DECIMAL(18,4) NOT NULL DEFAULT 0 COMMENT ''The part''''s stock summed over every location, as the completion card states it.'' AFTER commodity_code', 'SELECT ''visual_part_matches_result.warehouse_quantity already exists''');
 PREPARE stmt FROM @sql_stmt; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 ALTER TABLE visual_part_matches_result COMMENT = 'Cached Infor Visual part-search result (shape 9 mirror); complete snapshot, replaced atomically.';
@@ -387,6 +392,7 @@ MODIFY COLUMN part_number VARCHAR(64) NOT NULL COMMENT 'The part the typed term 
 MODIFY COLUMN description VARCHAR(255) NULL COMMENT 'Part description (empty string when Visual has none).',
 MODIFY COLUMN product_code VARCHAR(15) NULL COMMENT 'Infor Visual PART.PRODUCT_CODE: the plant part category (FG_PRESS, RM_PRESS, MFG_TOOLING, EXP_*).',
 MODIFY COLUMN commodity_code VARCHAR(15) NULL COMMENT 'Infor Visual PART.COMMODITY_CODE: the material or part kind (E Stamped Item, M Matl Coil, M Fast Fastener...).',
+MODIFY COLUMN warehouse_quantity DECIMAL(18,4) NOT NULL DEFAULT 0 COMMENT 'The part''s stock summed over every location, as the completion card states it.',
 MODIFY COLUMN refreshed_utc DATETIME NOT NULL COMMENT 'UTC time of the refresh that produced this row.',
 MODIFY COLUMN is_seed_content TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 for baseline seed rows; 0 for refreshed content.';
 
@@ -398,6 +404,10 @@ SET @has_column := (SELECT COUNT(*) FROM information_schema.columns WHERE table_
 SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_part_matches_result_stage ADD COLUMN commodity_code VARCHAR(15) NULL COMMENT ''Infor Visual PART.COMMODITY_CODE: the material or part kind (E Stamped Item, M Matl Coil, M Fast Fastener...).'' AFTER product_code', 'SELECT ''visual_part_matches_result_stage.commodity_code already exists''');
 PREPARE stmt FROM @sql_stmt; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
+SET @has_column := (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'visual_part_matches_result_stage' AND column_name = 'warehouse_quantity');
+SET @sql_stmt := IF(@has_column = 0, 'ALTER TABLE visual_part_matches_result_stage ADD COLUMN warehouse_quantity DECIMAL(18,4) NOT NULL DEFAULT 0 COMMENT ''The part''''s stock summed over every location, as the completion card states it.'' AFTER commodity_code', 'SELECT ''visual_part_matches_result_stage.warehouse_quantity already exists''');
+PREPARE stmt FROM @sql_stmt; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
 ALTER TABLE visual_part_matches_result_stage COMMENT = 'Staging twin used by sp_visual_part_matches_refresh for the atomic live-table swap.';
 
 ALTER TABLE visual_part_matches_result_stage
@@ -407,6 +417,7 @@ MODIFY COLUMN part_number VARCHAR(64) NOT NULL COMMENT 'The part the typed term 
 MODIFY COLUMN description VARCHAR(255) NULL COMMENT 'Part description (empty string when Visual has none).',
 MODIFY COLUMN product_code VARCHAR(15) NULL COMMENT 'Infor Visual PART.PRODUCT_CODE: the plant part category (FG_PRESS, RM_PRESS, MFG_TOOLING, EXP_*).',
 MODIFY COLUMN commodity_code VARCHAR(15) NULL COMMENT 'Infor Visual PART.COMMODITY_CODE: the material or part kind (E Stamped Item, M Matl Coil, M Fast Fastener...).',
+MODIFY COLUMN warehouse_quantity DECIMAL(18,4) NOT NULL DEFAULT 0 COMMENT 'The part''s stock summed over every location, as the completion card states it.',
 MODIFY COLUMN refreshed_utc DATETIME NOT NULL COMMENT 'UTC time of the refresh that produced this row.',
 MODIFY COLUMN is_seed_content TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 for baseline seed rows; 0 for refreshed content.';
 

@@ -42,7 +42,8 @@ BEGIN
         matches.part_number AS PartNumber,
         COALESCE(matches.description, '') AS Description,
         COALESCE(matches.product_code, '') AS ProductCode,
-        COALESCE(matches.commodity_code, '') AS CommodityCode
+        COALESCE(matches.commodity_code, '') AS CommodityCode,
+        COALESCE(matches.warehouse_quantity, 0) AS WarehouseQuantity
     FROM visual_part_matches_result AS matches
     WHERE
         v_term <> ''

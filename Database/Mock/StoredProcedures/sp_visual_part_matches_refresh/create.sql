@@ -17,7 +17,8 @@
 -- Contract
 -- --------
 --   p_rows : JSON array of result objects. Keys are the shape's declared inputs followed by its output
---            columns: "Term", "PartNumber", "Description", "ProductCode", "CommodityCode".
+--            columns: "Term", "PartNumber", "Description", "ProductCode", "CommodityCode",
+--            "WarehouseQuantity".
 --            A NULL or empty array produces an empty snapshot, which is a legitimate result for a
 --            search (an empty live read is a valid answer — FR-024).
 --
@@ -63,6 +64,7 @@ BEGIN
         description,
         product_code,
         commodity_code,
+        warehouse_quantity,
         refreshed_utc,
         is_seed_content
     )
@@ -72,6 +74,7 @@ BEGIN
         JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].Description'))),
         JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].ProductCode'))),
         JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].CommodityCode'))),
+        CAST(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].WarehouseQuantity'))), '0') AS DECIMAL(18,4)),
         UTC_TIMESTAMP(),
         0
     FROM (
