@@ -61,6 +61,10 @@ public sealed class GenericRequestQuantityTests
         Assert.AreEqual(GenericRequestQuantityKind.OnHand, reading.Kind);
         Assert.AreEqual(12m, reading.Figure, "an outside-service operation still has material on the floor");
         Assert.AreEqual(GenericRequestPartStage.Wip, reading.Stage, "outside service is a next resource, not a type");
+        Assert.AreEqual(
+            "Outside Service",
+            reading.NextResource,
+            "the reading carries where the operation hands the part on, which is the line a WIP tag prints");
         Assert.AreEqual(1, floor.QueryCount, "an open sequence asks the floor exactly once");
     }
 

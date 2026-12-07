@@ -185,11 +185,7 @@ public sealed class GenericRequestPartRuleTests
         await viewModel.LoadAsync();
         await viewModel.SelectPartFromItemAsync(s_completions[0]);
 
-        Assert.IsFalse(viewModel.NeedsSequence, "a delivery asks for no sequence");
-        Assert.AreEqual(
-            Microsoft.UI.Xaml.Visibility.Collapsed,
-            viewModel.SequenceSectionVisibility,
-            "and the sequence list is not drawn at all");
+        Assert.IsFalse(viewModel.StatesSequence, "a delivery's part stands at no sequence");
         Assert.IsTrue(viewModel.ContinueCommand.CanExecute(null), "the part alone is the step's answer");
     }
 
@@ -240,10 +236,6 @@ public sealed class GenericRequestPartRuleTests
 
         await viewModel.LoadAsync();
 
-        Assert.AreEqual(
-            Microsoft.UI.Xaml.Visibility.Collapsed,
-            viewModel.SequenceSectionVisibility,
-            "the sequence heading waits for a stated part");
         Assert.AreEqual(
             Microsoft.UI.Xaml.Visibility.Collapsed,
             viewModel.QuantityHeadingVisibility,
@@ -350,11 +342,6 @@ public sealed class GenericRequestPartRuleTests
             string term,
             CancellationToken cancellationToken = default) =>
             Task.FromResult(_completions);
-
-        public Task<GenericRequestStepResult<GenericRequestSequenceOption>> ReadSequencesAsync(
-            string partNumber,
-            CancellationToken cancellationToken = default) =>
-            Task.FromResult(GenericRequestStepResult<GenericRequestSequenceOption>.Unavailable(DateTimeOffset.UtcNow));
 
         public Task<GenericRequestQuantityReading> ReadQuantityAsync(
             string partNumber,

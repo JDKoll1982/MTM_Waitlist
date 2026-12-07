@@ -28,32 +28,37 @@ public sealed class GenericRequestPartViewModelTests
         Assert.IsFalse(viewModel.ContinueCommand.CanExecute(null));
     }
 
+    /// <summary>
+    /// A part card names no operation, so the step states the part alone: the figure is read across the whole part
+    /// and the click is the whole answer, because nothing asks for a sequence any more (owner direction,
+    /// 2026-12-07).
+    /// </summary>
     [TestMethod]
-    public async Task Audit_GenericRequestPartViewModelTests_APartWithNoSequenceCannotAdvance()
+    public async Task Audit_GenericRequestPartViewModelTests_APartCardOnAPickup_StatesThePartAloneAndLeavesTheStep()
     {
+        var partCard = new GenericRequestPartOption("100-AAA", "Bracket", SequenceSource.VisualOwnPart);
         var (viewModel, navigator) = Create(
-            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[Part("100-AAA")],
-            sequences: GenericRequestStepResult<GenericRequestSequenceOption>.Empty(DateTimeOffset.UtcNow));
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[partCard],
+            partWideReading: GenericRequestQuantityReading.OnHand(31m, SequenceSource.VisualOwnPart, GenericRequestPartStage.Unknown, DateTimeOffset.UtcNow));
         navigator.Draft.Category = "Pickup";
 
         await viewModel.LoadAsync();
-        await viewModel.AcceptPartAsync(Part("100-AAA"));
+        await viewModel.SelectPartFromItemAsync(partCard);
 
-        Assert.IsTrue(viewModel.HasNoSequence, "the step has to say that no sequence was found");
-        Assert.IsFalse(viewModel.ContinueCommand.CanExecute(null));
+        Assert.AreEqual(string.Empty, navigator.Draft.Sequence, "a part card states no sequence");
+        Assert.IsNotNull(viewModel.QuantityReading, "the figure is read across the whole part");
+        Assert.AreEqual(1, navigator.Visited.Count, "the click answered the step");
+        Assert.IsFalse(viewModel.ShowsContinue, "no question is left, so no button is needed beside the cards");
     }
 
     [TestMethod]
     public async Task Audit_GenericRequestPartViewModelTests_AcceptingAFloorCard_StatesItsOperationAsTheSequence()
     {
         // A sequence and an operation are the same thing in this flow, so the floor's card that names one states both
-        // the part and the sequence: the requester does not have to choose the same number a second time.
+        // the part and the sequence. It is the only place a sequence comes from now that the step asks for none.
         var floorCard = new GenericRequestPartOption("200-BBB", "CNC LATHE", SequenceSource.WipFloor, Operation: "20");
         var (viewModel, navigator) = Create(
             completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[floorCard],
-            sequences: GenericRequestStepResult<GenericRequestSequenceOption>.Populated(
-                (MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20"), Sequence("30")],
-                DateTimeOffset.UtcNow),
             reading: GenericRequestQuantityReading.OnHand(5m, SequenceSource.WipFloor, GenericRequestPartStage.Wip, DateTimeOffset.UtcNow));
         navigator.Draft.Category = "Pickup";
         navigator.Draft.PartSystem = GenericRequestPartSystem.Wip;
@@ -63,8 +68,8 @@ public sealed class GenericRequestPartViewModelTests
 
         Assert.AreEqual("200-BBB", navigator.Draft.PartNumber);
         Assert.AreEqual("20", navigator.Draft.Sequence, "the card's operation is the sequence the request records");
-        Assert.AreEqual("20", viewModel.SelectedSequence?.Sequence);
-        Assert.IsNotNull(viewModel.QuantityReading, "and the quantity is read for it straight away");
+        Assert.AreEqual("WipFloor", navigator.Draft.SequenceSource, "and the floor is where that sequence came from");
+        Assert.IsNotNull(viewModel.QuantityReading, "and the quantity is read at that operation straight away");
     }
 
     [TestMethod]
@@ -74,10 +79,8 @@ public sealed class GenericRequestPartViewModelTests
         var partCard = Part("200-BBB");
         var (viewModel, navigator) = Create(
             completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[floorCard, partCard],
-            sequences: GenericRequestStepResult<GenericRequestSequenceOption>.Populated(
-                (MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20")],
-                DateTimeOffset.UtcNow),
-            reading: GenericRequestQuantityReading.OnHand(5m, SequenceSource.WipFloor, GenericRequestPartStage.Wip, DateTimeOffset.UtcNow));
+            reading: GenericRequestQuantityReading.OnHand(5m, SequenceSource.WipFloor, GenericRequestPartStage.Wip, DateTimeOffset.UtcNow),
+            partWideReading: GenericRequestQuantityReading.OnHand(7m, SequenceSource.VisualOwnPart, GenericRequestPartStage.Unknown, DateTimeOffset.UtcNow));
         navigator.Draft.Category = "Pickup";
         navigator.Draft.PartSystem = GenericRequestPartSystem.Wip;
 
@@ -86,7 +89,7 @@ public sealed class GenericRequestPartViewModelTests
         await viewModel.AcceptPartAsync(partCard);
 
         Assert.AreEqual(string.Empty, navigator.Draft.Sequence, "the card just accepted names no operation");
-        Assert.IsNull(viewModel.SelectedSequence);
+        Assert.AreEqual(7m, viewModel.QuantityReading?.Figure, "and its figure is the part-wide one");
     }
 
     /// <summary>
@@ -100,9 +103,7 @@ public sealed class GenericRequestPartViewModelTests
         var floorCard = new GenericRequestPartOption("200-BBB", "CNC LATHE", SequenceSource.WipFloor, Operation: "20");
         var (viewModel, navigator) = Create(
             completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[floorCard],
-            sequences: GenericRequestStepResult<GenericRequestSequenceOption>.Populated(
-                (MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20")],
-                DateTimeOffset.UtcNow),
+
             reading: GenericRequestQuantityReading.OnHand(5m, SequenceSource.WipFloor, GenericRequestPartStage.Wip, DateTimeOffset.UtcNow));
         navigator.Draft.Category = "Pickup";
         navigator.Draft.PartSystem = GenericRequestPartSystem.Wip;
@@ -120,27 +121,23 @@ public sealed class GenericRequestPartViewModelTests
     /// A part-level card answers the part and nothing else on a pickup, so its sequence card is the click that
     /// leaves: the part card on its own does not advance, and the step stays for the sequence to be chosen.
     /// </summary>
+    /// <summary>
+    /// A part-level card also answers a pickup now that no sequence is asked for: the click states the part, the
+    /// figure is read across the whole part, and the step leaves without a second choice to make.
+    /// </summary>
     [TestMethod]
-    public async Task Audit_GenericRequestPartViewModelTests_TheSequenceCardThatAnswersTheStep_LeavesIt()
+    public async Task Audit_GenericRequestPartViewModelTests_ThePartCardThatAnswersAPickup_LeavesIt()
     {
         var partCard = new GenericRequestPartOption("100-AAA", "Bracket", SequenceSource.VisualOwnPart);
         var (viewModel, navigator) = Create(
             completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[partCard],
-            sequences: GenericRequestStepResult<GenericRequestSequenceOption>.Populated(
-                (MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20")],
-                DateTimeOffset.UtcNow),
-            reading: GenericRequestQuantityReading.OnHand(5m, SequenceSource.WipFloor, GenericRequestPartStage.Wip, DateTimeOffset.UtcNow));
+            partWideReading: GenericRequestQuantityReading.OnHand(5m, SequenceSource.VisualOwnPart, GenericRequestPartStage.Unknown, DateTimeOffset.UtcNow));
         navigator.Draft.Category = "Pickup";
 
         await viewModel.LoadAsync();
         await viewModel.SelectPartFromItemAsync(partCard);
 
-        Assert.AreEqual(0, navigator.Visited.Count, "the part alone does not answer a pickup");
-        Assert.IsFalse(viewModel.ShowsContinue, "the sequence cards are the way on, so no button is needed");
-
-        await viewModel.ChooseSequenceFromItemAsync(Sequence("20"));
-
-        Assert.AreEqual(1, navigator.Visited.Count, "choosing the sequence answered the step");
+        Assert.AreEqual(1, navigator.Visited.Count, "the part card answered the step");
         Assert.AreNotEqual(GenericRequestStep.Part, navigator.CurrentStep);
     }
 
@@ -154,10 +151,7 @@ public sealed class GenericRequestPartViewModelTests
         var product = StampedPart("100-AAA");
         var (viewModel, navigator) = Create(
             completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[product],
-            sequences: GenericRequestStepResult<GenericRequestSequenceOption>.Populated(
-                (MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20")],
-                DateTimeOffset.UtcNow),
-            reading: GenericRequestQuantityReading.OnHand(5m, SequenceSource.VisualOwnPart, GenericRequestPartStage.FinishedGood, DateTimeOffset.UtcNow));
+            partWideReading: GenericRequestQuantityReading.OnHand(5m, SequenceSource.VisualOwnPart, GenericRequestPartStage.Unknown, DateTimeOffset.UtcNow));
         navigator.Draft.Category = "Pickup";
 
         await viewModel.LoadAsync();
@@ -165,62 +159,42 @@ public sealed class GenericRequestPartViewModelTests
 
         Assert.IsTrue(viewModel.ShowsContinue, "the state question is on screen, so the button is the way on");
         Assert.AreEqual(0, navigator.Visited.Count, "a click cannot answer a question it does not ask");
-
-        await viewModel.ChooseSequenceFromItemAsync(Sequence("20"));
-
-        Assert.AreEqual(0, navigator.Visited.Count, "the state is still unanswered");
     }
 
     [TestMethod]
     public async Task Audit_GenericRequestPartViewModelTests_ChangingThePartClearsTheSequenceAndTheReading()
     {
+        var floorCard = new GenericRequestPartOption("100-AAA", "Bracket", SequenceSource.WipFloor, Operation: "20");
+        var another = Part("200-BBB");
         var (viewModel, navigator) = Create(
-            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[Part("100-AAA"), Part("200-BBB")],
-            sequences: GenericRequestStepResult<GenericRequestSequenceOption>.Populated(
-                (MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20")],
-                DateTimeOffset.UtcNow),
-            reading: GenericRequestQuantityReading.OnHand(5m, SequenceSource.WipFloor, GenericRequestPartStage.Wip, DateTimeOffset.UtcNow));
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[floorCard, another],
+            reading: GenericRequestQuantityReading.OnHand(5m, SequenceSource.WipFloor, GenericRequestPartStage.Wip, DateTimeOffset.UtcNow),
+            partWideReading: GenericRequestQuantityReading.OnHand(7m, SequenceSource.VisualOwnPart, GenericRequestPartStage.Unknown, DateTimeOffset.UtcNow));
+        navigator.Draft.Category = "Pickup";
 
         await viewModel.LoadAsync();
-        await viewModel.AcceptPartAsync(Part("100-AAA"));
-        await viewModel.ChooseSequenceAsync(Sequence("20"));
+        await viewModel.AcceptPartAsync(floorCard);
 
-        Assert.IsNotNull(viewModel.QuantityReading);
+        Assert.AreEqual(5m, viewModel.QuantityReading?.Figure);
 
-        await viewModel.AcceptPartAsync(Part("200-BBB"));
+        await viewModel.AcceptPartAsync(another);
 
-        Assert.IsNull(viewModel.QuantityReading, "a different part must not keep the previous reading");
+        Assert.AreEqual(7m, viewModel.QuantityReading?.Figure, "a different part must not keep the previous reading");
         Assert.AreEqual(string.Empty, navigator.Draft.Sequence);
         Assert.AreEqual(string.Empty, navigator.Draft.SequenceSource);
     }
 
     [TestMethod]
-    public async Task Audit_GenericRequestPartViewModelTests_TheStepDoesNotAdvanceWithoutAChosenSequence()
+    public async Task Audit_GenericRequestPartViewModelTests_AFigureOfZeroStillLetsTheRequestGoOn()
     {
+        var partCard = new GenericRequestPartOption("100-AAA", "Bracket", SequenceSource.VisualOwnPart);
         var (viewModel, navigator) = Create(
-            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[Part("100-AAA")],
-            sequences: GenericRequestStepResult<GenericRequestSequenceOption>.Populated(
-                (MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20")],
-                DateTimeOffset.UtcNow));
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[partCard],
+            partWideReading: GenericRequestQuantityReading.OnHand(0m, SequenceSource.VisualOwnPart, GenericRequestPartStage.Unknown, DateTimeOffset.UtcNow));
         navigator.Draft.Category = "Pickup";
 
         await viewModel.LoadAsync();
-        await viewModel.AcceptPartAsync(Part("100-AAA"));
-
-        Assert.IsFalse(viewModel.ContinueCommand.CanExecute(null));
-    }
-
-    [TestMethod]
-    public async Task Audit_GenericRequestPartViewModelTests_AFigureOfZeroStillLetsTheRequestGoOn()
-    {
-        var (viewModel, navigator) = Create(
-            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[Part("100-AAA")],
-            sequences: GenericRequestStepResult<GenericRequestSequenceOption>.Populated((MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20")], DateTimeOffset.UtcNow),
-            reading: GenericRequestQuantityReading.OnHand(0m, SequenceSource.WipFloor, GenericRequestPartStage.Wip, DateTimeOffset.UtcNow));
-
-        await viewModel.LoadAsync();
-        await viewModel.AcceptPartAsync(Part("100-AAA"));
-        await viewModel.ChooseSequenceAsync(Sequence("20"));
+        await viewModel.AcceptPartAsync(partCard);
 
         Assert.IsTrue(viewModel.HasNothingOnHand, "nothing on hand warns");
         Assert.IsTrue(viewModel.ContinueCommand.CanExecute(null), "and does not block the request");
@@ -228,22 +202,24 @@ public sealed class GenericRequestPartViewModelTests
         await viewModel.ContinueCommand.ExecuteAsync(null);
 
         Assert.AreEqual(0m, navigator.Draft.QuantityReading?.Figure);
-        Assert.AreEqual(GenericRequestPartStage.Wip, navigator.Draft.PartStage);
     }
 
     [TestMethod]
     public async Task Audit_GenericRequestPartViewModelTests_AnOutsideServiceOperationIsWorkInProgressAndSaysWhereThePartGoesNext()
     {
+        var floorCard = new GenericRequestPartOption("100-AAA", "CNC LATHE", SequenceSource.WipFloor, Operation: "90");
         var (viewModel, navigator) = Create(
-            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[Part("100-AAA")],
-            sequences: GenericRequestStepResult<GenericRequestSequenceOption>.Populated(
-                (MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("90", isLastOperation: false, nextResource: "Outside Service")],
-                DateTimeOffset.UtcNow),
-            reading: GenericRequestQuantityReading.OnHand(12m, SequenceSource.WipFloor, GenericRequestPartStage.Wip, DateTimeOffset.UtcNow));
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[floorCard],
+            reading: GenericRequestQuantityReading.OnHand(
+                12m,
+                SequenceSource.WipFloor,
+                GenericRequestPartStage.Wip,
+                DateTimeOffset.UtcNow,
+                "Outside Service"));
+        navigator.Draft.Category = "Pickup";
 
         await viewModel.LoadAsync();
-        await viewModel.AcceptPartAsync(Part("100-AAA"));
-        await viewModel.ChooseSequenceAsync(Sequence("90", isLastOperation: false, nextResource: "Outside Service"));
+        await viewModel.AcceptPartAsync(floorCard);
 
         Assert.AreEqual("GenericRequest_Part_Stage_Wip.Content", viewModel.StageLabel, "the step says work in progress");
         Assert.IsTrue(viewModel.HasNextResource, "the WIP tag's next-resource line is shown");
@@ -258,37 +234,37 @@ public sealed class GenericRequestPartViewModelTests
     [TestMethod]
     public async Task Audit_GenericRequestPartViewModelTests_AnUnreadQuantityKeepsTheStep()
     {
+        var floorCard = new GenericRequestPartOption("100-AAA", "CNC LATHE", SequenceSource.WipFloor, Operation: "20");
         var (viewModel, navigator) = Create(
-            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[Part("100-AAA")],
-            sequences: GenericRequestStepResult<GenericRequestSequenceOption>.Populated((MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20")], DateTimeOffset.UtcNow),
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[floorCard],
             reading: GenericRequestQuantityReading.Unavailable(DateTimeOffset.UtcNow));
         navigator.Draft.Category = "Pickup";
 
         await viewModel.LoadAsync();
-        await viewModel.AcceptPartAsync(Part("100-AAA"));
-        await viewModel.ChooseSequenceAsync(Sequence("20"));
+        await viewModel.AcceptPartAsync(floorCard);
 
         Assert.IsTrue(viewModel.IsQuantityUnavailable);
         Assert.IsFalse(viewModel.ContinueCommand.CanExecute(null));
+        Assert.IsTrue(viewModel.ShowsContinue, "the failed read has its own retry, so the button is the way on");
     }
 
     [TestMethod]
     public async Task Audit_GenericRequestPartViewModelTests_TheDraftKeepsThePartSequenceAndSource()
     {
+        var floorCard = new GenericRequestPartOption("100-AAA", "CNC LATHE", SequenceSource.WipFloor, Operation: "20");
         var (viewModel, navigator) = Create(
-            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[Part("100-AAA")],
-            sequences: GenericRequestStepResult<GenericRequestSequenceOption>.Populated((MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20")], DateTimeOffset.UtcNow),
-            reading: GenericRequestQuantityReading.OnHand(4m, SequenceSource.VisualOwnPart, GenericRequestPartStage.FinishedGood, DateTimeOffset.UtcNow));
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[floorCard],
+            reading: GenericRequestQuantityReading.OnHand(4m, SequenceSource.WipFloor, GenericRequestPartStage.Wip, DateTimeOffset.UtcNow));
+        navigator.Draft.Category = "Pickup";
 
         await viewModel.LoadAsync();
-        await viewModel.AcceptPartAsync(Part("100-AAA"));
-        await viewModel.ChooseSequenceAsync(Sequence("20"));
+        await viewModel.AcceptPartAsync(floorCard);
 
         await viewModel.ContinueCommand.ExecuteAsync(null);
 
         Assert.AreEqual("100-AAA", navigator.Draft.PartNumber);
         Assert.AreEqual("20", navigator.Draft.Sequence);
-        Assert.AreEqual("VisualOwnPart, WipFloor", navigator.Draft.SequenceSource);
+        Assert.AreEqual("WipFloor", navigator.Draft.SequenceSource);
         Assert.IsTrue(navigator.Visited.Count > 0, "an answered step advances");
     }
 
@@ -341,12 +317,11 @@ public sealed class GenericRequestPartViewModelTests
     {
         var (viewModel, navigator) = Create(
             completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[Part("100-AAA")],
-            sequences: GenericRequestStepResult<GenericRequestSequenceOption>.Populated((MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20")], DateTimeOffset.UtcNow),
+
             reading: GenericRequestQuantityReading.OnHand(5m, SequenceSource.WipFloor, GenericRequestPartStage.Wip, DateTimeOffset.UtcNow));
 
         await viewModel.LoadAsync();
         await viewModel.AcceptPartAsync(Part("100-AAA"));
-        await viewModel.ChooseSequenceAsync(Sequence("20"));
 
         viewModel.SearchText = "100-AA";
 
@@ -370,9 +345,7 @@ public sealed class GenericRequestPartViewModelTests
         var coil = Coil("MMC0000658") with { Description = "Coil, 10Ga X 6.000" };
         var (viewModel, navigator) = Create(
             completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[coil],
-            sequences: GenericRequestStepResult<GenericRequestSequenceOption>.Populated(
-                (MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("10")],
-                DateTimeOffset.UtcNow),
+
             partWideReading: GenericRequestQuantityReading.OnHand(
                 4998.7m,
                 SequenceSource.VisualOwnPart,
@@ -385,7 +358,6 @@ public sealed class GenericRequestPartViewModelTests
         await viewModel.AcceptPartAsync(coil);
 
         Assert.IsTrue(viewModel.IsCoilOrFlatstock, "the plant classifies this commodity code as coil stock");
-        Assert.AreEqual(0, viewModel.Sequences.Count, "a coil is not attributed to a work-order sequence");
         Assert.AreEqual("4999", viewModel.DetailQuantityOnHand, "the whole-part figure is rounded up");
         Assert.AreEqual("Coil, 10Ga X 6.000", viewModel.DetailDescription);
         Assert.IsTrue(viewModel.ContinueCommand.CanExecute(null), "the part alone answers a coil");
@@ -507,13 +479,11 @@ public sealed class GenericRequestPartViewModelTests
         var stamped = StampedPart("100-AAA");
         var (viewModel, navigator) = Create(
             completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[stamped],
-            sequences: GenericRequestStepResult<GenericRequestSequenceOption>.Populated(
-                (MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20")],
-                DateTimeOffset.UtcNow),
-            reading: GenericRequestQuantityReading.OnHand(
+
+            partWideReading: GenericRequestQuantityReading.OnHand(
                 5m,
                 SequenceSource.VisualOwnPart,
-                GenericRequestPartStage.Wip,
+                GenericRequestPartStage.Unknown,
                 DateTimeOffset.UtcNow));
         navigator.Draft.Category = "Pickup";
         navigator.Draft.RequiresPart = true;
@@ -521,7 +491,6 @@ public sealed class GenericRequestPartViewModelTests
 
         await viewModel.LoadAsync();
         await viewModel.AcceptPartAsync(stamped);
-        await viewModel.ChooseSequenceAsync(Sequence("20"));
         await viewModel.ContinueCommand.ExecuteAsync(null);
 
         Assert.AreEqual(
@@ -595,9 +564,7 @@ public sealed class GenericRequestPartViewModelTests
         var stamped = StampedPart("100-AAA");
         var (viewModel, navigator) = Create(
             completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[stamped],
-            sequences: GenericRequestStepResult<GenericRequestSequenceOption>.Populated(
-                (MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20")],
-                DateTimeOffset.UtcNow),
+
             partWideReading: GenericRequestQuantityReading.OnHand(
                 10m,
                 SequenceSource.VisualOwnPart,
@@ -608,7 +575,6 @@ public sealed class GenericRequestPartViewModelTests
 
         await viewModel.LoadAsync();
         await viewModel.AcceptPartAsync(stamped);
-        await viewModel.ChooseSequenceAsync(Sequence("20"));
         await viewModel.ContinueCommand.ExecuteAsync(null);
 
         Assert.AreEqual("pickup-fg", navigator.Draft.ItemCode);
@@ -687,22 +653,8 @@ public sealed class GenericRequestPartViewModelTests
     /// <summary>A row the plant classifies as a stamped production part.</summary>
     private static GenericRequestPartOption StampedPart(string partNumber) => Part(partNumber, "E Stamped Item");
 
-    private static GenericRequestSequenceOption Sequence(
-        string sequence,
-        bool isLastOperation = false,
-        string nextResource = "") =>
-        new(
-            sequence,
-            string.Empty,
-            (MTM_Waitlist.GenericRequest.Models.SequenceSource[])[SequenceSource.VisualOwnPart, SequenceSource.WipFloor],
-            "R",
-            isLastOperation,
-            nextResource,
-            HasCancelledOnlyOperations: false);
-
     private static (GenericRequestPartViewModel ViewModel, StubGenericRequestNavigator Navigator) Create(
         IReadOnlyList<GenericRequestPartOption> completions,
-        GenericRequestStepResult<GenericRequestSequenceOption>? sequences = null,
         GenericRequestQuantityReading? reading = null,
         GenericRequestQuantityReading? partWideReading = null)
     {
@@ -711,8 +663,6 @@ public sealed class GenericRequestPartViewModelTests
             Completions = completions.Count == 0
                 ? GenericRequestStepResult<GenericRequestPartOption>.Empty(DateTimeOffset.UtcNow)
                 : GenericRequestStepResult<GenericRequestPartOption>.Populated(completions, DateTimeOffset.UtcNow),
-            Sequences = sequences
-                ?? GenericRequestStepResult<GenericRequestSequenceOption>.Empty(DateTimeOffset.UtcNow),
             Reading = reading ?? GenericRequestQuantityReading.Unavailable(DateTimeOffset.UtcNow),
             PartWideReading = partWideReading ?? GenericRequestQuantityReading.Unavailable(DateTimeOffset.UtcNow),
         };
@@ -721,7 +671,7 @@ public sealed class GenericRequestPartViewModelTests
         return (new GenericRequestPartViewModel(data, navigator, new StubPartClassificationProvider()), navigator);
     }
 
-    /// <summary>The part step's three answers, held in memory so a test can say what the plant would say.</summary>
+    /// <summary>The part step's two answers, held in memory so a test can say what the plant would say.</summary>
     private sealed class StubPartData : IGenericRequestPartData
     {
         public GenericRequestStepResult<GenericRequestPartOption> Completions { get; init; } =
@@ -733,15 +683,12 @@ public sealed class GenericRequestPartViewModelTests
         /// </summary>
         public Func<string, Task<GenericRequestStepResult<GenericRequestPartOption>>>? CompletionsFactory { get; init; }
 
-        public GenericRequestStepResult<GenericRequestSequenceOption> Sequences { get; init; } =
-            GenericRequestStepResult<GenericRequestSequenceOption>.Empty(DateTimeOffset.UtcNow);
-
         public GenericRequestQuantityReading Reading { get; init; } =
             GenericRequestQuantityReading.Unavailable(DateTimeOffset.UtcNow);
 
         /// <summary>
-        /// The answer a coil's or a flatstock's part-wide quantity read gets, which is a different question from
-        /// <see cref="Reading"/>: it has no sequence to read against.
+        /// The answer a part card's or a coil's part-wide quantity read gets, which is the question asked whenever the
+        /// stated card names no operation.
         /// </summary>
         public GenericRequestQuantityReading PartWideReading { get; init; } =
             GenericRequestQuantityReading.Unavailable(DateTimeOffset.UtcNow);
@@ -759,10 +706,6 @@ public sealed class GenericRequestPartViewModelTests
         private static async Task<GenericRequestPartCompletions> Answer(
             Task<GenericRequestStepResult<GenericRequestPartOption>> answer) =>
             GenericRequestPartCompletionsTest.From(await answer.ConfigureAwait(false));
-
-        public Task<GenericRequestStepResult<GenericRequestSequenceOption>> ReadSequencesAsync(
-            string partNumber,
-            CancellationToken cancellationToken = default) => Task.FromResult(Sequences);
 
         public Task<GenericRequestQuantityReading> ReadQuantityAsync(
             string partNumber,

@@ -216,14 +216,12 @@ public sealed class GenericRequestPartDataTests
             mirror);
 
         var completions = await partData.ReadCompletionsAsync("13272");
-        var sequences = await partData.ReadSequencesAsync("13272-3994");
         var quantity = await partData.ReadQuantityAsync("13272-3994", "20");
         var partWide = await partData.ReadPartQuantityAsync("13272-3994");
 
         Assert.AreEqual("13272-3994", completions.Visual.Items[0].PartNumber, "the part column answers from the mirror");
         Assert.AreEqual(42m, completions.Visual.Items[0].QuantityOnHand, "and carries the mirror's on-hand figure");
-        Assert.AreEqual("20", sequences.Items[0].Sequence, "the sequence list answers from the mirror");
-        Assert.AreEqual(42m, quantity.Figure, "the sequence's quantity answers from the mirror");
+        Assert.AreEqual(42m, quantity.Figure, "the operation's quantity answers from the mirror");
         Assert.AreEqual(42m, partWide.Figure, "and so does the part-wide total");
         Assert.AreEqual(
             0,
@@ -287,148 +285,6 @@ public sealed class GenericRequestPartDataTests
             mirror.Reads,
             "sp_visual_part_sequences_get",
             "and so does the floor card's operation description, so the whole part step answers off the mirror");
-    }
-
-    [TestMethod]
-    public async Task Audit_GenericRequestPartDataTests_TheSequencesAreAnsweredFromTheMirrorWhenThePlantSystemIsDown()
-    {
-        var executor = new FakeVisualQueryExecutor((_, _) => VisualQueryOutcome.Unreachable("the plant system is down"));
-        var mirror = new StubMirrorStore(
-            ("sp_visual_part_sequences_get",
-            (System.Collections.Generic.Dictionary<string, object?>[])[
-                Row(
-                    ("Sequence", "020"),
-                    ("Description", "CNC LATHE"),
-                    ("OperationStatus", "R"),
-                    ("IsLastOperation", 0),
-                    ("NextResource", "GRIND"),
-                    ("CancelledOnly", 0),
-                    ("SequenceSource", "OwnPart")),
-            ]));
-
-        var partData = GenericRequestReadShapes.PartData(
-            executor,
-            new WipFloorInventoryService(new StubMySqlHelperServer([])),
-            mirror: mirror);
-
-        var result = await partData.ReadSequencesAsync("100-AAA");
-
-        Assert.AreEqual(GenericRequestPresentation.Populated, result.Presentation);
-        Assert.AreEqual(1, result.Count);
-        Assert.AreEqual("20", result.Items[0].Sequence, "a cached 020 is the same sequence as the floor's 20");
-        Assert.AreEqual("GRIND", result.Items[0].NextResource, "the cached row still carries what the WIP tag prints");
-        CollectionAssert.AreEqual(new[] { "sp_visual_part_sequences_get" }, mirror.Reads);
-    }
-
-    [TestMethod]
-    public async Task Audit_GenericRequestPartDataTests_ASequenceTwoSourcesNameAppearsOnceWithBothSources()
-    {
-        var partData = Create(
-            script => script.EndsWith("GetPartSequences.sql", StringComparison.OrdinalIgnoreCase)
-                ? VisualQueryOutcome.Ok(
-                (System.Collections.Generic.IReadOnlyDictionary<string, object?>[])[
-                    SequenceRow("20", "CNC LATHE", "R", "OwnPart", cancelledOnly: 0),
-                ])
-                : VisualQueryOutcome.Ok([]),
-            floorRows: (System.Collections.Generic.Dictionary<string, object?>[])[Row(("Sequence", "20"))]);
-
-        var result = await partData.ReadSequencesAsync("100-AAA");
-
-        Assert.AreEqual(1, result.Count);
-
-        var sequence = result.Items[0];
-        Assert.AreEqual("20", sequence.Sequence);
-        Assert.AreEqual("CNC LATHE", sequence.Description);
-        Assert.AreEqual("R", sequence.OperationStatus);
-        CollectionAssert.AreEqual(
-            new[] { SequenceSource.VisualOwnPart, SequenceSource.WipFloor },
-            sequence.Sources.ToArray());
-    }
-
-    [TestMethod]
-    public async Task Audit_GenericRequestPartDataTests_ASequenceCarriesTheNextResourceItsWipTagPrints()
-    {
-        var partData = Create(
-            script => script.EndsWith("GetPartSequences.sql", StringComparison.OrdinalIgnoreCase)
-                ? VisualQueryOutcome.Ok(
-                (System.Collections.Generic.IReadOnlyDictionary<string, object?>[])[
-                    SequenceRow("90", "ASSEMBLY", "R", "OwnPart", cancelledOnly: 0, isLastOperation: 0, nextResource: "Outside Service"),
-                    SequenceRow("900", "FINAL", "R", "OwnPart", cancelledOnly: 0, isLastOperation: 1),
-                ])
-                : VisualQueryOutcome.Ok([]),
-            floorRows: []);
-
-        var result = await partData.ReadSequencesAsync("100-AAA");
-
-        Assert.AreEqual(2, result.Count);
-        Assert.IsFalse(result.Items[0].IsLastOperation, "an operation with a successor is not the finished good");
-        Assert.AreEqual("Outside Service", result.Items[0].NextResource, "a WIP tag names the resource it goes to next");
-        Assert.IsTrue(result.Items[1].IsLastOperation, "the last operation the order still has to run is the finished good");
-        Assert.AreEqual(string.Empty, result.Items[1].NextResource, "the last operation has nowhere further to go");
-    }
-
-    [TestMethod]
-    public async Task Audit_GenericRequestPartDataTests_ACancelledOnlySequenceIsNotOffered()
-    {
-        var partData = Create(
-            script => script.EndsWith("GetPartSequences.sql", StringComparison.OrdinalIgnoreCase)
-                ? VisualQueryOutcome.Ok(
-                (System.Collections.Generic.IReadOnlyDictionary<string, object?>[])[
-                    SequenceRow("30", "PRESS", "X", "OwnPart", cancelledOnly: 1),
-                ])
-                : VisualQueryOutcome.Ok([]),
-            floorRows: []);
-
-        var result = await partData.ReadSequencesAsync("100-AAA");
-
-        Assert.AreEqual(GenericRequestPresentation.Empty, result.Presentation);
-        Assert.AreEqual(0, result.Count);
-    }
-
-    [TestMethod]
-    public async Task Audit_GenericRequestPartDataTests_AnOperationThatIsNotANumberIsNotASequence()
-    {
-        var partData = Create(
-            _ => VisualQueryOutcome.Ok([]),
-            floorRows: (System.Collections.Generic.Dictionary<string, object?>[])[Row(("Sequence", "N/A"))]);
-
-        var result = await partData.ReadSequencesAsync("100-AAA");
-
-        Assert.AreEqual(0, result.Count);
-    }
-
-    [TestMethod]
-    public async Task Audit_GenericRequestPartDataTests_SequencesAreOrderedByNumber()
-    {
-        var partData = Create(
-            _ => VisualQueryOutcome.Ok([]),
-            floorRows: (System.Collections.Generic.Dictionary<string, object?>[])[Row(("Sequence", "10")), Row(("Sequence", "9"))]);
-
-        var result = await partData.ReadSequencesAsync("100-AAA");
-
-        Assert.AreEqual("9", result.Items[0].Sequence);
-        Assert.AreEqual("10", result.Items[1].Sequence);
-    }
-
-    [TestMethod]
-    public async Task Audit_GenericRequestPartDataTests_TheSameNumberFromBothVisualRelationsKeepsBothSources()
-    {
-        var partData = Create(
-            script => script.EndsWith("GetPartSequences.sql", StringComparison.OrdinalIgnoreCase)
-                ? VisualQueryOutcome.Ok(
-                (System.Collections.Generic.IReadOnlyDictionary<string, object?>[])[
-                    SequenceRow("40", "MILL", "U", "OwnPart", cancelledOnly: 0),
-                    SequenceRow("40", "MILL", "U", "Requirement", cancelledOnly: 0),
-                ])
-                : VisualQueryOutcome.Ok([]),
-            floorRows: []);
-
-        var result = await partData.ReadSequencesAsync("100-AAA");
-
-        Assert.AreEqual(1, result.Count);
-        CollectionAssert.AreEqual(
-            new[] { SequenceSource.VisualOwnPart, SequenceSource.VisualRequirement },
-            result.Items[0].Sources.ToArray());
     }
 
     [TestMethod]

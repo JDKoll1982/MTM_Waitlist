@@ -7,13 +7,14 @@ using MTM_Waitlist.Tests.Module_Mock;
 namespace MTM_Waitlist.Tests.Module_GenericRequest.Views;
 
 /// <summary>
-/// The part step puts the sequences the part stands at beneath the part number box, one card each, and every card
-/// says where that sequence is inventoried.
+/// The part step draws the two systems' answers as two columns of cards and asks nothing else about where the part
+/// stands: a floor card already names its operation, and the sequence cards that used to follow the box are gone
+/// (owner direction, 2026-12-07).
 /// </summary>
 /// <remarks>
-/// Read as markup rather than by activating the page, because the suite runs headless. The order of the two elements
-/// is the contract here: the sequences used to sit in a column beside the search box, and the requester read them as a
-/// list rather than as the set of choices they are.
+/// Read as markup rather than by activating the page, because the suite runs headless. What the page must not draw is
+/// as much the contract as what it must: the sequence list, its retry and its "no sequence" line were removed. The
+/// remaining rules are that the box draws no suggestion list of its own, and that both columns are still there.
 /// </remarks>
 [TestClass]
 public sealed class GenericRequestPartPageMarkupTests
@@ -24,31 +25,31 @@ public sealed class GenericRequestPartPageMarkupTests
 
     private static readonly XNamespace s_xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
 
+    /// <summary>
+    /// A sequence is never asked for, so the page carries no sequence list, no sequence retry and no "no sequence can
+    /// be attributed" line: the floor card's operation is the sequence, and a part card states the part alone.
+    /// </summary>
     [TestMethod]
-    public void UI_GenericRequestPartPageMarkupTests_TheSequences_AreBeneathThePartNumberBox()
+    public void UI_GenericRequestPartPageMarkupTests_TheSequenceCards_AreGoneFromThePage()
     {
         var markup = ReadMarkup();
 
-        var searchBox = markup.IndexOf("<TextBox", StringComparison.Ordinal);
-        var sequences = markup.IndexOf("ItemsSource=\"{x:Bind ViewModel.Sequences}\"", StringComparison.Ordinal);
-
-        Assert.IsTrue(searchBox >= 0, "the part number box must still be on the page");
-        Assert.IsTrue(sequences > searchBox, "the sequences must follow the part number box, not sit beside it");
+        Assert.IsFalse(
+            markup.Contains("ViewModel.Sequences", StringComparison.Ordinal),
+            "no sequence list is bound: the sequence cards were removed because the floor cards state the operation");
+        Assert.IsFalse(
+            markup.Contains("OnSequenceClicked", StringComparison.Ordinal),
+            "and no click handler for a sequence card is left behind");
+        Assert.IsFalse(
+            markup.Contains("RetrySequencesCommand", StringComparison.Ordinal),
+            "nor a retry for a read the step no longer makes");
+        Assert.IsFalse(
+            markup.Contains("SequenceSectionVisibility", StringComparison.Ordinal),
+            "and no section that has nothing left to draw");
         Assert.IsFalse(
             markup.Contains("<AutoSuggestBox", StringComparison.Ordinal),
             "the box draws no list of its own: the cards beneath it are the suggestions");
-
-        var cardGrid = XDocument.Parse(markup)
-            .Descendants()
-            .Single(element => (string?)element.Attribute("ItemsSource") == "{x:Bind ViewModel.Sequences}");
-
-        Assert.AreEqual(
-            "StackPanel",
-            cardGrid.Parent?.Name.LocalName,
-            "the card grid stacks under the part number box rather than sitting in a column beside it");
-        Assert.IsNull(
-            cardGrid.Parent?.Attribute("Orientation"),
-            "that stack is vertical, which is what puts the sequences below the box");
+        Assert.IsTrue(markup.Contains("<TextBox", StringComparison.Ordinal), "the part number box must still be on the page");
     }
 
     /// <summary>
@@ -87,29 +88,12 @@ public sealed class GenericRequestPartPageMarkupTests
         }
     }
 
+    /// <summary>
+    /// A coil and a flatstock state the part alone, so the page draws one detail card for them and nothing that asks
+    /// where the part stands.
+    /// </summary>
     [TestMethod]
-    public void UI_GenericRequestPartPageMarkupTests_EachSequence_IsItsOwnCard()
-    {
-        var markup = ReadMarkup();
-
-        StringAssert.Contains(markup, "<ItemsWrapGrid", "the cards wrap rather than stacking in one list column");
-        StringAssert.Contains(
-            markup,
-            "shared:CardGridSizing.MinimumCardWidth",
-            "the cards size themselves like every other card grid");
-        StringAssert.Contains(markup, @"ItemClick=""OnSequenceClicked""", "clicking a card is how its quantity is read");
-        StringAssert.Contains(markup, @"{x:Bind Sequence}", "each card is titled by its sequence number");
-        StringAssert.Contains(
-            markup,
-            "{x:Bind InventoriedWith}",
-            "each card says which systems hold the sequence");
-        Assert.IsFalse(
-            markup.Contains("{x:Bind SourcesDisplay}", StringComparison.Ordinal),
-            "the inventoried-with line replaces the old source line rather than sitting beside it");
-    }
-
-    [TestMethod]
-    public void UI_GenericRequestPartPageMarkupTests_ACoilOrFlatstock_DrawsTheDetailCardInsteadOfTheSequences()
+    public void UI_GenericRequestPartPageMarkupTests_ACoilOrFlatstock_DrawsTheDetailCard()
     {
         var markup = ReadMarkup();
 
@@ -128,8 +112,8 @@ public sealed class GenericRequestPartPageMarkupTests
             "the card carries the part's own description");
         StringAssert.Contains(
             markup,
-            "{x:Bind ViewModel.SequenceSectionVisibility, Mode=OneWay}",
-            "the sequence choices give way to the card, so a coil is never asked for a sequence");
+            "{x:Bind ViewModel.QuantityAnsweredVisibility, Mode=OneWay}",
+            "and the on-hand line it replaces is still the way every other part states its figure");
     }
 
     /// <summary>

@@ -92,9 +92,6 @@ internal sealed class StubGenericRequestStepData : IGenericRequestStepData
     public Task<GenericRequestStepResult<GenericRequestItemOption>> ReadItemsAsync(string category, CancellationToken cancellationToken = default) =>
         Task.FromResult(Items);
 
-    public Task<GenericRequestStepResult<GenericRequestSequenceOption>> ReadSequencesAsync(string partNumber, CancellationToken cancellationToken = default) =>
-        Task.FromResult(GenericRequestStepResult<GenericRequestSequenceOption>.Unavailable(DateTimeOffset.UtcNow));
-
     public Task<GenericRequestStepResult<GenericRequestScrapOption>> ReadScrapTypesAsync(CancellationToken cancellationToken = default) =>
         Task.FromResult(ScrapTypes);
 
@@ -282,11 +279,6 @@ internal sealed class StubGenericRequestPartData : IGenericRequestPartData
         CancellationToken cancellationToken = default) =>
         Task.FromResult(GenericRequestPartCompletionsTest.From(
             GenericRequestStepResult<GenericRequestPartOption>.Unavailable(DateTimeOffset.UtcNow)));
-
-    public Task<GenericRequestStepResult<GenericRequestSequenceOption>> ReadSequencesAsync(
-        string partNumber,
-        CancellationToken cancellationToken = default) =>
-        Task.FromResult(GenericRequestStepResult<GenericRequestSequenceOption>.Unavailable(DateTimeOffset.UtcNow));
 
     public Task<GenericRequestQuantityReading> ReadQuantityAsync(
         string partNumber,

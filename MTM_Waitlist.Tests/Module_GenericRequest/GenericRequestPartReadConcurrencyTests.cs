@@ -130,41 +130,7 @@ public sealed class GenericRequestPartReadConcurrencyTests
             $"the two reads must run together, so the step takes about one read's time and not two; it took {stopwatch.ElapsedMilliseconds} ms");
     }
 
-    [TestMethod]
-    public async Task Service_GenericRequestPartReadConcurrencyTests_Sequences_CompleteAfterTheSlowerReadRatherThanTheSum()
-    {
-        // The sequence list needs both reads, so both start at once: a step that awaited them one after the other
-        // would take about twice s_readDelay. This is FR-009's "completes after the slower read".
-        var service = CreateSequencesService(
-            sequences: () => AnswerSequencesAfterDelay("10"),
-            floor: () => AnswerFloorOperationAfterDelay("10"));
-
-        var stopwatch = Stopwatch.StartNew();
-        var result = await service.ReadSequencesAsync("PART-1");
-        stopwatch.Stop();
-
-        Assert.AreNotEqual(GenericRequestPresentation.Unavailable, result.Presentation);
-        Assert.IsTrue(
-            stopwatch.Elapsed >= TimeSpan.FromMilliseconds(350),
-            $"the step cannot answer before the reads it waits for; it took {stopwatch.ElapsedMilliseconds} ms");
-        Assert.IsTrue(
-            stopwatch.Elapsed < TimeSpan.FromMilliseconds(700),
-            $"the two reads must run together, so the step takes about one read's time and not two; it took {stopwatch.ElapsedMilliseconds} ms");
-    }
-
     // ── Fixtures ────────────────────────────────────────────────────────────────────────────────────────────
-
-    private static GenericRequestPartData CreateSequencesService(
-        Func<Task<IReadOnlyList<VisualPartSequencesRow>>> sequences,
-        Func<Task<IReadOnlyList<Dictionary<string, object?>>>> floor)
-    {
-        return new GenericRequestPartData(
-            new StubVisualShape<VisualPartMatchesRequest, VisualPartMatchesRow>(UnusedRead<VisualPartMatchesRow>()),
-            new StubVisualShape<VisualPartSequencesRequest, VisualPartSequencesRow>(sequences),
-            new StubVisualShape<VisualPartSequenceStateRequest, VisualPartSequenceStateRow>(UnusedRead<VisualPartSequenceStateRow>()),
-            new StubVisualShape<VisualPartWarehouseQuantitiesRequest, VisualPartWarehouseQuantitiesRow>(UnusedRead<VisualPartWarehouseQuantitiesRow>()),
-            new WipFloorInventoryService(new StubReviewedQueueScriptReader(floor)));
-    }
 
     private static GenericRequestPartData CreateService(
         Func<Task<IReadOnlyList<VisualPartMatchesRow>>> visual,
@@ -185,27 +151,6 @@ public sealed class GenericRequestPartReadConcurrencyTests
     {
         await Task.Delay(s_readDelay).ConfigureAwait(false);
         return new[] { new VisualPartMatchesRow { PartNumber = partNumber, Description = "A part" } };
-    }
-
-    private static async Task<IReadOnlyList<VisualPartSequencesRow>> AnswerSequencesAfterDelay(string sequence)
-    {
-        await Task.Delay(s_readDelay).ConfigureAwait(false);
-        return new[]
-        {
-            new VisualPartSequencesRow
-            {
-                Sequence = sequence,
-                Description = "Press",
-                OperationStatus = "R",
-                SequenceSource = "OwnPart"
-            }
-        };
-    }
-
-    private static async Task<IReadOnlyList<Dictionary<string, object?>>> AnswerFloorOperationAfterDelay(string sequence)
-    {
-        await Task.Delay(s_readDelay).ConfigureAwait(false);
-        return new[] { new Dictionary<string, object?> { ["Sequence"] = sequence } };
     }
 
     private static async Task<IReadOnlyList<Dictionary<string, object?>>> AnswerFloorAfterDelay(string partNumber)

@@ -147,11 +147,6 @@ public sealed class GenericRequestPartSearchTimingTests
             return GenericRequestPartCompletionsTest.From(answer);
         }
 
-        public Task<GenericRequestStepResult<GenericRequestSequenceOption>> ReadSequencesAsync(
-            string partNumber,
-            CancellationToken cancellationToken = default) =>
-            Task.FromResult(GenericRequestStepResult<GenericRequestSequenceOption>.Empty(DateTimeOffset.UtcNow));
-
         public Task<GenericRequestQuantityReading> ReadQuantityAsync(
             string partNumber,
             string sequence,

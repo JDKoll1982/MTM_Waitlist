@@ -64,7 +64,7 @@ public sealed class GenericRequestJobFillSeedingTests
     [TestMethod]
     public async Task ViewModel_GenericRequestJobFillSeedingTests_PartStep_OffersTheJobsPartAndSequenceAndStillProvesThem()
     {
-        var partData = new StubPartData { Completions = (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[Part("PART-1")], Sequences = (MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20")] };
+        var partData = new StubPartData { Completions = (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[Part("PART-1")] };
         var navigator = Draft(GenericRequestJobFill.FromJob("WO-9001", "PART-1", "20"));
         navigator.Draft.Category = "Pickup";
         var viewModel = new GenericRequestPartViewModel(partData, navigator, new StubPartClassificationProvider());
@@ -72,10 +72,9 @@ public sealed class GenericRequestJobFillSeedingTests
         await viewModel.LoadAsync();
 
         Assert.AreEqual("PART-1", viewModel.AcceptedPart?.PartNumber, "the job's part is the step's candidate (FR-005)");
-        Assert.AreEqual("20", viewModel.SelectedSequence?.Sequence, "the job's sequence is chosen with it");
+        Assert.AreEqual("20", navigator.Draft.Sequence, "the job's sequence is restored with its part");
         Assert.IsTrue(viewModel.HasFromJob, "the step says where the part came from (FR-006)");
         Assert.AreEqual(1, partData.CompletionReads, "the seeded part is completed against both systems (FR-010)");
-        Assert.AreEqual(1, partData.SequenceReads, "and its sequences are still read (FR-010)");
         Assert.AreEqual(1, partData.QuantityReads, "and its quantity is still measured (FR-010)");
     }
 
@@ -186,7 +185,7 @@ public sealed class GenericRequestJobFillSeedingTests
     [TestMethod]
     public async Task ViewModel_GenericRequestJobFillSeedingTests_PartStep_AJobThatClosedStillLeavesTheValuesItSupplied()
     {
-        var partData = new StubPartData { Completions = (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[Part("PART-1")], Sequences = (MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20")] };
+        var partData = new StubPartData { Completions = (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[Part("PART-1")] };
         var navigator = Draft(GenericRequestJobFill.FromJob("WO-9001", "PART-1", "20"));
         var viewModel = new GenericRequestPartViewModel(partData, navigator, new StubPartClassificationProvider());
 
@@ -263,7 +262,7 @@ public sealed class GenericRequestJobFillSeedingTests
     public async Task ViewModel_GenericRequestJobFillSeedingTests_AValueTheJobDoesNotCarryIsStillAskedOfTheRequester()
     {
         // The job names itself and states nothing else, so every step still asks for its own answer (FR-008).
-        var partData = new StubPartData { Completions = (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[Part("PART-1")], Sequences = (MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20")] };
+        var partData = new StubPartData { Completions = (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[Part("PART-1")] };
         var partNavigator = Draft(GenericRequestJobFill.FromJob("WO-9001"));
         var partViewModel = new GenericRequestPartViewModel(partData, partNavigator, new StubPartClassificationProvider());
 
@@ -305,9 +304,6 @@ public sealed class GenericRequestJobFillSeedingTests
     private static GenericRequestPartOption Part(string partNumber) =>
         new(partNumber, string.Empty, SequenceSource.VisualOwnPart);
 
-    private static GenericRequestSequenceOption Sequence(string sequence) =>
-        new(sequence, string.Empty, (MTM_Waitlist.GenericRequest.Models.SequenceSource[])[SequenceSource.VisualOwnPart], "R", false, string.Empty, HasCancelledOnlyOperations: false);
-
     private static GenericRequestItemOption Item(string code, bool needsPart) => new(
         Code: code,
         Name: code,
@@ -348,11 +344,7 @@ public sealed class GenericRequestJobFillSeedingTests
     {
         public IReadOnlyList<GenericRequestPartOption> Completions { get; init; } = Array.Empty<GenericRequestPartOption>();
 
-        public IReadOnlyList<GenericRequestSequenceOption> Sequences { get; init; } = Array.Empty<GenericRequestSequenceOption>();
-
         public int CompletionReads { get; private set; }
-
-        public int SequenceReads { get; private set; }
 
         public int QuantityReads { get; private set; }
 
@@ -365,17 +357,6 @@ public sealed class GenericRequestJobFillSeedingTests
             return Task.FromResult(GenericRequestPartCompletionsTest.From(Completions.Count == 0
                 ? GenericRequestStepResult<GenericRequestPartOption>.Empty(DateTimeOffset.UtcNow)
                 : GenericRequestStepResult<GenericRequestPartOption>.Populated(Completions, DateTimeOffset.UtcNow)));
-        }
-
-        public Task<GenericRequestStepResult<GenericRequestSequenceOption>> ReadSequencesAsync(
-            string partNumber,
-            CancellationToken cancellationToken = default)
-        {
-            SequenceReads++;
-
-            return Task.FromResult(Sequences.Count == 0
-                ? GenericRequestStepResult<GenericRequestSequenceOption>.Empty(DateTimeOffset.UtcNow)
-                : GenericRequestStepResult<GenericRequestSequenceOption>.Populated(Sequences, DateTimeOffset.UtcNow));
         }
 
         public Task<GenericRequestQuantityReading> ReadQuantityAsync(
