@@ -72,7 +72,11 @@ step data.
 
 ```text
 calls prove-part
-The completion box hands the typed term to the part seam, which reads Infor Visual and the WIP floor and merges both answers, each row carrying the system that supplied it.
+The completion box hands the typed term to the part seam, which asks Infor Visual and the WIP floor together and draws each answer in its own column: Visual's parts on the left, the floor's parts on the right.
+Infor Visual answers one card per part; the WIP floor answers one card per operation the part is standing at, because a sequence and an operation are the same thing in this flow, and taking that card states the part and the sequence at once.
+A card from the floor carries the operation's own description as Infor Visual records it for that part and operation, and no description when Visual has no row for the pair.
+Every card states how much is on hand, drawn as "On hand: 5": the part's stock summed over every location for a Visual card, and the floor's stock for that part at that operation for a floor card. Both figures travel on the read that already found the card, so no extra round trip is spent per card.
+A part both systems hold is offered in both columns, because the part master's entry and the floor's record are two parts to this plant.
 A row the requester picks becomes the stated part, and the part is only accepted when at least one source named it.
 The seam then reads every sequence attributable to that part: Visual's own-part sequences, Visual's sequences where the part is a requirement at an operation, and the floor's held operations.
 The merge counts a sequence number once and keeps every source that supplied it, so a number two systems agree on is one row with two sources.

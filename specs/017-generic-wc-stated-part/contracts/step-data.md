@@ -12,7 +12,7 @@ and their return shapes, so the screen, its live implementation and its test dou
 
 | Member | Argument | Returns |
 | --- | --- | --- |
-| `ReadCompletionsAsync` | `string term` | `Task<GenericRequestStepResult<GenericRequestPartOption>>` |
+| `ReadCompletionsAsync` | `string term` | `Task<GenericRequestPartCompletions>` |
 | `ReadSequencesAsync` | `string partNumber` | `Task<GenericRequestStepResult<GenericRequestSequenceOption>>` |
 | `ReadQuantityAsync` | `string partNumber, string sequence` | `Task<GenericRequestQuantityReading>` |
 
@@ -128,6 +128,42 @@ part clears `Sequence`, `SequenceSource`, `PartStage` and `QuantityReading` (FR-
 | sequences | `GetPartSequences.sql` | `GetWipPartOperations.sql` |
 | quantity | `GetPartWarehouseQuantities.sql` (closed) and `GetPartSequenceState.sql` (state at read time) | `GetWipOperationQuantity.sql` (open) |
 
-The completion read asks both systems and merges the rows; the sequence read merges three sources and
-counts a number once. A read that one system could not answer still returns the other's rows when it
-found any, and reports `Unavailable` only when neither system answered.
+The completion read asks both systems and keeps their answers apart; the sequence read merges three
+sources and counts a number once. A read that one system could not answer still returns the other's
+rows when it found any, and reports `Unavailable` only when neither system answered.
+
+### `GenericRequestPartCompletions`
+
+The step draws Infor Visual's parts on the left and the WIP floor's parts on the right, so the
+completion answer holds the two reads rather than one merged list (owner direction, 2026-12-07).
+
+| Field | Type | Rule |
+| --- | --- | --- |
+| `Visual` | `GenericRequestStepResult<GenericRequestPartOption>` | `GetPartMatches.sql`'s answer, drawn in the left column |
+| `Wip` | `GenericRequestStepResult<GenericRequestPartOption>` | `GetWipInventoryPartMatches.sql`'s answer, drawn in the right column, one card per operation with that operation's stock |
+| `IsVisualUnavailable` / `IsWipUnavailable` | `bool` | that system's own read failed |
+| `IsUnavailable` | `bool` | both failed; the only case the step itself reports `Unavailable` |
+| `Presentation` | `GenericRequestPresentation` | `Populated` whenever either system answered |
+| `Count` | `int` | the two answers' rows together |
+
+A number both systems hold is offered in **both** columns: the part master's entry and the floor's
+record are two different parts to this plant, and each keeps the classification — or the absence of
+one — that its own system gave it. Neither column is deduplicated against the other.
+
+The WIP floor's column is finer than Visual's: it holds **one card per operation** the part is standing
+at, because a sequence and an operation are the same thing in this flow. Each floor card carries:
+
+| Field | Rule |
+| --- | --- |
+| `PartNumber` | the floor's number |
+| `Operation` | the operation as the plant writes a sequence (`'20'`, not `'020'`), or empty when the floor's row names no usable operation and the part is offered without one |
+| `Description` | the operation's own name as Infor Visual records it **for that part and operation** (shape 10's `Description`), and empty when Visual has no row for the pair |
+| `QuantityOnHand` | the floor's stock for that part at that operation, summed over every location |
+
+Every card states its on-hand figure, drawn as "On hand: 5". A Visual card's figure is the part's stock
+summed over every location, which shape 9 carries as `WarehouseQuantity` on the same read that finds the
+card; a floor card's figure is that part-at-operation total. Zero is a real answer and is drawn.
+
+Taking a floor card that names an operation states the sequence with the part, so the requester does not
+choose the same number twice. A card that names no operation withdraws any sequence stated before it.
+A Visual card names one part and no operation.

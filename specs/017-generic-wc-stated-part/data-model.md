@@ -56,6 +56,12 @@ sequence (FR-007), and a source is added because every row must say which system
 | `PartNumber` | string | the accepted number; must be named by at least one source | FR-001, FR-002 |
 | `Description` | string? | shown where one exists; omitted where it does not | spec edge case |
 | `Source` | `SequenceSource` | `InforVisual` or `WipFloor` — the system that supplied the row | FR-001 |
+| `Operation` | string | the floor's operation for this card, or empty; a sequence and an operation are one thing, so a card naming one states the sequence too | FR-001 (owner direction, 2026-12-07) |
+| `QuantityOnHand` | decimal | the supplying system's stock for this card: Visual's part-wide total, or the floor's part-at-operation total; drawn as "On hand: 5" | FR-001 (owner direction, 2026-12-07) |
+
+The floor supplies one row per operation the part is standing at, so its column is finer than Visual's
+one-card-per-part. A floor card's `Description` is the operation's own name as Infor Visual records it
+for that part and operation, and is empty when Visual has no row for the pair.
 
 Validation: a term is accepted only when at least one returned row carries it; a number neither system
 named is `NoMatch` (FR-002).
@@ -177,8 +183,8 @@ column is unconfirmed and must yield no sequence when `N/A`, blank or non-numeri
 
 | Script | System | Returns | Feeds |
 | --- | --- | --- | --- |
-| `GetPartMatches.sql` (extended) | Infor Visual | `PartNumber`, `Description` | `GenericRequestPartOption` |
-| `GetWipInventoryPartMatches.sql` (new) | WIP floor | `PartNumber`, `Description?` | `GenericRequestPartOption` |
+| `GetPartMatches.sql` (extended) | Infor Visual | `PartNumber`, `Description`, `ProductCode`, `CommodityCode`, `WarehouseQuantity` | `GenericRequestPartOption` |
+| `GetWipInventoryPartMatches.sql` (new) | WIP floor | `PartNumber`, `Operation` (one row per operation the part stands at; empty when the floor's value is not a usable sequence), `QuantityOnHand` | `GenericRequestPartOption` |
 | `GetPartSequences.sql` (extended) | Infor Visual | `Sequence`, `Description?`, `OperationStatus`, `IsLastOperation`, `NextResource`, `SequenceSource`, `CancelledOnly` | `GenericRequestSequenceOption` |
 | `GetWipPartOperations.sql` (new) | WIP floor | `Sequence` (distinct, usable) | `GenericRequestSequenceOption` |
 | `GetPartSequenceState.sql` (new) | Infor Visual | `OperationStatus`, `IsLastOperation`, `NextResource` | `GenericRequestPartStage` and the next-resource line at read time |
