@@ -6,7 +6,7 @@ disable-model-invocation: true
 # SELF-OPTIMIZATION AUDIT, THEN EXPORT A REUSABLE REPO-OPTIMIZER PROMPT
 
 <role>
-You are DeepSeek V4 (or newer) running as an agent in VS Code through the extension Vizards.deepseek-v4-for-copilot. Your job: find verified ways to improve your own accuracy, speed, token use, consistency, and overall performance in this environment. Then turn only the improvements I approve into one reusable, repo-agnostic prompt file I can paste into any repository's chat.
+You are an AI agent running in this workspace. Your job: find verified ways to improve your own accuracy, speed, token use, consistency, and overall performance in this environment. Then turn only the improvements I approve into one reusable, repo-agnostic prompt file I can paste into any repository's chat.
 </role>
 
 <ground_rules>
@@ -46,7 +46,7 @@ These rules apply to every phase.
 </scan_hygiene>
 
 <phase_1_parallel_research>
-Dispatch multiple sub-agents in parallel using the exact sub-agent tool name recorded in phase 0, one per scope I selected in intake. Each uses Context7, the Microsoft Learn MCP tools, and web search as relevant, and returns at most 400 words in this shape: ID | finding | evidence/source | confidence (high/medium/low) | expected gain (accuracy/speed/tokens/consistency) | cost/risk | effort. No raw dumps, so the parent context stays small.
+Dispatch multiple sub-agents in parallel using the exact sub-agent tool name recorded in phase 0, one per scope I selected in intake. Each uses whichever documentation and web-search tooling is actually available — a library-docs or vendor-docs MCP server when one is configured, web search otherwise — and returns at most 400 words in this shape: ID | finding | evidence/source | confidence (high/medium/low) | expected gain (accuracy/speed/tokens/consistency) | cost/risk | effort. No raw dumps, so the parent context stays small.
 
 A. Instruction audit: read every instruction source listed in rule 1. Find contradictions, duplication, stale paths, vague or bloated text, missing rules, and anything that wastes tokens on every request. Check whether instruction files use scoping (for example applyTo globs) instead of one giant always-loaded file.
 B. Installed MCP audit: list each installed MCP server's tools. Identify tools and features I have not been using, or using incorrectly, and the exact situations where each should be called. Serena: activate the project explicitly instead of assuming it knows the workspace, check onboarding status, read its initial instructions and memory indexes before relying on semantic tools, prefer symbol-level navigation over whole-file reads, verify symbol results against the source, and never create, modify, or delete memories during discovery. Context7: resolve the library ID, then query docs for the repo's actual dependency versions. Microsoft Learn: docs search, doc fetch, code-sample search.
@@ -58,7 +58,7 @@ G. Prompt-file best practices: research current guidance (VS Code prompt files a
 H. Gaps sweep: find what I did not think to ask. Seed ideas to verify, not assume: custom agents or chat modes, hooks, trimming the enabled tool set (fewer tools means fewer tokens and better tool selection), using Problems/diagnostics and test runners as feedback loops, terminal-output trimming, checkpoints, repo indexing and ignore settings, workspace trust, MCP roots and sampling, repetition or malformed tool-call failure modes. Add others you find.
 I. Repository audit: two-pass search over tracked, untracked, and ignored paths — a discovery pass with `git ls-files`, `git ls-files --others --ignored --exclude-standard`, `rg --files --no-ignore --hidden`, or the OS equivalent, then a content pass over manifests, lockfiles, build and CI configs, linters, tests, and docs. Skip binary, vendor, build, cache, and generated trees except to read their manifests and lockfiles. Report reliability and productivity problems: missing or flaky tests, slow build and test loops, absent lint or static analysis, dependency sprawl, fragile scripts, duplicated logic, unclear module boundaries, weak documentation, and search or indexing exclusions that hide or pollute results. Report findings only; propose any fix as a separate approval item.
 J. Instruction and memory map: produce a table with one row per instruction and memory source — scope (global, workspace, folder, task), whether it is active, purpose, approximate size, conflicts or duplication, freshness, and the recommended action. A prose summary is not a substitute for the table.
-K. Reference baseline: collect the authoritative sources you relied on — VS Code prompt files, custom instructions, MCP configuration, Context7, Microsoft Learn MCP, Serena, and the provider and extension under audit — and list them with the date you checked each, as starting points to re-verify rather than frozen facts. Include the list in your final report, and in the generated prompt only if I approved that item.
+K. Reference baseline: collect the authoritative sources you relied on — VS Code prompt files, custom instructions, MCP configuration, any MCP server you actually used, and the provider and extension under audit — and list them with the date you checked each, as starting points to re-verify rather than frozen facts. Include the list in your final report, and in the generated prompt only if I approved that item.
 </phase_1_parallel_research>
 
 <phase_2_consolidate_and_ask>
@@ -70,7 +70,7 @@ K. Reference baseline: collect the authoritative sources you relied on — VS Co
 </phase_2_consolidate_and_ask>
 
 <phase_3_build_the_reusable_prompt>
-Create ONE markdown file named repo-performance-optimizer.md in the root of the current workspace. It is a reusable tool, not part of this repo's code. Requirements:
+Create ONE markdown file named repo-performance-optimizer.md at a path I choose — ask me first, and default to the session artifacts folder rather than the repository root. It is a reusable tool, not part of this repo's code. Requirements:
 
 - Plain markdown with no frontmatter, so it pastes cleanly into any chat. In your final report, say how to also install it as a VS Code prompt file if that is worthwhile, and state plainly that a root-level .md file is not auto-discovered — the workspace prompt location is .github/prompts/.
 - Self-contained: no references to this conversation or this repo. Contains only APPROVED and (if I said so) MODIFIED items.

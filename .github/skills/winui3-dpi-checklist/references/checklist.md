@@ -1,6 +1,6 @@
 # DPI verification checklist
 
-Run the reporter first (`scripts/dpi-report.ps1`), then perform these by hand. Check each box
+Run the reporter first (`../scripts/dpi-report.ps1`), then perform these by hand. Check each box
 only after you have actually seen the app at that setting.
 
 ## Scale plateaus

@@ -133,8 +133,6 @@ Never mark proposed work as done.
 
 XAML sizing, DPI and table layout changes must also satisfy the repository's WinUI 3 skills: `winui3-scaling-policy`, `winui3-scaling-audit`, `winui3-adaptive-table`, `winui3-text-fit` and `winui3-windowing`. Load the relevant one before proposing a layout change.
 
-This repository is WinUI 3 on .NET 10 and already packages **DevWinUI 11.2.0**, so Phase 2 always starts from an installed version rather than from nothing. Package versions are declared **only** in `Directory.Packages.props` — no `PackageReference` carries a `Version` — and `Directory.Build.props` pins `WindowsSdkPackageVersion`, which is what supplies the `WinRT.Runtime` that DevWinUI is compiled against. A package item is therefore an edit to `Directory.Packages.props`, and moving `WindowsSdkPackageVersion` is a compatibility decision in its own right, not bookkeeping.
-
 ## Begin
 
 Start with Phase 1 and Phase 2. Do not modify any file until the audit is delivered and the owner has approved specific items.
