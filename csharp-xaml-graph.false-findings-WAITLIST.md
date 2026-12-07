@@ -4,8 +4,13 @@ Validation of the extension's three features (Dependency, Conventions, Workflow 
 the actual `MTM_Waitlist` working tree. Root-cause investigation of the extension was deliberately
 not carried out; this report records **where** a claim does not match the code.
 
+This file is the `MTM_Waitlist` report. The `-WAITLIST` suffix keeps it apart from the reports
+produced for other repositories, which otherwise land on the same file name in this folder.
+
 - Repository: `C:\Users\johnk\Source\repos\MTM_Waitlist`
 - Extension: `mtm-local.csharp-xaml-graph-0.8.2`
+- Run reused and re-confirmed on 2026-12-07: `--summary`, `--findings` and `--risks` were repeated
+  and returned the same counts and the same two dependency findings
 - Commands used: `node out/query.js <repo> --validate-all`, then `--findings`, `--conventions`,
   `--workflows` (per start kind), `--sequence <id>` on three flows, and `--risks`
 - Snapshot: `989` files analysed (`895` C#, `94` XAML), generated `2026-12-07T11:23:01Z`
