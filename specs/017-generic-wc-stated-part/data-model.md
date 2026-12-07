@@ -152,9 +152,30 @@ Spec 015's answer bag gains the values this chunk produces, and loses the reques
 | `PartStage` | `GenericRequestPartStage` | derived by the reading, not set by the requester | FR-009, R9 |
 | `QuantityReading` | `GenericRequestQuantityReading`? | the on-hand reading | FR-013 |
 | `Quantity` | decimal? | the requested quantity, unchanged from spec 015 and distinct from on-hand | R8 |
+| `PartDescription` | string? | the description the part's Visual record carries at the stated sequence, blank when Visual cannot derive one | FR-018 |
+| `SkidCount` | string? | the "# of Skids" answer a returning pickup's declaration asks for | FR-018 |
+| `Reason` | string? | the wrong-material `Reason` answer a wrong-material delivery's declaration requires | FR-018 |
 
 Validation: changing the part clears `ChosenSequence`, `SequenceSource`, `PartStage` and
 `QuantityReading` (FR-008). A field set by its step is never cleared by navigation (spec 015 US1 §4).
+
+### Declared answers (`GenericRequestDeclaredAnswers`, new)
+
+The queue's `sp_waitlist_request_insert` writes one row per field the requested Item declares, reading
+each field's value by its declared label. A work-order request fills those labels from its job; a generic
+request has no job, so it records the same labels in the answer bag itself, and
+`RequestJobFieldValues.Resolve` prefers a captured answer over the job's value. The mapping lives in one
+place rather than in each step's submit path:
+
+| Item group | Labels the request answers |
+| --- | --- |
+| `pickup-coil`, `deliver-coil` | `Coil number`, `Quantity in house`, `Coil description`, `Average coil weight` |
+| `pickup-fg`, `pickup-ncm`, `pickup-wip`, `pickup-outside-service` | `Part Type` (derived from the stated part type), `# of Skids` |
+| `*-component` | `Component` (from the request's own input value) |
+| `deliver-flatstock` | `Part`, `Quantity` |
+| `*-wrong-material` | the correct-part label plus `Reason`, required |
+
+A fixed-source label (`Work center`, `Destination`) stays fixed and is never answered.
 
 ### Generic part card cells (reshaped)
 
@@ -167,11 +188,15 @@ own. The part's facts are added as extra cells on the row's existing cell collec
 | Sequence | the sequence the request carries | FR-018 |
 | On hand (`<system>`) | the figure from the stored answer, `0` where none | FR-018 |
 
-Validation (`WaitlistViewViewModel.AddGenericPartCells`):
+Validation (`WaitlistSessionOrderFactory.AddGenericPartCells`):
 - A reading of zero draws the cell, because zero is a fact.
 - An unread quantity draws no cell, and the gap is never filled with a placeholder (FR-020).
 - There is no not-inventoried cell: outside service is a next resource, so an outside-service request
   carries its figure like any other (FR-019).
+- A fact the Item's own declaration already draws is not drawn twice: the declared cell is filled from the
+  request's declared answers, so the fallback skips a label the card rules give that Item
+  (`WaitlistCardCellRules.IsCell`). The exclusion is the card's rule, not the Item's configuration, so an
+  Item that declares a label but does not draw it still gets the fallback.
 
 ---
 

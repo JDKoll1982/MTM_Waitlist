@@ -439,6 +439,13 @@ public sealed class GenericRequestLiveStepData : IGenericRequestStepData
             answers[pair.Key] = pair.Value;
         }
 
+        // The labels the Item declares, so the queue's own cells carry the values the flow proved about the part
+        // instead of resolving nothing for want of a job (owner direction, 2026-12-07).
+        foreach (var pair in GenericRequestDeclaredAnswers.For(draft))
+        {
+            answers[pair.Key] = pair.Value;
+        }
+
         if (draft.RequiresDunnage && draft.DunnagePart.Length > 0)
         {
             foreach (var pair in await DunnageAnswersForAsync(draft, cancellationToken).ConfigureAwait(false))

@@ -491,4 +491,16 @@
   <data name="GenericRequest_Part_Card_OnHand.Text" xml:space="preserve">
     <value>On hand: {0}</value>
   </data>
+  <data name="GenericRequest_Details_Reason_Label.Text" xml:space="preserve">
+    <value>Why is this the material that should have been here?</value>
+  </data>
+  <data name="GenericRequest_Details_Reason.PlaceholderText" xml:space="preserve">
+    <value>Say what went wrong, e.g. wrong gauge loaded on the press</value>
+  </data>
+  <data name="GenericRequest_Details_Skids_Label.Text" xml:space="preserve">
+    <value>How many skids?</value>
+  </data>
+  <data name="GenericRequest_Details_Skids.PlaceholderText" xml:space="preserve">
+    <value>Number of skids, if you know</value>
+  </data>
 </root>

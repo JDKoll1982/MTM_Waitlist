@@ -723,6 +723,11 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
 
         Draft.PartNumber = part.PartNumber;
 
+        // The part's own description travels with it, so the queue row says what the part is (owner direction,
+        // 2026-12-07). A floor card's description is the operation's name, which is what Visual records for that
+        // part at that operation.
+        Draft.PartDescription = part.Description;
+
         // A floor card names the operation the part is standing at, and a sequence and an operation are the same
         // thing in this flow: taking that card states the sequence too, so the requester does not have to choose the
         // same number twice. A card that names no operation withdraws any sequence the requester had stated, because
@@ -973,6 +978,7 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         if (AcceptedPart is { } part)
         {
             Draft.PartNumber = part.PartNumber;
+            Draft.PartDescription = part.Description;
             Draft.PartType = PartTypeOf(part);
         }
 
@@ -1065,6 +1071,7 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
 
         AcceptedPart = null;
         Draft.PartNumber = string.Empty;
+        Draft.PartDescription = string.Empty;
         Draft.PartType = RequestPartType.Unknown;
         ClearSequenceAndReading();
 

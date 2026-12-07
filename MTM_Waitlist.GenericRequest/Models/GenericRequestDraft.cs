@@ -65,6 +65,25 @@ public sealed class GenericRequestDraft
     public string PartNumber { get; set; } = string.Empty;
 
     /// <summary>
+    /// The stated part's own description, as the system that supplied the part gave it: Visual's part description, or
+    /// the operation's name for a floor card. It travels onto the request so a reader of the queue sees what the part
+    /// is without asking either plant system again (owner direction, 2026-12-07).
+    /// </summary>
+    public string PartDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// How many skids the requester says they need, as the four returning pickups declare and their cards draw.
+    /// Empty when the item does not ask, or the requester left it unsaid.
+    /// </summary>
+    public string SkidCount { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Why the requester is bringing the material that should have been there, as the two wrong-material deliveries
+    /// declare it. Required for those items and empty for every other.
+    /// </summary>
+    public string Reason { get; set; } = string.Empty;
+
+    /// <summary>
     /// What kind of part the plant says <see cref="PartNumber"/> is, or
     /// <see cref="MTM_Waitlist.Module_Settings.Models.RequestPartType.Unknown"/> when nothing said. The part step
     /// records it from the plant's own classification, and the flow and the request's item read it rather than

@@ -168,10 +168,21 @@ public static class WaitlistSessionOrderFactory
             return;
         }
 
-        AddCell(item, "Waitlist_Card_Part.Label", part.PartNumber);
-        AddCell(item, "Waitlist_Card_Sequence.Label", part.Sequence);
+        // A cell the Item's own declaration already draws — and that the request's declared answers therefore fill,
+        // since a generic request records them under the declared labels — is not drawn a second time here. The
+        // exclusion test is the card's own rule, so an Item that declares the label but does not draw it still gets
+        // this fallback rather than losing the fact.
+        if (!DeclaresAnyCell(request.Item, s_partCellLabels))
+        {
+            AddCell(item, "Waitlist_Card_Part.Label", part.PartNumber);
+        }
 
-        if (part.QuantityOnHand is { } figure)
+        if (!DeclaresAnyCell(request.Item, s_sequenceCellLabels))
+        {
+            AddCell(item, "Waitlist_Card_Sequence.Label", part.Sequence);
+        }
+
+        if (part.QuantityOnHand is { } figure && !DeclaresAnyCell(request.Item, s_quantityCellLabels))
         {
             var label = part.AnsweredBy.Length == 0
                 ? "Waitlist_Card_OnHand.Label".GetLocalized()
@@ -183,6 +194,21 @@ public static class WaitlistSessionOrderFactory
             AddCell(item, label, figure.ToString("0.##", CultureInfo.CurrentCulture));
         }
     }
+
+    /// <summary>The declared labels whose own cell carries the part a generic request states.</summary>
+    private static readonly string[] s_partCellLabels =
+        ["Part", "Coil number", "Component", "Correct coil", "Correct flatstock"];
+
+    /// <summary>The declared label whose own cell carries the sequence a generic request states.</summary>
+    private static readonly string[] s_sequenceCellLabels = ["Operation sequence"];
+
+    /// <summary>The declared labels whose own cell carries the on-hand figure a generic request read.</summary>
+    private static readonly string[] s_quantityCellLabels =
+        ["Quantity", "Quantity in house", "Quantity remaining", "Quantity to move", "Total Qty In House"];
+
+    /// <summary>Whether the Item's card draws a cell for any of the labels named.</summary>
+    private static bool DeclaresAnyCell(string? itemCode, string[] labels) =>
+        labels.Any(label => WaitlistCardCellRules.IsCell(itemCode, label));
 
     /// <summary>The on-hand cell's label, already resolved, added only when it has a value to carry.</summary>
     private static void AddCell(SampleOrder item, string label, string value)
