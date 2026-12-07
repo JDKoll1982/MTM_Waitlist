@@ -617,20 +617,68 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         await SearchAsync();
 
         await SubmitQueryAsync(null, text);
+        await AdvanceIfAnswerableAsync();
     }
 
-    /// <summary>Choose the sequence behind the item that was clicked, when it is one.</summary>
+    /// <summary>Choose the sequence behind the item that was clicked, when it is one, and leave the step if that
+    /// answered it.</summary>
     /// <param name="item">The item the list reported as clicked.</param>
     /// <returns>A task that completes when the choice has been taken.</returns>
-    public Task ChooseSequenceFromItemAsync(object? item) =>
-        ChooseSequenceAsync(item as GenericRequestSequenceOption);
+    public async Task ChooseSequenceFromItemAsync(object? item)
+    {
+        await ChooseSequenceAsync(item as GenericRequestSequenceOption);
+        await AdvanceIfAnswerableAsync();
+    }
 
     /// <summary>
-    /// Accept the part card the requester clicked, exactly as submitting the number would.
+    /// Accept the part card the requester clicked, exactly as submitting the number would, and leave the step when
+    /// that card is the whole answer.
     /// </summary>
     /// <param name="item">The card the grid reported as clicked.</param>
     /// <returns>A task that completes when the part has been taken and its sequences read.</returns>
-    public Task SelectPartFromItemAsync(object? item) => AcceptPartAsync(item as GenericRequestPartOption);
+    public async Task SelectPartFromItemAsync(object? item)
+    {
+        await AcceptPartAsync(item as GenericRequestPartOption);
+        await AdvanceIfAnswerableAsync();
+    }
+
+    /// <summary>
+    /// Leave the step when what was just done answered it, as the category step leaves when its card is clicked.
+    /// </summary>
+    /// <remarks>
+    /// A click is the requester's decision, so a Continue beside the cards would only ask them to make the same
+    /// decision twice. Advance is attempted rather than forced: a pickup whose part still has to be placed at a
+    /// sequence, a screen that is asking a question a click cannot answer, and a step whose own read failed are not
+    /// answered yet, and the step stays with what is left to do still on screen.
+    /// </remarks>
+    private async Task AdvanceIfAnswerableAsync()
+    {
+        if (ShowsContinue || !ContinueCommand.CanExecute(null))
+        {
+            return;
+        }
+
+        await ContinueCommand.ExecuteAsync(null).ConfigureAwait(true);
+    }
+
+    /// <summary>
+    /// Whether the step draws its Continue button: only when a card click cannot be the way on.
+    /// </summary>
+    /// <remarks>
+    /// The exceptions are the things a click cannot answer — the product's state, the non-conforming and
+    /// wrong-material statements — and the states that leave nothing to click toward: no sequence to choose, or a
+    /// read that failed and still has its own retry on screen.
+    /// </remarks>
+    public bool ShowsContinue =>
+        ProductStateVisibility == Visibility.Visible
+        || NonConformingVisibility == Visibility.Visible
+        || WrongMaterialVisibility == Visibility.Visible
+        || HasNoSequence
+        || IsQuantityUnavailable
+        || IsSequencesUnavailable;
+
+    /// <inheritdoc />
+    protected override void OnStepAnswerChanged() => OnPropertyChanged(nameof(ShowsContinue));
 
     /// <summary>
     /// Accept the part the requester picked. A different part clears the sequence and the reading it produced

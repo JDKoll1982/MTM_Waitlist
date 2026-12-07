@@ -158,12 +158,25 @@ public abstract partial class GenericRequestStepViewModel : ObservableObject
         OnPropertyChanged(nameof(IsEmpty));
         OnPropertyChanged(nameof(IsUnavailable));
         ContinueCommand.NotifyCanExecuteChanged();
+        OnStepAnswerChanged();
     }
 
     partial void OnAttemptedAtUtcChanged(DateTimeOffset? value) => OnPropertyChanged(nameof(AttemptedAtDisplay));
 
     /// <summary>Tell the bound command whether this step's answer is complete enough to leave.</summary>
-    protected void NotifyAnswerChanged() => ContinueCommand.NotifyCanExecuteChanged();
+    protected void NotifyAnswerChanged()
+    {
+        ContinueCommand.NotifyCanExecuteChanged();
+        OnStepAnswerChanged();
+    }
+
+    /// <summary>
+    /// Called whenever anything that decides this step's answer may have changed, so a step that draws controls from
+    /// that state can tell them. The Continue button's enabled state is what the base itself uses the signal for.
+    /// </summary>
+    protected virtual void OnStepAnswerChanged()
+    {
+    }
 
     private async Task ContinueAsync()
     {

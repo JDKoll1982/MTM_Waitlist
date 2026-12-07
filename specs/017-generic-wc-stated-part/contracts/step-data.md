@@ -167,3 +167,10 @@ card; a floor card's figure is that part-at-operation total. Zero is a real answ
 Taking a floor card that names an operation states the sequence with the part, so the requester does not
 choose the same number twice. A card that names no operation withdraws any sequence stated before it.
 A Visual card names one part and no operation.
+
+**The step leaves on the click that answers it.** A card click is the requester's decision, so the step
+advances when that click completes it — the floor card that carries the operation, the sequence card on a
+pickup, or the part card of a coil, a flatstock or a delivery. No Continue button is drawn beside cards
+that leave by themselves. It is drawn only when a click cannot be the way on: the product's state or the
+non-conforming and wrong-material statements are on screen, no sequence could be found to choose, or a
+read failed and its own retry is still the next step.

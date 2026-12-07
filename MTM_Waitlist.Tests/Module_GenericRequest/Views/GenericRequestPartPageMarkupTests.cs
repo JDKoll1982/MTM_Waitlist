@@ -161,6 +161,10 @@ public sealed class GenericRequestPartPageMarkupTests
             markup,
             "{x:Bind QuantityDisplay}",
             "and every card states how much of it is on hand");
+        StringAssert.Contains(
+            markup,
+            "ContinueVisible=\"{x:Bind ViewModel.ShowsContinue, Mode=OneWay}\"",
+            "the Continue button is drawn only when a card click cannot be the way on");
     }
 
     private static string ReadMarkup() =>

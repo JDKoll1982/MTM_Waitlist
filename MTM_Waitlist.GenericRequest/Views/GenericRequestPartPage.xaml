@@ -50,6 +50,7 @@
         AttemptedAtDisplay="{x:Bind ViewModel.AttemptedAtDisplay, Mode=OneWay}"
         BackCommand="{x:Bind ViewModel.BackCommand}"
         ContinueCommand="{x:Bind ViewModel.ContinueCommand}"
+        ContinueVisible="{x:Bind ViewModel.ShowsContinue, Mode=OneWay}"
         EmptyKey="{x:Bind ViewModel.EmptyKey}"
         IntroKey="{x:Bind ViewModel.IntroKey}"
         Presentation="{x:Bind ViewModel.Presentation, Mode=OneWay}"

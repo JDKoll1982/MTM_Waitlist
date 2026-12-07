@@ -82,11 +82,93 @@ public sealed class GenericRequestPartViewModelTests
         navigator.Draft.PartSystem = GenericRequestPartSystem.Wip;
 
         await viewModel.LoadAsync();
-        await viewModel.SelectPartFromItemAsync(floorCard);
-        await viewModel.SelectPartFromItemAsync(partCard);
+        await viewModel.AcceptPartAsync(floorCard);
+        await viewModel.AcceptPartAsync(partCard);
 
         Assert.AreEqual(string.Empty, navigator.Draft.Sequence, "the card just accepted names no operation");
         Assert.IsNull(viewModel.SelectedSequence);
+    }
+
+    /// <summary>
+    /// A floor card names the part and the operation, so clicking it is the whole answer: the step leaves and no
+    /// Continue button is drawn beside the cards, because the click already did what the button would do
+    /// (owner direction, 2026-12-07).
+    /// </summary>
+    [TestMethod]
+    public async Task Audit_GenericRequestPartViewModelTests_TheFloorCardThatAnswersTheStep_LeavesItWithoutAContinueButton()
+    {
+        var floorCard = new GenericRequestPartOption("200-BBB", "CNC LATHE", SequenceSource.WipFloor, Operation: "20");
+        var (viewModel, navigator) = Create(
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[floorCard],
+            sequences: GenericRequestStepResult<GenericRequestSequenceOption>.Populated(
+                (MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20")],
+                DateTimeOffset.UtcNow),
+            reading: GenericRequestQuantityReading.OnHand(5m, SequenceSource.WipFloor, GenericRequestPartStage.Wip, DateTimeOffset.UtcNow));
+        navigator.Draft.Category = "Pickup";
+        navigator.Draft.PartSystem = GenericRequestPartSystem.Wip;
+
+        await viewModel.LoadAsync();
+        await viewModel.SelectPartFromItemAsync(floorCard);
+
+        Assert.IsTrue(viewModel.ContinueCommand.CanExecute(null), "the card answered the step");
+        Assert.AreEqual(1, navigator.Visited.Count, "the click left the step rather than waiting to be confirmed");
+        Assert.AreNotEqual(GenericRequestStep.Part, navigator.CurrentStep);
+        Assert.IsFalse(viewModel.ShowsContinue, "no Continue button is needed beside a card that leaves the step");
+    }
+
+    /// <summary>
+    /// A part-level card answers the part and nothing else on a pickup, so its sequence card is the click that
+    /// leaves: the part card on its own does not advance, and the step stays for the sequence to be chosen.
+    /// </summary>
+    [TestMethod]
+    public async Task Audit_GenericRequestPartViewModelTests_TheSequenceCardThatAnswersTheStep_LeavesIt()
+    {
+        var partCard = new GenericRequestPartOption("100-AAA", "Bracket", SequenceSource.VisualOwnPart);
+        var (viewModel, navigator) = Create(
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[partCard],
+            sequences: GenericRequestStepResult<GenericRequestSequenceOption>.Populated(
+                (MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20")],
+                DateTimeOffset.UtcNow),
+            reading: GenericRequestQuantityReading.OnHand(5m, SequenceSource.WipFloor, GenericRequestPartStage.Wip, DateTimeOffset.UtcNow));
+        navigator.Draft.Category = "Pickup";
+
+        await viewModel.LoadAsync();
+        await viewModel.SelectPartFromItemAsync(partCard);
+
+        Assert.AreEqual(0, navigator.Visited.Count, "the part alone does not answer a pickup");
+        Assert.IsFalse(viewModel.ShowsContinue, "the sequence cards are the way on, so no button is needed");
+
+        await viewModel.ChooseSequenceFromItemAsync(Sequence("20"));
+
+        Assert.AreEqual(1, navigator.Visited.Count, "choosing the sequence answered the step");
+        Assert.AreNotEqual(GenericRequestStep.Part, navigator.CurrentStep);
+    }
+
+    /// <summary>
+    /// A product part asks where it is, and a click cannot answer that. The Continue button stays for exactly this
+    /// case, so the question the number cannot carry is answered before the step is left.
+    /// </summary>
+    [TestMethod]
+    public async Task Audit_GenericRequestPartViewModelTests_AProductPart_KeepsTheContinueButtonAndDoesNotAdvanceOnAClick()
+    {
+        var product = StampedPart("100-AAA");
+        var (viewModel, navigator) = Create(
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[product],
+            sequences: GenericRequestStepResult<GenericRequestSequenceOption>.Populated(
+                (MTM_Waitlist.GenericRequest.Models.GenericRequestSequenceOption[])[Sequence("20")],
+                DateTimeOffset.UtcNow),
+            reading: GenericRequestQuantityReading.OnHand(5m, SequenceSource.VisualOwnPart, GenericRequestPartStage.FinishedGood, DateTimeOffset.UtcNow));
+        navigator.Draft.Category = "Pickup";
+
+        await viewModel.LoadAsync();
+        await viewModel.SelectPartFromItemAsync(product);
+
+        Assert.IsTrue(viewModel.ShowsContinue, "the state question is on screen, so the button is the way on");
+        Assert.AreEqual(0, navigator.Visited.Count, "a click cannot answer a question it does not ask");
+
+        await viewModel.ChooseSequenceFromItemAsync(Sequence("20"));
+
+        Assert.AreEqual(0, navigator.Visited.Count, "the state is still unanswered");
     }
 
     [TestMethod]
