@@ -51,5 +51,6 @@ public sealed class VisualPartMatchesFallback
         Description = VisualRowReader.GetString(row, "Description"),
         ProductCode = VisualRowReader.GetString(row, "ProductCode"),
         CommodityCode = VisualRowReader.GetString(row, "CommodityCode"),
+        WarehouseQuantity = VisualRowReader.GetDecimal(row, "WarehouseQuantity"),
     };
 }

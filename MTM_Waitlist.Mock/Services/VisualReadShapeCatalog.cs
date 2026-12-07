@@ -212,7 +212,11 @@ public static class VisualReadShapeCatalog
                 // plant says it is rather than by the number's prefix. The words for each code come from
                 // mtm_waitlist.waitlist_part_classifications.
                 new VisualShapeColumn("ProductCode", "nvarchar(15)"),
-                new VisualShapeColumn("CommodityCode", "nvarchar(15)")
+                new VisualShapeColumn("CommodityCode", "nvarchar(15)"),
+
+                // The part's stock over every location, so a completion can state what is on hand beside the
+                // number without asking Visual once per card.
+                new VisualShapeColumn("WarehouseQuantity", "decimal(18,4)")
             ]
         },
         new VisualReadShape

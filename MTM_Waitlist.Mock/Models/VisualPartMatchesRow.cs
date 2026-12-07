@@ -27,4 +27,13 @@ public sealed record VisualPartMatchesRow
     /// from the number's prefix.
     /// </remarks>
     public string CommodityCode { get; init; } = string.Empty;
+
+    /// <summary>
+    /// The part's stock summed over every location, so the card states what is on hand beside the number.
+    /// </summary>
+    /// <remarks>
+    /// The same figure read shape 7 answers for one part, computed by the same read that finds the matches. A part
+    /// the plant knows but stocks nowhere answers zero, which is a real answer and not a missing one.
+    /// </remarks>
+    public decimal WarehouseQuantity { get; init; }
 }
