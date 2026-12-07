@@ -15,18 +15,20 @@ using MTM_Waitlist.Module_Settings.Services;
 namespace MTM_Waitlist.GenericRequest.ViewModels;
 
 /// <summary>
-/// The part step: state the part, choose the sequence it is standing at, and see how much is on hand.
+/// The part step: state the part, and see how much of it is on hand.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The screen carries three independent reads, and the frame's state belongs to the first of them. The sequence list
-/// and the quantity region each report their own failure with their own attempt time and retry, so a failed
-/// quantity read leaves the list the requester is looking at visible (plan OD-1).
+/// The screen carries two independent reads, and the frame's state belongs to the first of them — the completion
+/// columns. The quantity region reports its own failure with its own attempt time and retry, so a failed quantity
+/// read leaves the cards the requester is looking at visible (plan OD-1).
 /// </para>
 /// <para>
 /// Nothing is asked that the app can work out. The requester never says whether the part is work in progress or a
-/// finished good, and never types a quantity: the chosen sequence's operation state decides who owns the figure
-/// (FR-009, FR-012).
+/// finished good, and never types a quantity. A floor card already names the operation the part stands at, and a
+/// sequence and an operation are the same thing in this flow, so taking a floor card states the sequence with the
+/// part; taking a part card states the part alone and nothing asks for a sequence afterwards (owner direction,
+/// 2026-12-07).
 /// </para>
 /// <para>
 /// <b>The box searches on every keystroke, as the die step does</b> (owner direction, 2026-12-05). That supersedes
@@ -73,7 +75,6 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
 
         _data = data;
         _classifications = classifications;
-        RetrySequencesCommand = new AsyncRelayCommand(LoadSequencesAsync);
         RetryQuantityCommand = new AsyncRelayCommand(RetryQuantityAsync);
 
         foreach (var state in GenericRequestProductStateNames.Choices)
@@ -104,12 +105,6 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     /// <summary>The parts the WIP floor answered, drawn in the right column.</summary>
     public ObservableCollection<GenericRequestPartOption> WipCompletions { get; } = new();
 
-    /// <summary>Every sequence attributable to the accepted part, each number once.</summary>
-    public ObservableCollection<GenericRequestSequenceOption> Sequences { get; } = new();
-
-    /// <summary>Re-read the sequence list, which only the list's own failure shows.</summary>
-    public IAsyncRelayCommand RetrySequencesCommand { get; }
-
     /// <summary>Re-read the quantity, which only the quantity region's own failure shows.</summary>
     public IAsyncRelayCommand RetryQuantityCommand { get; }
 
@@ -120,24 +115,14 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     [ObservableProperty]
     public partial GenericRequestPartOption? AcceptedPart { get; set; }
 
-    [ObservableProperty]
-    public partial GenericRequestSequenceOption? SelectedSequence { get; set; }
-
-    /// <summary>Which presentation the sequence list draws, independent of the part read (plan OD-1).</summary>
-    [ObservableProperty]
-    public partial GenericRequestPresentation SequencesPresentation { get; set; } = GenericRequestPresentation.Empty;
-
-    [ObservableProperty]
-    public partial DateTimeOffset? SequencesAttemptedAtUtc { get; set; }
-
-    /// <summary>Which presentation the quantity region draws, independent of the other two reads (plan OD-1).</summary>
+    /// <summary>Which presentation the quantity region draws, independent of the completion read (plan OD-1).</summary>
     [ObservableProperty]
     public partial GenericRequestPresentation QuantityPresentation { get; set; } = GenericRequestPresentation.Empty;
 
     [ObservableProperty]
     public partial DateTimeOffset? QuantityAttemptedAtUtc { get; set; }
 
-    /// <summary>The reading the chosen sequence produced, or null before one is chosen.</summary>
+    /// <summary>The reading the accepted part produced, or null before one is accepted or read.</summary>
     [ObservableProperty]
     public partial GenericRequestQuantityReading? QuantityReading { get; set; }
 
@@ -149,7 +134,7 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     [ObservableProperty]
     public partial string QuantityAnsweredBy { get; set; } = string.Empty;
 
-    /// <summary>The stage the chosen sequence's operation state gave, derived and never asked (FR-012).</summary>
+    /// <summary>The stage the named operation's state gave, derived and never asked (FR-012). Empty for a part card.</summary>
     [ObservableProperty]
     public partial string StageLabel { get; set; } = string.Empty;
 
@@ -240,17 +225,13 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     public Visibility NonConformingVisibility =>
         IsProductPart ? Visibility.Visible : Visibility.Collapsed;
 
-    /// <summary>True when the part is known and no sequence can be attributed to it (FR-003).</summary>
-    [ObservableProperty]
-    public partial bool HasNoSequence { get; set; }
-
     /// <summary>True when the owning system answered with nothing on hand, which warns without blocking (FR-015).</summary>
     [ObservableProperty]
     public partial bool HasNothingOnHand { get; set; }
 
     /// <summary>
-    /// The resource the part goes to after the chosen operation, which is the line a WIP tag prints. Empty for the
-    /// last operation, which has nowhere further to go.
+    /// The resource the part goes to after the operation the card named, which is the line a WIP tag prints. Empty
+    /// for a part card, which names no operation, and for the last operation, which has nowhere further to go.
     /// </summary>
     [ObservableProperty]
     public partial string NextResourceDisplay { get; set; } = string.Empty;
@@ -274,17 +255,13 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
 
     public Visibility FromJobVisibility => HasFromJob ? Visibility.Visible : Visibility.Collapsed;
 
-    // The three reads draw independently, so each region's presence is its own projection rather than one state
+    // The reads draw independently, so each region's presence is its own projection rather than one state
     // standing for the whole body (plan OD-1).
     public Visibility NoMatchVisibility => HasNoMatch ? Visibility.Visible : Visibility.Collapsed;
 
-    public Visibility NoSequenceVisibility => HasNoSequence ? Visibility.Visible : Visibility.Collapsed;
-
-    public Visibility SequenceListVisibility => HasSequences ? Visibility.Visible : Visibility.Collapsed;
-
-    public Visibility SequencesUnavailableVisibility => IsSequencesUnavailable ? Visibility.Visible : Visibility.Collapsed;
-
     public Visibility QuantityAnsweredVisibility => IsQuantityAnswered && !IsCoilOrFlatstock ? Visibility.Visible : Visibility.Collapsed;
+
+    public Visibility StageVisibility => StageLabel.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
 
     public Visibility NextResourceVisibility => HasNextResource ? Visibility.Visible : Visibility.Collapsed;
 
@@ -294,31 +271,32 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
 
     /// <summary>
     /// Whether the accepted part is a coil or a flatstock. Those two kinds are stocked as whole pieces and are not
-    /// attributed to a work-order sequence, so the step states the part alone: the sequence list gives way to one
-    /// detail card, and no sequence is recorded.
+    /// attributed to a work-order sequence, so the step states the part alone and draws its one detail card.
     /// </summary>
     /// <remarks>
     /// Read from the plant's own classification of the part — <c>PRODUCT_CODE</c> and <c>COMMODITY_CODE</c> through
     /// <c>waitlist_part_classifications</c> — and never from the number's prefix: on this install <c>MMC</c> also
-    /// holds flatstock parts and <c>MMF</c> holds coils. A part the supplying system did not classify answers
-    /// <see cref="RequestPartType.Unknown"/> and is treated as standing at a sequence.
+    /// holds flatstock parts and <c>MMF</c> holds coils.
     /// </remarks>
     public bool IsCoilOrFlatstock =>
         Draft.PartType is RequestPartType.Coil or RequestPartType.Flatstock;
 
-    /// <summary>Whether the request is a pickup, which is the only category that asks for a sequence.</summary>
+    /// <summary>Whether the request is a pickup, the only category whose parts stand at a sequence.</summary>
     /// <remarks>
     /// A sequence places the part in this plant's own build order, so it means something for stock the floor is
-    /// collecting. A delivery is a statement about where a part goes, and the part alone names it, so the step asks no
-    /// sequence and reads no quantity for those requests.
+    /// collecting. A delivery is a statement about where a part goes, and the part alone names it, so the step reads
+    /// no sequence and no quantity for those requests.
     /// </remarks>
     public bool IsPickup => string.Equals(
         Draft.Category?.Trim(),
         RequestCategory.Pickup.ToString(),
         StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Whether the step asks which sequence the part stands at.</summary>
-    public bool NeedsSequence => IsPickup && !IsCoilOrFlatstock;
+    /// <summary>
+    /// Whether the part the requester states can stand at a sequence, which only a floor card names. The step never
+    /// asks for one: a floor card carries its operation, and a part card states the part alone.
+    /// </summary>
+    public bool StatesSequence => IsPickup && !IsCoilOrFlatstock;
 
     /// <summary>Whether the request is a delivery, the only category with a wrong-material item.</summary>
     public bool IsDeliver => string.Equals(
@@ -329,17 +307,13 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     /// <summary>Whether the stated part is a material, which is the only kind that has a wrong-material item.</summary>
     public bool IsMaterialPart => IsCoilOrFlatstock;
 
-    /// <summary>Whether the step reads a quantity at all, either at a sequence or across the whole part.</summary>
-    public bool ReadsQuantity => IsCoilOrFlatstock || NeedsSequence;
+    /// <summary>Whether the step reads a quantity at all, at an operation or across the whole part.</summary>
+    public bool ReadsQuantity => IsCoilOrFlatstock || StatesSequence;
 
     /// <summary>Whether the accepted part is one the plant makes, which is the part that has a state to state.</summary>
     public bool IsProductPart => GenericRequestPartKind.IsProductPart(Draft.PartType);
 
-    /// <summary>Whether the sequence choices are drawn. None is drawn until a part is stated.</summary>
-    public Visibility SequenceSectionVisibility =>
-        NeedsSequence && AcceptedPart is not null ? Visibility.Visible : Visibility.Collapsed;
-
-    /// <summary>Whether the one detail card is drawn in place of the sequence choices.</summary>
+    /// <summary>Whether the one detail card is drawn in place of the on-hand line.</summary>
     public Visibility PartDetailVisibility => IsCoilOrFlatstock ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>
@@ -365,31 +339,20 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         ? Math.Ceiling(figure).ToString("0", CultureInfo.CurrentCulture)
         : string.Empty;
 
-    public bool HasSequences => SequencesPresentation == GenericRequestPresentation.Populated;
-
-    public bool IsSequencesUnavailable => SequencesPresentation == GenericRequestPresentation.Unavailable;
-
-    public bool IsSequenceListed => SequencesPresentation == GenericRequestPresentation.Empty && AcceptedPart is not null;
-
     public bool IsQuantityUnavailable => QuantityPresentation == GenericRequestPresentation.Unavailable;
 
     public bool IsQuantityAnswered => QuantityPresentation == GenericRequestPresentation.Populated;
-
-    /// <summary>When the sequence list was last attempted, for that list's own unavailable line.</summary>
-    public string SequencesAttemptedAtDisplay => FormatAttempt(SequencesAttemptedAtUtc);
 
     /// <summary>When the quantity was last attempted, for that region's own unavailable line.</summary>
     public string QuantityAttemptedAtDisplay => FormatAttempt(QuantityAttemptedAtUtc);
 
     /// <summary>
-    /// What decides this: an accepted part and, where the step reads one, a quantity that was actually read. A coil or
-    /// a flatstock has no sequence to choose, so only the other pickups also require one. A figure of zero and a
-    /// not-inventoried part both count as read, because the requester may still raise the request after being warned
-    /// (FR-014, FR-015, FR-017).
+    /// What decides this: an accepted part and, where the step reads one, a quantity that was actually read. A
+    /// figure of zero and a not-inventoried part both count as read, because the requester may still raise the
+    /// request after being warned (FR-014, FR-015, FR-017).
     /// </summary>
     protected override bool CanAnswer =>
         AcceptedPart is not null
-        && (!NeedsSequence || SelectedSequence is not null)
         && (!ReadsQuantity || QuantityReading is { Presentation: GenericRequestPresentation.Populated });
 
     /// <summary>
@@ -620,22 +583,12 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         await AdvanceIfAnswerableAsync();
     }
 
-    /// <summary>Choose the sequence behind the item that was clicked, when it is one, and leave the step if that
-    /// answered it.</summary>
-    /// <param name="item">The item the list reported as clicked.</param>
-    /// <returns>A task that completes when the choice has been taken.</returns>
-    public async Task ChooseSequenceFromItemAsync(object? item)
-    {
-        await ChooseSequenceAsync(item as GenericRequestSequenceOption);
-        await AdvanceIfAnswerableAsync();
-    }
-
     /// <summary>
     /// Accept the part card the requester clicked, exactly as submitting the number would, and leave the step when
     /// that card is the whole answer.
     /// </summary>
     /// <param name="item">The card the grid reported as clicked.</param>
-    /// <returns>A task that completes when the part has been taken and its sequences read.</returns>
+    /// <returns>A task that completes when the part has been taken and its on-hand figure read.</returns>
     public async Task SelectPartFromItemAsync(object? item)
     {
         await AcceptPartAsync(item as GenericRequestPartOption);
@@ -647,9 +600,9 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     /// </summary>
     /// <remarks>
     /// A click is the requester's decision, so a Continue beside the cards would only ask them to make the same
-    /// decision twice. Advance is attempted rather than forced: a pickup whose part still has to be placed at a
-    /// sequence, a screen that is asking a question a click cannot answer, and a step whose own read failed are not
-    /// answered yet, and the step stays with what is left to do still on screen.
+    /// decision twice. Advance is attempted rather than forced: a screen that is asking a question a click cannot
+    /// answer, and a step whose own read failed, are not answered yet, and the step stays with what is left to do
+    /// still on screen.
     /// </remarks>
     private async Task AdvanceIfAnswerableAsync()
     {
@@ -666,23 +619,20 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     /// </summary>
     /// <remarks>
     /// The exceptions are the things a click cannot answer — the product's state, the non-conforming and
-    /// wrong-material statements — and the states that leave nothing to click toward: no sequence to choose, or a
-    /// read that failed and still has its own retry on screen.
+    /// wrong-material statements — and a quantity read that failed and still has its own retry on screen.
     /// </remarks>
     public bool ShowsContinue =>
         ProductStateVisibility == Visibility.Visible
         || NonConformingVisibility == Visibility.Visible
         || WrongMaterialVisibility == Visibility.Visible
-        || HasNoSequence
-        || IsQuantityUnavailable
-        || IsSequencesUnavailable;
+        || IsQuantityUnavailable;
 
     /// <inheritdoc />
     protected override void OnStepAnswerChanged() => OnPropertyChanged(nameof(ShowsContinue));
 
     /// <summary>
-    /// Accept the part the requester picked. A different part clears the sequence and the reading it produced
-    /// (FR-008).
+    /// Accept the part the requester picked. A different part clears the reading it produced, and the sequence
+    /// unless the card that was clicked names one (FR-008).
     /// </summary>
     public async Task AcceptPartAsync(GenericRequestPartOption? part)
     {
@@ -729,19 +679,13 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         Draft.PartDescription = part.Description;
 
         // A floor card names the operation the part is standing at, and a sequence and an operation are the same
-        // thing in this flow: taking that card states the sequence too, so the requester does not have to choose the
-        // same number twice. A card that names no operation withdraws any sequence the requester had stated, because
-        // what they just accepted does not say where the part stands.
-        if (NeedsSequence)
+        // thing in this flow: taking that card states the sequence too. A part card names no operation, so it states
+        // the part alone and withdraws any sequence that was there — nothing on this screen asks for one any more
+        // (owner direction, 2026-12-07).
+        if (StatesSequence)
         {
-            if (part.HasOperation)
-            {
-                Draft.Sequence = part.Operation;
-            }
-            else if (!changed)
-            {
-                Draft.Sequence = string.Empty;
-            }
+            Draft.Sequence = part.HasOperation ? part.Operation : string.Empty;
+            Draft.SequenceSource = part.HasOperation ? SequenceSource.WipFloor.ToString() : string.Empty;
         }
 
         // A product is the one kind of part whose state the number cannot carry: the same number is a finished good,
@@ -751,22 +695,16 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
             ProductStateChoice = ProductStateChoices.Count > 0 ? ProductStateChoices[0] : string.Empty;
         }
 
-        // A coil or a flatstock states the part alone: there is no sequence to list, so the step reads what is on
-        // hand across the whole part and draws it on the detail card instead (owner decision, 2026-11-23).
-        if (IsCoilOrFlatstock)
-        {
-            await LoadPartDetailAsync();
-            return;
-        }
-
-        // A delivery names where the part goes and not where it stands, so no sequence is read for it.
-        if (!NeedsSequence)
+        // A delivery names where the part goes and not where it stands, so no quantity is read for it.
+        if (!ReadsQuantity)
         {
             ClearSequenceAndReading();
             return;
         }
 
-        await LoadSequencesAsync();
+        // Everything that does read one reads it the same way: at the operation a floor card named, or across the
+        // whole part when the card named none (owner direction, 2026-12-07).
+        await LoadQuantityAsync();
     }
 
     private string _pendingJobPart = string.Empty;
@@ -863,32 +801,6 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         }
     }
 
-    /// <summary>Choose the sequence the requester picked and read its quantity (FR-007).</summary>
-    public async Task ChooseSequenceAsync(GenericRequestSequenceOption? sequence)
-    {
-        SelectedSequence = sequence;
-        MarkChosenSequence();
-
-        // A sequence other than the job's is the requester's own choice, so it stops reading as the job's.
-        if (Draft.JobFill is { IsSequenceFromJob: true } fill
-            && !string.Equals(fill.Sequence, sequence?.Sequence, StringComparison.OrdinalIgnoreCase))
-        {
-            Draft.JobFill.ClearSequence();
-            OnPropertyChanged(nameof(FromJobText));
-            OnPropertyChanged(nameof(HasFromJob));
-            OnPropertyChanged(nameof(FromJobVisibility));
-        }
-
-        if (sequence is null)
-        {
-            ClearReading();
-            NotifyAnswerChanged();
-            return;
-        }
-
-        await LoadQuantityAsync();
-    }
-
     protected override async Task LoadCoreAsync()
     {
         await EnsureClassificationsAsync();
@@ -967,9 +879,9 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         _pendingJobPart = string.Empty;
         _pendingJobSequence = string.Empty;
 
-        if (NeedsSequence)
+        if (ReadsQuantity)
         {
-            await LoadSequencesAsync();
+            await LoadQuantityAsync();
         }
     }
 
@@ -1003,12 +915,6 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         {
             Draft.ItemCode = itemCode;
             Draft.ItemName = RequestItemCatalog.ResolveCatalogItemName(itemCode);
-        }
-
-        if (SelectedSequence is { } sequence)
-        {
-            Draft.Sequence = sequence.Sequence;
-            Draft.SequenceSource = sequence.SourceCodes;
         }
 
         if (QuantityReading is { } reading)
@@ -1083,15 +989,6 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         NotifyAnswerChanged();
     }
 
-    partial void OnSequencesPresentationChanged(GenericRequestPresentation value)
-    {
-        OnPropertyChanged(nameof(HasSequences));
-        OnPropertyChanged(nameof(IsSequencesUnavailable));
-        OnPropertyChanged(nameof(IsSequenceListed));
-        OnPropertyChanged(nameof(SequenceListVisibility));
-        OnPropertyChanged(nameof(SequencesUnavailableVisibility));
-    }
-
     partial void OnQuantityPresentationChanged(GenericRequestPresentation value)
     {
         OnPropertyChanged(nameof(IsQuantityUnavailable));
@@ -1105,8 +1002,7 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     {
         OnPropertyChanged(nameof(IsCoilOrFlatstock));
         OnPropertyChanged(nameof(IsProductPart));
-        OnPropertyChanged(nameof(NeedsSequence));
-        OnPropertyChanged(nameof(SequenceSectionVisibility));
+        OnPropertyChanged(nameof(StatesSequence));
         OnPropertyChanged(nameof(PartDetailVisibility));
         OnPropertyChanged(nameof(ProductStateVisibility));
         OnPropertyChanged(nameof(NonConformingVisibility));
@@ -1126,7 +1022,7 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
 
     partial void OnCountTextChanged(string value) => OnPropertyChanged(nameof(HasCount));
 
-    partial void OnHasNoSequenceChanged(bool value) => OnPropertyChanged(nameof(NoSequenceVisibility));
+    partial void OnStageLabelChanged(string value) => OnPropertyChanged(nameof(StageVisibility));
 
     partial void OnNextResourceDisplayChanged(string value)
     {
@@ -1136,103 +1032,26 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
 
     partial void OnHasNothingOnHandChanged(bool value) => OnPropertyChanged(nameof(NothingOnHandVisibility));
 
-    partial void OnSequencesAttemptedAtUtcChanged(DateTimeOffset? value) => OnPropertyChanged(nameof(SequencesAttemptedAtDisplay));
-
     partial void OnQuantityAttemptedAtUtcChanged(DateTimeOffset? value) => OnPropertyChanged(nameof(QuantityAttemptedAtDisplay));
 
-    private async Task LoadSequencesAsync()
-    {
-        if (AcceptedPart is not { } part)
-        {
-            return;
-        }
-
-        var result = await _data.ReadSequencesAsync(part.PartNumber);
-
-        Sequences.Clear();
-        foreach (var sequence in result.Items)
-        {
-            Sequences.Add(sequence);
-        }
-
-        SequencesPresentation = result.Presentation;
-        SequencesAttemptedAtUtc = result.AttemptedAtUtc;
-        HasNoSequence = result.Presentation == GenericRequestPresentation.Empty;
-
-        SelectedSequence = result.Items.FirstOrDefault(
-            sequence => string.Equals(sequence.Sequence, Draft.Sequence, StringComparison.OrdinalIgnoreCase));
-        MarkChosenSequence();
-
-        if (SelectedSequence is null)
-        {
-            ClearReading();
-        }
-        else
-        {
-            await LoadQuantityAsync();
-        }
-
-        NotifyAnswerChanged();
-    }
-
     /// <summary>
-    /// Mark the card the requester picked, and clear every other card, so the accent outline follows the choice even
-    /// when the card that was clicked was already the chosen one.
-    /// </summary>
-    private void MarkChosenSequence()
-    {
-        foreach (var candidate in Sequences)
-        {
-            candidate.IsSelected = ReferenceEquals(candidate, SelectedSequence);
-        }
-    }
-
-    private async Task LoadQuantityAsync()
-    {
-        if (AcceptedPart is not { } part || SelectedSequence is not { } sequence)
-        {
-            return;
-        }
-
-        var reading = await _data.ReadQuantityAsync(part.PartNumber, sequence.Sequence);
-
-        QuantityReading = reading;
-        QuantityPresentation = reading.Presentation;
-        QuantityAttemptedAtUtc = reading.AttemptedAtUtc;
-
-        QuantityFigure = reading.FigureDisplay;
-        QuantityAnsweredBy = reading.AnsweredByDisplay;
-        StageLabel = StageKey(reading.Stage).GetLocalized();
-        NextResourceDisplay = sequence.NextResource;
-        HasNothingOnHand = reading.IsAnswered
-            && reading.Kind == GenericRequestQuantityKind.OnHand
-            && reading.Figure is 0m;
-
-        NotifyAnswerChanged();
-    }
-
-    /// <summary>
-    /// Read what is on hand across the whole part, for a coil or a flatstock, which has no sequence to read it
-    /// against.
+    /// Read what is on hand for the accepted part: at the operation a floor card named, or across the whole part when
+    /// the card named none — which is every part card, and every coil and flatstock (owner direction, 2026-12-07).
     /// </summary>
     /// <remarks>
-    /// The figure is a whole-part total, so the sequence-derived details — the stage, the next resource — are empty
-    /// here rather than borrowed from a sequence that was never chosen.
+    /// A part-wide figure has no operation behind it, so the operation-derived details — the stage, the next
+    /// resource — are empty there rather than borrowed from a sequence that was never stated.
     /// </remarks>
-    private async Task LoadPartDetailAsync()
+    private async Task LoadQuantityAsync()
     {
         if (AcceptedPart is not { } part)
         {
             return;
         }
 
-        var reading = await _data.ReadPartQuantityAsync(part.PartNumber);
-
-        Sequences.Clear();
-        SequencesPresentation = GenericRequestPresentation.Empty;
-        SequencesAttemptedAtUtc = null;
-        HasNoSequence = false;
-        SelectedSequence = null;
+        var reading = part.HasOperation
+            ? await _data.ReadQuantityAsync(part.PartNumber, part.Operation)
+            : await _data.ReadPartQuantityAsync(part.PartNumber);
 
         QuantityReading = reading;
         QuantityPresentation = reading.Presentation;
@@ -1240,8 +1059,8 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
 
         QuantityFigure = reading.FigureDisplay;
         QuantityAnsweredBy = reading.AnsweredByDisplay;
-        StageLabel = string.Empty;
-        NextResourceDisplay = string.Empty;
+        StageLabel = part.HasOperation && reading.IsAnswered ? StageKey(reading.Stage).GetLocalized() : string.Empty;
+        NextResourceDisplay = part.HasOperation ? reading.NextResource : string.Empty;
         HasNothingOnHand = reading.IsAnswered
             && reading.Kind == GenericRequestQuantityKind.OnHand
             && reading.Figure is 0m;
@@ -1249,20 +1068,11 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         NotifyAnswerChanged();
     }
 
-    /// <summary>
-    /// Re-read whichever quantity this step asked for: the part's own total for a coil or a flatstock, and the
-    /// chosen sequence's reading for every other part.
-    /// </summary>
-    private Task RetryQuantityAsync() => IsCoilOrFlatstock ? LoadPartDetailAsync() : LoadQuantityAsync();
+    /// <summary>Re-read the figure this step asked for, however it was asked.</summary>
+    private Task RetryQuantityAsync() => LoadQuantityAsync();
 
     private void ClearSequenceAndReading()
     {
-        Sequences.Clear();
-        SequencesPresentation = GenericRequestPresentation.Empty;
-        SequencesAttemptedAtUtc = null;
-        HasNoSequence = false;
-        SelectedSequence = null;
-
         Draft.Sequence = string.Empty;
         Draft.SequenceSource = string.Empty;
 

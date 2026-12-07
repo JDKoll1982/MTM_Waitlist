@@ -215,109 +215,9 @@
                         IsChecked="{x:Bind ViewModel.IsWrongMaterial, Mode=TwoWay}"
                         Visibility="{x:Bind ViewModel.WrongMaterialVisibility, Mode=OneWay}" />
 
-                    <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.SequenceSectionVisibility, Mode=OneWay}">
-                        <TextBlock
-                            x:Uid="GenericRequest_Part_Sequence_Title"
-                            Style="{StaticResource BodyStrongTextBlockStyle}" />
-
-                        <TextBlock
-                            x:Uid="GenericRequest_Part_NoSequence"
-                            Foreground="{ThemeResource SystemFillColorCautionBrush}"
-                            TextWrapping="Wrap"
-                            Visibility="{x:Bind ViewModel.NoSequenceVisibility, Mode=OneWay}"
-                            Style="{StaticResource BodyTextBlockStyle}" />
-
-                        <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.SequencesUnavailableVisibility, Mode=OneWay}">
-                            <TextBlock
-                                x:Uid="GenericRequest_Part_Sequences_Unavailable"
-                                Foreground="{ThemeResource SystemFillColorCautionBrush}"
-                                TextWrapping="Wrap"
-                                Style="{StaticResource BodyTextBlockStyle}" />
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Text="{x:Bind ViewModel.SequencesAttemptedAtDisplay, Mode=OneWay}"
-                                    Style="{StaticResource CaptionTextBlockStyle}" />
-                                <Button
-                                    x:Uid="GenericRequest_Part_Sequences_Retry"
-                                    AutomationProperties.Name="{x:Bind ViewModel.Title}"
-                                    Command="{x:Bind ViewModel.RetrySequencesCommand}" />
-                            </StackPanel>
-                        </StackPanel>
-
-                        <GridView
-                            AutomationProperties.Name="{x:Bind ViewModel.Title}"
-                            IsItemClickEnabled="True"
-                            ItemClick="OnSequenceClicked"
-                            ItemContainerStyle="{StaticResource GenericRequestCardClickItemStyle}"
-                            ItemsSource="{x:Bind ViewModel.Sequences}"
-                            ScrollViewer.VerticalScrollBarVisibility="Disabled"
-                            ScrollViewer.VerticalScrollMode="Disabled"
-                            SelectionMode="None"
-                            Visibility="{x:Bind ViewModel.SequenceListVisibility, Mode=OneWay}"
-                            shared:CardGridSizing.MaximumColumns="3"
-                            shared:CardGridSizing.MinimumCardWidth="280">
-                            <GridView.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <ItemsWrapGrid HorizontalAlignment="Stretch" Orientation="Horizontal" />
-                                </ItemsPanelTemplate>
-                            </GridView.ItemsPanel>
-                            <GridView.ItemTemplate>
-                                <DataTemplate x:DataType="models:GenericRequestSequenceOption">
-                                    <Grid AutomationProperties.Name="{x:Bind Sequence}">
-                                        <Grid ColumnSpacing="12" RowSpacing="4">
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
-                                            </Grid.RowDefinitions>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-
-                                            <TextBlock
-                                                Grid.Row="0"
-                                                Grid.Column="0"
-                                                Style="{StaticResource BodyStrongTextBlockStyle}"
-                                                Text="{x:Bind Sequence}" />
-
-                                            <FontIcon
-                                                Grid.Row="0"
-                                                Grid.Column="1"
-                                                VerticalAlignment="Center"
-                                                FontSize="{StaticResource RampCaptionFontSize}"
-                                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                                Glyph="&#xE73E;"
-                                                Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-
-                                            <TextBlock
-                                                Grid.Row="1"
-                                                Grid.Column="0"
-                                                Grid.ColumnSpan="2"
-                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                Text="{x:Bind Description}"
-                                                TextWrapping="Wrap"
-                                                Style="{StaticResource CaptionTextBlockStyle}" />
-
-                                            <TextBlock
-                                                Grid.Row="2"
-                                                Grid.Column="0"
-                                                Grid.ColumnSpan="2"
-                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                Text="{x:Bind InventoriedWith}"
-                                                TextWrapping="Wrap"
-                                                Style="{StaticResource CaptionTextBlockStyle}" />
-                                        </Grid>
-                                    </Grid>
-                                </DataTemplate>
-                            </GridView.ItemTemplate>
-                        </GridView>
-                    </StackPanel>
-
                     <!--
                         A coil and a flatstock are whole pieces stocked by part rather than by work-order sequence, so
-                        the step states the part alone and draws one card where the sequence choices would be: the part
+                        the step states the part alone and draws one card in place of the on-hand line: the part
                         number, what is on hand for it (rounded up), and the part's own description.
                     -->
                     <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.PartDetailVisibility, Mode=OneWay}">
@@ -384,6 +284,7 @@
                             <TextBlock
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 Text="{x:Bind ViewModel.StageLabel, Mode=OneWay}"
+                                Visibility="{x:Bind ViewModel.StageVisibility, Mode=OneWay}"
                                 Style="{StaticResource BodyTextBlockStyle}" />
                             <TextBlock
                                 Text="{x:Bind ViewModel.QuantityFigure, Mode=OneWay}"

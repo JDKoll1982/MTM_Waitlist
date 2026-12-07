@@ -161,9 +161,6 @@
   <data name="GenericRequest_Summary_Sequence.Label" xml:space="preserve">
     <value>Sequence</value>
   </data>
-  <data name="GenericRequest_Part_Sequence_Title.Text" xml:space="preserve">
-    <value>Sequence</value>
-  </data>
   <data name="GenericRequest_Part_Detail_Title.Text" xml:space="preserve">
     <value>Details</value>
   </data>
@@ -305,18 +302,6 @@
   <data name="GenericRequest_Part_NoMatch.Text" xml:space="preserve">
     <value>Neither Infor Visual nor the WIP floor knows this part number. Check the number and try again.</value>
   </data>
-  <data name="GenericRequest_Part_NoSequence.Text" xml:space="preserve">
-    <value>The part is known, but no sequence can be attributed to it, so the request cannot go on.</value>
-  </data>
-  <data name="GenericRequest_Part_Sequences_Unavailable.Text" xml:space="preserve">
-    <value>The sequences could not be read.</value>
-  </data>
-  <data name="GenericRequest_Part_Sequences_Retry.Content" xml:space="preserve">
-    <value>Read the sequences again</value>
-  </data>
-  <data name="GenericRequest_Part_Sequence_Sources.Text" xml:space="preserve">
-    <value>Sources: {0}</value>
-  </data>
   <data name="GenericRequest_Part_Source_VisualOwnPart.Text" xml:space="preserve">
     <value>Infor Visual (own part)</value>
   </data>
@@ -433,9 +418,6 @@
   </data>
   <data name="GenericRequest_Result_Retry.Content" xml:space="preserve">
     <value>Retry</value>
-  </data>
-  <data name="GenericRequest_Part_InventoriedWith_Label.Text" xml:space="preserve">
-    <value>Inventoried With</value>
   </data>
   <data name="GenericRequest_Part_System_Visual.Text" xml:space="preserve">
     <value>Visual</value>

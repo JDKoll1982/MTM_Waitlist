@@ -172,12 +172,6 @@ public sealed class GenericRequestLiveStepData : IGenericRequestStepData
     }
 
     /// <inheritdoc />
-    public Task<GenericRequestStepResult<GenericRequestSequenceOption>> ReadSequencesAsync(
-        string partNumber,
-        CancellationToken cancellationToken = default) =>
-        _partData.ReadSequencesAsync(partNumber, cancellationToken);
-
-    /// <inheritdoc />
     public async Task<GenericRequestStepResult<GenericRequestScrapOption>> ReadScrapTypesAsync(
         CancellationToken cancellationToken = default)
     {

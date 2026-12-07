@@ -51,7 +51,4 @@ public sealed partial class GenericRequestPartPage : Page
     /// </summary>
     private void OnPartClicked(object sender, ItemClickEventArgs e)
         => _ = ViewModel.SelectPartFromItemAsync(e.ClickedItem);
-
-    private void OnSequenceClicked(object sender, ItemClickEventArgs e)
-        => _ = ViewModel.ChooseSequenceFromItemAsync(e.ClickedItem);
 }

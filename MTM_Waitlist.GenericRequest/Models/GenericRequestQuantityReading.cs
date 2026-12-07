@@ -19,7 +19,8 @@ public sealed record GenericRequestQuantityReading
         SequenceSource? answeredBy,
         GenericRequestPartStage stage,
         GenericRequestPresentation presentation,
-        DateTimeOffset attemptedAtUtc)
+        DateTimeOffset attemptedAtUtc,
+        string nextResource)
     {
         Kind = kind;
         Figure = figure;
@@ -27,6 +28,7 @@ public sealed record GenericRequestQuantityReading
         Stage = stage;
         Presentation = presentation;
         AttemptedAtUtc = attemptedAtUtc;
+        NextResource = nextResource;
     }
 
     /// <summary>Which successful answer this is. It says nothing when the read failed.</summary>
@@ -53,13 +55,27 @@ public sealed record GenericRequestQuantityReading
     /// <summary>Whether the read produced an answer at all.</summary>
     public bool IsAnswered => Presentation == GenericRequestPresentation.Populated;
 
+    /// <summary>
+    /// The resource the part goes to after the operation it was read at, which is the line a WIP tag prints, or
+    /// empty when the reading is not about an operation or the operation has nowhere further to go.
+    /// </summary>
+    public string NextResource { get; }
+
     /// <summary>The owning system holds a figure, which may be zero.</summary>
     public static GenericRequestQuantityReading OnHand(
         decimal figure,
         SequenceSource answeredBy,
         GenericRequestPartStage stage,
-        DateTimeOffset attemptedAtUtc) =>
-        new(GenericRequestQuantityKind.OnHand, figure, answeredBy, stage, GenericRequestPresentation.Populated, attemptedAtUtc);
+        DateTimeOffset attemptedAtUtc,
+        string? nextResource = null) =>
+        new(
+            GenericRequestQuantityKind.OnHand,
+            figure,
+            answeredBy,
+            stage,
+            GenericRequestPresentation.Populated,
+            attemptedAtUtc,
+            (nextResource ?? string.Empty).Trim());
 
     /// <summary>The owning system could not be reached, or the answer could not be established.</summary>
     public static GenericRequestQuantityReading Unavailable(DateTimeOffset attemptedAtUtc) =>
@@ -69,7 +85,8 @@ public sealed record GenericRequestQuantityReading
             null,
             GenericRequestPartStage.Unknown,
             GenericRequestPresentation.Unavailable,
-            attemptedAtUtc);
+            attemptedAtUtc,
+            string.Empty);
 
     /// <summary>The figure as a person reads it, or empty when there is none.</summary>
     public string FigureDisplay => Figure is { } figure
