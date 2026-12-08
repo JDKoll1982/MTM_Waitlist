@@ -93,6 +93,10 @@
     <Content Update="Assets\Packaging\SplashScreen.scale-200.png">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Content>
+    <!-- The shared picture store, kept in the repository so it can be handed to a machine rather than living only
+         on one cache. It is not part of the build: the WinUI default content items would otherwise copy all 683 MB
+         beside the executable on every build and into the package. -->
+    <Content Remove="Assets\SharedImages\**\*" />
   </ItemGroup>
   <ItemGroup>
     <None Update="appsettings.json">
