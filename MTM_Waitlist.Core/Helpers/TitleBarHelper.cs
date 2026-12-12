@@ -1,6 +1,7 @@
 ﻿using System.Runtime.InteropServices;
 
 using Microsoft.UI;
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 
@@ -29,6 +30,14 @@ internal class TitleBarHelper
     {
         if (window.ExtendsContentIntoTitleBar)
         {
+            // Title-bar colour customisation is a Windows 11 capability. Windows 10 is still a supported target
+            // (app.manifest), and there the TitleBar properties are unavailable, so touching them throws. The
+            // custom title bar itself keeps working; only its colours are left to the system.
+            if (!AppWindowTitleBar.IsCustomizationSupported())
+            {
+                return;
+            }
+
             if (theme == ElementTheme.Default)
             {
                 var uiSettings = new UISettings();

@@ -1,29 +1,48 @@
 ---
 name: winui3-dpi-checklist
-description: Report the current display scale and print the manual DPI verification checklist for a WinUI 3 app. Use when testing scaling before a release, after changing layout, or when a user reports blurry or clipped UI on a specific monitor.
+description: Report the current display scale and output the manual DPI verification checklist for a WinUI 3 app. Use when testing DPI scaling before a release, after changing XAML layouts, or when diagnosing blurry, clipped, or misaligned UI on high-DPI or multi-monitor setups.
+compatibility: Windows 10/11 with PowerShell 7+ (pwsh). Read-only system inspection; does not modify OS display settings.
 ---
 
-# DPI report and test checklist
+# WinUI 3 DPI Report & Verification Checklist
 
-Run the reporter first, then walk the checklist by hand. The script only reads the machine
-state — it never changes display settings.
+Follow these steps in order whenever this skill is triggered.
+
+## 1. Run the DPI diagnostics script
+
+Locate `scripts/dpi-report.ps1` inside this skill's directory and run it (it is read-only and never modifies display settings):
 
 ```powershell
-pwsh -NoProfile -File .github\skills\winui3-dpi-checklist\scripts\dpi-report.ps1
+pwsh -NoProfile -File "<skill-dir>/scripts/dpi-report.ps1"
 ```
 
-The full manual checklist is in [checklist.md](./references/checklist.md). Copy it to the repo's own
-`docs/` folder so it can be run at release time; this repo publishes it at `docs/dpi-checklist.md`.
+Capture and summarize the output for the user:
+- Current system DPI and equivalent scale percentage.
+- Connected monitors, native/reported resolutions, and per-monitor DPI values.
+- The target scale plateaus to verify (`100%`, `125%`, `150%`, `175%`, `200%`, up to `400%`).
 
-## Why
+## 2. Load and present the verification checklist
 
-WinUI 3 scales automatically, but three things still fail in practice: hard-coded pixel sizes,
-an app that is not per-monitor DPI aware, and forgetting to test the scale plateaus. This skill
-makes those failures visible before the user does.
+1. Read [references/checklist.md](./references/checklist.md).
+2. Present the checklist items relevant to the user's current task (or print the full checklist if requested).
+3. If the repository does not yet have a published copy at `docs/dpi-checklist.md` (or if it is outdated), offer to copy [references/checklist.md](./references/checklist.md) to `docs/dpi-checklist.md`.
 
-## What the script prints
+## 3. Guide scale changes safely (Do NOT automate)
 
-- Current system DPI and the equivalent scale percent.
-- Connected monitors and their reported resolutions.
-- Best-effort per-monitor DPI values.
-- The plateau list to test (100–400%).
+If the user needs to test across multiple DPI plateaus:
+
+- **Never attempt to automate Windows display scaling** via UI automation (`winapp`), registry edits (`HKCU\Control Panel\Desktop\WindowMetrics` / per-monitor overrides), or `SPI_SETLOGICALDPIOVERRIDE`.
+  - The Windows Display Settings UI runs in a `Windows.UI.Core.CoreWindow` without an accessible UIA tree.
+  - Registry writes do not hot-apply, and `SPI_SETLOGICALDPIOVERRIDE` causes reported DPI and WinUI 3 XAML rasterization to desynchronize.
+- **Instruct the user to change scale manually:**
+  1. Record the starting scale percentage for each monitor from Step 1.
+  2. Ask the user to open **Windows Settings → System → Display → Scale**, switch to the next plateau, and sign out/relaunch the app if Windows prompts to fix blurry apps.
+  3. Re-run `scripts/dpi-report.ps1` after each switch to confirm the active DPI before inspecting the UI.
+  4. Have the user restore all monitors to their original scale percentages when testing finishes, then run `scripts/dpi-report.ps1` one final time to verify restoration.
+
+## Common WinUI 3 DPI failure modes to flag during review
+
+If inspecting XAML or C# layout code alongside this checklist, flag:
+- **Hard-coded pixel dimensions** (`Width`/`Height` on containers or text blocks that clip at ≥150% scale) instead of `MinWidth`/`MinHeight`, `Grid` star/auto sizing, or `Viewbox`.
+- **Missing Per-Monitor V2 DPI awareness** in `app.manifest` (`<dpiAwareness>PerMonitorV2</dpiAwareness>`).
+- **Raster assets without scale qualifiers** (`.scale-100.png`, `.scale-150.png`, `.scale-200.png`) or vector `PathIcon`/`FontIcon` alternatives.

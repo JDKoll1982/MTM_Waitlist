@@ -87,11 +87,15 @@
                 Grid.Row="2"
                 Margin="0,40,0,0"
                 Spacing="12">
-                <!--  The step under way, held to a fixed height so the bar under it never moves.  -->
+                <!--
+                    The step under way, held to a floor so the bar under it sits in the same place whether or not the
+                    line is long. A floor rather than a height: at a raised Windows text scale two wrapped lines are
+                    taller than the normal two, and a fixed height would clip them instead of letting the block grow.
+                -->
                 <TextBlock
                     x:Name="StatusTextBlock"
                     AutomationProperties.AutomationId="SplashPage_Status"
-                    Height="44"
+                    MinHeight="44"
                     HorizontalAlignment="Center"
                     MaxLines="2"
                     Text="{x:Bind ViewModel.CurrentStep, Mode=OneWay}"
@@ -119,11 +123,12 @@
                     Text="{x:Bind ViewModel.ProgressPercentText, Mode=OneWay}" />
 
                 <!--
-                    The step's own bar, on the fixed-height block the plant's other application uses: the container
-                    keeps its height whether or not a step is running, so the bar above never moves; only the
-                    contents appear and disappear.
+                    The step's own bar, on the block the plant's other application uses: the container keeps at
+                    least its height whether or not a step is running, so the bar above never moves; only the
+                    contents appear and disappear. It is a floor rather than a height so a raised text scale grows
+                    the two-line detail instead of clipping it.
                 -->
-                <Grid Height="48" Margin="0,4,0,0">
+                <Grid MinHeight="48" Margin="0,4,0,0">
                     <StackPanel
                         Spacing="4"
                         VerticalAlignment="Top"
@@ -131,7 +136,7 @@
                         <TextBlock
                             x:Name="ProgressDetailTextBlock"
                             AutomationProperties.AutomationId="SplashPage_ProgressDetail"
-                            Height="36"
+                            MinHeight="36"
                             HorizontalAlignment="Center"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                             MaxLines="2"

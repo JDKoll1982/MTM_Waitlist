@@ -1,5 +1,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
+using MTM_Waitlist.Module_Startup.Models;
+using MTM_Waitlist.Module_Startup.Services;
 using MTM_Waitlist.Tests.Module_Mock;
 
 namespace MTM_Waitlist.Tests.Module_Core.Views;
@@ -224,6 +226,37 @@ public sealed class ShellHostingAuditTests
             narrowestPage >= 300,
             $"at the window's own minimum of {minimumWindow} px the page is {narrowestPage} px wide, which is too narrow to "
                 + "read a card or a settings row in. Raise the window's minimum rather than letting the pane take the page.");
+    }
+
+    /// <summary>
+    /// The shell's minimum is the one the markup declares, and the launch stages are not held to it.
+    /// </summary>
+    /// <remarks>
+    /// The markup's minimum is enforced through `WM_GETMINMAXINFO`, which clamps a programmatic resize as well as a
+    /// person's drag. Every launch stage is sized below it, so the window's stage handling lowers the minimum to the
+    /// launch floor while a launch runs and restores the markup's figure for the shell. This pins the two figures
+    /// together: if either moves, the restored minimum and the declared minimum would no longer be the same number
+    /// and the shell could come back resizable below the width the markup was chosen for.
+    /// </remarks>
+    [TestMethod]
+    public void Audit_ShellHostingAuditTests_TheStagesMinimum_RestoresTheShellsDeclaredMinimumAndLeavesLaunchStagesBelowIt()
+    {
+        var markup = Read("MainWindow.xaml");
+
+        var declaredWidth = AttributeValue(markup, "MinWidth");
+        var declaredHeight = AttributeValue(markup, "MinHeight");
+
+        var shell = WindowPlacementService.MinimumSizeFor(LaunchStage.Shell);
+
+        Assert.AreEqual(declaredWidth, shell.Width, "the shell's minimum has to be the figure the markup declares.");
+        Assert.AreEqual(declaredHeight, shell.Height, "the shell's minimum has to be the figure the markup declares.");
+
+        var launch = WindowPlacementService.MinimumSizeFor(LaunchStage.Splash);
+
+        Assert.IsTrue(
+            launch.Width < declaredWidth,
+            "a launch stage is held to the shell's minimum, so the size its surface asks for can never apply.");
+        Assert.IsTrue(launch.Height < declaredHeight, "a launch stage is held to the shell's minimum.");
     }
 
     /// <summary>One integer markup attribute's value, which must be declared exactly once in the file.</summary>

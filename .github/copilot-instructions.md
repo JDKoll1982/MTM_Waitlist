@@ -23,6 +23,7 @@ only the row that matches the work in hand.
 | `memories/repo/github-artifact-staleness.md` | GitHub Actions artifacts look stale |
 | `memories/repo/copilot-cli-install.md` | the `copilot` CLI install or PATH |
 | `memories/repo/tasks-md-id-allocation.md` | allocating IDs in a `tasks.md` |
+| `memories/repo/display-scale-testing.md` | changing display scale or text scale to test DPI — and restoring it |
 | `instructions/records/ui-automation-verification.md` | UI Automation verification record |
 
 ## Infor Visual Schema Exports

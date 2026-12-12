@@ -122,6 +122,22 @@ Use [`uia-common.ps1`](../../scripts/ui-automation/uia-common.ps1)'s `Get-MtmApp
 `list_windows` was meant to do — it is also the only supported way to enumerate this app's several
 top-level windows.
 
+### Windows that are not `MTM_Waitlist` (added 2026-12-11)
+
+Driving a system window through this server does not work, so do not plan a check around it:
+
+| Attempt | Result |
+| --- | --- |
+| `attach_to_app SystemSettings` | error — the tool did not attach by process name |
+| `attach_to_pid` on the Settings process, then `get_snapshot` / `find_elements` | attaches, then reports **zero accessible elements**; the window is a `Windows.UI.Core.CoreWindow` and its XAML content is not inside that HWND's UIA subtree (raw `AutomationElement.FromHandle` sees 0 descendants too) |
+| `take_screenshot` on the attached Settings window | error |
+| `list_desktop_windows` | returned a malformed single line naming two windows, so it did not enumerate the desktop either |
+
+The same `CoreWindow` shape is why the Settings app cannot be driven through
+`System.Windows.Automation` from PowerShell: use the Settings app by hand, or read and write the setting
+it would change. The display-scale case and its working restore recipe are recorded in
+[`memories/repo/display-scale-testing.md`](../../.github/memories/repo/display-scale-testing.md).
+
 ### The four not proven
 
 `select_option`, `expand_collapse_element`, `get_grid_item` and `drag_element` answered correctly on their
@@ -208,6 +224,12 @@ time, as `.github/instructions/winui3-ui-automation.instructions.md` already req
    This matches the repo's own finding that `BitBlt` returns blank for WinUI content, and it means the
    PrintWindow fallback is not a substitute for a real capture here. Restore first
    (`restore_window`), then capture; the restored capture rendered correctly.
+
+   The minimized case is the broken one: a **visible window that is merely behind another window** renders
+   correctly through `PrintWindow(hwnd, hdc, PW_RENDERFULLCONTENT = 2)` (verified 2026-12-11 on the
+   sign-in stage). That call never raises the window, so it is also the way to capture evidence without
+   taking the person's focus — `take_screenshot` and a restored `CopyFromScreen` both bring the app to the
+   front.
 
 8. **`list_desktop_windows` gives no HWND and its output is malformed.** Entries are concatenated with no
    separator and the `AutomationId="` field is never closed:

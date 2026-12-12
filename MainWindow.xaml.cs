@@ -99,6 +99,8 @@ public sealed partial class MainWindow : WindowEx
 
         StageHost.Content = content;
 
+        ApplyStageMinimum(stage);
+
         if (LaunchStageSelection.Maximises(stage))
         {
             try
@@ -123,6 +125,24 @@ public sealed partial class MainWindow : WindowEx
         _placement.Centre(AppWindow);
 
         StartupTrace.Detail("Window", $"The window is placed for the {stage} stage.");
+    }
+
+    /// <summary>
+    /// Applies the minimum the stage's own surface can hold: the shell's own while the shell shows, and the launch
+    /// floor while a launch stage does.
+    /// </summary>
+    /// <remarks>
+    /// The minimum is enforced through `WM_GETMINMAXINFO`, which clamps a programmatic resize as well as a person's
+    /// drag, so the shell's 900×500 minimum would resize every launch stage up to it and the sizes
+    /// <see cref="SizeFor"/> states could never apply. The shell's minimum is restored on the move to the shell,
+    /// where it is the surface that needs it.
+    /// </remarks>
+    private void ApplyStageMinimum(LaunchStage stage)
+    {
+        var minimum = WindowPlacementService.MinimumSizeFor(stage);
+
+        MinWidth = minimum.Width;
+        MinHeight = minimum.Height;
     }
 
     /// <summary>
@@ -250,6 +270,15 @@ public sealed partial class MainWindow : WindowEx
                 // Guard against native shell registration crashes during rapid app exit routines
                 StartupTrace.Gap("Window", $"The system colour hook could not be detached ({exception.GetType().Name}); the window is closing anyway.");
             }
+        }
+
+        try
+        {
+            AppWindow.Closing -= OnWindowClosing;
+        }
+        catch (Exception exception)
+        {
+            StartupTrace.Gap("Window", $"The window's close hook could not be detached ({exception.GetType().Name}); the window is closing anyway.");
         }
 
         Closed -= MainWindow_Closed;

@@ -1,5 +1,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
+using MTM_Waitlist.Module_Startup.Models;
+using MTM_Waitlist.Module_Startup.Options;
 using MTM_Waitlist.Module_Startup.Services;
 
 namespace MTM_Waitlist.Tests.Module_Startup.Services;
@@ -22,6 +24,39 @@ public sealed class WindowPlacementServiceTests
         // FR-020: re-centring applies only to resizes the launch makes, so a person who has just placed the
         // window is not moved under their own hands.
         Assert.IsFalse(WindowPlacementService.ShouldRecentre(WindowResizeCause.Person));
+    }
+
+    [TestMethod]
+    public void Service_WindowPlacementServiceTests_MinimumSizeFor_TheShellKeepsTheShellsOwnMinimum()
+    {
+        var minimum = WindowPlacementService.MinimumSizeFor(LaunchStage.Shell);
+
+        Assert.AreEqual(WindowPlacementService.ShellMinimumWidth, minimum.Width);
+        Assert.AreEqual(WindowPlacementService.ShellMinimumHeight, minimum.Height);
+    }
+
+    [TestMethod]
+    public void Service_WindowPlacementServiceTests_MinimumSizeFor_EveryLaunchStageUsesTheLaunchFloorSoItsSurfaceCanSize()
+    {
+        LaunchStage[] launchStages =
+        [
+            LaunchStage.Splash,
+            LaunchStage.ConnectionSetup,
+            LaunchStage.SignIn,
+            LaunchStage.MachineSetup,
+            LaunchStage.Blocked,
+        ];
+
+        foreach (var stage in launchStages)
+        {
+            var minimum = WindowPlacementService.MinimumSizeFor(stage);
+
+            Assert.AreEqual(
+                LaunchWindowOptions.MinimumUsableWidth,
+                minimum.Width,
+                $"{stage} is held above the size its own surface reads at, so the size the launch asks for cannot apply.");
+            Assert.AreEqual(LaunchWindowOptions.MinimumUsableHeight, minimum.Height);
+        }
     }
 
     [TestMethod]

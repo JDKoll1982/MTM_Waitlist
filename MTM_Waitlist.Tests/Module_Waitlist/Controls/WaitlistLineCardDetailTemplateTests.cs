@@ -1398,6 +1398,14 @@ public sealed class WaitlistLineCardDetailTemplateTests
     /// as a link to the part's stock window, because that window is where the person checks what is really in house
     /// before walking (owner direction, 2026-12-11).
     /// </summary>
+    /// <remarks>
+    /// <b>The card says more than the number the lookup is given, on purpose.</b> The identifier line also names the
+    /// system that supplied the part — `(Visual)`, `(WIP)` or `(WIP: Op 40)` — so a handler knows which system holds
+    /// it before walking (owner direction, 2026-12-11). The stock window is asked for the bare part number, because a
+    /// lookup with the source beside it would match no part. What this pins is therefore the relationship rather than
+    /// identity: the line begins with the part the lookup is given, and what follows it is one of the approved source
+    /// words.
+    /// </remarks>
     [TestMethod]
     [DataRow("pickup-component", DisplayName = "a pickup component")]
     [DataRow("deliver-component", DisplayName = "a delivery component")]
@@ -1413,10 +1421,17 @@ public sealed class WaitlistLineCardDetailTemplateTests
             SeedDeclarations()[itemCode]);
 
         Assert.AreNotEqual(string.Empty, order.Subtitle, $"`{itemCode}` names no identifier, so it has nothing to link");
-        Assert.AreEqual(
+
+        StringAssert.StartsWith(
             order.Subtitle,
             order.StockLookupPartNumber,
-            $"`{itemCode}` draws its part as a link to that same part's stock window");
+            $"`{itemCode}` draws a part the stock window is not asked for");
+
+        var source = order.Subtitle[order.StockLookupPartNumber.Length..];
+
+        Assert.IsTrue(
+            (source is " (Visual)" or " (WIP)") || Regex.IsMatch(source, @"^ \(WIP: Op \d+\)$"),
+            $"`{itemCode}` says '{source}' after the part, which is not one of the approved source words");
     }
 
     /// <summary>

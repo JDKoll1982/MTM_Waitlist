@@ -1,3 +1,6 @@
+using MTM_Waitlist.Module_Startup.Models;
+using MTM_Waitlist.Module_Startup.Options;
+
 using Windows.Graphics;
 
 namespace MTM_Waitlist.Module_Startup.Services;
@@ -50,6 +53,40 @@ public readonly record struct WindowRect(int X, int Y, int Width, int Height)
 /// </remarks>
 public sealed class WindowPlacementService
 {
+    /// <summary>
+    /// The narrowest the shell's own page reads at, which is the minimum `MainWindow.xaml` declares and the one
+    /// the shell keeps once the launch has handed over (026 FR-045, UX-002).
+    /// </summary>
+    public const int ShellMinimumWidth = 900;
+
+    /// <summary>The shortest the shell's own page reads at, matching the markup's declared minimum.</summary>
+    public const int ShellMinimumHeight = 500;
+
+    /// <summary>
+    /// The window minimum a stage needs, in effective pixels: the shell's own while the shell shows, and the launch
+    /// surface's floor while a launch stage does.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <b>A launch stage is not the shell, so it is not held to the shell's minimum.</b> The one window keeps a
+    /// minimum so the shell's pane never squeezes its page out of existence, and it is enforced by WinUIEx through
+    /// `WM_GETMINMAXINFO`, which clamps every programmatic resize as well. A launch surface is sized to what its own
+    /// content reads at, which is smaller than the shell's minimum, so holding the shell minimum while a launch runs
+    /// would resize every launch stage up to it and the sizes <c>MainWindow.SizeFor</c> states could never apply.
+    /// </para>
+    /// <para>
+    /// <b>The launch floor is the settings' own.</b> A configured launch size is only applied when it is at least
+    /// <see cref="LaunchWindowOptions.MinimumUsableWidth"/> by <see cref="LaunchWindowOptions.MinimumUsableHeight"/>,
+    /// so a minimum no larger than that lets every accepted launch size stand without a second figure to keep in step.
+    /// </para>
+    /// </remarks>
+    /// <param name="stage">The stage the one window is showing.</param>
+    /// <returns>The minimum window the stage's own surface can hold.</returns>
+    public static (int Width, int Height) MinimumSizeFor(LaunchStage stage) =>
+        LaunchStageSelection.Maximises(stage)
+            ? (ShellMinimumWidth, ShellMinimumHeight)
+            : (LaunchWindowOptions.MinimumUsableWidth, LaunchWindowOptions.MinimumUsableHeight);
+
     /// <summary>
     /// Whether the launch should re-centre after a resize, which is only for a resize it made itself (FR-020).
     /// </summary>
