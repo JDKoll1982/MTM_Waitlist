@@ -226,31 +226,55 @@ public static class WaitlistSessionOrderFactory
     /// `21-28841-007 (WIP: Op 40)`.
     /// </summary>
     /// <remarks>
+    /// <para>
     /// A handler needs to know which system the number came from before walking — the two hold the same number
-    /// differently — and the card is the only place that says it. Only a request that recorded a proved part can say
-    /// it: a work-order request reads its part from the job, which records no source, and inventing one there would
-    /// be a guess (owner direction, 2026-12-11).
+    /// differently — and the card is the only place that says it (owner direction, 2026-12-11).
+    /// </para>
+    /// <para>
+    /// A generic request records which system answered, and the floor's own sequence still says so when the quantity
+    /// read answered nothing. A work-order request's part is the one its job carries, and that job is Infor Visual's,
+    /// so the card says so rather than leaving the handler to guess.
+    /// </para>
     /// </remarks>
     private static string AppendPartSource(string identifier, WaitlistRequest request)
     {
-        if (identifier.Length == 0
-            || !request.IsGeneric
-            || (WaitlistRequestTitles.NamesPart(request.ItemDefinition) is false
-                && WaitlistRequestTitles.NamesComponent(request.ItemDefinition) is false)
-            || MTM_Waitlist.Module_Core.Models.GenericRequestPartAnswer.TryRead(request.Answers) is not { HasPart: true } part
-            || part.AnsweredBy.Length == 0)
+        if (identifier.Length == 0)
         {
             return identifier;
         }
 
-        var source = string.Equals(part.AnsweredBy, "WipFloor", StringComparison.OrdinalIgnoreCase)
-            ? part.Sequence.Length > 0
-                ? string.Format(
-                    CultureInfo.CurrentCulture,
-                    LocalizedOr("Waitlist_Card_PartSource.Wip", "(WIP: Op {0})"),
-                    part.Sequence)
-                : LocalizedOr("Waitlist_Card_PartSource.WipNoOperation", "(WIP)")
-            : LocalizedOr("Waitlist_Card_PartSource.Visual", "(Visual)");
+        if (WaitlistRequestTitles.NamesPart(request.ItemDefinition) is false
+            && WaitlistRequestTitles.NamesComponent(request.ItemDefinition) is false)
+        {
+            return identifier;
+        }
+
+        var part = request.IsGeneric
+            ? MTM_Waitlist.Module_Core.Models.GenericRequestPartAnswer.TryRead(request.Answers)
+            : null;
+
+        // A generic request that recorded no part names nothing here; a work-order request always has the job's part.
+        if (request.IsGeneric && part is not { HasPart: true })
+        {
+            return identifier;
+        }
+
+        var fromTheFloor = part is not null
+            && (string.Equals(part.AnsweredBy, "WipFloor", StringComparison.OrdinalIgnoreCase)
+                || (part.AnsweredBy.Length == 0
+                    && string.Equals(part.SequenceSource, "WipFloor", StringComparison.OrdinalIgnoreCase)));
+
+        if (!fromTheFloor)
+        {
+            return identifier + " " + LocalizedOr("Waitlist_Card_PartSource.Visual", "(Visual)");
+        }
+
+        var source = part!.Sequence.Length > 0
+            ? string.Format(
+                CultureInfo.CurrentCulture,
+                LocalizedOr("Waitlist_Card_PartSource.Wip", "(WIP: Op {0})"),
+                part.Sequence)
+            : LocalizedOr("Waitlist_Card_PartSource.WipNoOperation", "(WIP)");
 
         return identifier + " " + source;
     }

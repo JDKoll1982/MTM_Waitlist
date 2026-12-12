@@ -1483,6 +1483,63 @@ public sealed class WaitlistLineCardDetailTemplateTests
             "the identifier keeps its own value and states the system that supplied it");
     }
 
+    /// <summary>
+    /// Every card that names a part names the system it came from, whatever raised it: a generic card states what its
+    /// own answers recorded, and a work-order card's part is the job's, which Infor Visual supplies (owner direction,
+    /// 2026-12-11).
+    /// </summary>
+    [TestMethod]
+    public void Unit_WaitlistLineCardDetailTemplateTests_AWorkOrderCardsPart_IsInforVisuals()
+    {
+        foreach (var itemCode in new[] { "pickup-fg", "pickup-coil", "deliver-component" })
+        {
+            var order = WaitlistSessionOrderFactory.CreateSessionOrder(
+                Shape(itemCode),
+                Job(),
+                SeedDeclarations()[itemCode]);
+
+            StringAssert.EndsWith(
+                order.Subtitle,
+                "(Visual)",
+                $"`{itemCode}`'s job part comes from Infor Visual, and its card must say so");
+        }
+    }
+
+    /// <summary>
+    /// A generic card whose quantity read answered nothing still knows where the part stands: the floor's own
+    /// sequence was recorded when the card was accepted (owner direction, 2026-12-11).
+    /// </summary>
+    [TestMethod]
+    public void Unit_WaitlistLineCardDetailTemplateTests_AGenericCardsFloorPart_NamesTheOperationWithoutAReading()
+    {
+        var request = new WaitlistRequest
+        {
+            Building = "Expo Drive",
+            WorkCenter = "Expo Line 7",
+            WorkCenterName = "Expo Line 7",
+            Category = "Pickup",
+            Item = "pickup-component",
+            IsGeneric = true,
+            Status = "Pending",
+            RequestedUtc = DateTimeOffset.UtcNow.AddMinutes(-12),
+            TargetTimeUtc = DateTimeOffset.UtcNow.AddMinutes(48),
+            Answers = Answers(
+                (MTM_Waitlist.Module_Core.Models.GenericRequestPartAnswer.PartNumberKey, DefaultInput),
+                (MTM_Waitlist.Module_Core.Models.GenericRequestPartAnswer.SequenceKey, "40"),
+                (MTM_Waitlist.Module_Core.Models.GenericRequestPartAnswer.SequenceSourceKey, "WipFloor")),
+        };
+
+        var order = WaitlistSessionOrderFactory.CreateSessionOrder(
+            request,
+            Job(),
+            SeedDeclarations()["pickup-component"]);
+
+        Assert.AreEqual(
+            DefaultInput + " (WIP: Op 40)",
+            order.Subtitle,
+            "the sequence the floor named is enough to say which system holds the part");
+    }
+
     /// <summary>The cell presenters a template draws, in document order, which is slot order.</summary>
     private static IReadOnlyList<XElement> Slots(XElement template) =>
         template
