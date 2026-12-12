@@ -239,7 +239,7 @@ public partial class SetupWorkCenterViewModel : ObservableRecipient, INavigation
 
         if (ContinueCommand.CanExecute(null))
         {
-            ContinueCommand.Execute(null);
+            await ContinueCommand.ExecuteAsync(null).ConfigureAwait(true);
         }
     }
 

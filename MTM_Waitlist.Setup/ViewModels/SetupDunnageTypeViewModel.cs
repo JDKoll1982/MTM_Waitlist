@@ -260,7 +260,7 @@ public partial class SetupDunnageTypeViewModel : ObservableRecipient, INavigatio
 
         if (confirmed && ClearAllForPairCommand.CanExecute(null))
         {
-            ClearAllForPairCommand.Execute(null);
+            await ClearAllForPairCommand.ExecuteAsync(null).ConfigureAwait(true);
         }
     }
 

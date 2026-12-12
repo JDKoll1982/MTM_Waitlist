@@ -212,12 +212,15 @@ public sealed class GenericRequestDeclaredAnswersTests
 
         var recorded = queue.GetActiveRequests().Single();
         Assert.AreEqual("pickup-fg", recorded.Item);
-        Assert.AreEqual("3", recorded.Answers["# of Skids"], "the queue's own skid cell carries the count");
-        Assert.AreEqual("Bracket", recorded.Answers["Part description"], "so does its description cell");
-        Assert.AreEqual("Stamped Part", recorded.Answers["Part Type"]);
+
+        var answers = recorded.Answers;
+        Assert.IsNotNull(answers, "a raised generic request carries its answer set");
+        Assert.AreEqual("3", answers["# of Skids"], "the queue's own skid cell carries the count");
+        Assert.AreEqual("Bracket", answers["Part description"], "so does its description cell");
+        Assert.AreEqual("Stamped Part", answers["Part Type"]);
         Assert.AreEqual(
             "12345-01",
-            recorded.Answers[GenericRequestPartAnswer.PartNumberKey],
+            answers[GenericRequestPartAnswer.PartNumberKey],
             "the machine-readable part answer still rides the same row");
     }
 }

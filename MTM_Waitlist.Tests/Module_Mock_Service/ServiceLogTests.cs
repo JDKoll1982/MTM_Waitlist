@@ -98,7 +98,14 @@ public sealed class ServiceLogTests
         // to survive: the engines must keep running even when the log destination is unusable.
         ServiceLog.Configure(Path.Combine(_root, "inva|id"));
 
-        ServiceLog.Info("ServiceApp", "this must not throw");
+        try
+        {
+            ServiceLog.Info("ServiceApp", "this must not throw");
+        }
+        catch (Exception exception)
+        {
+            Assert.Fail($"an unusable log destination must not throw into the engines, but it threw: {exception.Message}");
+        }
     }
 
     [TestMethod]

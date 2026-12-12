@@ -148,7 +148,7 @@ public partial class App : Application, IServiceRuntime
                 // Then hand the activation over and exit, so only one instance is ever running (FR-007).
                 await appInstance
                     .RedirectActivationToAsync(AppInstance.GetCurrent().GetActivatedEventArgs())
-                    .AsTask()
+                    .AsTask(CancellationToken.None)
                     .ConfigureAwait(true);
 
                 Exit();
@@ -164,13 +164,13 @@ public partial class App : Application, IServiceRuntime
             StartShowRequestListener(_shutdownSource.Token);
 
             _hostBuilder = ServiceHostBuilder.Create();
-            var configuration = await _hostBuilder.LoadConfigurationAsync().ConfigureAwait(true);
+            var configuration = await _hostBuilder.LoadConfigurationAsync(CancellationToken.None).ConfigureAwait(true);
 
             // Reconcile the auto-start setting against the real per-user Run entry before the container is
             // built, so the status surface can report a mismatch instead of hiding it (FR-007).
             var configurationStore = _hostBuilder.ConfigurationStore!;
             var autoStartState = await configurationStore
-                .ReconcileAutoStartAsync(new CurrentUserRunRegistrationStore())
+                .ReconcileAutoStartAsync(new CurrentUserRunRegistrationStore(), cancellationToken: CancellationToken.None)
                 .ConfigureAwait(true);
 
             ServiceLog.Info("ServiceApp", $"Auto-start reconciliation: {autoStartState.Message}");
@@ -377,7 +377,7 @@ public partial class App : Application, IServiceRuntime
             {
                 // Shutdown disposed the handles while this was waiting; the process is ending.
             }
-        });
+        }, CancellationToken.None);
     }
 
     /// <summary>Opens the window a launch asked for, when it asked for one.</summary>
@@ -402,7 +402,7 @@ public partial class App : Application, IServiceRuntime
         try
         {
             var record = await GetService<BackupEngine>()
-                .RunAsync(BackupStore.MtmWaitlist)
+                .RunAsync(BackupStore.MtmWaitlist, cancellationToken: CancellationToken.None)
                 .ConfigureAwait(true);
 
             ServiceLog.Info("ServiceApp", $"Manual backup for mtm_waitlist finished as {record.Outcome}.");
@@ -427,11 +427,13 @@ public partial class App : Application, IServiceRuntime
             _shutdownSource?.Cancel();
 
             // Let the show-request listener notice the cancellation before its handles are disposed.
-            _showRequestListener?.Wait(TimeSpan.FromSeconds(2));
+            _showRequestListener?.Wait(TimeSpan.FromSeconds(2), CancellationToken.None);
 
             if (_services?.GetService<ServiceApiHost>() is { IsRunning: true } apiHost)
             {
-                apiHost.StopAsync().GetAwaiter().GetResult();
+                // Not the shutdown token: it was cancelled just above, and the API must still be allowed to stop
+                // cleanly rather than abandon its connections.
+                apiHost.StopAsync(CancellationToken.None).GetAwaiter().GetResult();
             }
         }
         catch (Exception exception)
@@ -451,6 +453,7 @@ public partial class App : Application, IServiceRuntime
             _showSettingsRequest.Dispose();
             _trayIcon?.Dispose();
             _services?.Dispose();
+            _shutdownSource?.Dispose();
             Exit();
         }
     }

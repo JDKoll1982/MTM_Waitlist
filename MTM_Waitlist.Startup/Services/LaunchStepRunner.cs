@@ -103,7 +103,7 @@ public sealed class LaunchStepRunner
         if (!ReferenceEquals(finished, work))
         {
             // The step passed its stated maximum. Stop it if it will stop, and do not wait on it if it will not.
-            bound.Cancel();
+            await bound.CancelAsync().ConfigureAwait(false);
             ObserveFaults(work);
             cancellationToken.ThrowIfCancellationRequested();
 

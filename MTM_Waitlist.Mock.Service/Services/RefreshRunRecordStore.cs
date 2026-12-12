@@ -28,7 +28,8 @@ public sealed class RefreshRunRecordStore
     /// <summary>Same credential-shaped pattern the engine redacts, applied defensively on write.</summary>
     private static readonly Regex s_secretPattern = new(
         @"(password|pwd|user\s*id|uid)\s*=\s*[^;]*",
-        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        RegexOptions.IgnoreCase | RegexOptions.Compiled,
+        TimeSpan.FromSeconds(1));
 
     private readonly string _appDataRoot;
     private readonly string _filePath;

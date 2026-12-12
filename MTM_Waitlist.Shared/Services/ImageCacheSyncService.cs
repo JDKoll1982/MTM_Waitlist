@@ -129,12 +129,13 @@ public sealed class ImageCacheSyncService : IImageCacheSyncService
                         : string.Empty))));
 
         // Off the calling thread: this walks two folder trees over the network, and the caller is the splash
-        // screen's own thread. The token is handed to the walk rather than to the task, because a walk that is
-        // stopped has to answer with what it managed to do: an exception raised on a thread-pool thread is
-        // reported as an unhandled fault, and this step's whole contract is that it cannot fail (FR-026).
+        // screen's own thread. The token stops the walk as soon as it is cancelled, before it starts as well as
+        // during, and a stopped walk answers with what it managed to do: an exception raised on a thread-pool
+        // thread would be reported as an unhandled fault, and this step's whole contract is that it cannot fail
+        // (FR-026).
         try
         {
-            return await Task.Run(() => Synchronize(sources, progress, cancellationToken)).ConfigureAwait(false);
+            return await Task.Run(() => Synchronize(sources, progress, cancellationToken), cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {

@@ -192,7 +192,7 @@ public sealed class SetupWorkCenterGenericMarkupTests
 
         var continueStep = Method(viewModel, "public async Task ContinueWithGenericCheckAsync(");
         var refusalCall = continueStep.IndexOf("RefuseGenericSetupAsync(", StringComparison.Ordinal);
-        var continuation = continueStep.IndexOf("ContinueCommand.Execute(", StringComparison.Ordinal);
+        var continuation = continueStep.IndexOf("ContinueCommand.Execute", StringComparison.Ordinal);
 
         Assert.IsTrue(refusalCall >= 0, "ContinueWithGenericCheckAsync does not refuse a generic work center");
         Assert.IsTrue(continuation >= 0, "ContinueWithGenericCheckAsync no longer moves the workflow on");

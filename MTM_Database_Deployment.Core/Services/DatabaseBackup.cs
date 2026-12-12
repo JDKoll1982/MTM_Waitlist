@@ -52,7 +52,11 @@ public sealed class DatabaseBackup
             throw new ArgumentException("A database name cannot be longer than 64 characters.", nameof(target));
         }
 
-        if (!System.Text.RegularExpressions.Regex.IsMatch(target, "^[A-Za-z0-9_]+$"))
+        if (!System.Text.RegularExpressions.Regex.IsMatch(
+                target,
+                "^[A-Za-z0-9_]+$",
+                System.Text.RegularExpressions.RegexOptions.None,
+                TimeSpan.FromSeconds(1)))
         {
             throw new ArgumentException(
                 "Use only letters, numbers and underscores in the copy's name.", nameof(target));

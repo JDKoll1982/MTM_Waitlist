@@ -13,7 +13,14 @@ public sealed class DatabaseCopyNameTests
     [TestMethod]
     public void Service_DatabaseCopyNameTests_EnsureCopyNameIsUsable_AcceptsALettersDigitsUnderscoresName()
     {
-        DatabaseBackup.EnsureCopyNameIsUsable("mtm_mock", "mtm_mock_test");
+        try
+        {
+            DatabaseBackup.EnsureCopyNameIsUsable("mtm_mock", "mtm_mock_test");
+        }
+        catch (Exception exception)
+        {
+            Assert.Fail($"letters, digits and underscores must be accepted, but the name was refused: {exception.Message}");
+        }
     }
 
     [TestMethod]

@@ -67,10 +67,6 @@ public sealed class WaitlistRequestService : IWaitlistRequestService
     private readonly ConcurrentDictionary<Guid, WaitlistRequest> _requests = new();
     private readonly ConcurrentDictionary<Guid, List<WaitlistRequestAuditEntry>> _auditTrail = new();
 
-    public WaitlistRequestService()
-    {
-    }
-
     public WaitlistRequestService(
         IMySqlHelperServer? mySqlHelperServer = null,
         INewRequestAlertNotifier? newRequestAlertNotifier = null,

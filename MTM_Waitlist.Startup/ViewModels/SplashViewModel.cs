@@ -91,7 +91,7 @@ public sealed partial class SplashViewModel : ObservableObject
 
     /// <summary>The step the launch is on, named before its work begins, which is the one line the surface shows.</summary>
     [ObservableProperty]
-    public partial string ProgressText { get; set; }
+    public partial string ProgressText { get; set; } = string.Empty;
 
     /// <summary>
     /// The step the launch is on, named before its work begins, which is the line the surface shows under the

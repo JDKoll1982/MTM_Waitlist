@@ -260,7 +260,7 @@ public partial class SetupWorkOrderViewModel : ObservableRecipient, INavigationA
     [RelayCommand]
     private void Cancel()
     {
-        _ = _workflowService.ResetAsync();
+        _ = _workflowService.ResetAsync(_lifecycleCts.Token);
         WorkOrderInput = string.Empty;
         StatusMessage = string.Empty;
         SelectedPart = null;

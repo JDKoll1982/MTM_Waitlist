@@ -16,7 +16,7 @@ public sealed class WorkOrderValidationService : IWorkOrderValidationService
     // not a widening of the key domain: nothing downstream ever sees the raw input, so the
     // cross-order collisions T144 found (a padded key matching a DIFFERENT order through the retired
     // stripped-form match) cannot come back.
-    private static readonly Regex s_workOrderPattern = new("^(?:WO-)?(\\d{5,6})$", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex s_workOrderPattern = new("^(?:WO-)?(\\d{5,6})$", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
     public bool TryNormalize(string input, out string normalizedWorkOrder, out string validationMessage)
     {

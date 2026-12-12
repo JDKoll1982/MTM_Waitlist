@@ -326,7 +326,8 @@ public sealed class Service_DeploymentEngine
             var match = System.Text.RegularExpressions.Regex.Match(
                 SkipLeadingComments(statement),
                 @"^USE\s+`?([^`\s;]+)`?\s*$",
-                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase,
+                TimeSpan.FromSeconds(1));
 
             if (match.Success)
             {

@@ -303,7 +303,8 @@ public sealed class Service_SchemaComparer
 
     private static readonly Regex s_createTablePattern = new(
         @"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?`?(?<name>[A-Za-z0-9_]+)`?",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
+        TimeSpan.FromSeconds(1));
 
     /// <summary>
     /// Applies the maintained description file to the scratch schema, so the expected column comments are the ones a

@@ -36,7 +36,7 @@ namespace MTM_Waitlist.Module_Logging;
 /// reads as a history of what the application did.
 /// </para>
 /// </remarks>
-public sealed class StoreLogWriter : IHostedService
+public sealed class StoreLogWriter : IHostedService, IDisposable
 {
     /// <summary>The queue's default capacity, in entries.</summary>
     /// <remarks>
@@ -184,8 +184,19 @@ public sealed class StoreLogWriter : IHostedService
         {
             // Cancels a write that outlasted its ceiling, so a stalled store cannot hold the process open. A
             // record dropped here is lost rather than deferred, which is the cost the specification states.
-            _stopping.Cancel();
+            await _stopping.CancelAsync().ConfigureAwait(false);
         }
+    }
+
+    /// <summary>
+    /// Releases the shutdown source the host no longer needs after the writer has been stopped.
+    /// </summary>
+    public void Dispose()
+    {
+        // Cancel first: a host that disposes without stopping would otherwise leave the drain waiting on a
+        // source that is about to be released.
+        _stopping.Cancel();
+        _stopping.Dispose();
     }
 
     private void EnsureDraining()
@@ -197,7 +208,10 @@ public sealed class StoreLogWriter : IHostedService
 
         lock (_drainGate)
         {
-            _drain ??= Task.Run(() => DrainAsync(_stopping.Token), CancellationToken.None);
+            // The token is taken before the drain is scheduled, so a dispose that follows cannot turn the
+            // scheduled work into an ObjectDisposedException on the thread pool.
+            var token = _stopping.Token;
+            _drain ??= Task.Run(() => DrainAsync(token), CancellationToken.None);
         }
     }
 

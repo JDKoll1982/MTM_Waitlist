@@ -217,7 +217,7 @@ internal static class InforVisualSqlScriptStore
         await using var stream = File.OpenRead(scriptPath);
         using var reader = new StreamReader(stream, Encoding.UTF8, true);
         cancellationToken.ThrowIfCancellationRequested();
-        return await reader.ReadToEndAsync().ConfigureAwait(false);
+        return await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
     }
 
     private static string GetScriptPath(string scriptModuleFolderName, string scriptName)

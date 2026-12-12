@@ -457,7 +457,9 @@ public sealed class RequestItemPickerRulesTests
     [TestMethod]
     public void Service_RequestItemPickerRulesTests_EveryCatalogItem_HasARuleWithoutThrowing()
     {
-        // Regression guard: the RequiredJobPart/IsVisible rules must handle all 24 canonical rows.
+        // Regression guard: the RequiredJobPart/IsVisible rules must handle every canonical row.
+        Assert.IsTrue(RequestItemCatalog.Items.Count > 0, "the catalogue the rules must cover is not empty");
+
         foreach (var item in RequestItemCatalog.Items)
         {
             _ = RequestItemPickerRules.RequiredJobPart(item);

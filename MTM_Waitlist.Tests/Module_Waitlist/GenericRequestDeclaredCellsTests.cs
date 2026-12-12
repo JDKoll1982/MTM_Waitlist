@@ -122,6 +122,7 @@ public sealed class GenericRequestDeclaredCellsTests
         Category = "Deliver",
         IsAvailable = true,
         DetailFields =
+        (RequestItemFieldDefinition[])
         [
             Field("Part", RequestItemFieldDefinition.Sources.Job, 1),
             Field("Quantity", RequestItemFieldDefinition.Sources.Job, 2),
@@ -136,6 +137,7 @@ public sealed class GenericRequestDeclaredCellsTests
         Category = "Pickup",
         IsAvailable = true,
         DetailFields =
+        (RequestItemFieldDefinition[])
         [
             Field("Part", RequestItemFieldDefinition.Sources.Job, 1),
             Field("Part Type", RequestItemFieldDefinition.Sources.Job, 2),

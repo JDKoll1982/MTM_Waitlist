@@ -36,7 +36,8 @@ public sealed class RefreshEngine
 {
     private static readonly Regex s_secretPattern = new(
         @"(password|pwd|user\s*id|uid)\s*=\s*[^;]*",
-        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        RegexOptions.IgnoreCase | RegexOptions.Compiled,
+        TimeSpan.FromSeconds(1));
 
     /// <summary>
     /// Floor on the scheduled loop's wait. Without a floor an already-due shape would produce a

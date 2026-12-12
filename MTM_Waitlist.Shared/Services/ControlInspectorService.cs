@@ -579,7 +579,8 @@ public sealed class ControlInspectorService : IControlInspectorService
             var typeMatches = System.Text.RegularExpressions.Regex.Matches(
                 content,
                 @"\bMTM_Waitlist\.(Module_(?:Core|Shared|Waitlist|Settings|Setup|Startup|Reporting)(?:\.[A-Za-z0-9_]+)+)",
-                System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+                System.Text.RegularExpressions.RegexOptions.CultureInvariant,
+                TimeSpan.FromSeconds(1));
 
             for (var i = 0; i < typeMatches.Count; i++)
             {

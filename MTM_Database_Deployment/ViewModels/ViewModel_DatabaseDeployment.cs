@@ -467,6 +467,7 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
         }
 
         IsBusy = true;
+        _cancellation?.Dispose();
         _cancellation = new CancellationTokenSource();
         ConnectionHeadline = "Looking for the database...";
         ConnectionDetail = "Checking the usual database computer first.";
@@ -567,6 +568,7 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
         }
 
         IsBusy = true;
+        _cancellation?.Dispose();
         _cancellation = new CancellationTokenSource();
         ProgressMessage = "Reading the database...";
         AppendLog("Checking what the database is missing.");
@@ -634,6 +636,7 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
         }
 
         IsBusy = true;
+        _cancellation?.Dispose();
         _cancellation = new CancellationTokenSource();
         HasResult = false;
         ProgressMessage = IsRebuildMode ? "Erasing and rebuilding..." : "Saving the changes...";
@@ -702,7 +705,17 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
     }
 
     [RelayCommand]
-    private void Cancel() => _cancellation?.Cancel();
+    private void Cancel()
+    {
+        try
+        {
+            _cancellation?.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+            // The run it belonged to has already finished and released its source, so there is nothing to stop.
+        }
+    }
 
     /// <summary>
     /// Saves the sign-in details on this PC only. Called from the flyout, which then closes itself.
@@ -732,6 +745,7 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
 
         var target = CopyTargetName.Trim();
         IsBusy = true;
+        _cancellation?.Dispose();
         _cancellation = new CancellationTokenSource();
         CopyStatus = $"Copying {Database} into {target}...";
         AppendLog($"Copying {Database} into {target}.");

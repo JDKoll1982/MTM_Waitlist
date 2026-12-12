@@ -475,8 +475,12 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         // The newest question wins: an answer for a term already replaced cannot repaint the cards.
         var generation = ++_searchGeneration;
 
-        _searchCancellation?.Cancel();
-        _searchCancellation?.Dispose();
+        if (_searchCancellation is { } previous)
+        {
+            await previous.CancelAsync().ConfigureAwait(true);
+            previous.Dispose();
+        }
+
         _searchCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         var token = _searchCancellation.Token;
 
@@ -711,7 +715,7 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     public Task SearchOnFocusLostAsync() =>
         !IsSearching && string.Equals(SearchText.Trim(), _lastReadTerm, StringComparison.Ordinal)
             ? Task.CompletedTask
-            : SearchAsync();
+            : SearchAsync(CancellationToken.None);
 
     /// <summary>
     /// Take a number the requester submitted from the box, reading the typed term first so the acceptance is
@@ -723,7 +727,7 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     {
         // A submitted term is the term the requester is done typing, so its read is asked for before the answer is
         // taken rather than relying on the keystroke that typed it.
-        await SearchAsync();
+        await SearchAsync(CancellationToken.None);
 
         await SubmitQueryAsync(null, text);
         await AdvanceIfAnswerableAsync();
@@ -974,7 +978,7 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
 
         // The same read the typing path makes, so the retry the frame offers after a failed read repeats the term
         // the requester was in the middle of rather than throwing it away.
-        await SearchAsync();
+        await SearchAsync(CancellationToken.None);
 
         var wanted = _pendingJobPart.Length > 0 ? _pendingJobPart : Draft.PartNumber;
         if (wanted.Length == 0 || !IsPopulated)
@@ -1113,7 +1117,7 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
 
         try
         {
-            await _classifications.RefreshAsync();
+            await _classifications.RefreshAsync(CancellationToken.None);
         }
         catch (OperationCanceledException)
         {
@@ -1226,8 +1230,8 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         }
 
         var reading = part.HasOperation
-            ? await _data.ReadQuantityAsync(part.PartNumber, part.Operation)
-            : await _data.ReadPartQuantityAsync(part.PartNumber);
+            ? await _data.ReadQuantityAsync(part.PartNumber, part.Operation, CancellationToken.None)
+            : await _data.ReadPartQuantityAsync(part.PartNumber, CancellationToken.None);
 
         QuantityReading = reading;
         QuantityPresentation = reading.Presentation;
