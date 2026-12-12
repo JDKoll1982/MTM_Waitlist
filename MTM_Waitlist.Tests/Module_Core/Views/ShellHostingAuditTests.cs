@@ -57,6 +57,49 @@ public sealed class ShellHostingAuditTests
             "opening the first page means navigating to the key its own menu item carries");
     }
 
+    /// <summary>
+    /// The title bar stops short of the caption buttons, and the search box can still be clicked.
+    /// </summary>
+    /// <remarks>
+    /// Found by hand on 2026-12-11: at any window width the search box ran to the window's right edge, so the system's
+    /// minimize, maximize and close buttons were drawn over it. The strip is also the window's drag area, so the box
+    /// only takes a click once its own rectangle is published as a passthrough region. Both facts live in the window's
+    /// own layout, which no unit test can observe, so they are read from the wiring that states them.
+    /// </remarks>
+    [TestMethod]
+    public void Audit_ShellHostingAuditTests_TheTitleBarReservesTheCaptionButtonsAndKeepsTheSearchBoxClickable()
+    {
+        var shell = Read("Module_Core", "Views", "ShellPage.xaml");
+
+        StringAssert.Contains(
+            shell,
+            "x:Name=\"TitleBarRightPaddingColumn\"",
+            "the title bar must declare the trailing column that keeps its content out from under the caption buttons");
+
+        var chrome = Read("Services", "ShellChrome.cs");
+
+        StringAssert.Contains(
+            chrome,
+            "TitleBar.RightInset",
+            "the reserved width must come from the system rather than from a guessed measurement");
+
+        StringAssert.Contains(
+            chrome,
+            "RasterizationScale",
+            "the reserved width is a physical-pixel figure, so it must be divided by the display scale");
+
+        StringAssert.Contains(
+            chrome,
+            "xamlRoot.Changed",
+            "a window moved to a display at another scale keeps its effective width, so the measurement must follow "
+                + "the XamlRoot's own change as well as a resize");
+
+        StringAssert.Contains(
+            chrome,
+            "NonClientRegionKind.Passthrough",
+            "the search box must be published as an input region, or the title bar's drag area swallows its clicks");
+    }
+
     [TestMethod]
     public void Audit_ShellHostingAuditTests_TheMainScreens_OpenTheMainWindowMaximizedWithoutLettingThatStopTheHandOver()
     {

@@ -1,5 +1,7 @@
 using System.ComponentModel;
 
+using MTM_Waitlist.Module_Shared.Helpers;
+
 namespace MTM_Waitlist.GenericRequest.Models;
 
 /// <summary>
@@ -72,7 +74,7 @@ public sealed record GenericRequestItemOption(
     /// The Fluent glyph this card draws beside its name, so a goods card, a tooling card and a waste card can be told
     /// apart before the words are read.
     /// </summary>
-    public string IconGlyph => GenericRequestItemGlyphs.For(Code);
+    public string IconGlyph => ItemGlyphs.For(Code);
 
     /// <summary>Whether answering this item's question is required before the flow continues.</summary>
     public bool RequiresAnswer => AnswerKind != GenericRequestAnswerKind.None;

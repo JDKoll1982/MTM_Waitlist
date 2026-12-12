@@ -120,7 +120,6 @@ Paths are relative to the repository root. *Modal* says whether the surface open
 | Page | MTM_Waitlist.GenericRequest | GenericRequestResultPage.xaml | `MTM_Waitlist.GenericRequest/Views/GenericRequestResultPage.xaml` | no |
 | Page | MTM_Waitlist.GenericRequest | GenericRequestScrapTypePage.xaml | `MTM_Waitlist.GenericRequest/Views/GenericRequestScrapTypePage.xaml` | no |
 | Page | MTM_Waitlist.GenericRequest | GenericRequestSummaryPage.xaml | `MTM_Waitlist.GenericRequest/Views/GenericRequestSummaryPage.xaml` | no |
-| Page | MTM_Waitlist.GenericRequest | GenericRequestWorkCenterPage.xaml | `MTM_Waitlist.GenericRequest/Views/GenericRequestWorkCenterPage.xaml` | no |
 | ResourceDictionary | Module_Waitlist | WaitlistLineCardDetailTemplates.xaml | `Module_Waitlist/Controls/WaitlistLineCardDetailTemplates.xaml` | no |
 | ResourceDictionary | MTM_Database_Deployment | FontSizes.xaml | `MTM_Database_Deployment/Styles/FontSizes.xaml` | no |
 | ResourceDictionary | Styles | ControlInspector.xaml | `Styles/ControlInspector.xaml` | no |

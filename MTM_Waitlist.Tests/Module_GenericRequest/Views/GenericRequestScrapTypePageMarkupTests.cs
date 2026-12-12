@@ -27,12 +27,16 @@ public sealed class GenericRequestScrapTypePageMarkupTests
         var markup = ReadMarkup();
         var document = XDocument.Parse(markup);
 
-        var repeater = document.Descendants().Single(element => element.Name.LocalName == "ItemsRepeater");
+        var list = document.Descendants().Single(element => element.Name.LocalName == "GridView");
 
         Assert.AreEqual(
             "{x:Bind ViewModel.Options}",
-            (string?)repeater.Attribute("ItemsSource"),
+            (string?)list.Attribute("ItemsSource"),
             "every type the plant offers is drawn, in the order the plant lists them");
+        Assert.AreEqual(
+            "{StaticResource GenericRequestCardClickItemStyle}",
+            (string?)list.Attribute("ItemContainerStyle"),
+            "the list wears the one shared glowing card every choice in the flow wears");
         StringAssert.Contains(
             markup,
             "Command=\"{x:Bind SelectCommand}\"",
@@ -43,9 +47,6 @@ public sealed class GenericRequestScrapTypePageMarkupTests
             markup,
             "Source=\"{x:Bind IllustrationPath, Converter={StaticResource ImagePathConverter}}\"",
             "and the illustration that belongs to it, from the package rather than the share");
-        Assert.IsFalse(
-            markup.Contains("<GridView", StringComparison.Ordinal),
-            "the list draws no selection chrome of its own: the card says whether it is chosen");
     }
 
     [TestMethod]

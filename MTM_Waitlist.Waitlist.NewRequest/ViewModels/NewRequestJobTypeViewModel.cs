@@ -134,6 +134,7 @@ public partial class NewRequestJobTypeViewModel : ObservableRecipient, INavigati
                 {
                     Name = NewRequestItemViewModel.ResolveCategoryName(category),
                     Summary = itemCount == 1 ? "1 option" : $"{itemCount} options",
+                    IconGlyph = NewRequestCategoryGlyphs.For(category),
                     Category = category,
                 });
             }

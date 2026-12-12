@@ -220,6 +220,13 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
+                <!--
+                    The system draws minimize, maximize and close over the right edge and handles their input itself,
+                    so the strip's own content stops short of them. The width is the system's caption area, set from
+                    code because it depends on the display scale; without it the search box runs underneath the
+                    buttons however wide the window is.
+                -->
+                <ColumnDefinition x:Name="TitleBarRightPaddingColumn" Width="Auto" />
             </Grid.ColumnDefinitions>
             <Image
                 Grid.Column="0"

@@ -1,4 +1,5 @@
 using MTM_Waitlist.Module_Settings.Models;
+using MTM_Waitlist.Module_Shared.Helpers;
 
 namespace MTM_Waitlist.Module_Waitlist.Models;
 
@@ -35,4 +36,7 @@ public sealed class NewRequestItemOption
 
     /// <summary>Secondary line under the name — says what the Item will ask for, or that it asks nothing.</summary>
     public string Summary { get; init; } = string.Empty;
+
+    /// <summary>The Fluent glyph the card draws beside the name, from the Item's own catalogue code.</summary>
+    public string IconGlyph => ItemGlyphs.For(Item?.Id);
 }

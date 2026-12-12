@@ -11,209 +11,164 @@
     mc:Ignorable="d">
 
     <Page.Resources>
-        <Style x:Key="WorkCenterCardItemContainerStyle" TargetType="GridViewItem">
-            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-            <Setter Property="VerticalContentAlignment" Value="Stretch" />
-            <Setter Property="Margin" Value="0" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="GridViewItem">
-                        <ListViewItemPresenter
-                            ContentMargin="0"
-                            ContentTransitions="{TemplateBinding ContentTransitions}"
-                            PointerOverBackground="Transparent"
-                            PressedBackground="Transparent"
-                            SelectedBackground="Transparent"
-                            SelectedPointerOverBackground="Transparent"
-                            SelectedPressedBackground="Transparent"
-                            SelectedBorderThickness="0"
-                            RevealBorderThickness="0"
-                            SelectionCheckMarkVisualEnabled="False" />
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
         <DataTemplate x:Key="WorkCenterCardTemplate" x:DataType="models:WorkCenterSelectionItem">
-            <Grid
-                Margin="8"
-                AutomationProperties.Name="{x:Bind WorkCenterName}">
-                <!-- Card body: image + details with a neutral border. -->
-                <Border
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1"
-                    CornerRadius="12">
-                    <Grid>
-                        <!--
-                        The photo pane takes a share of the card rather than a fixed width, so a wider card gives the
-                        picture and the details beside it more room instead of leaving one of them clipped. The floor
-                        keeps the picture readable when the card is at its narrowest.
-                        -->
+            <Grid AutomationProperties.Name="{x:Bind WorkCenterName}">
+                <!--
+                    The work centre's own photo is drawn behind the card's words at a quarter opacity, the way the
+                    lugger cards in Settings draw theirs, so this card reads as the same kind of surface as every
+                    other choice in the flow. The grid raises ItemClick, so the picture takes Shift+click to enlarge
+                    and a plain click still chooses the work centre.
+                -->
+                <sharedControls:ClickToEnlargeImageView
+                    Margin="-16"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                    AutomationProperties.Name="{x:Bind WorkCenterName}"
+                    Source="{x:Bind ResolvedImagePath, Converter={StaticResource ResolvedImagePathToSourceConverter}}"
+                    Stretch="None"
+                    ThumbnailOpacity="0.25" />
+
+                <StackPanel Spacing="8">
+                    <!--
+                        The card's five values are drawn by the one-line scrolling control (009 B1/B2): a
+                        work-centre name or a job summary that runs long scrolls across its own line instead of
+                        wrapping and pushing the card taller.
+                    -->
+                    <Grid ColumnSpacing="8">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="140" />
-                            <ColumnDefinition Width="1" />
                             <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-
-                        <!-- Left pane: compact rectangular work center photo (Shift+click shows it in full). -->
+                        <dev:AutoScrollView Grid.Column="0" IsPlaying="True">
+                            <TextBlock
+                                FontWeight="SemiBold"
+                                Style="{ThemeResource SubtitleTextBlockStyle}"
+                                Text="{x:Bind TitleDisplay}"
+                                TextTrimming="CharacterEllipsis" />
+                        </dev:AutoScrollView>
+                        <!--
+                            The generic designation, so a person can see at a glance which work centers raise
+                            generic requests instead of running a job (016 FR-001). It is information about
+                            the work center, not a control, and it is drawn here exactly as the setup
+                            screen's card draws it (owner direction, 2026-12-11).
+                        -->
                         <Border
-                            Grid.Column="0"
-                            Padding="8"
-                            CornerRadius="12,0,0,12"
-                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
-                            <Grid VerticalAlignment="Center" Height="90">
-                                <Border
-                                    CornerRadius="10"
-                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="2">
-                                    <!-- The photo is drawn by the shared picture control like every other content
-                                         picture (009 A3). This card is clickable — choosing it is the step — so the
-                                         control asks for Shift+click here and leaves a plain click to the card. -->
-                                    <sharedControls:ClickToEnlargeImageView
-                                        AutomationProperties.Name="{x:Bind WorkCenterName}"
-                                        Source="{x:Bind ResolvedImagePath, Converter={StaticResource ResolvedImagePathToSourceConverter}}"
-                                        Stretch="Uniform" />
-                                </Border>
-                                <!-- Blue photo frame, only on the selected card. -->
-                                <Border
-                                    CornerRadius="10"
-                                    BorderBrush="{ThemeResource SystemControlHighlightAccentBrush}"
-                                    BorderThickness="2"
-                                    IsHitTestVisible="False"
-                                    Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                            </Grid>
-                        </Border>
-
-                        <!-- Divider between the image and the text panel. -->
-                        <Border Grid.Column="1" Background="{ThemeResource CardStrokeColorDefaultBrush}" />
-
-                        <!-- Right pane: stacked work center details with section dividers. -->
-                        <Border
-                            Grid.Column="2"
-                            Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
-                            CornerRadius="0,12,12,0">
-                            <StackPanel Padding="12,8" VerticalAlignment="Center">
-                                <!-- The card's five values are drawn by the one-line scrolling control (009 B1/B2): a
-                                     work-centre name or a job summary that runs long scrolls across its own line
-                                     instead of wrapping and pushing the card taller. -->
-                                <Grid ColumnSpacing="8">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <dev:AutoScrollView IsPlaying="True"
-                                        Grid.Column="0"
-                                        Margin="0,0,0,8">
-                                        <TextBlock
-                                            Style="{ThemeResource SubtitleTextBlockStyle}"
-                                            FontWeight="SemiBold"
-                                            Text="{x:Bind TitleDisplay}"
-                                            TextTrimming="CharacterEllipsis" />
-                                    </dev:AutoScrollView>
-                                    <!--
-                                        The generic designation, so a person can see at a glance which work centers raise
-                                        generic requests instead of running a job (016 FR-001). It is information about
-                                        the work center, not a control, and it is drawn here exactly as the setup
-                                        screen's card draws it (owner direction, 2026-12-11).
-                                    -->
-                                    <Border
-                                        Grid.Column="1"
-                                        Padding="8,4"
-                                        VerticalAlignment="Center"
-                                        Background="{ThemeResource AccentFillColorSecondaryBrush}"
-                                        CornerRadius="4"
-                                        Visibility="{x:Bind IsGeneric, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                                        <TextBlock
-                                            x:Uid="Shared_WorkCenter_GenericBadge"
-                                            Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
-                                            Style="{StaticResource CaptionTextBlockStyle}"
-                                            Text="Generic" />
-                                    </Border>
-                                </Grid>
-                                <Border Height="1" Margin="0,0,0,8" Background="{ThemeResource CardStrokeColorDefaultBrush}" />
-
-                                <!--
-                                    A work centre designated generic raises requests without a work order, so the
-                                    three rows below would be three statements of "None". They are replaced, in the
-                                    same place, by one sub-card that says what the work centre is (owner decision,
-                                    2026-12-01).
-                                -->
-                                <Border
-                                    Padding="12,8"
-                                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="8"
-                                    Visibility="{x:Bind IsGeneric, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                                    <StackPanel Spacing="4">
-                                        <TextBlock
-                                            x:Uid="Shared_WorkCenter_GenericNoJobTitle"
-                                            FontWeight="SemiBold"
-                                            Text="Generic Work Center" />
-                                        <TextBlock
-                                            x:Uid="Shared_WorkCenter_GenericNoJobDetail"
-                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                            Style="{StaticResource CaptionTextBlockStyle}"
-                                            Text="No job is assigned to this work center." />
-                                    </StackPanel>
-                                </Border>
-
-                                <Grid
-                                    ColumnSpacing="8"
-                                    RowSpacing="4"
-                                    Visibility="{x:Bind ShowsAssignedJob, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" VerticalAlignment="Center" x:Uid="NewRequest_WorkCenter_CurrentJobLabel" Style="{StaticResource SetupFieldLabelStyle}" />
-                                    <dev:AutoScrollView IsPlaying="True"
-                                        Grid.Row="0"
-                                        Grid.Column="1">
-                                        <TextBlock
-                                            FontWeight="SemiBold"
-                                            Text="{x:Bind CurrentJobSummary}"
-                                            TextTrimming="CharacterEllipsis" />
-                                    </dev:AutoScrollView>
-                                    <Border Grid.Row="1" Grid.ColumnSpan="2" Height="1" Background="{ThemeResource CardStrokeColorDefaultBrush}" />
-                                    <TextBlock Grid.Row="2" VerticalAlignment="Center" x:Uid="NewRequest_WorkCenter_PartNumberLabel" Style="{StaticResource SetupFieldLabelStyle}" />
-                                    <dev:AutoScrollView IsPlaying="True"
-                                        Grid.Row="2"
-                                        Grid.Column="1">
-                                        <TextBlock
-                                            FontWeight="SemiBold"
-                                            Text="{x:Bind CurrentPartSummary}"
-                                            TextTrimming="CharacterEllipsis" />
-                                    </dev:AutoScrollView>
-                                    <Border Grid.Row="3" Grid.ColumnSpan="2" Height="1" Background="{ThemeResource CardStrokeColorDefaultBrush}" />
-                                    <TextBlock Grid.Row="4" VerticalAlignment="Center" x:Uid="NewRequest_WorkCenter_LastUpdatedLabel" Style="{StaticResource SetupFieldLabelStyle}" />
-                                    <dev:AutoScrollView IsPlaying="True"
-                                        Grid.Row="4"
-                                        Grid.Column="1">
-                                        <TextBlock
-                                            FontWeight="SemiBold"
-                                            Text="{x:Bind LastUpdatedDisplay}"
-                                            TextTrimming="CharacterEllipsis" />
-                                    </dev:AutoScrollView>
-                                </Grid>
-                            </StackPanel>
+                            Grid.Column="1"
+                            Padding="8,4"
+                            VerticalAlignment="Center"
+                            Background="{ThemeResource AccentFillColorSecondaryBrush}"
+                            CornerRadius="4"
+                            Visibility="{x:Bind IsGeneric, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <TextBlock
+                                x:Uid="Shared_WorkCenter_GenericBadge"
+                                Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="Generic" />
                         </Border>
                     </Grid>
-                </Border>
+                    <Border Height="1" Background="{ThemeResource CardStrokeColorDefaultBrush}" />
 
-                <!-- Selection outline drawn on the card border (only when selected). -->
+                    <!--
+                        A work centre designated generic raises requests without a work order, so the three rows
+                        below would be three statements of "None". They are replaced, in the same place, by one
+                        sub-card that says what the work centre is (owner decision, 2026-12-01).
+                    -->
+                    <Border
+                        Padding="12,8"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Visibility="{x:Bind IsGeneric, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <StackPanel Spacing="4">
+                            <TextBlock
+                                x:Uid="Shared_WorkCenter_GenericNoJobTitle"
+                                FontWeight="SemiBold"
+                                Text="Generic Work Center" />
+                            <TextBlock
+                                x:Uid="Shared_WorkCenter_GenericNoJobDetail"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="No job is assigned to this work center." />
+                        </StackPanel>
+                    </Border>
+
+                    <Grid
+                        ColumnSpacing="8"
+                        RowSpacing="4"
+                        Visibility="{x:Bind ShowsAssignedJob, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock
+                            Grid.Row="0"
+                            VerticalAlignment="Center"
+                            x:Uid="NewRequest_WorkCenter_CurrentJobLabel"
+                            Style="{StaticResource SetupFieldLabelStyle}" />
+                        <dev:AutoScrollView
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            IsPlaying="True">
+                            <TextBlock
+                                FontWeight="SemiBold"
+                                Text="{x:Bind CurrentJobSummary}"
+                                TextTrimming="CharacterEllipsis" />
+                        </dev:AutoScrollView>
+                        <Border
+                            Grid.Row="1"
+                            Grid.ColumnSpan="2"
+                            Height="1"
+                            Background="{ThemeResource CardStrokeColorDefaultBrush}" />
+                        <TextBlock
+                            Grid.Row="2"
+                            VerticalAlignment="Center"
+                            x:Uid="NewRequest_WorkCenter_PartNumberLabel"
+                            Style="{StaticResource SetupFieldLabelStyle}" />
+                        <dev:AutoScrollView
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            IsPlaying="True">
+                            <TextBlock
+                                FontWeight="SemiBold"
+                                Text="{x:Bind CurrentPartSummary}"
+                                TextTrimming="CharacterEllipsis" />
+                        </dev:AutoScrollView>
+                        <Border
+                            Grid.Row="3"
+                            Grid.ColumnSpan="2"
+                            Height="1"
+                            Background="{ThemeResource CardStrokeColorDefaultBrush}" />
+                        <TextBlock
+                            Grid.Row="4"
+                            VerticalAlignment="Center"
+                            x:Uid="NewRequest_WorkCenter_LastUpdatedLabel"
+                            Style="{StaticResource SetupFieldLabelStyle}" />
+                        <dev:AutoScrollView
+                            Grid.Row="4"
+                            Grid.Column="1"
+                            IsPlaying="True">
+                            <TextBlock
+                                FontWeight="SemiBold"
+                                Text="{x:Bind LastUpdatedDisplay}"
+                                TextTrimming="CharacterEllipsis" />
+                        </dev:AutoScrollView>
+                    </Grid>
+                </StackPanel>
+
+                <!--  The chosen card's outline, drawn on the shared card's own surface.  -->
                 <Border
+                    Margin="-16"
                     BorderBrush="{ThemeResource SystemControlHighlightAccentBrush}"
                     BorderThickness="2"
-                    CornerRadius="12"
+                    CornerRadius="8"
                     IsHitTestVisible="False"
                     Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
             </Grid>
@@ -267,7 +222,7 @@
                             ItemsSource="{x:Bind ViewModel.HotWorkCenters, Mode=OneWay}"
                             IsItemClickEnabled="True"
                             ItemClick="HotWorkCentersGridView_ItemClick"
-                            ItemContainerStyle="{StaticResource WorkCenterCardItemContainerStyle}"
+                            ItemContainerStyle="{StaticResource GenericRequestCardItemStyle}"
                             ItemTemplate="{StaticResource WorkCenterCardTemplate}"
                             SelectionMode="None"
                             ScrollViewer.VerticalScrollBarVisibility="Disabled"
@@ -301,7 +256,7 @@
                             ItemsSource="{x:Bind ViewModel.OtherWorkCenters, Mode=OneWay}"
                             IsItemClickEnabled="True"
                             ItemClick="OtherWorkCentersGridView_ItemClick"
-                            ItemContainerStyle="{StaticResource WorkCenterCardItemContainerStyle}"
+                            ItemContainerStyle="{StaticResource GenericRequestCardItemStyle}"
                             ItemTemplate="{StaticResource WorkCenterCardTemplate}"
                             SelectionMode="None"
                             ScrollViewer.VerticalScrollBarVisibility="Disabled"

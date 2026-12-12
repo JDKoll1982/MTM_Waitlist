@@ -5,6 +5,7 @@
     xmlns:models="using:MTM_Waitlist.Module_Waitlist.Models"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:shared="using:MTM_Waitlist.Module_Shared.Services"
     xmlns:sharedControls="using:MTM_Waitlist.Module_Shared.Controls"
     xmlns:dev="using:DevWinUI"
     mc:Ignorable="d">
@@ -32,70 +33,61 @@
         </StackPanel>
 
         <Grid Grid.Row="1">
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
                 <GridView
                     AutomationProperties.AutomationId="NewRequestComponentPage_ComponentTiles"
                     x:Name="ComponentGridView"
-                    ItemsSource="{x:Bind ViewModel.Options, Mode=OneWay}"
+                    HorizontalContentAlignment="Stretch"
                     IsItemClickEnabled="True"
                     ItemClick="ComponentGridView_ItemClick"
-                    SelectionMode="None">
+                    ItemContainerStyle="{StaticResource GenericRequestCardItemStyle}"
+                    ItemsSource="{x:Bind ViewModel.Options, Mode=OneWay}"
+                    SelectionMode="None"
+                    shared:CardGridSizing.MaximumColumns="3"
+                    shared:CardGridSizing.MinimumCardWidth="280">
                     <GridView.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <ItemsWrapGrid Orientation="Horizontal" MaximumRowsOrColumns="3" />
+                            <ItemsWrapGrid HorizontalAlignment="Stretch" Orientation="Horizontal" />
                         </ItemsPanelTemplate>
                     </GridView.ItemsPanel>
                     <GridView.ItemTemplate>
                         <DataTemplate x:DataType="models:NewRequestComponentOption">
                             <Grid
-                                Margin="8"
                                 AutomationProperties.AutomationId="{x:Bind AutomationId}"
                                 AutomationProperties.Name="{x:Bind Title}">
-                                <Border
-                                    Width="150"
-                                    Height="170"
-                                    Padding="8"
-                                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="10">
-                                    <StackPanel
-                                        HorizontalAlignment="Center"
-                                        VerticalAlignment="Center"
-                                        Spacing="8">
-                                        <!-- The picture box. It draws the part's own picture, and the one shared no-image placeholder when the part cannot be pictured: never a blank space, and never artwork standing in for the part (FR-014, FR-018, FR-023). -->
-                                        <Border
-                                            Width="84"
-                                            Height="84"
-                                            Padding="4"
-                                            HorizontalAlignment="Center"
-                                            Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
-                                            CornerRadius="8">
-                                            <sharedControls:ClickToEnlargeImageView
-                                                AutomationProperties.AutomationId="{x:Bind ImageAutomationId}"
-                                                Source="{x:Bind ImagePath, Converter={StaticResource ResolvedImagePathToSourceConverter}}"
-                                                Stretch="Uniform" />
-                                        </Border>
-                                        <!-- The value is drawn by the one-line scrolling control (009 B1/B2). Its
-                                             strong-body size and weight are set here because the control draws its
-                                             own text and cannot inherit a TextBlock style. -->
-                                        <dev:AutoScrollView IsPlaying="True"
-                                            HorizontalAlignment="Stretch">
-                                            <TextBlock
-                                                Style="{ThemeResource BodyStrongTextBlockStyle}"
-                                                Foreground="{ThemeResource TextFillColorPrimaryBrush}"
-                                                TextAlignment="Center"
-                                                Text="{x:Bind Title}"
-                                                TextTrimming="CharacterEllipsis" />
-                                        </dev:AutoScrollView>
-                                    </StackPanel>
-                                </Border>
+                                <!--
+                                    The part's own picture is drawn behind the card's words at a quarter opacity, the
+                                    way the lugger cards draw theirs, so the card reads the same as every other choice
+                                    in the flow. A part with no picture gets the application's no-image picture from
+                                    the converter, never a blank space. The grid raises the click, so the picture takes
+                                    Shift+click to enlarge and a plain click still chooses the card.
+                                -->
+                                <sharedControls:ClickToEnlargeImageView
+                                    Margin="-16"
+                                    HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Stretch"
+                                    AutomationProperties.AutomationId="{x:Bind ImageAutomationId}"
+                                    AutomationProperties.Name="{x:Bind Title}"
+                                    Source="{x:Bind ImagePath, Converter={StaticResource ResolvedImagePathToSourceConverter}}"
+                                    Stretch="None"
+                                    ThumbnailOpacity="0.25" />
 
-                                <!-- Selection outline, drawn only on the card currently chosen. -->
+                                <dev:AutoScrollView
+                                    HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Center"
+                                    IsPlaying="True">
+                                    <TextBlock
+                                        Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                        Text="{x:Bind Title}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </dev:AutoScrollView>
+
+                                <!--  The chosen card's outline, drawn on the shared card's own surface.  -->
                                 <Border
+                                    Margin="-16"
                                     BorderBrush="{ThemeResource SystemControlHighlightAccentBrush}"
                                     BorderThickness="2"
-                                    CornerRadius="10"
+                                    CornerRadius="8"
                                     IsHitTestVisible="False"
                                     Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                             </Grid>

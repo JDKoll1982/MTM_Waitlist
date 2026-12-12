@@ -21,6 +21,9 @@ public sealed partial class NewRequestPickerTile : ObservableObject
     /// <summary>Secondary line under the name — how many Items the Category would offer.</summary>
     public string Summary { get; init; } = string.Empty;
 
+    /// <summary>The Fluent glyph the card draws beside the name, resolved by <see cref="NewRequestCategoryGlyphs"/>.</summary>
+    public string IconGlyph { get; init; } = NewRequestCategoryGlyphs.Goods;
+
     /// <summary>The Category this card selects.</summary>
     public RequestCategory? Category { get; init; }
 

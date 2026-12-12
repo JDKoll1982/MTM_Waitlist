@@ -7,8 +7,9 @@ using MTM_Waitlist.Tests.Module_Mock;
 namespace MTM_Waitlist.Tests.Module_Waitlist.Views;
 
 /// <summary>
-/// The New Request Category step is drawn the way the generic flow's category step is: one card per category, an
-/// accent outline on the chosen card, and a click that chooses rather than the grid's own selection.
+/// The New Request Category step is drawn the way the generic flow's choice steps are: one card per category on the
+/// shared glowing card, an accent outline on the chosen card, and a click that chooses rather than the grid's own
+/// selection.
 /// </summary>
 /// <remarks>
 /// Read as markup rather than by activating the page, because the wizard's pages live in the WinUI application
@@ -31,8 +32,21 @@ public sealed class NewRequestCategoryPageMarkupTests
             "the click is handled so the card's own flag decides the outline");
         StringAssert.Contains(
             markup,
-            @"ItemContainerStyle=""{StaticResource CategoryCardItemContainerStyle}""",
-            "the item container draws nothing of its own, as on the generic category step");
+            @"ItemContainerStyle=""{StaticResource GenericRequestCardItemStyle}""",
+            "the cards wear the shared glowing card the generic flow's choice lists wear");
+    }
+
+    [TestMethod]
+    public void UI_NewRequestCategoryPageMarkupTests_TheCards_DrawAGlyphBesideTheNameLikeTheGenericItemStep()
+    {
+        var markup = ReadMarkup();
+
+        Assert.IsTrue(
+            Regex.IsMatch(markup, @"Glyph=""\{Binding IconGlyph\}"""),
+            "the card draws its category's glyph, the way the generic flow's item cards do");
+        Assert.IsTrue(
+            Regex.IsMatch(markup, @"Text=""\{Binding Summary\}"""),
+            "the option count stays the card's caption");
     }
 
     [TestMethod]

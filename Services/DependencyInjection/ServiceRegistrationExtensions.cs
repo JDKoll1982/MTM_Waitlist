@@ -85,7 +85,6 @@ public static partial class ServiceRegistrationExtensions
             // The generic request flow's routes (016). Each step's view model name is the page key the flow's
             // navigator asks for, so a step with no route here fails at navigation rather than silently repeating
             // the previous screen.
-            pageService.Configure<MTM_Waitlist.GenericRequest.ViewModels.GenericRequestWorkCenterViewModel, MTM_Waitlist.GenericRequest.Views.GenericRequestWorkCenterPage>();
             pageService.Configure<MTM_Waitlist.GenericRequest.ViewModels.GenericRequestCategoryViewModel, MTM_Waitlist.GenericRequest.Views.GenericRequestCategoryPage>();
             pageService.Configure<MTM_Waitlist.GenericRequest.ViewModels.GenericRequestItemViewModel, MTM_Waitlist.GenericRequest.Views.GenericRequestItemPage>();
             // The finished-product page is asked by the item step's one product card, so it is reached from that
@@ -288,8 +287,6 @@ public static partial class ServiceRegistrationExtensions
         // module's active-job read, and no library in this solution may reference that module (research R4).
         services.AddSingleton<MTM_Waitlist.GenericRequest.Contracts.IGenericRequestJobFillData, GenericRequestJobFillSource>();
 
-        services.AddTransient<MTM_Waitlist.GenericRequest.ViewModels.GenericRequestWorkCenterViewModel>();
-        services.AddTransient<MTM_Waitlist.GenericRequest.Views.GenericRequestWorkCenterPage>();
         services.AddTransient<MTM_Waitlist.GenericRequest.ViewModels.GenericRequestCategoryViewModel>();
         services.AddTransient<MTM_Waitlist.GenericRequest.Views.GenericRequestCategoryPage>();
         services.AddTransient<MTM_Waitlist.GenericRequest.ViewModels.GenericRequestItemViewModel>();

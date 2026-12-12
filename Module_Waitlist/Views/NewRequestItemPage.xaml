@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:shared="using:MTM_Waitlist.Module_Shared.Services"
     xmlns:sharedControls="using:MTM_Waitlist.Module_Shared.Controls"
     xmlns:dev="using:DevWinUI"
     mc:Ignorable="d">
@@ -39,53 +40,75 @@
                 VerticalAlignment="Center"
                 IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
 
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
                 <GridView
                     AutomationProperties.AutomationId="NewRequestItemPage_ItemTiles"
                     x:Name="ItemGridView"
                     ItemsSource="{x:Bind ViewModel.Items, Mode=OneWay}"
+                    HorizontalContentAlignment="Stretch"
                     IsItemClickEnabled="True"
                     ItemClick="ItemGridView_ItemClick"
-                    SelectionMode="Single">
+                    ItemContainerStyle="{StaticResource GenericRequestCardItemStyle}"
+                    SelectionMode="None"
+                    shared:CardGridSizing.MaximumColumns="3"
+                    shared:CardGridSizing.MinimumCardWidth="280">
                     <GridView.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <ItemsWrapGrid
-                                Orientation="Horizontal"
-                                MaximumRowsOrColumns="3" />
+                            <ItemsWrapGrid HorizontalAlignment="Stretch" Orientation="Horizontal" />
                         </ItemsPanelTemplate>
                     </GridView.ItemsPanel>
                     <GridView.ItemTemplate>
                         <DataTemplate>
-                            <Border
-                                AutomationProperties.Name="{Binding DisplayName}"
-                                Width="150"
-                                Height="150"
-                                Margin="8"
-                                Padding="8"
-                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                BorderThickness="1"
-                                CornerRadius="10">
-                                <StackPanel
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    Spacing="8">
-                                    <!-- The title and its caption are drawn by the one-line scrolling control
-                                         (009 B1/B2): a part's own display name runs long, and this card is a fixed
-                                         150 square, so the value scrolls instead of wrapping. Both sizes are set
-                                         here because the control draws its own text and cannot inherit a
-                                         TextBlock style. -->
-                                    <dev:AutoScrollView IsPlaying="True"
-                                        HorizontalAlignment="Stretch">
+                            <Grid AutomationProperties.Name="{Binding DisplayName}">
+                                <Grid
+                                    ColumnSpacing="16"
+                                    RowSpacing="4"
+                                    VerticalAlignment="Center">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border
+                                        Grid.Row="0"
+                                        Grid.Column="0"
+                                        Padding="8"
+                                        VerticalAlignment="Center"
+                                        Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                                        CornerRadius="8">
+                                        <FontIcon
+                                            FontSize="{StaticResource MediumFontSize}"
+                                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                            Glyph="{Binding IconGlyph}" />
+                                    </Border>
+
+                                    <!-- The name is drawn by the one-line scrolling control (009 B1/B2), so a long
+                                         item scrolls instead of wrapping and pushing the card out of shape. -->
+                                    <dev:AutoScrollView
+                                        Grid.Row="0"
+                                        Grid.Column="1"
+                                        HorizontalAlignment="Stretch"
+                                        VerticalAlignment="Center"
+                                        IsPlaying="True">
                                         <TextBlock
                                             Style="{ThemeResource BodyStrongTextBlockStyle}"
-                                            Foreground="{ThemeResource TextFillColorPrimaryBrush}"
-                                            TextAlignment="Center"
                                             Text="{Binding DisplayName}"
                                             TextTrimming="CharacterEllipsis" />
                                     </dev:AutoScrollView>
-                                </StackPanel>
-                            </Border>
+
+                                    <TextBlock
+                                        Grid.Row="1"
+                                        Grid.Column="1"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="{Binding Summary}"
+                                        TextWrapping="Wrap" />
+                                </Grid>
+                            </Grid>
                         </DataTemplate>
                     </GridView.ItemTemplate>
                 </GridView>

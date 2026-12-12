@@ -5,6 +5,7 @@
     xmlns:models="using:MTM_Waitlist.Module_Waitlist.Models"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:shared="using:MTM_Waitlist.Module_Shared.Services"
     xmlns:sharedControls="using:MTM_Waitlist.Module_Shared.Controls"
     xmlns:dev="using:DevWinUI"
     mc:Ignorable="d">
@@ -32,7 +33,7 @@
         </StackPanel>
 
         <Grid Grid.Row="1">
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
                 <StackPanel Spacing="12">
                     <!-- The die-shop question (FR-081): a checkbox stating whether the die is at the die shop or
                          must be sent there. Its answer is what decides whether the card draws its third,
@@ -45,85 +46,71 @@
                     <GridView
                     AutomationProperties.AutomationId="NewRequestDiePage_DieTiles"
                     x:Name="DieGridView"
+                    HorizontalContentAlignment="Stretch"
                     ItemsSource="{x:Bind ViewModel.Options, Mode=OneWay}"
                     IsItemClickEnabled="True"
                     ItemClick="DieGridView_ItemClick"
-                    SelectionMode="None">
+                    ItemContainerStyle="{StaticResource GenericRequestCardItemStyle}"
+                    SelectionMode="None"
+                    shared:CardGridSizing.MaximumColumns="3"
+                    shared:CardGridSizing.MinimumCardWidth="280">
                     <GridView.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <ItemsWrapGrid Orientation="Horizontal" MaximumRowsOrColumns="3" />
+                            <ItemsWrapGrid HorizontalAlignment="Stretch" Orientation="Horizontal" />
                         </ItemsPanelTemplate>
                     </GridView.ItemsPanel>
                     <GridView.ItemTemplate>
                         <DataTemplate x:DataType="models:NewRequestDieOption">
-                            <Grid Margin="8" AutomationProperties.Name="{x:Bind Title}">
-                                <Border
-                                    MinWidth="170"
-                                    MinHeight="130"
-                                    MaxWidth="240"
-                                    Padding="12"
-                                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="10">
-                                    <Grid ColumnSpacing="8">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <!-- The die card is no longer text only: it draws the die's own picture, or
-                                             the one shared placeholder when the die cannot be pictured (FR-018). The
-                                             frame is a fixed-size thumbnail, so the picture is never measured at its
-                                             own natural size and drawn full size inside the card. -->
-                                        <Border
-                                            Width="64"
-                                            Height="64"
-                                            Padding="4"
-                                            VerticalAlignment="Center"
-                                            Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
-                                            CornerRadius="8">
-                                            <sharedControls:ClickToEnlargeImageView
-                                                AutomationProperties.AutomationId="{x:Bind ImageAutomationId}"
-                                                AutomationProperties.Name="{x:Bind Title}"
-                                                Source="{x:Bind ImagePath, Converter={StaticResource ResolvedImagePathToSourceConverter}}"
-                                                Stretch="Uniform" />
-                                        </Border>
-                                        <StackPanel
-                                            Grid.Column="1"
-                                            VerticalAlignment="Center"
-                                            Spacing="8">
-                                            <!-- The die's title and caption are drawn by the one-line scrolling
-                                                 control (009 B1/B2): a die name runs long by nature, and this card
-                                                 is bounded, so the value scrolls instead of wrapping. Both sizes
-                                                 are set here because the control draws its own text and cannot
-                                                 inherit a TextBlock style. -->
-                                            <dev:AutoScrollView IsPlaying="True"
-                                                HorizontalAlignment="Stretch">
-                                                <TextBlock
-                                                    Style="{ThemeResource BodyStrongTextBlockStyle}"
-                                                    Foreground="{ThemeResource TextFillColorPrimaryBrush}"
-                                                    TextAlignment="Center"
-                                                    Text="{x:Bind Title}"
-                                                    TextTrimming="CharacterEllipsis" />
-                                            </dev:AutoScrollView>
-                                            <dev:AutoScrollView IsPlaying="True"
-                                                HorizontalAlignment="Stretch">
-                                                <TextBlock
-                                                    Style="{ThemeResource CaptionTextBlockStyle}"
-                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                    TextAlignment="Center"
-                                                    Text="{x:Bind Summary}"
-                                                    TextTrimming="CharacterEllipsis" />
-                                            </dev:AutoScrollView>
-                                        </StackPanel>
-                                    </Grid>
-                                </Border>
+                            <Grid AutomationProperties.Name="{x:Bind Title}">
+                                <!--
+                                    The die's own picture is drawn behind the card's words at a quarter opacity, the
+                                    way the lugger cards draw theirs, so the card reads the same as every other choice
+                                    in the flow. A die that cannot be pictured gets the application's no-image picture
+                                    from the converter, never a blank space.
+                                -->
+                                <sharedControls:ClickToEnlargeImageView
+                                    Margin="-16"
+                                    HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Stretch"
+                                    AutomationProperties.AutomationId="{x:Bind ImageAutomationId}"
+                                    AutomationProperties.Name="{x:Bind Title}"
+                                    Source="{x:Bind ImagePath, Converter={StaticResource ResolvedImagePathToSourceConverter}}"
+                                    Stretch="None"
+                                    ThumbnailOpacity="0.25" />
 
-                                <!-- Selection outline, drawn only on the cards currently chosen. -->
+                                <Grid
+                                    RowSpacing="4"
+                                    VerticalAlignment="Center">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <dev:AutoScrollView
+                                        HorizontalAlignment="Stretch"
+                                        IsPlaying="True">
+                                        <TextBlock
+                                            Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                            Text="{x:Bind Title}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </dev:AutoScrollView>
+                                    <dev:AutoScrollView
+                                        Grid.Row="1"
+                                        HorizontalAlignment="Stretch"
+                                        IsPlaying="True">
+                                        <TextBlock
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            Text="{x:Bind Summary}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </dev:AutoScrollView>
+                                </Grid>
+
+                                <!--  The chosen cards' outline, drawn on the shared card's own surface.  -->
                                 <Border
+                                    Margin="-16"
                                     BorderBrush="{ThemeResource SystemControlHighlightAccentBrush}"
                                     BorderThickness="2"
-                                    CornerRadius="10"
+                                    CornerRadius="8"
                                     IsHitTestVisible="False"
                                     Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                             </Grid>

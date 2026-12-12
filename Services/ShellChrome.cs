@@ -1,3 +1,5 @@
+using Microsoft.UI.Input;
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -11,6 +13,8 @@ using MTM_Waitlist.Module_Waitlist.Models;
 using MTM_Waitlist.Module_Waitlist.ViewModels;
 using MTM_Waitlist.ViewModels;
 
+using Windows.Foundation;
+using Windows.Graphics;
 using Windows.System;
 
 namespace MTM_Waitlist.Services;
@@ -35,6 +39,7 @@ internal sealed class ShellChrome
     private readonly Page _page;
     private readonly Grid? _titleBar;
     private readonly TextBlock? _titleText;
+    private readonly ColumnDefinition? _rightPaddingColumn;
     private readonly NavigationView _navigationView;
     private readonly Frame _frame;
     private readonly INavigationService _navigationService;
@@ -44,6 +49,7 @@ internal sealed class ShellChrome
     /// <param name="page">The shell page, which carries the accelerators.</param>
     /// <param name="titleBar">The title bar element, or null when the markup did not provide one.</param>
     /// <param name="titleText">The title text, or null when the markup did not provide one.</param>
+    /// <param name="rightPaddingColumn">The title bar's trailing column, which reserves the caption buttons' width.</param>
     /// <param name="navigationView">The shell's navigation view.</param>
     /// <param name="frame">The navigation frame.</param>
     /// <param name="navigationService">The application's navigation service.</param>
@@ -53,6 +59,7 @@ internal sealed class ShellChrome
         Page page,
         Grid? titleBar,
         TextBlock? titleText,
+        ColumnDefinition? rightPaddingColumn,
         NavigationView navigationView,
         Frame frame,
         INavigationService navigationService,
@@ -62,6 +69,7 @@ internal sealed class ShellChrome
         _page = page ?? throw new ArgumentNullException(nameof(page));
         _titleBar = titleBar;
         _titleText = titleText;
+        _rightPaddingColumn = rightPaddingColumn;
         _navigationView = navigationView ?? throw new ArgumentNullException(nameof(navigationView));
         _frame = frame ?? throw new ArgumentNullException(nameof(frame));
         _navigationService = navigationService ?? throw new ArgumentNullException(nameof(navigationService));
@@ -91,6 +99,21 @@ internal sealed class ShellChrome
         _titleText.Text = "AppDisplayName".GetLocalized();
         TitleBarHelper.UpdateTitleBar(App.MainWindow, requestedTheme);
 
+        // The caption buttons are drawn over the right edge and the strip is the window's drag area, so the reserved
+        // width and the search box's own input region both have to be measured against the title bar's actual size.
+        _titleBar.SizeChanged -= OnTitleBarSizeChanged;
+        _titleBar.SizeChanged += OnTitleBarSizeChanged;
+
+        // A window moved to a display at another scale keeps its effective width, so no resize reports the change;
+        // the XamlRoot's own change does, and the reserved width and the input region are both physical-pixel figures.
+        if (_titleBar.XamlRoot is { } xamlRoot)
+        {
+            xamlRoot.Changed -= OnTitleBarXamlRootChanged;
+            xamlRoot.Changed += OnTitleBarXamlRootChanged;
+        }
+
+        ApplyTitleBarLayout();
+
         var backByMenuKey = BuildKeyboardAccelerator(VirtualKey.Left, VirtualKeyModifiers.Menu);
         backByMenuKey.Invoked += OnKeyboardAcceleratorInvoked;
         _page.KeyboardAccelerators.Add(backByMenuKey);
@@ -98,6 +121,87 @@ internal sealed class ShellChrome
         var backByShellKey = BuildKeyboardAccelerator(VirtualKey.GoBack);
         backByShellKey.Invoked += OnKeyboardAcceleratorInvoked;
         _page.KeyboardAccelerators.Add(backByShellKey);
+    }
+
+    /// <summary>
+    /// Re-measures the title bar whenever its own size changes, which is what a resize and a scale change both do.
+    /// </summary>
+    private void OnTitleBarSizeChanged(object sender, SizeChangedEventArgs e) => ApplyTitleBarLayout();
+
+    /// <summary>
+    /// Re-measures the title bar when the window moves to a display at another scale, which no resize reports.
+    /// </summary>
+    private void OnTitleBarXamlRootChanged(XamlRoot sender, XamlRootChangedEventArgs args) => ApplyTitleBarLayout();
+
+    /// <summary>
+    /// Stops listening to the title bar once the shell is gone, so a page that is unloaded leaves nothing behind.
+    /// </summary>
+    public void DetachTitleBar()
+    {
+        if (_titleBar is null)
+        {
+            return;
+        }
+
+        _titleBar.SizeChanged -= OnTitleBarSizeChanged;
+
+        if (_titleBar.XamlRoot is { } xamlRoot)
+        {
+            xamlRoot.Changed -= OnTitleBarXamlRootChanged;
+        }
+    }
+
+    /// <summary>
+    /// Keeps the title bar's own content out from under the caption buttons, and the search box able to take a click.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <b>Why the strip stops short of the right edge.</b> The system draws minimize, maximize and close over the upper
+    /// right of the window and handles their input itself, so anything the title bar puts there is covered by them. The
+    /// reserved width is a physical-pixel figure while this layout is in effective pixels, so it is divided by the
+    /// display scale, and it is read again on every size change because the scale moves with the monitor.
+    /// </para>
+    /// <para>
+    /// <b>Why the search box is published.</b> With the app's content extended into the title bar the whole strip is the
+    /// window's drag area, and a control inside it receives no pointer input until its own rectangle is published as a
+    /// passthrough region. Without this the box is drawn, and drags the window instead of taking a click.
+    /// </para>
+    /// </remarks>
+    private void ApplyTitleBarLayout()
+    {
+        var window = App.MainWindow;
+        if (_titleBar is null || window is null || !window.ExtendsContentIntoTitleBar)
+        {
+            return;
+        }
+
+        var scale = _titleBar.XamlRoot?.RasterizationScale ?? 1d;
+
+        if (_rightPaddingColumn is not null)
+        {
+            _rightPaddingColumn.Width = new GridLength(window.AppWindow.TitleBar.RightInset / scale);
+        }
+
+        if (!AppWindowTitleBar.IsCustomizationSupported()
+            || _searchBox.ActualWidth <= 0
+            || _searchBox.ActualHeight <= 0)
+        {
+            return;
+        }
+
+        var bounds = _searchBox
+            .TransformToVisual(null)
+            .TransformBounds(new Rect(0, 0, _searchBox.ActualWidth, _searchBox.ActualHeight));
+
+        var searchBoxRegion = new RectInt32(
+            (int)Math.Round(bounds.X * scale),
+            (int)Math.Round(bounds.Y * scale),
+            (int)Math.Round(bounds.Width * scale),
+            (int)Math.Round(bounds.Height * scale));
+
+        InputNonClientPointerSource
+            .GetForWindowId(window.AppWindow.Id)
+            .SetRegionRects(NonClientRegionKind.Passthrough, [searchBoxRegion]);
     }
 
     /// <summary>

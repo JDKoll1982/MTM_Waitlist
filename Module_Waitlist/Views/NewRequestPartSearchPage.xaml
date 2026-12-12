@@ -6,6 +6,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:models="using:MTM_Waitlist.Module_Waitlist.Models"
+    xmlns:shared="using:MTM_Waitlist.Module_Shared.Services"
     xmlns:sharedControls="using:MTM_Waitlist.Module_Shared.Controls"
     xmlns:dev="using:DevWinUI"
     mc:Ignorable="d">
@@ -69,32 +70,37 @@
                 AutomationProperties.Name="{x:Bind ViewModel.PromptText, Mode=OneWay}"
                 MaxWidth="520"
                 HorizontalAlignment="Left"
+                HorizontalContentAlignment="Stretch"
                 IsItemClickEnabled="True"
                 ItemClick="MatchGridView_ItemClick"
+                ItemContainerStyle="{StaticResource GenericRequestCardItemStyle}"
                 ItemsSource="{x:Bind ViewModel.Matches, Mode=OneWay}"
                 SelectionMode="None"
                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                shared:CardGridSizing.MaximumColumns="3"
+                shared:CardGridSizing.MinimumCardWidth="220"
                 Visibility="{x:Bind ViewModel.HasMatches, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                <GridView.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <ItemsWrapGrid HorizontalAlignment="Stretch" Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </GridView.ItemsPanel>
                 <GridView.ItemTemplate>
                     <DataTemplate x:DataType="models:PartMatchChoice">
-                        <Grid Margin="4" AutomationProperties.AutomationId="{x:Bind AutomationId}">
-                            <Border
-                                MinWidth="180"
-                                Padding="8"
-                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8">
-                                <dev:AutoScrollView IsPlaying="True">
-                                    <TextBlock
-                                        Style="{ThemeResource BodyTextBlockStyle}"
-                                        Text="{x:Bind Title}"
-                                        TextTrimming="CharacterEllipsis" />
-                                </dev:AutoScrollView>
-                            </Border>
+                        <Grid AutomationProperties.AutomationId="{x:Bind AutomationId}">
+                            <dev:AutoScrollView
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Center"
+                                IsPlaying="True">
+                                <TextBlock
+                                    Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                    Text="{x:Bind Title}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </dev:AutoScrollView>
 
-                            <!-- Selection outline, drawn only on the part currently chosen. -->
+                            <!--  The chosen part's outline, drawn on the shared card's own surface.  -->
                             <Border
+                                Margin="-16"
                                 BorderBrush="{ThemeResource SystemControlHighlightAccentBrush}"
                                 BorderThickness="2"
                                 CornerRadius="8"

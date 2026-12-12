@@ -52,12 +52,25 @@ public sealed class NewRequestPartPictureMarkupTests
             "The confirmation step no longer names the part it is asking for (FR-018).");
     }
 
-    /// <summary>The die card draws its picture as a fixed-size thumbnail. A frame bounded only by Min* is measured
-    /// against the picture's own natural size, so a large picture is drawn full size inside the card.</summary>
+    /// <summary>
+    /// The die card draws its picture behind its words on the shared card, the way the lugger cards in Settings do:
+    /// the picture fills the card's surface and is dimmed to a quarter, so the name and the caption stay legible over
+    /// it. The card is chosen by clicking it, so the picture itself takes Shift+click to enlarge.
+    /// </summary>
     [TestMethod]
-    public void UI_NewRequestPartPictureMarkupTests_DieCard_DrawsThePictureInAFixedSizeThumbnail()
+    public void UI_NewRequestPartPictureMarkupTests_DieCard_DrawsThePictureBehindTheWordsAtAQuarterOpacity()
     {
-        AssertPictureFrameIsBounded("NewRequestDiePage.xaml");
+        var image = ImageBoundTo("ImagePath", "NewRequestDiePage.xaml");
+
+        Assert.IsNotNull(image, "The die card no longer draws the die's picture (FR-018).");
+        Assert.AreEqual(
+            "0.25",
+            (string?)image!.Attribute("ThumbnailOpacity"),
+            "the picture is drawn behind the card's words, so it must be dimmed to keep them legible");
+        Assert.AreEqual(
+            "-16",
+            (string?)image.Attribute("Margin"),
+            "the picture must fill the shared card's own surface rather than sit inside its content padding");
     }
 
     /// <summary>

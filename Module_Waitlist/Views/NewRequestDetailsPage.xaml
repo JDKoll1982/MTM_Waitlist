@@ -5,6 +5,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:converters="using:MTM_Waitlist.Module_Settings.Converters"
+    xmlns:shared="using:MTM_Waitlist.Module_Shared.Services"
     mc:Ignorable="d">
 
     <Page.Resources>
@@ -47,13 +48,44 @@
                     AutomationProperties.Name="{x:Bind ViewModel.PromptText, Mode=OneWay}"
                     MaxWidth="520"
                     HorizontalAlignment="Left"
+                    HorizontalContentAlignment="Stretch"
                     IsItemClickEnabled="True"
                     ItemClick="OnOptionCardClick"
-                    ItemTemplate="{StaticResource PartPictureCardTemplate}"
+                    ItemContainerStyle="{StaticResource GenericRequestCardItemStyle}"
                     ItemsSource="{x:Bind ViewModel.OptionCards, Mode=OneWay}"
                     SelectionMode="None"
                     ScrollViewer.VerticalScrollBarVisibility="Auto"
-                    Visibility="{x:Bind ViewModel.IsOptionPick, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                    shared:CardGridSizing.MaximumColumns="3"
+                    shared:CardGridSizing.MinimumCardWidth="220"
+                    Visibility="{x:Bind ViewModel.IsOptionPick, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <GridView.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <ItemsWrapGrid HorizontalAlignment="Stretch" Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </GridView.ItemsPanel>
+                    <GridView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid
+                                AutomationProperties.AutomationId="{Binding AutomationId}"
+                                AutomationProperties.Name="{Binding Title}">
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                    Text="{Binding Title}"
+                                    TextTrimming="CharacterEllipsis" />
+
+                                <!--  The chosen answer's outline, drawn on the shared card's own surface.  -->
+                                <Border
+                                    Margin="-16"
+                                    BorderBrush="{ThemeResource SystemControlHighlightAccentBrush}"
+                                    BorderThickness="2"
+                                    CornerRadius="8"
+                                    IsHitTestVisible="False"
+                                    Visibility="{Binding IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                            </Grid>
+                        </DataTemplate>
+                    </GridView.ItemTemplate>
+                </GridView>
                 <TextBlock
                     Foreground="{ThemeResource SystemFillColorCriticalBrush}"
                     Text="{x:Bind ViewModel.ValidationMessage, Mode=OneWay}"

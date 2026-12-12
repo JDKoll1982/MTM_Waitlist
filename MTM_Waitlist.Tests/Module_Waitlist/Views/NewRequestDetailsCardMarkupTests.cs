@@ -7,8 +7,8 @@ using MTM_Waitlist.Tests.Module_Mock;
 namespace MTM_Waitlist.Tests.Module_Waitlist.Views;
 
 /// <summary>
-/// US5 (FR-021, FR-023): the remaining-answer list is a list of cards, each carrying its answer's picture, and
-/// choosing a card still chooses the answer and still moves the flow on.
+/// US5 (FR-021, FR-023): the remaining-answer list is a list of cards on the flow's shared choice card, and choosing
+/// a card still chooses the answer and still moves the flow on.
 /// </summary>
 /// <remarks>
 /// The markup and the code-behind are read as source, the way the shell's own tests read them, because the answer
@@ -19,15 +19,15 @@ namespace MTM_Waitlist.Tests.Module_Waitlist.Views;
 public sealed class NewRequestDetailsCardMarkupTests
 {
     [TestMethod]
-    public void UI_NewRequestDetailsCardMarkupTests_TheAnswerList_IsACardListCarryingEachAnswersPicture()
+    public void UI_NewRequestDetailsCardMarkupTests_TheAnswerList_IsACardListOnTheSharedChoiceCard()
     {
         var cards = AnswerCards();
 
         Assert.IsNotNull(cards, "The answer list is a GridView of cards (FR-021).");
         Assert.AreEqual(
-            "{StaticResource PartPictureCardTemplate}",
-            (string?)cards.Attribute("ItemTemplate"),
-            "It draws the one shared card every converted list uses.");
+            "{StaticResource GenericRequestCardItemStyle}",
+            (string?)cards.Attribute("ItemContainerStyle"),
+            "It wears the one shared card every choice list in both flows wears.");
         Assert.AreEqual("None", (string?)cards.Attribute("SelectionMode"), "The card is chosen by clicking it, not by a selection.");
         Assert.AreEqual("True", (string?)cards.Attribute("IsItemClickEnabled"));
         Assert.IsNotNull(cards.Attribute("ItemClick"), "Choosing a card is wired to a handler.");

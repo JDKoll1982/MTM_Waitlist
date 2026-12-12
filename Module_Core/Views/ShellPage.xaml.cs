@@ -36,6 +36,7 @@ public sealed partial class ShellPage : Page
             this,
             AppTitleBar,
             AppTitleBarText,
+            TitleBarRightPaddingColumn,
             NavigationViewControl,
             NavigationFrame,
             ViewModel.NavigationService,
@@ -65,6 +66,7 @@ public sealed partial class ShellPage : Page
     private void ShellPage_Unloaded(object sender, RoutedEventArgs e)
     {
         ViewModel.NavigationService.Navigated -= NavigationService_Navigated;
+        _chrome.DetachTitleBar();
     }
 
     private void NavigationService_Navigated(object sender, NavigationCompletedEventArgs e) => SyncWaitlistHeaderControls();

@@ -5,36 +5,6 @@
     xmlns:dev="using:DevWinUI"
     xmlns:shared="using:MTM_Waitlist.Module_Shared.Services">
 
-    <Page.Resources>
-        <!--
-            The card is the clickable thing, so the item container draws nothing of its own. The generic flow's
-            category step uses this same presenter, which is what keeps the two category screens looking alike.
-        -->
-        <Style x:Key="CategoryCardItemContainerStyle" TargetType="GridViewItem">
-            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-            <Setter Property="VerticalContentAlignment" Value="Stretch" />
-            <Setter Property="Margin" Value="0" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="GridViewItem">
-                        <ListViewItemPresenter
-                            ContentMargin="0"
-                            ContentTransitions="{TemplateBinding ContentTransitions}"
-                            PointerOverBackground="Transparent"
-                            PressedBackground="Transparent"
-                            SelectedBackground="Transparent"
-                            SelectedPointerOverBackground="Transparent"
-                            SelectedPressedBackground="Transparent"
-                            SelectedBorderThickness="0"
-                            RevealBorderThickness="0"
-                            SelectionCheckMarkVisualEnabled="False" />
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-    </Page.Resources>
-
     <Grid
         Style="{StaticResource SetupPageGridStyle}"
         Padding="24"
@@ -49,15 +19,29 @@
             Grid.Row="0"
             Spacing="8"
             Style="{StaticResource SetupPageHeaderStyle}">
+            <!--
+                The title takes the ramp's title style directly rather than through SetupPageTitleStyle: the shared
+                step-title style aliases it in a Setter, which does not reach the text, so a step wearing it drew its
+                title at body size while the generic flow's header drew at title size.
+            -->
             <TextBlock
                 x:Uid="NewRequest_Category_Title"
-                Style="{StaticResource SetupPageTitleStyle}"
-                Text="New Request - Choose Category" />
+                Style="{StaticResource TitleTextBlockStyle}"
+                Text="New Request - Choose Category"
+                TextWrapping="WrapWholeWords" />
             <TextBlock Style="{StaticResource SetupPageSubtitleStyle}" Text="{x:Bind ViewModel.WorkCenterText, Mode=OneWay}" />
             <TextBlock Style="{StaticResource SetupPageSubtitleStyle}" Text="{x:Bind ViewModel.PromptText, Mode=OneWay}" />
         </StackPanel>
 
-        <Grid Grid.Row="1" RowSpacing="12">
+        <!--
+            The step's content sits in the same centred column the generic flow's steps use, so this screen reads at the
+            same width as the one it is drawn to match.
+        -->
+        <Grid
+            Grid.Row="1"
+            MaxWidth="1000"
+            HorizontalAlignment="Stretch"
+            RowSpacing="12">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
@@ -86,9 +70,9 @@
                 <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
 
                 <!--
-                    One card per category, drawn the way the generic flow draws them: a bordered surface, a title, a
-                    divider and the details beneath it, with an accent outline on the chosen card. The click is the
-                    choice, so the grid keeps no selection of its own and the outline follows the card's own flag.
+                    One card per category, drawn the way the generic flow's choice cards are: the shared card surface
+                    carries a glyph, the name and the option count. The click is the choice, so the grid keeps no
+                    selection of its own and the chosen card's outline follows the card's own flag.
                 -->
                 <GridView
                     AutomationProperties.AutomationId="NewRequestJobTypePage_CategoryTiles"
@@ -96,7 +80,7 @@
                     HorizontalContentAlignment="Stretch"
                     IsItemClickEnabled="True"
                     ItemClick="JobTypeGridView_ItemClick"
-                    ItemContainerStyle="{StaticResource CategoryCardItemContainerStyle}"
+                    ItemContainerStyle="{StaticResource GenericRequestCardItemStyle}"
                     ItemsSource="{x:Bind ViewModel.Options, Mode=OneWay}"
                     SelectionMode="None"
                     shared:CardGridSizing.MaximumColumns="3"
@@ -108,39 +92,63 @@
                     </GridView.ItemsPanel>
                     <GridView.ItemTemplate>
                         <DataTemplate>
-                            <Grid
-                                Margin="8"
-                                AutomationProperties.Name="{Binding Name}">
-                                <Border
-                                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="12">
-                                    <StackPanel Padding="16" Spacing="8">
-                                        <!-- The name is drawn by the one-line scrolling control (009 B1/B2), at the
-                                             size the generic flow's category cards set, so a long name scrolls
-                                             instead of wrapping and pushing the card out of shape. -->
-                                        <dev:AutoScrollView IsPlaying="True"
-                                            HorizontalAlignment="Stretch">
-                                            <TextBlock
-                                                Style="{ThemeResource SubtitleTextBlockStyle}"
-                                                Text="{Binding Name}"
-                                                TextTrimming="CharacterEllipsis" />
-                                        </dev:AutoScrollView>
-                                        <Border Height="1" Background="{ThemeResource CardStrokeColorDefaultBrush}" />
-                                        <TextBlock
-                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                            Text="{Binding Summary}"
-                                            TextWrapping="Wrap"
-                                            Style="{StaticResource BodyTextBlockStyle}" />
-                                    </StackPanel>
-                                </Border>
+                            <Grid AutomationProperties.Name="{Binding Name}">
+                                <Grid
+                                    ColumnSpacing="16"
+                                    RowSpacing="4"
+                                    VerticalAlignment="Center">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
 
-                                <!-- The chosen card's outline, drawn on the card border like the generic flow's. -->
+                                    <Border
+                                        Grid.Row="0"
+                                        Grid.Column="0"
+                                        Padding="8"
+                                        VerticalAlignment="Center"
+                                        Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                                        CornerRadius="8">
+                                        <FontIcon
+                                            FontSize="{StaticResource MediumFontSize}"
+                                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                            Glyph="{Binding IconGlyph}" />
+                                    </Border>
+
+                                    <!--  The name is drawn by the one-line scrolling control (009 B1/B2), so a long
+                                          category scrolls instead of wrapping and pushing the card out of shape.  -->
+                                    <dev:AutoScrollView
+                                        Grid.Row="0"
+                                        Grid.Column="1"
+                                        HorizontalAlignment="Stretch"
+                                        VerticalAlignment="Center"
+                                        IsPlaying="True">
+                                        <TextBlock
+                                            Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                            Text="{Binding Name}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </dev:AutoScrollView>
+
+                                    <TextBlock
+                                        Grid.Row="1"
+                                        Grid.Column="1"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="{Binding Summary}"
+                                        TextWrapping="Wrap" />
+                                </Grid>
+
+                                <!--  The chosen card's outline, drawn on the card surface the shared container owns:
+                                      the negative margin cancels that surface's 16-pixel content padding.  -->
                                 <Border
+                                    Margin="-16"
                                     BorderBrush="{ThemeResource SystemControlHighlightAccentBrush}"
                                     BorderThickness="2"
-                                    CornerRadius="12"
+                                    CornerRadius="8"
                                     IsHitTestVisible="False"
                                     Visibility="{Binding IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                             </Grid>

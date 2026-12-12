@@ -6,6 +6,7 @@
     xmlns:controls="using:MTM_Waitlist.GenericRequest.Controls"
     xmlns:converters="using:MTM_Waitlist.Module_Settings.Converters"
     xmlns:requestConverters="using:MTM_Waitlist.GenericRequest.Converters"
+    xmlns:shared="using:MTM_Waitlist.Module_Shared.Services"
     xmlns:vm="using:MTM_Waitlist.GenericRequest.ViewModels"
     HorizontalAlignment="Stretch"
     VerticalAlignment="Stretch">
@@ -26,10 +27,9 @@
             <Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="MinHeight" Value="0" />
             <Setter Property="MinWidth" Value="0" />
-            <Setter Property="Padding" Value="16,12" />
-            <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorSecondaryBrush}" />
-            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
             <Setter Property="CornerRadius" Value="8" />
         </Style>
     </Page.Resources>
@@ -48,99 +48,95 @@
                 HorizontalScrollBarVisibility="Disabled"
                 VerticalScrollBarVisibility="Auto">
                 <!--
-                    The types sit on one panel, three to a row where the window allows it, each card naming the type,
-                    what it is and what it looks like. The chosen card says so twice — an accent outline and a ticked
-                    circle — so the answer survives a glance, a grayscale screenshot and a colour-blind reader (owner
-                    direction, 2026-12-11). The lugger it dumps into is the waitlist card's to say, and a count here
-                    would be a number the requester never acts on (FR-002, FR-006).
+                    The types sit on the flow's shared glowing card, three to a row where the window allows it, each card
+                    naming the type, what it is and what it looks like. The chosen card says so twice — an accent
+                    outline and a ticked circle — so the answer survives a glance, a grayscale screenshot and a
+                    colour-blind reader (owner direction, 2026-12-11). The lugger it dumps into is the waitlist card's
+                    to say, and a count here would be a number the requester never acts on (FR-002, FR-006).
                 -->
-                <Border
-                    Padding="12"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1"
-                    CornerRadius="8">
-                    <ItemsRepeater
-                        AutomationProperties.Name="{x:Bind ViewModel.Title}"
-                        ItemsSource="{x:Bind ViewModel.Options}">
-                        <ItemsRepeater.Layout>
-                            <UniformGridLayout
-                                ItemsStretch="Fill"
-                                MaximumRowsOrColumns="3"
-                                MinColumnSpacing="12"
-                                MinItemWidth="280"
-                                MinRowSpacing="12" />
-                        </ItemsRepeater.Layout>
-                        <ItemsRepeater.ItemTemplate>
-                            <DataTemplate x:DataType="vm:GenericRequestScrapChoice">
-                                <Grid>
-                                    <Button
-                                        AutomationProperties.Name="{x:Bind ScrapType}"
-                                        Command="{x:Bind SelectCommand}"
-                                        Style="{StaticResource ScrapTypeCardButtonStyle}">
-                                        <Grid ColumnSpacing="12">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
+                <GridView
+                    AutomationProperties.Name="{x:Bind ViewModel.Title}"
+                    HorizontalContentAlignment="Stretch"
+                    ItemContainerStyle="{StaticResource GenericRequestCardClickItemStyle}"
+                    ItemsSource="{x:Bind ViewModel.Options}"
+                    SelectionMode="None"
+                    shared:CardGridSizing.MaximumColumns="3"
+                    shared:CardGridSizing.MinimumCardWidth="280">
+                    <GridView.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <ItemsWrapGrid HorizontalAlignment="Stretch" Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </GridView.ItemsPanel>
+                    <GridView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:GenericRequestScrapChoice">
+                            <Grid>
+                                <Button
+                                    AutomationProperties.Name="{x:Bind ScrapType}"
+                                    Command="{x:Bind SelectCommand}"
+                                    Style="{StaticResource ScrapTypeCardButtonStyle}">
+                                    <Grid ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
 
-                                            <Image
-                                                Grid.Column="0"
-                                                Width="44"
-                                                Height="44"
-                                                VerticalAlignment="Center"
-                                                Source="{x:Bind IllustrationPath, Converter={StaticResource ImagePathConverter}}"
-                                                Stretch="Uniform" />
+                                        <Image
+                                            Grid.Column="0"
+                                            Width="44"
+                                            Height="44"
+                                            VerticalAlignment="Center"
+                                            Source="{x:Bind IllustrationPath, Converter={StaticResource ImagePathConverter}}"
+                                            Stretch="Uniform" />
 
-                                            <StackPanel
-                                                Grid.Column="1"
-                                                VerticalAlignment="Center"
-                                                Spacing="0">
-                                                <TextBlock
-                                                    Style="{StaticResource BodyStrongTextBlockStyle}"
-                                                    Text="{x:Bind ScrapType}"
-                                                    TextTrimming="CharacterEllipsis" />
-                                                <TextBlock
-                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                                    Text="{x:Bind Description}"
-                                                    TextTrimming="CharacterEllipsis"
-                                                    Visibility="{x:Bind HasDescription, Converter={StaticResource BoolToVisibilityConverter}}" />
-                                            </StackPanel>
+                                        <StackPanel
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Spacing="0">
+                                            <TextBlock
+                                                Style="{StaticResource BodyStrongTextBlockStyle}"
+                                                Text="{x:Bind ScrapType}"
+                                                TextTrimming="CharacterEllipsis" />
+                                            <TextBlock
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Style="{StaticResource CaptionTextBlockStyle}"
+                                                Text="{x:Bind Description}"
+                                                TextTrimming="CharacterEllipsis"
+                                                Visibility="{x:Bind HasDescription, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                        </StackPanel>
 
-                                            <Grid
-                                                Grid.Column="2"
-                                                Width="20"
-                                                Height="20"
-                                                VerticalAlignment="Center">
-                                                <Ellipse
-                                                    Fill="Transparent"
-                                                    Stroke="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
-                                                    StrokeThickness="1.5" />
-                                                <Ellipse
-                                                    Fill="{ThemeResource AccentFillColorDefaultBrush}"
-                                                    Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                                                <FontIcon
-                                                    FontSize="{StaticResource RampCaptionFontSize}"
-                                                    Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
-                                                    Glyph="&#xE73E;"
-                                                    Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                                            </Grid>
+                                        <Grid
+                                            Grid.Column="2"
+                                            Width="20"
+                                            Height="20"
+                                            VerticalAlignment="Center">
+                                            <Ellipse
+                                                Fill="Transparent"
+                                                Stroke="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
+                                                StrokeThickness="1.5" />
+                                            <Ellipse
+                                                Fill="{ThemeResource AccentFillColorDefaultBrush}"
+                                                Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                            <FontIcon
+                                                FontSize="{StaticResource RampCaptionFontSize}"
+                                                Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                                                Glyph="&#xE73E;"
+                                                Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                                         </Grid>
-                                    </Button>
+                                    </Grid>
+                                </Button>
 
-                                    <Border
-                                        BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
-                                        BorderThickness="2"
-                                        CornerRadius="8"
-                                        IsHitTestVisible="False"
-                                        Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsRepeater.ItemTemplate>
-                    </ItemsRepeater>
-                </Border>
+                                <Border
+                                    Margin="-16"
+                                    BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
+                                    BorderThickness="2"
+                                    CornerRadius="8"
+                                    IsHitTestVisible="False"
+                                    Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                            </Grid>
+                        </DataTemplate>
+                    </GridView.ItemTemplate>
+                </GridView>
             </ScrollViewer>
         </controls:GenericRequestStepFrame.Body>
     </controls:GenericRequestStepFrame>
