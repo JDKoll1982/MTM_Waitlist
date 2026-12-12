@@ -70,6 +70,40 @@ public sealed class GenericRequestDeclaredCellsTests
             "and so does the count the details step asked for");
     }
 
+    /// <summary>
+    /// The heading names the part, so no cell repeats it — the card the plant reads every shift should not say the
+    /// same number twice (owner direction, 2026-12-11).
+    /// </summary>
+    [TestMethod]
+    public void Unit_GenericRequestDeclaredCellsTests_AReturningPickupsPart_IsDrawnByTheHeadingAndNotByACell()
+    {
+        var request = GenericRequest(
+            "pickup-fg",
+            new Dictionary<string, string>
+            {
+                ["Part"] = "12345-01",
+                ["Part Type"] = "Stamped Part",
+                ["# of Skids"] = "3",
+                ["part.number"] = "12345-01",
+                ["part.sequence"] = "30",
+                ["part.quantityOnHand"] = "146",
+                ["part.answeredBy"] = "VisualOwnPart",
+            });
+
+        var order = WaitlistSessionOrderFactory.CreateSessionOrder(request, declaration: ReturningPickupDeclaration());
+
+        StringAssert.Contains(order.Subtitle, "12345", "the heading names the part this card is about");
+        Assert.IsFalse(
+            order.Cells.Any(cell => string.Equals(cell.Value, "12345-01", StringComparison.Ordinal)),
+            "so no cell says the same number again");
+        Assert.IsTrue(
+            order.Cells.Any(cell => cell.Label == "Part Type"),
+            "the facts the card exists for are still drawn");
+        Assert.IsTrue(
+            order.Cells.Any(cell => string.Equals(cell.Value, "146", StringComparison.Ordinal)),
+            "and the units on hand, which the heading does not carry");
+    }
+
     private static WaitlistRequest GenericRequest(string itemCode, Dictionary<string, string> answers) => new()
     {
         Item = itemCode,

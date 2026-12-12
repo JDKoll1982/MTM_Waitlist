@@ -137,7 +137,7 @@
                                         CornerRadius="4"
                                         Visibility="{x:Bind IsGeneric, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                                         <TextBlock
-                                            x:Uid="Setup_WorkCenter_GenericBadge"
+                                            x:Uid="Shared_WorkCenter_GenericBadge"
                                             Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
                                             Style="{StaticResource CaptionTextBlockStyle}"
                                             Text="Generic" />

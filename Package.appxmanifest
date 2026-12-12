@@ -18,7 +18,7 @@
   <mp:PhoneIdentity PhoneProductId="297b06c8-6d21-4a41-98be-36bcee118f90" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
     
   <Properties>
-    <DisplayName>MTM_Waitlist</DisplayName>
+    <DisplayName>Manitowoc Tool and Manufacturing Waitlist Application</DisplayName>
     <PublisherDisplayName>johnk</PublisherDisplayName>
     <Logo>Assets\Packaging\StoreLogo.png</Logo>
   </Properties>

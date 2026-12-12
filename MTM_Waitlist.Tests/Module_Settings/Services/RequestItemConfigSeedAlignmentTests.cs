@@ -50,7 +50,7 @@ public sealed class RequestItemConfigSeedAlignmentTests
     {
         ["pickup-coil"] = ["Coil number", "Quantity in house", "Coil description", "Average coil weight"],
         ["pickup-die"] = ["Die", "Die Location", WaitlistCardCellRules.DieShopAnswerLabel],
-        ["pickup-component"] = ["Component", "Total Qty In House", "Item Type"],
+        ["pickup-component"] = ["Part description", "Total Qty In House", "Item Type"],
         ["pickup-fg"] = ["Part Type", "# of Skids"],
         ["pickup-ncm"] = ["Part Type", "# of Skids"],
         ["pickup-wip"] = ["Part Type", "# of Skids"],

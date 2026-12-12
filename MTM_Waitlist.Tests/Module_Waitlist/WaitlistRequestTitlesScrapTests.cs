@@ -72,6 +72,29 @@ public sealed class WaitlistRequestTitlesScrapTests
             "A work-order card keeps reading the decision stored on its job; this chunk does not change it.");
     }
 
+    [TestMethod]
+    public void Model_WaitlistRequestTitlesScrapTests_ResolveLine1_AGenericScrapCardSaysWhatIsBeingPickedUp()
+    {
+        var request = ScrapRequest(isGeneric: true, statedType: "Gaylord");
+
+        var line1 = WaitlistRequestTitles.ResolveLine1(
+            request.ItemDefinition,
+            WaitlistRequestTitles.ResolveContext(request));
+
+        StringAssert.StartsWith(
+            line1,
+            "Pickup ",
+            "The card says what is being picked up before the identifier names the type");
+        StringAssert.Contains(
+            line1,
+            RequestItemCatalog.ResolveDisplayName(request.ItemDefinition!),
+            "and names the item the type belongs to");
+        StringAssert.EndsWith(
+            line1,
+            ":",
+            "so the card reads '<heading>: <type>' rather than running the two together (owner direction, 2026-12-11)");
+    }
+
     private static RequestItemLine2Result Line2(WaitlistRequest request, RequestJobPartAvailability? job = null) =>
         WaitlistRequestTitles.ResolveLine2(
             request.ItemDefinition,

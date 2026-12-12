@@ -140,6 +140,7 @@
                                 <dev:AutoScrollView
                                     Grid.Row="2"
                                     Margin="0,4,0,0"
+                                    HorizontalAlignment="Center"
                                     IsPlaying="True"
                                     shared:TooltipBehavior.FallbackText="{x:Bind DunnageTypeName}">
                                     <TextBlock

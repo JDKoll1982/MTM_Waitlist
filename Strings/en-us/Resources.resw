@@ -59,10 +59,10 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AppDisplayName" xml:space="preserve">
-    <value>MTM_Waitlist</value>
+    <value>Manitowoc Tool and Manufacturing Waitlist Application</value>
   </data>
 	<data name="AppDescription" xml:space="preserve">
-		<value>MTM_Waitlist</value>
+		<value>Manitowoc Tool and Manufacturing Waitlist Application</value>
   	</data>
   <data name="Shell_MainShell.Content" xml:space="preserve">
     <value>Home</value>
@@ -385,9 +385,7 @@
   <data name="Setup_Completion_Action_ReturnToWaitlist.Content" xml:space="preserve">
     <value>Return to Waitlist</value>
   </data>
-  <data name="Setup_WorkCenter_GenericBadge.Text" xml:space="preserve">
-    <value>Generic</value>
-  </data>  <data name="Setup_Workstation_Title.Text" xml:space="preserve">
+  <data name="Setup_Workstation_Title.Text" xml:space="preserve">
     <value>Select Work Center</value>
   </data>
   <data name="Setup_Workstation_Subtitle.Text" xml:space="preserve">
@@ -826,6 +824,9 @@
   <!-- The work-centre card's generic statement (016 FR-001). A work centre designated generic raises requests
        without a work order, so the card draws this one sub-card in place of the job, part and last-updated rows
        rather than three rows that all read "None". -->
+  <data name="Shared_WorkCenter_GenericBadge.Text" xml:space="preserve">
+    <value>Generic</value>
+  </data>
   <data name="Shared_WorkCenter_GenericNoJobTitle.Text" xml:space="preserve">
     <value>Generic Work Center</value>
   </data>
@@ -906,7 +907,7 @@
     <value>Component</value>
   </data>
   <data name="RequestItem_pickup_fg.DisplayName" xml:space="preserve">
-    <value>Finished Goods (FG)</value>
+    <value>Finished Goods</value>
   </data>
   <data name="RequestItem_pickup_ncm.DisplayName" xml:space="preserve">
     <value>Non-Conforming (NCM)</value>
@@ -1268,6 +1269,15 @@
   <data name="Waitlist_Card_OnHandBy.Label" xml:space="preserve">
     <value>On hand ({0})</value>
   </data>
+  <data name="Waitlist_Card_PartSource.Visual" xml:space="preserve">
+    <value>(Visual)</value>
+  </data>
+  <data name="Waitlist_Card_PartSource.Wip" xml:space="preserve">
+    <value>(WIP: Op {0})</value>
+  </data>
+  <data name="Waitlist_Card_PartSource.WipNoOperation" xml:space="preserve">
+    <value>(WIP)</value>
+  </data>
   <data name="Waitlist_Card_System_WipFloor.Text" xml:space="preserve">
     <value>WIP floor</value>
   </data>
@@ -1419,6 +1429,9 @@
   </data>
   <data name="RequestItem_deliver_die.Line1" xml:space="preserve">
     <value>Deliver Die:</value>
+  </data>
+  <data name="RequestItem_pickup_scrap.Line1" xml:space="preserve">
+    <value>Pickup Scrap:</value>
   </data>
   <data name="Shell_SortOrder.Label" xml:space="preserve">
     <value>Sort by</value>
@@ -2903,19 +2916,19 @@
     <value>Images only</value>
   </data>
   <data name="GenericRequest_Dunnage_Loading.Text" xml:space="preserve">
-    <value>Loading the dunnage catalogue…</value>
+    <value>Loading the catalogue…</value>
   </data>
   <data name="GenericRequest_Dunnage_NoParts.Text" xml:space="preserve">
-    <value>No dunnage parts to offer.</value>
+    <value>No items to offer.</value>
   </data>
   <data name="GenericRequest_Dunnage_Unavailable.Text" xml:space="preserve">
-    <value>The dunnage catalogue could not be read at {0}. Check the connection and retry.</value>
+    <value>The catalogue could not be read at {0}. Check the connection and retry.</value>
   </data>
   <data name="GenericRequest_Dunnage_OnePartOnly.Text" xml:space="preserve">
-    <value>One dunnage part per request. Raise a second request for another part.</value>
+    <value>One item per request. Raise a second request for another item.</value>
   </data>
   <data name="GenericRequest_Dunnage_CatalogueIntro.Text" xml:space="preserve">
-    <value>Pick the dunnage part this request needs from the plant's catalogue.</value>
+    <value>Pick the item this request needs from the plant's catalogue.</value>
   </data>
   <data name="WaitlistRequest_Dunnage_Gone.Text" xml:space="preserve">
     <value>No longer in the catalogue.</value>

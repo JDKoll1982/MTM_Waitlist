@@ -42,7 +42,7 @@ public sealed class WaitlistLineCardViewModel
     /// <summary>Whether the row names a requesting work centre; a row that names none draws no gap (FR-006).</summary>
     public bool HasRequestingWorkCenter => !string.IsNullOrWhiteSpace(_order?.RequestedPressName);
 
-    /// <summary>Whether the identifier is drawn as a link to the part's stock window (Deliver Component only).</summary>
+    /// <summary>Whether the identifier is drawn as a link to the part's stock window.</summary>
     public bool HasStockLink =>
         !string.IsNullOrWhiteSpace(_order?.StockLookupPartNumber) && !string.IsNullOrWhiteSpace(_order?.Subtitle);
 

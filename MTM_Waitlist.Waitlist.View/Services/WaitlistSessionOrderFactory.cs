@@ -80,9 +80,13 @@ public static class WaitlistSessionOrderFactory
             RequestId = request.Id,
             ItemCode = request.Item,
             MaterialPartNumber = materialPartNumber ?? hopperSize ?? string.Empty,
-            StockLookupPartNumber = string.Equals(request.Item, "deliver-component", StringComparison.OrdinalIgnoreCase)
-                ? context.Component?.Trim() ?? string.Empty
-                : string.Empty,
+            // Every Item whose identifier is a proved part draws that value as a link to the part's stock window — a
+            // coil, a flatstock, a component and the job's own part alike — because the window is where the person
+            // checks what is really in house before walking (owner direction, 2026-12-11).
+            StockLookupPartNumber = WaitlistRequestTitles.NamesPart(definition)
+                || WaitlistRequestTitles.NamesComponent(definition)
+                    ? (context.PartNumber ?? context.Component)?.Trim() ?? string.Empty
+                    : string.Empty,
             MaterialPartScope = hopperSize is not null
                 ? PartPictureLayout.HopperSizeScope
                 : materialPartNumber is null ? string.Empty : PartPictureLayout.VisualPartScope,
@@ -95,7 +99,7 @@ public static class WaitlistSessionOrderFactory
             AssignedMaterialHandlerName = request.AssignedMaterialHandlerName,
             Note = request.Note,
             Title = line1,
-            Subtitle = line2.Text,
+            Subtitle = AppendPartSource(line2.Text, request),
             Line2Problem = line2.IsResolved ? null : line2.Problem,
             Status = request.Status,
             RequestedByName = string.IsNullOrWhiteSpace(request.RequesterEmployeeName) ? "Current user" : request.RequesterEmployeeName,
@@ -153,12 +157,13 @@ public static class WaitlistSessionOrderFactory
     }
 
     /// <summary>
-    /// The cells a generic part request adds to its card: the part, the sequence it was requested at, and the units
-    /// on hand with the system that answered (FR-018, FR-019).
+    /// The cells a generic part request adds to its card: the sequence it was requested at, and the units on hand with
+    /// the system that answered (FR-018, FR-019).
     /// </summary>
     /// <remarks>
-    /// A deadline is deliberately not a cell. The card's ring already carries it for every row, generic or not, and
-    /// a fourth cell only on generic cards is exactly the difference this change exists to remove.
+    /// The part itself is never a cell. The card's heading already names it — `Pickup Finished Goods: 21-28841-006` —
+    /// so drawing it again beneath said the same thing twice on the card the plant reads every shift (owner
+    /// direction, 2026-12-11). A deadline is deliberately not a cell either: the ring carries it for every row.
     /// </remarks>
     private static void AddGenericPartCells(SampleOrder item, WaitlistRequest request)
     {
@@ -172,11 +177,6 @@ public static class WaitlistSessionOrderFactory
         // since a generic request records them under the declared labels — is not drawn a second time here. The
         // exclusion test is the card's own rule, so an Item that declares the label but does not draw it still gets
         // this fallback rather than losing the fact.
-        if (!DeclaresAnyCell(request.Item, s_partCellLabels))
-        {
-            AddCell(item, "Waitlist_Card_Part.Label", part.PartNumber);
-        }
-
         if (!DeclaresAnyCell(request.Item, s_sequenceCellLabels))
         {
             AddCell(item, "Waitlist_Card_Sequence.Label", part.Sequence);
@@ -194,10 +194,6 @@ public static class WaitlistSessionOrderFactory
             AddCell(item, label, figure.ToString("0.##", CultureInfo.CurrentCulture));
         }
     }
-
-    /// <summary>The declared labels whose own cell carries the part a generic request states.</summary>
-    private static readonly string[] s_partCellLabels =
-        ["Part", "Coil number", "Component", "Correct coil", "Correct flatstock"];
 
     /// <summary>The declared label whose own cell carries the sequence a generic request states.</summary>
     private static readonly string[] s_sequenceCellLabels = ["Operation sequence"];
@@ -224,6 +220,53 @@ public static class WaitlistSessionOrderFactory
         string.Equals(answeredBy, "WipFloor", StringComparison.OrdinalIgnoreCase)
             ? "Waitlist_Card_System_WipFloor.Text".GetLocalized()
             : "Waitlist_Card_System_InforVisual.Text".GetLocalized();
+
+    /// <summary>
+    /// The identifier with the system that supplied it beside it: `21-28841-006 (Visual)` or
+    /// `21-28841-007 (WIP: Op 40)`.
+    /// </summary>
+    /// <remarks>
+    /// A handler needs to know which system the number came from before walking — the two hold the same number
+    /// differently — and the card is the only place that says it. Only a request that recorded a proved part can say
+    /// it: a work-order request reads its part from the job, which records no source, and inventing one there would
+    /// be a guess (owner direction, 2026-12-11).
+    /// </remarks>
+    private static string AppendPartSource(string identifier, WaitlistRequest request)
+    {
+        if (identifier.Length == 0
+            || !request.IsGeneric
+            || (WaitlistRequestTitles.NamesPart(request.ItemDefinition) is false
+                && WaitlistRequestTitles.NamesComponent(request.ItemDefinition) is false)
+            || MTM_Waitlist.Module_Core.Models.GenericRequestPartAnswer.TryRead(request.Answers) is not { HasPart: true } part
+            || part.AnsweredBy.Length == 0)
+        {
+            return identifier;
+        }
+
+        var source = string.Equals(part.AnsweredBy, "WipFloor", StringComparison.OrdinalIgnoreCase)
+            ? part.Sequence.Length > 0
+                ? string.Format(
+                    CultureInfo.CurrentCulture,
+                    LocalizedOr("Waitlist_Card_PartSource.Wip", "(WIP: Op {0})"),
+                    part.Sequence)
+                : LocalizedOr("Waitlist_Card_PartSource.WipNoOperation", "(WIP)")
+            : LocalizedOr("Waitlist_Card_PartSource.Visual", "(Visual)");
+
+        return identifier + " " + source;
+    }
+
+    /// <summary>
+    /// A resource's words, or the approved words it ships with when the entry is missing, so a card can never draw a
+    /// bare key (FR-022).
+    /// </summary>
+    private static string LocalizedOr(string key, string approved)
+    {
+        var localized = key.GetLocalized();
+
+        return string.IsNullOrWhiteSpace(localized) || string.Equals(localized, key, StringComparison.Ordinal)
+            ? approved
+            : localized;
+    }
 
     /// <summary>
     /// Fills a row's cells from its Item's declaration: one cell per declared field, in declared order, with

@@ -106,6 +106,13 @@ public sealed class WorkCenterGenericDesignationTests
                 markup,
                 "x:Uid=\"Shared_WorkCenter_GenericNoJobTitle\"",
                 $"{relativePath} draws no generic statement where the rows were");
+
+            // The badge is the one-glance statement that this card raises generic requests, and the two screens draw
+            // the same card, so neither may lose it (owner direction, 2026-12-11).
+            StringAssert.Contains(
+                markup,
+                "x:Uid=\"Shared_WorkCenter_GenericBadge\"",
+                $"{relativePath} draws no generic badge beside the work centre's name");
         }
     }
 }

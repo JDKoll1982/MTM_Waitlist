@@ -93,7 +93,7 @@ public sealed class SetupWorkCenterGenericMarkupTests
 
         // The badge sits inside the card template, which is the item's own view: it declares no command and no click
         // handler, because the only control that changes the designation is the one inside the Add / Edit form.
-        StringAssert.Contains(markup, "x:Uid=\"Setup_WorkCenter_GenericBadge\"", "the card carries no generic marker");
+        StringAssert.Contains(markup, "x:Uid=\"Shared_WorkCenter_GenericBadge\"", "the card carries no generic marker");
         StringAssert.Contains(
             markup,
             "Visibility=\"{x:Bind IsGeneric, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}\"",

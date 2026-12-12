@@ -1353,7 +1353,12 @@ public sealed class WaitlistRequestServiceTests
         await Task.Delay(50);
 
         Assert.AreEqual(WaitlistRequestSubmitStatus.Success, submitResult.Status);
-        Assert.IsTrue(viewModel.Source.Any(item => item.Title.Contains("Wrong Coil", StringComparison.OrdinalIgnoreCase)));
+        Assert.IsTrue(
+            viewModel.Source.Any(item => string.Equals(
+                item.ItemCode,
+                "deliver-wrong-coil",
+                StringComparison.OrdinalIgnoreCase)),
+            "the list the person is looking at picked up the request that was just raised");
     }
 
     [TestMethod]

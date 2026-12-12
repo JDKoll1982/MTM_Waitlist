@@ -48,14 +48,22 @@ public sealed class WaitlistViewDetailViewModelTests
 
         await viewModel.OnNavigatedToAsync(item.Id);
 
-        // One block, not two: the Item the request names, and everything the request itself carries. The Item row
-        // is the Item's umbrella phrase, so the wrong-material Item reads its own pinned first line rather than
-        // the plain Category word (contract §2, FR-005). The second block that used to follow it stated the work
-        // centre, the person who asked and the remaining time — all three already on the hero card above — and is
-        // gone rather than emptied (2026-10-16).
+        // One block, not two: the Item the request names, and everything the request itself carries. The Item row is
+        // the card's heading for that Item — the category and the item — so a wrong-material delivery reads
+        // `Deliver Wrong Coil:` and the material follows it (owner direction, 2026-12-11). The second block that used
+        // to follow it stated the work centre, the person who asked and the remaining time — all three already on the
+        // hero card above — and is gone rather than emptied (2026-10-16).
         Assert.AreEqual(1, viewModel.TemplateSections.Count);
         Assert.AreEqual("Request", viewModel.TemplateSections[0].Title);
-        Assert.AreEqual("Wrong Coil Bring:", SectionField(viewModel.TemplateSections[0], "Item"));
+
+        var itemRow = SectionField(viewModel.TemplateSections[0], "Item");
+
+        StringAssert.StartsWith(itemRow, "Deliver ", "the Item row names the category first");
+        StringAssert.Contains(
+            itemRow,
+            RequestItemCatalog.ResolveDisplayName(RequestItemCatalog.FindById("deliver-wrong-coil")!),
+            "and then the item the request was raised as");
+        StringAssert.EndsWith(itemRow, ":", "before the material that follows it");
         Assert.AreEqual("Wrong material at press", SectionField(viewModel.TemplateSections[0], "Request details"));
     }
 

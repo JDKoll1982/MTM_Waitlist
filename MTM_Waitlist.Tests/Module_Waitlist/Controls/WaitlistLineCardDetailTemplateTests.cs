@@ -60,7 +60,7 @@ public sealed class WaitlistLineCardDetailTemplateTests
     {
         ["pickup-coil"] = ["Coil number", "Quantity in house", "Coil description", "Average coil weight"],
         ["pickup-die"] = ["Die", "Die Location", "Pickup location"],
-        ["pickup-component"] = ["Component", "Total Qty In House", "Item Type"],
+        ["pickup-component"] = ["Part description", "Total Qty In House", "Item Type"],
         ["pickup-fg"] = ["Part Type", "# of Skids"],
         ["pickup-ncm"] = ["Part Type", "# of Skids"],
         ["pickup-wip"] = ["Part Type", "# of Skids"],
@@ -92,7 +92,7 @@ public sealed class WaitlistLineCardDetailTemplateTests
     {
         ["pickup-die"] = ["Quantity"],
         ["deliver-die"] = ["Quantity"],
-        ["pickup-component"] = ["Part description", "Quantity"],
+        ["pickup-component"] = ["Component", "Quantity"],
         ["deliver-component"] = ["Component", "Quantity"],
         ["pickup-dunnage"] = ["Description", "Quantity on hand"],
         ["deliver-dunnage"] = ["Description", "Quantity on hand"],
@@ -1392,6 +1392,96 @@ public sealed class WaitlistLineCardDetailTemplateTests
             .Descendants()
             .FirstOrDefault(element => (string?)element.Attribute(XName.Get("Key", "http://schemas.microsoft.com/winfx/2006/xaml")) == key)
         ?? throw new AssertFailedException($"The dictionary carries no template keyed '{key}'.");
+
+    /// <summary>
+    /// Every Item whose identifier is a proved part — a component, a coil, a flatstock, the job's own part — draws it
+    /// as a link to the part's stock window, because that window is where the person checks what is really in house
+    /// before walking (owner direction, 2026-12-11).
+    /// </summary>
+    [TestMethod]
+    [DataRow("pickup-component", DisplayName = "a pickup component")]
+    [DataRow("deliver-component", DisplayName = "a delivery component")]
+    [DataRow("pickup-coil", DisplayName = "a pickup material")]
+    [DataRow("deliver-coil", DisplayName = "a delivery coil")]
+    [DataRow("deliver-flatstock", DisplayName = "a delivery flatstock")]
+    [DataRow("pickup-fg", DisplayName = "a returning pickup")]
+    public void Unit_WaitlistLineCardDetailTemplateTests_EveryCardsPart_OpensThePartsStockWindow(string itemCode)
+    {
+        var order = WaitlistSessionOrderFactory.CreateSessionOrder(
+            Shape(itemCode),
+            Job(),
+            SeedDeclarations()[itemCode]);
+
+        Assert.AreNotEqual(string.Empty, order.Subtitle, $"`{itemCode}` names no identifier, so it has nothing to link");
+        Assert.AreEqual(
+            order.Subtitle,
+            order.StockLookupPartNumber,
+            $"`{itemCode}` draws its part as a link to that same part's stock window");
+    }
+
+    /// <summary>
+    /// The component cards name the item before the value their identifier supplies (owner direction, 2026-12-11).
+    /// </summary>
+    [TestMethod]
+    [DataRow("pickup-component", "Pickup ", DisplayName = "a pickup component")]
+    [DataRow("deliver-component", "Deliver ", DisplayName = "a delivery component")]
+    public void Unit_WaitlistLineCardDetailTemplateTests_TheComponentCards_NameTheItemBeforeTheValue(string itemCode, string category)
+    {
+        var order = WaitlistSessionOrderFactory.CreateSessionOrder(
+            Shape(itemCode),
+            Job(),
+            SeedDeclarations()[itemCode]);
+
+        StringAssert.StartsWith(order.Title, category, $"`{itemCode}`'s heading names its category first");
+        StringAssert.Contains(
+            order.Title,
+            RequestItemCatalog.ResolveDisplayName(RequestItemCatalog.FindById(itemCode)!),
+            $"and then the item itself, before the part number it introduces");
+        StringAssert.EndsWith(order.Title, ":", $"`{itemCode}`'s heading introduces the value that follows it");
+    }
+
+    /// <summary>
+    /// A generic card names the system that supplied the part beside it, because the two systems hold the same
+    /// number differently and the card is the only place that says which one answered (owner direction, 2026-12-11).
+    /// </summary>
+    [TestMethod]
+    [DataRow("VisualOwnPart", "", "(Visual)", DisplayName = "a part Infor Visual answered")]
+    [DataRow("WipFloor", "40", "(WIP: Op 40)", DisplayName = "a part the warehouse floor holds at an operation")]
+    [DataRow("WipFloor", "", "(WIP)", DisplayName = "a floor part with no operation recorded")]
+    public void Unit_WaitlistLineCardDetailTemplateTests_AGenericCardsPart_NamesTheSystemThatAnswered(
+        string answeredBy,
+        string sequence,
+        string expectedSuffix)
+    {
+        var request = new WaitlistRequest
+        {
+            Building = "Expo Drive",
+            WorkCenter = "Expo Line 7",
+            WorkCenterName = "Expo Line 7",
+            Category = "Deliver",
+            Item = "deliver-component",
+            IsGeneric = true,
+            RequesterEmployeeNumber = "6331",
+            RequesterEmployeeName = "Dana Whitfield",
+            Status = "Pending",
+            RequestedUtc = DateTimeOffset.UtcNow.AddMinutes(-12),
+            TargetTimeUtc = DateTimeOffset.UtcNow.AddMinutes(48),
+            Answers = Answers(
+                (MTM_Waitlist.Module_Core.Models.GenericRequestPartAnswer.PartNumberKey, DefaultInput),
+                (MTM_Waitlist.Module_Core.Models.GenericRequestPartAnswer.AnsweredByKey, answeredBy),
+                (MTM_Waitlist.Module_Core.Models.GenericRequestPartAnswer.SequenceKey, sequence)),
+        };
+
+        var order = WaitlistSessionOrderFactory.CreateSessionOrder(
+            request,
+            Job(),
+            SeedDeclarations()["deliver-component"]);
+
+        Assert.AreEqual(
+            DefaultInput + " " + expectedSuffix,
+            order.Subtitle,
+            "the identifier keeps its own value and states the system that supplied it");
+    }
 
     /// <summary>The cell presenters a template draws, in document order, which is slot order.</summary>
     private static IReadOnlyList<XElement> Slots(XElement template) =>

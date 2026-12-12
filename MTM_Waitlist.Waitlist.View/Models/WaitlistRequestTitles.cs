@@ -8,10 +8,10 @@ namespace MTM_Waitlist.Module_Waitlist.Models;
 /// <summary>
 /// The two lines every waitlist card reads.
 /// <para>
-/// <b>Line 1</b> is the Item's umbrella phrase and <b>Line 2</b> is the Item's identifier. Both are resolved
-/// from the Item the request was raised with, through the catalog and
-/// <see cref="RequestItemLine2Resolver"/> — so the card reads <c>category</c> + <c>item</c> and nothing else
-/// (<c>contracts/card-and-identifier.md</c> §2–§3, FR-005).
+/// <b>Line 1</b> is the card's heading — the Category and, where the Item's identifier is a value, the Item itself —
+/// and <b>Line 2</b> is the Item's identifier. Both are resolved from the Item the request was raised with, through
+/// the catalog and <see cref="RequestItemLine2Resolver"/> — so the card reads <c>category</c> + <c>item</c> and
+/// nothing else (<c>contracts/card-and-identifier.md</c> §2–§3, FR-005).
 /// </para>
 /// <para>
 /// There is deliberately <b>no legacy fallback</b>: the retired type/subtype pair is not read here, not stored
@@ -25,8 +25,9 @@ public static class WaitlistRequestTitles
     private static readonly RequestItemLine2Resolver s_resolver = new();
 
     /// <summary>
-    /// Card Line 1 — the umbrella phrase: the Category's own word, or the Item's own phrase where the Item defines
-    /// one, resolved against the values the request and the requesting job carry
+    /// Card Line 1 — the heading: the Category's word and, where the Item's identifier is a value rather than the
+    /// Item's own name, the Item itself, followed by a colon (`Pickup Finished Goods (FG):`). An Item that defines its
+    /// own first line — a die writes its part beside its number — keeps that line
     /// (<c>contracts/card-and-identifier.md</c> §2). Empty when the stored Item code is not catalogued; a missing
     /// code is reported through Line 2 rather than papered over here.
     /// </summary>
@@ -106,13 +107,20 @@ public static class WaitlistRequestTitles
         // (020 FR-012).
         var statedDie = request is { IsGeneric: true } ? GenericRequestDieAnswer.TryRead(request.Answers) : null;
 
+        // A generic request has no job, so the part it proved is recorded on the request itself rather than on a job
+        // snapshot. Without it a generic part request's card names no part at all: the value column carries the
+        // answer only for the items that are one answer, and a proved part is not (owner report, 2026-12-11).
+        var statedPart = request is { IsGeneric: true }
+            ? Trimmed(GenericRequestPartAnswer.TryRead(request.Answers)?.PartNumber) ?? Trimmed(answer)
+            : null;
+
         return new RequestItemLine2Context(
             Answer: answer,
             // The component the operator picked is the one answer the request carries, exactly as the dunnage part
             // they picked is — so a component Item's identifier is that answer and never a word for the kind of
             // thing it is (FR-035).
-            Component: NamesToken(item, "component") ? answer : null,
-            PartNumber: NamesToken(item, "part_number") ? PartNumberFor(item, job) : null,
+            Component: NamesToken(item, "component") ? Trimmed(answer) ?? statedPart : null,
+            PartNumber: NamesToken(item, "part_number") ? PartNumberFor(item, job) ?? statedPart : null,
             ScrapType: NamesToken(item, "scrap_type") ? StatedScrapType(request) ?? job?.ScrapType : null,
             DunnagePart: NamesToken(item, "dunnage_part") ? answer : null,
             JobPartNumber: NamesToken(item, "job_part_number") ? job?.JobPartNumber : null,
@@ -168,12 +176,18 @@ public static class WaitlistRequestTitles
             return null;
         }
 
+        // A generic request states the part on itself, so that answer is what its picture is looked up by when there
+        // is no job to ask — the same value its identifier names (owner report, 2026-12-11).
+        var statedPart = request is { IsGeneric: true }
+            ? Trimmed(GenericRequestPartAnswer.TryRead(request.Answers)?.PartNumber) ?? Trimmed(request.InputValue)
+            : null;
+
         // A component Item asks which component the operator needs, so the part it is about is the answer they gave
         // and not a job value: its identifier names `{component}`, never `{part_number}`, and the two are answered
         // here so the card's picture and its second line cannot name two parts (FR-035, FR-019).
         if (NamesToken(item, "component"))
         {
-            return Trimmed(request!.InputValue);
+            return Trimmed(request!.InputValue) ?? statedPart;
         }
 
         if (NamesToken(item, "part_number") is false)
@@ -181,7 +195,7 @@ public static class WaitlistRequestTitles
             return null;
         }
 
-        return Trimmed(PartNumberFor(item, jobAvailability));
+        return Trimmed(PartNumberFor(item, jobAvailability)) ?? statedPart;
     }
 
     /// <summary>
@@ -353,6 +367,22 @@ public static class WaitlistRequestTitles
         return string.Equals($"{die.PartNumber} - ({die.Location})", stored, StringComparison.OrdinalIgnoreCase)
             || string.Equals($"{die.PartNumber}-{die.Location}", stored, StringComparison.OrdinalIgnoreCase);
     }
+
+    /// <summary>
+    /// Whether an Item's identifier names the component it is about, which is what makes its card able to open the
+    /// part's stock window.
+    /// </summary>
+    /// <remarks>
+    /// A pickup's component is as much a part to look up as a delivery's, so both open the window from the same rule
+    /// rather than from a list of Item codes (owner direction, 2026-12-11).
+    /// </remarks>
+    public static bool NamesComponent(RequestItemDefinition? item) => NamesToken(item, "component");
+
+    /// <summary>
+    /// Whether an Item's identifier names the part it is about, which is what makes its card able to open the part's
+    /// stock window.
+    /// </summary>
+    public static bool NamesPart(RequestItemDefinition? item) => NamesToken(item, "part_number");
 
     /// <summary>
     /// Whether an Item's templates ask for the named token. Both lines are consulted: an Item's first line may

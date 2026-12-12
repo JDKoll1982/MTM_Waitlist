@@ -16,20 +16,116 @@ namespace MTM_Waitlist.Tests.Module_Waitlist.Models;
 public sealed class WaitlistRequestTitlesTests
 {
     [TestMethod]
-    public void Model_WaitlistRequestTitlesTests_ResolveLine1_IsTheItemsUmbrellaPhrase()
+    public void Model_WaitlistRequestTitlesTests_ResolveLine1_NamesTheItemBeforeTheValueItIntroduces()
     {
-        Assert.AreEqual("Pickup", WaitlistRequestTitles.ResolveLine1(Find("pickup-coil")));
-        Assert.AreEqual("Deliver", WaitlistRequestTitles.ResolveLine1(Find("deliver-coil")));
-        Assert.AreEqual("Assist", WaitlistRequestTitles.ResolveLine1(Find("assist-coil-turn")));
-        Assert.AreEqual("Other", WaitlistRequestTitles.ResolveLine1(Find("other")));
+        // A card whose identifier is a value says what the item is before it, so the heading and the value read as one
+        // statement (owner direction, 2026-12-11).
+        foreach (var itemId in new[] { "pickup-coil", "deliver-coil", "assist-coil-turn", "pickup-fg", "deliver-wrong-coil" })
+        {
+            var item = Find(itemId)!;
+            var line1 = WaitlistRequestTitles.ResolveLine1(item);
+
+            StringAssert.StartsWith(line1, item.Category.ToString(), $"`{itemId}` names its category first");
+            StringAssert.Contains(
+                line1,
+                RequestItemCatalog.ResolveDisplayName(item),
+                $"`{itemId}` names the item itself rather than its category alone");
+            StringAssert.EndsWith(line1, ":", $"`{itemId}` introduces the value that follows it");
+        }
+
+        // An item whose identifier is its own name already says it, so it keeps the bare category word.
+        Assert.AreEqual("Pickup", WaitlistRequestTitles.ResolveLine1(Find("pickup-riser-table")));
+        Assert.AreEqual("Deliver", WaitlistRequestTitles.ResolveLine1(Find("deliver-hopper")));
+
+        // The Other category's item is called Other too, so the name is said once.
+        Assert.AreEqual("Other:", WaitlistRequestTitles.ResolveLine1(Find("other")));
     }
 
     [TestMethod]
-    public void Model_WaitlistRequestTitlesTests_ResolveLine1_UsesTheItemsOwnPhraseForTheWrongMaterialItems()
+    public void Model_WaitlistRequestTitlesTests_ResolveLine1_AGenericRequestNamesTheItemBeforeItsIdentifier()
     {
-        // The two wrong-material first lines are pinned verbatim (contract §2).
-        Assert.AreEqual("Wrong Coil Bring:", WaitlistRequestTitles.ResolveLine1(Find("deliver-wrong-coil")));
-        Assert.AreEqual("Wrong Flatstock Bring:", WaitlistRequestTitles.ResolveLine1(Find("deliver-wrong-flatstock")));
+        var finishedGoods = new WaitlistRequest
+        {
+            Category = "Pickup",
+            Item = "pickup-fg",
+            IsGeneric = true,
+            Answers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                [GenericRequestPartAnswer.PartNumberKey] = "21-28841-006",
+            },
+        };
+
+        var finishedGoodsLine = WaitlistRequestTitles.ResolveLine1(
+            finishedGoods.ItemDefinition,
+            WaitlistRequestTitles.ResolveContext(finishedGoods));
+
+        StringAssert.StartsWith(
+            finishedGoodsLine,
+            "Pickup ",
+            "a generic card names its category first, because no job is behind the request");
+        StringAssert.Contains(
+            finishedGoodsLine,
+            RequestItemCatalog.ResolveDisplayName(finishedGoods.ItemDefinition!),
+            "and then the item itself, so the part number that follows is introduced");
+        StringAssert.EndsWith(finishedGoodsLine, ":", "before the value the card's identifier supplies");
+
+        var component = new WaitlistRequest { Category = "Deliver", Item = "deliver-component", IsGeneric = true };
+
+        var componentLine = WaitlistRequestTitles.ResolveLine1(
+            component.ItemDefinition,
+            WaitlistRequestTitles.ResolveContext(component));
+
+        StringAssert.StartsWith(componentLine, "Deliver ", "a deliver card does the same");
+        StringAssert.Contains(componentLine, RequestItemCatalog.ResolveDisplayName(component.ItemDefinition!));
+        StringAssert.EndsWith(componentLine, ":");
+
+        var other = new WaitlistRequest { Category = "Other", Item = "other", IsGeneric = true };
+
+        Assert.AreEqual(
+            "Other:",
+            WaitlistRequestTitles.ResolveLine1(other.ItemDefinition, WaitlistRequestTitles.ResolveContext(other)),
+            "the Other category's item is called Other too, so the name is said once");
+    }
+
+    [TestMethod]
+    public void Model_WaitlistRequestTitlesTests_ResolveLine2_AGenericRequestNamesThePartItRecordedOnItself()
+    {
+        // The symptom this pins: a generic part request records the proved part on its answers, not on a job, so its
+        // card named no part at all (owner report, 2026-12-11).
+        var request = new WaitlistRequest
+        {
+            Category = "Deliver",
+            Item = "deliver-component",
+            IsGeneric = true,
+            Answers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                [GenericRequestPartAnswer.PartNumberKey] = "21-28841-006",
+            },
+        };
+
+        var line = WaitlistRequestTitles.ResolveLine2(
+            request.ItemDefinition,
+            WaitlistRequestTitles.ResolveContext(request));
+
+        Assert.AreEqual("21-28841-006", line.Text, "the card names the part the request proved");
+        Assert.IsTrue(line.IsResolved, "and reads as a resolved identifier, not as a configuration fault");
+    }
+
+    [TestMethod]
+    public void Model_WaitlistRequestTitlesTests_ResolveLine1_NoLongerUsesTheRetiredWrongMaterialPhrase()
+    {
+        // The wrong-material Items carry no first-line template, so their heading is the category and the item
+        // followed by the material that should have been there. The retired pinned phrase would put the reason before
+        // the material, which the heading now introduces itself.
+        foreach (var itemId in new[] { "deliver-wrong-coil", "deliver-wrong-flatstock" })
+        {
+            var line1 = WaitlistRequestTitles.ResolveLine1(Find(itemId));
+
+            Assert.AreNotEqual("Wrong Coil Bring:", line1);
+            Assert.AreNotEqual("Wrong Flatstock Bring:", line1);
+            StringAssert.StartsWith(line1, "Deliver ");
+            StringAssert.EndsWith(line1, ":");
+        }
     }
 
     [TestMethod]

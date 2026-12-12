@@ -105,7 +105,7 @@ public static class WaitlistCardCellRules
     {
         ["pickup-die"] = ["quantity"],
         ["deliver-die"] = ["quantity"],
-        ["pickup-component"] = ["part description", "quantity"],
+        ["pickup-component"] = ["component", "quantity"],
         ["deliver-component"] = ["component", "quantity"],
         ["pickup-dunnage"] = ["description", "quantity on hand"],
         ["deliver-dunnage"] = ["description", "quantity on hand"],
