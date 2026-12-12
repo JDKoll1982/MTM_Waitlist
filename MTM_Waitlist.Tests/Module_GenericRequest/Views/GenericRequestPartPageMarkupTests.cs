@@ -110,28 +110,24 @@ public sealed class GenericRequestPartPageMarkupTests
             markup,
             "{x:Bind ViewModel.DetailDescription, Mode=OneWay}",
             "the card carries the part's own description");
-        StringAssert.Contains(
-            markup,
-            "{x:Bind ViewModel.QuantityAnsweredVisibility, Mode=OneWay}",
-            "and the on-hand line it replaces is still the way every other part states its figure");
     }
 
     /// <summary>
-    /// The parts are drawn as two bordered columns: Infor Visual's answer on the left and the WIP floor's on the
-    /// right. A number both systems hold is two parts to this plant, so neither answer may be folded into the other.
-    /// Each side wears its own colour, and a side with nothing to show gives its half to the other (owner direction,
-    /// 2026-12-07).
+    /// The parts are drawn as two cards: Infor Visual's answer on the left and the WIP floor's on the right. A number
+    /// both systems hold is two parts to this plant, so neither answer may be folded into the other. Each side is a
+    /// native card on a hairline border, its system's colour is the accent bar down every row, and a side with nothing
+    /// to show gives its half to the other (owner direction, 2026-12-07; restyled 2026-12-11).
     /// </summary>
     [TestMethod]
-    public void UI_GenericRequestPartPageMarkupTests_ThePartsAreDrawnAsTwoBorderedColumnsBySystem()
+    public void UI_GenericRequestPartPageMarkupTests_ThePartsAreDrawnAsTwoSystemCards()
     {
         var markup = ReadMarkup();
         var document = XDocument.Parse(markup);
-        var grids = document.Descendants().Where(element => element.Name.LocalName == "GridView");
+        var lists = document.Descendants().Where(element => element.Name.LocalName == "ItemsControl");
 
-        var visual = grids.Single(element =>
+        var visual = lists.Single(element =>
             (string?)element.Attribute("ItemsSource") == "{x:Bind ViewModel.VisualCompletions}");
-        var wip = grids.Single(element =>
+        var wip = lists.Single(element =>
             (string?)element.Attribute("ItemsSource") == "{x:Bind ViewModel.WipCompletions}");
 
         var visualPanel = visual.Ancestors().First(element => element.Name.LocalName == "Border");
@@ -146,36 +142,80 @@ public sealed class GenericRequestPartPageMarkupTests
             (string?)wipPanel.Attribute("Grid.Column"),
             "and the floor's is the right column unless Visual has nothing to show");
         Assert.AreEqual(
-            "{StaticResource GenericRequestVisualColumnBrush}",
-            (string?)visualPanel.Attribute("BorderBrush"),
-            "each side is outlined so it can be told apart at a glance");
+            "{ThemeResource CardBackgroundFillColorDefaultBrush}",
+            (string?)visualPanel.Attribute("Background"),
+            "each side is the native card surface rather than a thick coloured outline");
         Assert.AreEqual(
-            "{StaticResource GenericRequestWipColumnBrush}",
+            "{ThemeResource CardStrokeColorDefaultBrush}",
             (string?)wipPanel.Attribute("BorderBrush"),
-            "with its own colour on each side");
+            "on the one hairline border both sides share");
         Assert.AreEqual(
-            "{StaticResource GenericRequestPartVisualItemStyle}",
-            (string?)visual.Attribute("ItemContainerStyle"),
-            "Infor Visual's cards wear the green family");
+            "{StaticResource PartRowTemplate}",
+            (string?)visual.Attribute("ItemTemplate"),
+            "both sides draw the same row, because only the accent inside it differs");
         Assert.AreEqual(
-            "{StaticResource GenericRequestPartWipItemStyle}",
-            (string?)wip.Attribute("ItemContainerStyle"),
-            "and the floor's wear the yellow family");
+            "{StaticResource PartRowTemplate}",
+            (string?)wip.Attribute("ItemTemplate"),
+            "and the floor's rows are that same row");
         Assert.IsFalse(
             markup.Contains("{x:Bind SourceDisplay}", StringComparison.Ordinal),
-            "the column says which system supplied the card, so the card carries no source pill");
+            "the column says which system supplied the row, so the row carries no source pill");
+        Assert.IsFalse(
+            markup.Contains("<ListView", StringComparison.Ordinal),
+            "a row is the choice, so the list draws no list-item machinery between the page and its rows");
         StringAssert.Contains(
             markup,
-            "{x:Bind OperationDisplay}",
-            "a floor card says which operation the part stands at, because the sequence and the operation are one thing");
+            "Background=\"{x:Bind Source, Converter={StaticResource PartAccentConverter}}\"",
+            "the accent bar is painted in the colour of the system that answered");
+        StringAssert.Contains(markup, "{x:Bind SecondaryDisplay}", "a row says the operation and the machine it stands at on one line, because the sequence and the operation are one thing");
+        StringAssert.Contains(markup, "{x:Bind Glyph}", "with a glyph that says what kind of row it is");
+        StringAssert.Contains(markup, "{x:Bind QuantityDisplay}", "and every row states how much of it is on hand");
+        StringAssert.Contains(markup, "<InfoBadge", "each header carries the number of rows beneath it");
         StringAssert.Contains(
             markup,
-            "{x:Bind QuantityDisplay}",
-            "and every card states how much of it is on hand");
+            "Value=\"{x:Bind ViewModel.VisualCount, Mode=OneWay}\"",
+            "Infor Visual's count is the number beside its header");
+        StringAssert.Contains(
+            markup,
+            "Value=\"{x:Bind ViewModel.WipCount, Mode=OneWay}\"",
+            "and the floor's count is the number beside its own");
         StringAssert.Contains(
             markup,
             "ContinueVisible=\"{x:Bind ViewModel.ShowsContinue, Mode=OneWay}\"",
             "the Continue button is drawn only when a card click cannot be the way on");
+    }
+
+    /// <summary>
+    /// The stock box sits on the search box's line, and the non-conforming box is drawn there always: a location
+    /// state is the requester's to state, and the row is where they state it before the part is taken. The two
+    /// questions that used to sit under the rows — where the product is, and the figure again — are gone (owner
+    /// direction, 2026-12-11).
+    /// </summary>
+    [TestMethod]
+    public void UI_GenericRequestPartPageMarkupTests_TheStockAndNonConformingBoxes_ShareTheSearchRow()
+    {
+        var markup = ReadMarkup();
+        var document = XDocument.Parse(markup);
+        var box = document.Descendants().Single(element => element.Name.LocalName == "TextBox");
+        var boxes = box.Parent!.Elements().Where(element => element.Name.LocalName == "CheckBox").ToArray();
+
+        Assert.AreEqual(2, boxes.Length, "the stock box and the non-conforming box share the search box's own row");
+        Assert.IsTrue(
+            boxes.Any(element => (string?)element.Attribute("IsChecked") == "{x:Bind ViewModel.ShowZeroStock, Mode=TwoWay}"),
+            "the stock box is the one the requester turns parts with no stock on with");
+        Assert.IsTrue(
+            boxes.Any(element => (string?)element.Attribute("IsChecked") == "{x:Bind ViewModel.IsNonConforming, Mode=TwoWay}"),
+            "and the non-conforming statement is made on the same line");
+        Assert.IsFalse(
+            boxes.Any(element => element.Attribute("Visibility") is not null),
+            "the non-conforming box is always drawn rather than only for a product part");
+
+        Assert.IsFalse(
+            markup.Contains("ViewModel.ProductStateChoices", StringComparison.Ordinal),
+            "the product-state question is gone from the step");
+        Assert.IsFalse(
+            markup.Contains("ViewModel.QuantityAnsweredVisibility", StringComparison.Ordinal),
+            "and the figure is not repeated under the rows, where the row pill already stated it");
     }
 
     /// <summary>

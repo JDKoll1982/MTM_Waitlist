@@ -67,6 +67,15 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     /// </summary>
     private const int MinimumSearchLength = 1;
 
+    /// <summary>
+    /// What each system answered for the term, before the stock rule is applied. The stock box changes what is drawn
+    /// without asking the plant again, so the answers are kept and the two columns are rebuilt from them.
+    /// </summary>
+    private readonly List<GenericRequestPartOption> _visualMatches = new();
+
+    /// <summary>The floor's answer for the term, before the stock rule is applied.</summary>
+    private readonly List<GenericRequestPartOption> _wipMatches = new();
+
     public GenericRequestPartViewModel(
         IGenericRequestPartData data,
         IGenericRequestNavigator navigator,
@@ -114,6 +123,14 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     [ObservableProperty]
     public partial string SearchText { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Whether the columns also draw parts the supplying system holds none of. Off by default, because a part nobody
+    /// can collect is noise in a list someone is reading on the floor; the box beside the search box turns it on for
+    /// the parts whose stock has not reached Infor Visual or the floor yet.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool ShowZeroStock { get; set; }
+
     /// <summary>The part the requester picked. A number they typed but did not pick is never accepted (FR-002).</summary>
     [ObservableProperty]
     public partial GenericRequestPartOption? AcceptedPart { get; set; }
@@ -144,6 +161,13 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     /// <summary>Whether the typed number is one neither system knows (FR-002).</summary>
     [ObservableProperty]
     public partial bool HasNoMatch { get; set; }
+
+    /// <summary>
+    /// Whether the term did match, but every match has no stock and the box that shows those is off. Saying the term
+    /// matched nothing would be a lie about two systems that answered, so the step says why the list is empty.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool HasNoStockMatch { get; set; }
 
     /// <summary>
     /// Whether the plant is being asked for the current term. The box reads on Enter and on losing focus rather than
@@ -307,6 +331,14 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     // standing for the whole body (plan OD-1).
     public Visibility NoMatchVisibility => HasNoMatch ? Visibility.Visible : Visibility.Collapsed;
 
+    public Visibility NoStockMatchVisibility => HasNoStockMatch ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>The number beside Infor Visual's header, which is how many rows that system put on screen.</summary>
+    public int VisualCount => VisualCompletions.Count;
+
+    /// <summary>The number beside the floor's header, which is how many rows the floor put on screen.</summary>
+    public int WipCount => WipCompletions.Count;
+
     public Visibility QuantityAnsweredVisibility => IsQuantityAnswered && !IsCoilOrFlatstock ? Visibility.Visible : Visibility.Collapsed;
 
     public Visibility StageVisibility => StageLabel.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -449,6 +481,7 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         var token = _searchCancellation.Token;
 
         HasNoMatch = false;
+        HasNoStockMatch = false;
         CountText = string.Empty;
 
         var term = SearchText.Trim();
@@ -500,12 +533,15 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         // flatstock item offers only those two and a die or dunnage item offers neither. The inventoried-goods card
         // names no item yet, so every proved number is offered and the number itself decides what the request
         // becomes (owner decision, 2026-11-23).
-        AddCompletions(VisualCompletions, result.Visual);
-        AddCompletions(WipCompletions, result.Wip);
-        FillAcceptedPool();
+        AddCompletions(_visualMatches, result.Visual);
+        AddCompletions(_wipMatches, result.Wip);
 
         VisualPresentation = result.Visual.Presentation;
         WipPresentation = result.Wip.Presentation;
+
+        // The stock rule is applied after both answers are in, so the two columns and the pool a typed number is
+        // accepted against are always the same list.
+        ApplyStockFilter();
 
         var failed = result.Presentation == GenericRequestPresentation.Unavailable;
         Presentation = failed ? GenericRequestPresentation.Unavailable : GenericRequestPresentation.Populated;
@@ -516,14 +552,7 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         // failing is not a miss: the other's cards are on screen and the failed column says so in its own place.
         if (!failed)
         {
-            HasNoMatch = Completions.Count == 0 && !result.IsVisualUnavailable && !result.IsWipUnavailable;
-
-            CountText = Completions.Count > 0
-                ? string.Format(
-                    CultureInfo.CurrentCulture,
-                    "GenericRequest_Part_Count.Text".GetLocalized(),
-                    Completions.Count)
-                : string.Empty;
+            UpdateMatchState();
         }
 
         NotifyCompletionColumnsChanged();
@@ -536,16 +565,17 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         Completions.Clear();
         VisualCompletions.Clear();
         WipCompletions.Clear();
+        _visualMatches.Clear();
+        _wipMatches.Clear();
     }
 
-    /// <summary>Copy one system's answer into its own column, keeping only the kinds the item can be about.</summary>
-    /// <param name="column">The column the rows are drawn in.</param>
+    /// <summary>Copy one system's answer into the rows the stock rule is applied to, keeping only the kinds the item can be about.</summary>
+    /// <param name="matches">The system's rows, before the stock rule.</param>
     /// <param name="result">One system's answer.</param>
     private void AddCompletions(
-        ObservableCollection<GenericRequestPartOption> column,
+        List<GenericRequestPartOption> matches,
         GenericRequestStepResult<GenericRequestPartOption> result)
     {
-        var options = new List<GenericRequestPartOption>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var part in result.Items)
@@ -555,9 +585,60 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
             if (seen.Add(part.PartNumber + "\u0000" + part.Operation)
                 && GenericRequestPartKind.AllowsPart(Draft.ItemCode, PartTypeOf(part)))
             {
+                matches.Add(part);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Draw each system's answer with the stock rule the requester chose: a row the supplying system holds none of is
+    /// kept out unless the box beside the search box asks for it. Both columns and the accepted pool are rebuilt from
+    /// the same answers, so turning the box on or off never needs the plant asked again.
+    /// </summary>
+    private void ApplyStockFilter()
+    {
+        Completions.Clear();
+        FillColumn(_visualMatches, VisualCompletions);
+        FillColumn(_wipMatches, WipCompletions);
+        FillAcceptedPool();
+    }
+
+    /// <summary>Copy one system's answer into its own column with the stock rule applied.</summary>
+    /// <param name="matches">The system's rows, before the stock rule.</param>
+    /// <param name="column">The column the rows are drawn in.</param>
+    private void FillColumn(List<GenericRequestPartOption> matches, ObservableCollection<GenericRequestPartOption> column)
+    {
+        column.Clear();
+
+        foreach (var part in matches)
+        {
+            if (ShowZeroStock || part.HasStock)
+            {
                 column.Add(part);
             }
         }
+    }
+
+    /// <summary>
+    /// Say how many rows the term put on screen, and tell a term nothing matched apart from one whose matches all have
+    /// no stock: the first is a number to check, and the second is a box to tick.
+    /// </summary>
+    private void UpdateMatchState()
+    {
+        var shown = Completions.Count;
+        var matched = _visualMatches.Count + _wipMatches.Count;
+        var answered = VisualPresentation != GenericRequestPresentation.Unavailable
+            && WipPresentation != GenericRequestPresentation.Unavailable;
+
+        HasNoStockMatch = answered && shown == 0 && matched > 0;
+        HasNoMatch = answered && shown == 0 && matched == 0;
+
+        CountText = shown > 0
+            ? string.Format(
+                CultureInfo.CurrentCulture,
+                "GenericRequest_Part_Count.Text".GetLocalized(),
+                shown)
+            : string.Empty;
     }
 
     /// <summary>
@@ -606,6 +687,8 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         OnPropertyChanged(nameof(VisualColumnSpan));
         OnPropertyChanged(nameof(WipColumnIndex));
         OnPropertyChanged(nameof(WipColumnSpan));
+        OnPropertyChanged(nameof(VisualCount));
+        OnPropertyChanged(nameof(WipCount));
     }
 
     /// <summary>
@@ -681,13 +764,13 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     /// Whether the step draws its Continue button: only when a card click cannot be the way on.
     /// </summary>
     /// <remarks>
-    /// The exceptions are the things a click cannot answer — the product's state, the non-conforming and
-    /// wrong-material statements — and a quantity read that failed and still has its own retry on screen.
+    /// The exceptions are the things a click cannot answer — the wrong-material statement, which is off by default
+    /// and would be lost — and a quantity read that failed and still has its own retry on screen. The non-conforming
+    /// box and the state question are always on a step the requester works through in one click, so their default
+    /// answer is taken when the card is clicked and they do not hold the step open.
     /// </remarks>
     public bool ShowsContinue =>
-        ProductStateVisibility == Visibility.Visible
-        || NonConformingVisibility == Visibility.Visible
-        || WrongMaterialVisibility == Visibility.Visible
+        WrongMaterialVisibility == Visibility.Visible
         || IsQuantityUnavailable;
 
     /// <inheritdoc />
@@ -736,10 +819,11 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
 
         Draft.PartNumber = part.PartNumber;
 
-        // The part's own description travels with it, so the queue row says what the part is (owner direction,
-        // 2026-12-07). A floor card's description is the operation's name, which is what Visual records for that
-        // part at that operation.
-        Draft.PartDescription = part.Description;
+        // The part's own description travels with it, so the queue row says what the part is. A floor card's own
+        // description is the operation's name — "Press Room 330 Ton Stamtec" is where the part stands, not what it is
+        // — so the part master's word for the number is recorded and an absent one is left blank rather than putting
+        // the press where the part's description belongs (owner direction, 2026-12-11).
+        Draft.PartDescription = part.HasOperation ? PartMasterDescription(part) : part.Description;
 
         // A floor card names the operation the part is standing at, and a sequence and an operation are the same
         // thing in this flow: taking that card states the sequence too. A part card names no operation, so it states
@@ -758,10 +842,13 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
             ProductStateChoice = ProductStateChoices.Count > 0 ? ProductStateChoices[0] : string.Empty;
         }
 
-        // A delivery names where the part goes and not where it stands, so no quantity is read for it.
+        // A delivery does not wait on a quantity — it names where the part goes, not where it stands — but the read
+        // still happens, because the card draws how much of the part is in house and that figure is the same fact a
+        // pickup's card shows (owner direction, 2026-12-11).
         if (!ReadsQuantity)
         {
             ClearSequenceAndReading();
+            await LoadQuantityAsync();
             return;
         }
 
@@ -810,6 +897,7 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     public void RefuseTypedNumber()
     {
         HasNoMatch = true;
+        HasNoStockMatch = false;
         ClearCompletions();
         NotifyCompletionColumnsChanged();
         NotifyAnswerChanged();
@@ -942,10 +1030,7 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         _pendingJobPart = string.Empty;
         _pendingJobSequence = string.Empty;
 
-        if (ReadsQuantity)
-        {
-            await LoadQuantityAsync();
-        }
+        await LoadQuantityAsync();
     }
 
     protected override void CommitToDraft()
@@ -953,7 +1038,7 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         if (AcceptedPart is { } part)
         {
             Draft.PartNumber = part.PartNumber;
-            Draft.PartDescription = part.Description;
+            Draft.PartDescription = part.HasOperation ? PartMasterDescription(part) : part.Description;
             Draft.PartType = PartTypeOf(part);
         }
 
@@ -986,6 +1071,22 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
             Draft.QuantityReading = reading;
         }
     }
+
+    /// <summary>
+    /// The part master's own description for a floor card's number, or empty when it answered nothing for it.
+    /// </summary>
+    /// <remarks>
+    /// The Visual answer is read before the stock rule hides a row with nothing on hand, because a part the floor
+    /// holds with none in Visual is exactly the case this description is for.
+    /// </remarks>
+    private string PartMasterDescription(GenericRequestPartOption part) =>
+        _visualMatches
+            .FirstOrDefault(candidate => string.Equals(
+                candidate.PartNumber,
+                part.PartNumber,
+                StringComparison.OrdinalIgnoreCase))
+            ?.Description
+        ?? string.Empty;
 
     /// <summary>
     /// What kind of part the plant says this number is, read through the classification the application keeps in
@@ -1082,6 +1183,16 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         OnPropertyChanged(nameof(DetailQuantityOnHand));
 
     partial void OnHasNoMatchChanged(bool value) => OnPropertyChanged(nameof(NoMatchVisibility));
+
+    partial void OnHasNoStockMatchChanged(bool value) => OnPropertyChanged(nameof(NoStockMatchVisibility));
+
+    partial void OnShowZeroStockChanged(bool value)
+    {
+        ApplyStockFilter();
+        UpdateMatchState();
+        NotifyCompletionColumnsChanged();
+        NotifyAnswerChanged();
+    }
 
     partial void OnIsSearchingChanged(bool value) => OnPropertyChanged(nameof(SearchingVisibility));
 

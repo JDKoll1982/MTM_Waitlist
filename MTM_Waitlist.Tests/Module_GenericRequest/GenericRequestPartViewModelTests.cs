@@ -56,7 +56,7 @@ public sealed class GenericRequestPartViewModelTests
     {
         // A sequence and an operation are the same thing in this flow, so the floor's card that names one states both
         // the part and the sequence. It is the only place a sequence comes from now that the step asks for none.
-        var floorCard = new GenericRequestPartOption("200-BBB", "CNC LATHE", SequenceSource.WipFloor, Operation: "20");
+        var floorCard = new GenericRequestPartOption("200-BBB", "CNC LATHE", SequenceSource.WipFloor, Operation: "20", QuantityOnHand: 5m);
         var (viewModel, navigator) = Create(
             completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[floorCard],
             reading: GenericRequestQuantityReading.OnHand(5m, SequenceSource.WipFloor, GenericRequestPartStage.Wip, DateTimeOffset.UtcNow));
@@ -75,7 +75,7 @@ public sealed class GenericRequestPartViewModelTests
     [TestMethod]
     public async Task Audit_GenericRequestPartViewModelTests_AcceptingAPartLevelCard_WithdrawsAFloorCardsOperation()
     {
-        var floorCard = new GenericRequestPartOption("200-BBB", "CNC LATHE", SequenceSource.WipFloor, Operation: "20");
+        var floorCard = new GenericRequestPartOption("200-BBB", "CNC LATHE", SequenceSource.WipFloor, Operation: "20", QuantityOnHand: 5m);
         var partCard = Part("200-BBB");
         var (viewModel, navigator) = Create(
             completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[floorCard, partCard],
@@ -100,7 +100,7 @@ public sealed class GenericRequestPartViewModelTests
     [TestMethod]
     public async Task Audit_GenericRequestPartViewModelTests_TheFloorCardThatAnswersTheStep_LeavesItWithoutAContinueButton()
     {
-        var floorCard = new GenericRequestPartOption("200-BBB", "CNC LATHE", SequenceSource.WipFloor, Operation: "20");
+        var floorCard = new GenericRequestPartOption("200-BBB", "CNC LATHE", SequenceSource.WipFloor, Operation: "20", QuantityOnHand: 5m);
         var (viewModel, navigator) = Create(
             completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[floorCard],
 
@@ -142,11 +142,12 @@ public sealed class GenericRequestPartViewModelTests
     }
 
     /// <summary>
-    /// A product part asks where it is, and a click cannot answer that. The Continue button stays for exactly this
-    /// case, so the question the number cannot carry is answered before the step is left.
+    /// The product's state is no longer a question on the step, so nothing holds it open: the card clicked is the
+    /// whole answer and the click leaves the step instead of waiting at a Continue button (owner direction,
+    /// 2026-12-11).
     /// </summary>
     [TestMethod]
-    public async Task Audit_GenericRequestPartViewModelTests_AProductPart_KeepsTheContinueButtonAndDoesNotAdvanceOnAClick()
+    public async Task Audit_GenericRequestPartViewModelTests_AProductPart_LeavesOnTheClickThatStatesIt()
     {
         var product = StampedPart("100-AAA");
         var (viewModel, navigator) = Create(
@@ -157,14 +158,14 @@ public sealed class GenericRequestPartViewModelTests
         await viewModel.LoadAsync();
         await viewModel.SelectPartFromItemAsync(product);
 
-        Assert.IsTrue(viewModel.ShowsContinue, "the state question is on screen, so the button is the way on");
-        Assert.AreEqual(0, navigator.Visited.Count, "a click cannot answer a question it does not ask");
+        Assert.IsFalse(viewModel.ShowsContinue, "no question is left on screen, so no button is needed");
+        Assert.AreEqual(1, navigator.Visited.Count, "the click answered the step");
     }
 
     [TestMethod]
     public async Task Audit_GenericRequestPartViewModelTests_ChangingThePartClearsTheSequenceAndTheReading()
     {
-        var floorCard = new GenericRequestPartOption("100-AAA", "Bracket", SequenceSource.WipFloor, Operation: "20");
+        var floorCard = new GenericRequestPartOption("100-AAA", "Bracket", SequenceSource.WipFloor, Operation: "20", QuantityOnHand: 5m);
         var another = Part("200-BBB");
         var (viewModel, navigator) = Create(
             completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[floorCard, another],
@@ -207,7 +208,7 @@ public sealed class GenericRequestPartViewModelTests
     [TestMethod]
     public async Task Audit_GenericRequestPartViewModelTests_AnOutsideServiceOperationIsWorkInProgressAndSaysWhereThePartGoesNext()
     {
-        var floorCard = new GenericRequestPartOption("100-AAA", "CNC LATHE", SequenceSource.WipFloor, Operation: "90");
+        var floorCard = new GenericRequestPartOption("100-AAA", "CNC LATHE", SequenceSource.WipFloor, Operation: "90", QuantityOnHand: 5m);
         var (viewModel, navigator) = Create(
             completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[floorCard],
             reading: GenericRequestQuantityReading.OnHand(
@@ -234,7 +235,7 @@ public sealed class GenericRequestPartViewModelTests
     [TestMethod]
     public async Task Audit_GenericRequestPartViewModelTests_AnUnreadQuantityKeepsTheStep()
     {
-        var floorCard = new GenericRequestPartOption("100-AAA", "CNC LATHE", SequenceSource.WipFloor, Operation: "20");
+        var floorCard = new GenericRequestPartOption("100-AAA", "CNC LATHE", SequenceSource.WipFloor, Operation: "20", QuantityOnHand: 5m);
         var (viewModel, navigator) = Create(
             completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[floorCard],
             reading: GenericRequestQuantityReading.Unavailable(DateTimeOffset.UtcNow));
@@ -251,7 +252,7 @@ public sealed class GenericRequestPartViewModelTests
     [TestMethod]
     public async Task Audit_GenericRequestPartViewModelTests_TheDraftKeepsThePartSequenceAndSource()
     {
-        var floorCard = new GenericRequestPartOption("100-AAA", "CNC LATHE", SequenceSource.WipFloor, Operation: "20");
+        var floorCard = new GenericRequestPartOption("100-AAA", "CNC LATHE", SequenceSource.WipFloor, Operation: "20", QuantityOnHand: 5m);
         var (viewModel, navigator) = Create(
             completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[floorCard],
             reading: GenericRequestQuantityReading.OnHand(4m, SequenceSource.WipFloor, GenericRequestPartStage.Wip, DateTimeOffset.UtcNow));
@@ -525,6 +526,122 @@ public sealed class GenericRequestPartViewModelTests
     }
 
     /// <summary>
+    /// A delivery states where a part goes and not where it stands, so the step never waits for a quantity — but the
+    /// read still happens, because the card draws how much of the part is in house and that is the same fact a
+    /// pickup's card shows (owner direction, 2026-12-11).
+    /// </summary>
+    [TestMethod]
+    public async Task Audit_GenericRequestPartViewModelTests_ADeliveryPartCard_ReadsTheTotalInHouseWithoutWaitingOnIt()
+    {
+        // A component is not stock the step waits on in any category, which is what makes it the case this pins.
+        var part = Part("100-AAA");
+
+        var (reading, readingNavigator) = Create(
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[part],
+            partWideReading: GenericRequestQuantityReading.OnHand(
+                40m,
+                SequenceSource.VisualOwnPart,
+                GenericRequestPartStage.Unknown,
+                DateTimeOffset.UtcNow));
+        readingNavigator.Draft.Category = "Deliver";
+        readingNavigator.Draft.RequiresPart = true;
+
+        await reading.LoadAsync();
+        await reading.AcceptPartAsync(part);
+
+        Assert.AreEqual(
+            40m,
+            reading.QuantityReading?.Figure,
+            "the delivery's card draws the figure the part-wide read answered");
+        Assert.IsTrue(reading.ContinueCommand.CanExecute(null), "and a delivery never waits on that figure");
+        Assert.AreEqual("40", reading.DetailQuantityOnHand, "the figure is drawn as a whole number");
+
+        await reading.ContinueCommand.ExecuteAsync(null);
+
+        Assert.AreEqual(
+            40m,
+            readingNavigator.Draft.QuantityReading?.Figure,
+            "the request records it, so the card can draw the total in house");
+
+        var (failed, failedNavigator) = Create(
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[part],
+            partWideReading: GenericRequestQuantityReading.Unavailable(DateTimeOffset.UtcNow));
+        failedNavigator.Draft.Category = "Deliver";
+        failedNavigator.Draft.RequiresPart = true;
+
+        await failed.LoadAsync();
+        await failed.AcceptPartAsync(part);
+
+        Assert.IsTrue(
+            failed.ContinueCommand.CanExecute(null),
+            "a read that failed does not hold a delivery at the step, because the figure is not what it is for");
+    }
+
+    /// <summary>
+    /// A floor card's own description is the operation's name — where the part stands — so the request records the
+    /// part master's description instead, and nothing at all when the part master had no word for the number. The
+    /// press's name in a part-description cell is the defect this pins (owner report, 2026-12-11).
+    /// </summary>
+    [TestMethod]
+    public async Task Audit_GenericRequestPartViewModelTests_AFloorCardsPartDescriptionIsThePartsNotTheOperations()
+    {
+        const string PartNumber = "21-28841-007";
+
+        var visual = new MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption(
+            PartNumber,
+            "Bracket-Mntg, Clad Bmpr, LH",
+            SequenceSource.VisualOwnPart);
+        var floor = new MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption(
+            PartNumber,
+            "Press Room 330 Ton Stamtec",
+            SequenceSource.WipFloor,
+            Operation: "40");
+
+        var (viewModel, navigator) = Create(
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[visual, floor],
+            reading: GenericRequestQuantityReading.OnHand(
+                2m,
+                SequenceSource.WipFloor,
+                GenericRequestPartStage.Wip,
+                DateTimeOffset.UtcNow));
+        navigator.Draft.Category = "Pickup";
+        navigator.Draft.ItemCode = "pickup-component";
+
+        await viewModel.LoadAsync();
+        viewModel.SearchText = PartNumber;
+        await viewModel.SearchAsync();
+        await viewModel.AcceptPartAsync(floor);
+        await viewModel.ContinueCommand.ExecuteAsync(null);
+
+        Assert.AreEqual("40", navigator.Draft.Sequence, "the floor card still states the operation it stands at");
+        Assert.AreEqual(
+            "Bracket-Mntg, Clad Bmpr, LH",
+            navigator.Draft.PartDescription,
+            "the part's own description is what the request records");
+
+        var (withoutThePartMaster, unknown) = Create(
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[floor],
+            reading: GenericRequestQuantityReading.OnHand(
+                2m,
+                SequenceSource.WipFloor,
+                GenericRequestPartStage.Wip,
+                DateTimeOffset.UtcNow));
+        unknown.Draft.Category = "Pickup";
+        unknown.Draft.ItemCode = "pickup-component";
+
+        await withoutThePartMaster.LoadAsync();
+        withoutThePartMaster.SearchText = PartNumber;
+        await withoutThePartMaster.SearchAsync();
+        await withoutThePartMaster.AcceptPartAsync(floor);
+        await withoutThePartMaster.ContinueCommand.ExecuteAsync(null);
+
+        Assert.AreEqual(
+            string.Empty,
+            unknown.Draft.PartDescription,
+            "a part master that answered nothing leaves the description blank rather than naming the press");
+    }
+
+    /// <summary>
     /// The one part card reaches every material: the plant's classification of the number, not the card, chooses the
     /// stored item.
     /// </summary>
@@ -661,7 +778,7 @@ public sealed class GenericRequestPartViewModelTests
         Assert.AreEqual(0, visualOnly.VisualColumnIndex, "which starts at the left");
         Assert.AreEqual(2, visualOnly.VisualColumnSpan, "and takes both columns' width");
 
-        var floorCard = new GenericRequestPartOption("200-BBB", "CNC LATHE", SequenceSource.WipFloor, Operation: "20");
+        var floorCard = new GenericRequestPartOption("200-BBB", "CNC LATHE", SequenceSource.WipFloor, Operation: "20", QuantityOnHand: 5m);
         var (floorOnly, _) = Create(completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[floorCard]);
 
         await floorOnly.LoadAsync();
@@ -714,12 +831,64 @@ public sealed class GenericRequestPartViewModelTests
     }
 
     /// <summary>
+    /// A row the supplying system holds none of is kept out of the list unless the stock box asks for it: a part
+    /// nobody can collect is noise to someone reading the list on the floor. Turning the box on shows the same answer
+    /// without asking the plant again, and makes the row acceptable at the same moment it becomes visible.
+    /// </summary>
+    [TestMethod]
+    public async Task Audit_GenericRequestPartViewModelTests_PartsWithNoStock_AreShownOnlyWhenTheStockBoxAsks()
+    {
+        var inStock = Part("100-AAA");
+        var noStock = new GenericRequestPartOption("100-BBB", "Bracket", SequenceSource.VisualOwnPart, QuantityOnHand: 0m);
+        var (viewModel, _) = Create(
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[inStock, noStock]);
+
+        await viewModel.LoadAsync();
+        viewModel.NoteTypedTerm("100");
+        await viewModel.SearchOnFocusLostAsync();
+
+        Assert.AreEqual(1, viewModel.VisualCompletions.Count, "the part with stock is the only row drawn");
+        Assert.AreEqual(1, viewModel.Completions.Count, "and the only one a typed number can accept");
+
+        viewModel.ShowZeroStock = true;
+
+        Assert.AreEqual(2, viewModel.VisualCompletions.Count, "the box shows the part the system holds none of");
+        Assert.AreEqual(2, viewModel.Completions.Count, "and makes it acceptable without asking the plant again");
+    }
+
+    /// <summary>
+    /// A term whose matches all have no stock is not an unknown number: both systems answered, so the step says why
+    /// the list is empty and points at the box instead of telling the requester neither system knows the part.
+    /// </summary>
+    [TestMethod]
+    public async Task Audit_GenericRequestPartViewModelTests_AMatchWithNoStock_IsNotReportedAsAnUnknownNumber()
+    {
+        var (viewModel, _) = Create(
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])
+            [
+                new("100-BBB", "Bracket", SequenceSource.VisualOwnPart, QuantityOnHand: 0m),
+            ]);
+
+        await viewModel.LoadAsync();
+        viewModel.NoteTypedTerm("100");
+        await viewModel.SearchOnFocusLostAsync();
+
+        Assert.IsFalse(viewModel.HasNoMatch, "both systems answered, so the number is not unknown");
+        Assert.IsTrue(viewModel.HasNoStockMatch, "the step says every match has no stock instead");
+        Assert.AreEqual(
+            Microsoft.UI.Xaml.Visibility.Visible,
+            viewModel.NoStockMatchVisibility,
+            "and the line is drawn where the requester is looking");
+        Assert.AreEqual(0, viewModel.Completions.Count, "nothing is offered to collect");
+    }
+
+    /// <summary>
     /// A part row. Its kind is the plant's classification of it, so a row that should read as a coil or a flatstock
     /// carries the commodity code the plant gives one — never a number prefix, which the plant's own master
     /// contradicts (<c>MMC</c> holds flatstock parts and <c>MMF</c> holds coils).
     /// </summary>
     private static GenericRequestPartOption Part(string partNumber, string commodityCode = "", string productCode = "RM_PRESS") =>
-        new(partNumber, string.Empty, SequenceSource.VisualOwnPart, productCode, commodityCode);
+        new(partNumber, string.Empty, SequenceSource.VisualOwnPart, productCode, commodityCode, QuantityOnHand: 5m);
 
     /// <summary>A row the plant classifies as coil stock.</summary>
     private static GenericRequestPartOption Coil(string partNumber) => Part(partNumber, "M Matl Coil");

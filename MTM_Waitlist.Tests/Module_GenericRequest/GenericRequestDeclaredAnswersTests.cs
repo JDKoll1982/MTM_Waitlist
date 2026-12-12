@@ -110,7 +110,7 @@ public sealed class GenericRequestDeclaredAnswersTests
     }
 
     [TestMethod]
-    public async Task Unit_GenericRequestDeclaredAnswersTests_AReturningPickup_AsksTheSkidCountAndPutsItOnTheDraft()
+    public async Task Unit_GenericRequestDeclaredAnswersTests_AReturningPickup_RecordsTheOneFigureAsItsSkidCount()
     {
         var navigator = new StubGenericRequestNavigator();
         navigator.Draft.Category = "Pickup";
@@ -121,12 +121,12 @@ public sealed class GenericRequestDeclaredAnswersTests
 
         Assert.IsTrue(viewModel.AsksSkidCount, "the card draws the count as one of its two cells");
         Assert.IsFalse(viewModel.AsksReason, "a pickup brings nothing wrong");
-        Assert.IsTrue(viewModel.ContinueCommand.CanExecute(null), "the count is optional, so it never blocks the step");
+        Assert.IsTrue(viewModel.ContinueCommand.CanExecute(null), "the figure is optional, so it never blocks the step");
 
-        viewModel.SkidCount = "4";
+        viewModel.Quantity = 4;
         await viewModel.ContinueCommand.ExecuteAsync(null);
 
-        Assert.AreEqual("4", navigator.Draft.SkidCount);
+        Assert.AreEqual("4", navigator.Draft.SkidCount, "the one figure the step asks for is the count the card draws");
         Assert.AreEqual(string.Empty, navigator.Draft.Reason, "a question the item does not ask records nothing");
     }
 
@@ -148,6 +148,36 @@ public sealed class GenericRequestDeclaredAnswersTests
             GenericRequestPartStage.FinishedGood,
             DateTimeOffset.UtcNow),
     };
+
+    /// <summary>
+    /// A delivered component stands at no operation, so the item type its card draws is the plant's own Infor Visual
+    /// classification of the number, and the figure in house is the part-wide total the delivery still reports
+    /// (owner direction, 2026-12-11).
+    /// </summary>
+    [TestMethod]
+    public void Unit_GenericRequestDeclaredAnswersTests_ADeliveredComponent_CarriesTheVisualTypeAndTheFigureInHouse()
+    {
+        var draft = PartDraft("deliver-component", RequestPartType.StampedPart);
+        draft.PartStage = GenericRequestPartStage.Unknown;
+
+        var answers = GenericRequestDeclaredAnswers.For(draft);
+
+        Assert.AreEqual(
+            "Stamped Part",
+            answers["Item Type"],
+            "with no operation behind it, the item type is Visual's classification of the number");
+        Assert.AreEqual("12", answers["Total Qty In House"], "and the figure a delivery's part still reports");
+        Assert.AreEqual("12345-01", answers["Component"]);
+        Assert.AreEqual("Bracket", answers["Part description"], "so the card can show what the part is");
+
+        var fromTheFloor = PartDraft("pickup-component", RequestPartType.StampedPart);
+        fromTheFloor.PartStage = GenericRequestPartStage.Wip;
+
+        Assert.AreEqual(
+            "WIP",
+            GenericRequestDeclaredAnswers.For(fromTheFloor)["Item Type"],
+            "the state the floor named outranks the classification when there is one");
+    }
 
     /// <summary>
     /// The raise writes the declared labels onto the queue row itself, which is where the board reads a generic

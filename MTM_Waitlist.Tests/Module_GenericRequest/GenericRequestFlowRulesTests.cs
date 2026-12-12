@@ -100,6 +100,35 @@ public sealed class GenericRequestFlowRulesTests
             "going back from the confirmation should return to the answer step, not to a page that was never shown");
     }
 
+    /// <summary>
+    /// The Other category is the description and nothing else: its item is written on the category step, so the flow
+    /// asks for no item and no details, and the review follows the category directly (owner direction, 2026-12-11).
+    /// </summary>
+    [TestMethod]
+    public void Audit_GenericRequestFlowRulesTests_AnOtherCategoryAsksForNoItemAndGoesStraightToTheReview()
+    {
+        var draft = new GenericRequestDraft { Category = "Other", ItemCode = "other" };
+
+        var order = GenericRequestFlowRules.Order(draft);
+
+        CollectionAssert.DoesNotContain(
+            order.ToArray(),
+            GenericRequestStep.Item,
+            "the category already asked the only question the item step could ask");
+        CollectionAssert.DoesNotContain(
+            order.ToArray(),
+            GenericRequestStep.Details,
+            "a description is the answer, so the details page would only stand between it and the review");
+        Assert.AreEqual(
+            GenericRequestStep.Summary,
+            GenericRequestFlowRules.NextStep(draft, GenericRequestStep.Category),
+            "the category step should lead straight to the review");
+        Assert.AreEqual(
+            GenericRequestStep.Category,
+            GenericRequestFlowRules.PreviousStep(draft, GenericRequestStep.Summary),
+            "going back from the review should return to the category step, not to a page that was never shown");
+    }
+
     [TestMethod]
     public void Audit_GenericRequestFlowRulesTests_AProvedPartRequestKeepsTheDetailsPage()
     {

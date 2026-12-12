@@ -85,6 +85,54 @@ public sealed class GenericRequestScrapTypeViewModelTests
         Assert.IsFalse(viewModel.ContinueCommand.CanExecute(null), "The flow does not advance off a failed read.");
     }
 
+    [TestMethod]
+    public async Task ViewModel_GenericRequestScrapTypeViewModelTests_TheChosenCardIsTheOnlyOneMarked()
+    {
+        var data = new StubGenericRequestStepData { ScrapTypes = Populated("Steel", "Skeleton") };
+        var viewModel = new GenericRequestScrapTypeViewModel(data, new StubGenericRequestNavigator());
+
+        await viewModel.LoadAsync();
+        viewModel.Selected = viewModel.Options[1];
+
+        Assert.IsTrue(viewModel.Options[1].IsSelected, "the card the requester pressed wears the tick");
+        Assert.IsFalse(viewModel.Options[0].IsSelected, "and no other card does");
+
+        viewModel.Selected = viewModel.Options[0];
+
+        Assert.IsTrue(viewModel.Options[0].IsSelected, "a changed choice moves the tick");
+        Assert.IsFalse(viewModel.Options[1].IsSelected, "off the card it was on");
+    }
+
+    [TestMethod]
+    public async Task ViewModel_GenericRequestScrapTypeViewModelTests_SelectCommand_PressingACardStatesItsTypeAndEnablesContinue()
+    {
+        var data = new StubGenericRequestStepData { ScrapTypes = Populated("Steel", "Skeleton") };
+        var viewModel = new GenericRequestScrapTypeViewModel(data, new StubGenericRequestNavigator());
+
+        await viewModel.LoadAsync();
+        viewModel.Options[1].SelectCommand.Execute(null);
+
+        Assert.AreSame(
+            viewModel.Options[1],
+            viewModel.Selected,
+            "the card pressed is the answer, without the page having to work out which card it was");
+        Assert.IsTrue(viewModel.ContinueCommand.CanExecute(null), "and a stated type lets the flow advance");
+    }
+
+    [TestMethod]
+    public async Task ViewModel_GenericRequestScrapTypeViewModelTests_ComingBackToAnAnsweredStepMarksTheStoredType()
+    {
+        var data = new StubGenericRequestStepData { ScrapTypes = Populated("Steel", "Skeleton") };
+        var navigator = new StubGenericRequestNavigator();
+        navigator.Draft.ScrapType = "skeleton";
+        var viewModel = new GenericRequestScrapTypeViewModel(data, navigator);
+
+        await viewModel.LoadAsync();
+
+        Assert.IsTrue(viewModel.Options[1].IsSelected, "the type the draft remembers is the card that reads as chosen");
+        Assert.IsFalse(viewModel.Options[0].IsSelected, "and the first card is not");
+    }
+
     private static GenericRequestStepResult<GenericRequestScrapOption> Populated(params string[] scrapTypes) =>
         GenericRequestStepResult<GenericRequestScrapOption>.Populated(
             scrapTypes.Select(scrapType => new GenericRequestScrapOption(scrapType)).ToArray(),

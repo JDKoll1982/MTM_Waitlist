@@ -18,7 +18,7 @@
         AttemptedAtDisplay="{x:Bind ViewModel.AttemptedAtDisplay, Mode=OneWay}"
         BackCommand="{x:Bind ViewModel.BackCommand}"
         ContinueCommand="{x:Bind ViewModel.ContinueCommand}"
-        ContinueVisible="False"
+        ContinueVisible="{x:Bind ViewModel.ShowsContinue, Mode=OneWay}"
         EmptyKey="{x:Bind ViewModel.EmptyKey}"
         IntroKey="{x:Bind ViewModel.IntroKey}"
         Presentation="{x:Bind ViewModel.Presentation, Mode=OneWay}"
@@ -29,6 +29,7 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
                 <StackPanel
@@ -140,6 +141,32 @@
                     </GridView.ItemTemplate>
                 </GridView>
                 </Grid>
+
+                <!--
+                    The question the Other category asks, in the words its stored row declares. Every other category
+                    offers items instead, so this block is collapsed for them and the step leaves on the card's click.
+                -->
+                <StackPanel
+                    Grid.Row="2"
+                    Spacing="8"
+                    Visibility="{x:Bind ViewModel.QuestionVisibility, Mode=OneWay}">
+                    <TextBlock
+                        Text="{x:Bind ViewModel.DescriptionPrompt, Mode=OneWay}"
+                        TextWrapping="Wrap"
+                        Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <TextBox
+                        x:Name="DescriptionBox"
+                        AutomationProperties.Name="{x:Bind ViewModel.DescriptionPrompt, Mode=OneWay}"
+                        KeyDown="OnDescriptionKeyDown"
+                        MaxLength="{x:Bind ViewModel.DescriptionMaxLength, Mode=OneWay}"
+                        Text="{x:Bind ViewModel.Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock
+                        Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                        Text="{x:Bind ViewModel.AnswerIncompleteText, Mode=OneWay}"
+                        TextWrapping="Wrap"
+                        Visibility="{x:Bind ViewModel.IncompleteVisibility, Mode=OneWay}"
+                        Style="{StaticResource CaptionTextBlockStyle}" />
+                </StackPanel>
             </Grid>
         </controls:GenericRequestStepFrame.Body>
     </controls:GenericRequestStepFrame>

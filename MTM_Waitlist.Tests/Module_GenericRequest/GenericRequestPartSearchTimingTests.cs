@@ -159,7 +159,7 @@ public sealed class GenericRequestPartSearchTimingTests
         new(data, new StubGenericRequestNavigator(), new StubPartClassificationProvider());
 
     private static GenericRequestPartOption Part(string partNumber) =>
-        new(partNumber, string.Empty, SequenceSource.VisualOwnPart);
+        new(partNumber, string.Empty, SequenceSource.VisualOwnPart, QuantityOnHand: 5m);
 
     /// <summary>The part seam, recording every term it is asked about and signalling when a read reaches it.</summary>
     private sealed class RecordingPartData : IGenericRequestPartData

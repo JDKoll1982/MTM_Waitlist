@@ -28,10 +28,10 @@ public sealed partial class GenericRequestScrapTypeViewModel : GenericRequestSte
 
     public override string EmptyKey => "GenericRequest_Scrap_Empty.Text";
 
-    public ObservableCollection<GenericRequestScrapOption> Options { get; } = new();
+    public ObservableCollection<GenericRequestScrapChoice> Options { get; } = new();
 
     [ObservableProperty]
-    public partial GenericRequestScrapOption? Selected { get; set; }
+    public partial GenericRequestScrapChoice? Selected { get; set; }
 
     /// <summary>
     /// A type has to be chosen before the step can be left. A generic work center has no job to read a scrap
@@ -46,7 +46,7 @@ public sealed partial class GenericRequestScrapTypeViewModel : GenericRequestSte
         Options.Clear();
         foreach (var option in result.Items)
         {
-            Options.Add(option);
+            Options.Add(new GenericRequestScrapChoice(option, choice => Selected = choice));
         }
 
         // A revisit shows the type the draft remembers. The match ignores surrounding spaces and letter case, the
@@ -64,7 +64,16 @@ public sealed partial class GenericRequestScrapTypeViewModel : GenericRequestSte
         }
     }
 
-    partial void OnSelectedChanged(GenericRequestScrapOption? value) => NotifyAnswerChanged();
+    /// <summary>Move the tick to the type the requester pointed at, and only to that one.</summary>
+    partial void OnSelectedChanged(GenericRequestScrapChoice? value)
+    {
+        foreach (var option in Options)
+        {
+            option.IsSelected = ReferenceEquals(option, value);
+        }
+
+        NotifyAnswerChanged();
+    }
 
     private static bool IsSameType(string? left, string? right) =>
         string.Equals(left?.Trim(), right?.Trim(), StringComparison.OrdinalIgnoreCase);

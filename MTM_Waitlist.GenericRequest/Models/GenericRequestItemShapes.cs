@@ -54,27 +54,38 @@ public sealed record GenericRequestThingChoice(
 /// <para>
 /// This is what the item step draws. The catalogue in <c>RequestItemCatalog</c> stays the stored vocabulary at its
 /// twenty-four rows, because the queue, the reports and the work-order picker all read it; what shrinks is what the
-/// generic flow offers, from twenty rows to six questions.
+/// generic flow offers, from twenty rows to the handful of questions below.
 /// </para>
 /// <para>
-/// <b>The finished product belongs to the thing card, not the part card.</b> The part card is a number, and the plant's
-/// classification of that number decides whether it is a coil, a flatstock or a component. A product is chosen by kind
-/// first, on the thing card, and then by its number on the part step, so there is one route to it rather than four.
+/// <b>The part card names a number, and that number's classification decides the rest.</b> The plant's classification
+/// of a proved number decides whether it is a coil, a flatstock, a component or one of the four product codes, so the
+/// part step is the one route to a product.
 /// </para>
 /// <para>
-/// <b>A shape is offered only where its outcome can be stored.</b> Deliver has no scrape item and no product pickup,
-/// so it offers no scrap card and a thing card without a product entry. Offering either would mean inventing a code
-/// with no seeded configuration, which makes the whole step report unavailable.
+/// <b>A shape is offered only where its outcome can be stored.</b> Deliver has no scrape item, so it offers no scrap
+/// card. Offering one would mean inventing a code with no seeded configuration, which makes the whole step report
+/// unavailable.
+/// </para>
+/// <para>
+/// <b>The thing card is retired</b> (owner direction, 2026-12-11). Its fixed things — a riser table, a hopper and the
+/// finished product — are being added to the receiving application, and the card that stands for the work centre's
+/// non-catalogued items is <c>Non-Inventoried</c>. The machinery below stays because the four product codes are still
+/// stored and still derived by the part step.
 /// </para>
 /// </remarks>
 public static class GenericRequestItemShapes
 {
-    /// <summary>The six card titles, exactly as they are pinned.</summary>
+    /// <summary>The card titles, exactly as they are pinned.</summary>
     public const string PartTitle = "Part";
 
     public const string DieTitle = "Die";
 
-    public const string DunnageTitle = "Dunnage";
+    /// <summary>
+    /// The card that used to be called <c>Dunnage</c>. It now stands for everything the work centre holds that is not
+    /// a catalogued part — dunnage, tables, risers and the rest — because those are the things the receiving
+    /// application is being extended to hold (owner direction, 2026-12-11).
+    /// </summary>
+    public const string NonInventoriedTitle = "Non-Inventoried";
 
     public const string ScrapTitle = "Scrap";
 
@@ -138,10 +149,10 @@ public static class GenericRequestItemShapes
 
     private static readonly GenericRequestItemShapeDefinition s_dunnagePickup = new(
         GenericRequestItemShape.Dunnage,
-        "GenericRequest_Item_Card_Dunnage.Text",
-        DunnageTitle,
-        "GenericRequest_Item_Card_Dunnage_Caption.Text",
-        "a type, then the part",
+        "GenericRequest_Item_Card_NonInventoried.Text",
+        NonInventoriedTitle,
+        "GenericRequest_Item_Card_NonInventoried_Caption.Text",
+        "tables, risers, banding, etc.",
         NeedsPart: false,
         NeedsDunnage: true,
         NeedsScrap: false,
@@ -150,10 +161,10 @@ public static class GenericRequestItemShapes
 
     private static readonly GenericRequestItemShapeDefinition s_dunnageDeliver = new(
         GenericRequestItemShape.Dunnage,
-        "GenericRequest_Item_Card_Dunnage.Text",
-        DunnageTitle,
-        "GenericRequest_Item_Card_Dunnage_Caption.Text",
-        "a type, then the part",
+        "GenericRequest_Item_Card_NonInventoried.Text",
+        NonInventoriedTitle,
+        "GenericRequest_Item_Card_NonInventoried_Caption.Text",
+        "tables, risers, banding, etc.",
         NeedsPart: false,
         NeedsDunnage: true,
         NeedsScrap: false,
@@ -172,37 +183,6 @@ public static class GenericRequestItemShapes
         NeedsDie: false,
         ["pickup-scrap"]);
 
-    private static readonly GenericRequestItemShapeDefinition s_thingWithProduct = new(
-        GenericRequestItemShape.Thing,
-        "GenericRequest_Item_Card_Thing.Text",
-        ThingTitle,
-        "GenericRequest_Item_Card_ThingProduct_Caption.Text",
-        "riser table, hopper, finished product",
-        NeedsPart: false,
-        NeedsDunnage: false,
-        NeedsScrap: false,
-        NeedsDie: false,
-        [
-            "pickup-riser-table",
-            "pickup-hopper",
-            "pickup-fg",
-            "pickup-ncm",
-            "pickup-wip",
-            "pickup-outside-service",
-        ]);
-
-    private static readonly GenericRequestItemShapeDefinition s_thing = new(
-        GenericRequestItemShape.Thing,
-        "GenericRequest_Item_Card_Thing.Text",
-        ThingTitle,
-        "GenericRequest_Item_Card_Thing_Caption.Text",
-        "riser table, hopper",
-        NeedsPart: false,
-        NeedsDunnage: false,
-        NeedsScrap: false,
-        NeedsDie: false,
-        ["deliver-riser-table", "deliver-hopper"]);
-
     private static readonly GenericRequestItemShapeDefinition s_other = new(
         GenericRequestItemShape.Other,
         "GenericRequest_Item_Card_Other.Text",
@@ -216,9 +196,23 @@ public static class GenericRequestItemShapes
         ["other"]);
 
     /// <summary>
+    /// The four product item codes the part step derives from the number and kind it already asks. No card produces
+    /// them, so the card that owns one is the Part card — the card the part step is behind — and a draft that holds one
+    /// reopens there instead of on no card at all.
+    /// </summary>
+    public static readonly string[] PartDerivedCodes =
+        ["pickup-fg", "pickup-ncm", "pickup-wip", "pickup-outside-service"];
+
+    /// <summary>
     /// The shapes a category offers, in the order its cards are drawn. A category the catalogue does not name offers
     /// the one shape every category carries.
     /// </summary>
+    /// <remarks>
+    /// The <c>Thing at this work centre</c> card is retired (owner direction, 2026-12-11): the fixed things it offered
+    /// — a riser table, a hopper and the finished product — are being added to the receiving application, and the
+    /// card that stands for those items is <c>Non-Inventoried</c>. A request that was raised as one of the four
+    /// product codes still reopens on the Part card, because the part step is what derives them.
+    /// </remarks>
     /// <param name="category">The chosen category, e.g. <c>Pickup</c>.</param>
     public static GenericRequestItemShapeDefinition[] For(string? category)
     {
@@ -226,12 +220,12 @@ public static class GenericRequestItemShapes
 
         if (string.Equals(name, RequestCategory.Pickup.ToString(), StringComparison.OrdinalIgnoreCase))
         {
-            return [s_partPickup, s_diePickup, s_dunnagePickup, s_scrap, s_thingWithProduct, s_other];
+            return [s_partPickup, s_diePickup, s_dunnagePickup, s_scrap, s_other];
         }
 
         if (string.Equals(name, RequestCategory.Deliver.ToString(), StringComparison.OrdinalIgnoreCase))
         {
-            return [s_partDeliver, s_dieDeliver, s_dunnageDeliver, s_thing, s_other];
+            return [s_partDeliver, s_dieDeliver, s_dunnageDeliver, s_other];
         }
 
         return [s_other];

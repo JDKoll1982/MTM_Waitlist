@@ -35,8 +35,25 @@ namespace MTM_Waitlist.GenericRequest.ViewModels;
 /// </remarks>
 public sealed partial class GenericRequestCategoryViewModel : GenericRequestStepViewModel
 {
+    /// <summary>
+    /// The category whose item is a description written on this step rather than a card on the item step.
+    /// </summary>
+    /// <remarks>
+    /// The Other category offers one item and no choice, so its item step could only ever ask the one question this
+    /// step can ask instead: what do you need, in your own words. Asking it here removes a step that had nothing to
+    /// choose (owner direction, 2026-12-11).
+    /// </remarks>
+    public const string OtherCategoryCode = "Other";
+
+    /// <summary>The item code the Other category records, which is the description itself.</summary>
+    public const string OtherItemCode = "other";
+
     private readonly IGenericRequestStepData _data;
     private readonly IGenericRequestJobFillData _jobFillData;
+    private readonly string _descriptionPromptFallback;
+
+    /// <summary>The question the Other category asks, as the stored row declares it, or null when it was not read.</summary>
+    private GenericRequestItemOption? _descriptionQuestion;
 
     public GenericRequestCategoryViewModel(
         IGenericRequestStepData data,
@@ -49,6 +66,7 @@ public sealed partial class GenericRequestCategoryViewModel : GenericRequestStep
 
         _data = data;
         _jobFillData = jobFillData;
+        _descriptionPromptFallback = ResolveDescriptionPromptFallback();
 
         AcceptFillCommand = new AsyncRelayCommand(AcceptFillAsync, () => OfferState == GenericRequestJobFillOfferState.Offered);
         DeclineFillCommand = new RelayCommand(DeclineFill, () => OfferState == GenericRequestJobFillOfferState.Offered);
@@ -69,6 +87,10 @@ public sealed partial class GenericRequestCategoryViewModel : GenericRequestStep
     /// <summary>The category the requester has chosen, or <see langword="null"/> before they choose one.</summary>
     [ObservableProperty]
     public partial GenericRequestCategoryOption? Selected { get; set; }
+
+    /// <summary>The description the Other category asks for, as it is typed.</summary>
+    [ObservableProperty]
+    public partial string Description { get; set; } = string.Empty;
 
     /// <summary>Which of the four things the offer is doing, for this request.</summary>
     [ObservableProperty]
@@ -145,16 +167,72 @@ public sealed partial class GenericRequestCategoryViewModel : GenericRequestStep
 
     public Visibility FillUnavailableVisibility => IsFillUnavailable ? Visibility.Visible : Visibility.Collapsed;
 
-    protected override bool CanAnswer => Selected is not null;
+    /// <summary>Whether the chosen category asks for a description here instead of offering items.</summary>
+    public bool IsDescriptionAsked =>
+        string.Equals(Selected?.Code, OtherCategoryCode, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
-    /// Choose the card the requester clicked, then leave the step.
+    /// The question the description answers, in the stored row's own words when it was read, and in the approved
+    /// words it ships with when it was not.
+    /// </summary>
+    public string DescriptionPrompt =>
+        string.IsNullOrWhiteSpace(_descriptionQuestion?.PromptText)
+            ? _descriptionPromptFallback
+            : _descriptionQuestion.PromptText;
+
+    /// <summary>The longest description the stored row accepts, or 0 when it sets no ceiling.</summary>
+    public int DescriptionMaxLength => _descriptionQuestion?.MaxLength ?? 200;
+
+    /// <summary>The shortest description the stored row accepts.</summary>
+    public int DescriptionMinLength => Math.Max(0, _descriptionQuestion?.MinLength ?? 5);
+
+    /// <summary>Whether the description is owed, so the step can say why it will not move on.</summary>
+    public bool IsDescriptionIncomplete => IsDescriptionAsked && !IsDescriptionComplete;
+
+    /// <summary>The note shown while the description is unanswered, worded for the person writing it.</summary>
+    public string AnswerIncompleteText => "GenericRequest_Item_Answer_Incomplete.Text".GetLocalized();
+
+    /// <summary>Whether the description block is drawn at all.</summary>
+    public Visibility QuestionVisibility => IsDescriptionAsked ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>Whether the note saying the description is owed is drawn.</summary>
+    public Visibility IncompleteVisibility => IsDescriptionIncomplete ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>
+    /// Whether the step draws its Continue button: only for the category that asks a question here.
+    /// </summary>
+    /// <remarks>
+    /// Every other category's card is the way on — the click chooses and leaves — so a Continue beside those cards
+    /// would be a second control doing what the click already does. The Other category cannot leave on the click,
+    /// because there is no description to leave with yet, so the button appears beside its question.
+    /// </remarks>
+    public bool ShowsContinue => IsDescriptionAsked;
+
+    private bool IsDescriptionComplete
+    {
+        get
+        {
+            var trimmed = Description.Trim();
+
+            return trimmed.Length >= DescriptionMinLength
+                && (DescriptionMaxLength <= 0 || trimmed.Length <= DescriptionMaxLength);
+        }
+    }
+
+    /// <summary>
+    /// A category is a choice, and the Other category also owes a description: the step cannot be left until that is
+    /// written, exactly as the item step refuses to leave a card's question unanswered.
+    /// </summary>
+    protected override bool CanAnswer => Selected is not null && (!IsDescriptionAsked || IsDescriptionComplete);
+
+    /// <summary>
+    /// Choose the card the requester clicked, then leave the step when that card is the whole answer.
     /// </summary>
     /// <param name="option">The card that was clicked.</param>
     /// <remarks>
-    /// The card is the choice and the way on, which is how the item step behaves as well: a click chooses the category
-    /// and leaves, so the step draws no Continue button and marks no card — there is no window in which a chosen card
-    /// sits on screen, so a chosen state would only ever be drawn for a frame.
+    /// The card is the choice and the way on, which is how the item step behaves as well. The exception is the Other
+    /// category, whose item is a description: that card cannot leave until the description is written, so the step
+    /// shows its question and a Continue button instead (owner direction, 2026-12-11).
     /// </remarks>
     [RelayCommand]
     private void SelectCategory(GenericRequestCategoryOption? option)
@@ -168,7 +246,7 @@ public sealed partial class GenericRequestCategoryViewModel : GenericRequestStep
         NotifyAnswerChanged();
     }
 
-    /// <summary>Choose the category behind the card that was clicked, then leave the step.</summary>
+    /// <summary>Choose the category behind the card that was clicked, and leave when there is nothing left to answer.</summary>
     /// <param name="item">The item the grid reported as clicked.</param>
     public void SelectFromItem(object? item)
     {
@@ -200,8 +278,33 @@ public sealed partial class GenericRequestCategoryViewModel : GenericRequestStep
         Selected = Options.FirstOrDefault(option =>
             string.Equals(option.Code, Draft.Category, StringComparison.OrdinalIgnoreCase));
 
+        await LoadDescriptionQuestionAsync();
+
+        // A returned-to step shows the description it recorded, so the request reads the same both times.
+        if (IsDescriptionAsked
+            && string.Equals(Draft.ItemCode?.Trim(), OtherItemCode, StringComparison.OrdinalIgnoreCase))
+        {
+            Description = Draft.Answer;
+        }
+
         Apply(result);
         NotifyAnswerChanged();
+    }
+
+    /// <summary>
+    /// Read the question the Other category asks, so the step asks it in the stored row's own words and holds the
+    /// answer to the length that row declares.
+    /// </summary>
+    /// <remarks>
+    /// A read that fails leaves the question's approved words and lengths in place rather than a bare key, so the one
+    /// category that asks here can still be answered and left when the store is unreachable (FR-021).
+    /// </remarks>
+    private async Task LoadDescriptionQuestionAsync()
+    {
+        var result = await _data.ReadItemsAsync(OtherCategoryCode);
+
+        _descriptionQuestion = result.Items.FirstOrDefault(
+            item => string.Equals(item.Code, OtherItemCode, StringComparison.OrdinalIgnoreCase));
     }
 
     protected override void CommitToDraft()
@@ -211,23 +314,34 @@ public sealed partial class GenericRequestCategoryViewModel : GenericRequestStep
             return;
         }
 
-        if (string.Equals(Draft.Category, selected.Code, StringComparison.OrdinalIgnoreCase))
+        var sameCategory = Draft.Category.Length > 0
+            && string.Equals(Draft.Category, selected.Code, StringComparison.OrdinalIgnoreCase);
+
+        if (!sameCategory)
         {
-            return;
+            // Choosing a different category makes every answer below it a statement about a category the request no
+            // longer belongs to, so they are cleared rather than carried into a request the person did not describe.
+            // A *changed* category also drops the job fill, because the item the fill was taken for is gone with the
+            // rest (FR-009); the first category a request picks has nothing before it to carry anything over from.
+            var changedCategory = Draft.Category.Length > 0;
+
+            Draft.Category = selected.Code;
+            ClearAnswersBelowTheCategory();
+
+            if (changedCategory)
+            {
+                Draft.JobFill = null;
+            }
         }
 
-        // Choosing a different category makes every answer below it a statement about a category the request no
-        // longer belongs to, so they are cleared rather than carried into a request the person did not describe. A
-        // *changed* category also drops the job fill, because the item the fill was taken for is gone with the rest
-        // (FR-009); the first category a request picks has nothing before it to carry anything over from.
-        var changedCategory = Draft.Category.Length > 0;
-
-        Draft.Category = selected.Code;
-        ClearAnswersBelowTheCategory();
-
-        if (changedCategory)
+        // The Other category has no item step: its item is the description written here, so it is recorded here, in
+        // the words the item step would have recorded it with.
+        if (IsDescriptionAsked)
         {
-            Draft.JobFill = null;
+            Draft.ItemCode = OtherItemCode;
+            Draft.ItemName = _descriptionQuestion?.Name ?? OtherCategoryCode;
+            Draft.Answer = Description.Trim();
+            Draft.EstimatedMinutes = _descriptionQuestion?.AllottedMinutes;
         }
     }
 
@@ -319,6 +433,43 @@ public sealed partial class GenericRequestCategoryViewModel : GenericRequestStep
     }
 
     partial void OnOfferStateChanged(GenericRequestJobFillOfferState value) => NotifyOfferChanged();
+
+    partial void OnSelectedChanged(GenericRequestCategoryOption? value) => NotifyDescriptionChanged();
+
+    partial void OnDescriptionChanged(string value) => NotifyDescriptionChanged();
+
+    /// <summary>
+    /// Tell the description block, its note and Continue what the chosen category now asks.
+    /// </summary>
+    private void NotifyDescriptionChanged()
+    {
+        OnPropertyChanged(nameof(IsDescriptionAsked));
+        OnPropertyChanged(nameof(DescriptionPrompt));
+        OnPropertyChanged(nameof(DescriptionMaxLength));
+        OnPropertyChanged(nameof(DescriptionMinLength));
+        OnPropertyChanged(nameof(IsDescriptionIncomplete));
+        OnPropertyChanged(nameof(AnswerIncompleteText));
+        OnPropertyChanged(nameof(QuestionVisibility));
+        OnPropertyChanged(nameof(IncompleteVisibility));
+        OnPropertyChanged(nameof(ShowsContinue));
+        NotifyAnswerChanged();
+    }
+
+    /// <summary>
+    /// The question's approved words, resolved through the resource mechanism so a missing entry shows them rather
+    /// than a resource key (FR-022).
+    /// </summary>
+    private static string ResolveDescriptionPromptFallback()
+    {
+        const string Key = "GenericRequest_Category_Other_Prompt.Text";
+        const string Approved = "Enter a short description";
+
+        var localized = Key.GetLocalized();
+
+        return string.IsNullOrWhiteSpace(localized) || string.Equals(localized, Key, StringComparison.Ordinal)
+            ? Approved
+            : localized;
+    }
 
     partial void OnJobWorkOrderChanged(string value) => NotifyOfferChanged();
 

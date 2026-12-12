@@ -125,6 +125,35 @@ public sealed class GenericRequestItemPageMarkupTests
     }
 
     /// <summary>
+    /// Enter in the answer box is the answer. The Other item is a description and nothing else, so submitting it leaves
+    /// for the review step rather than making the requester reach for the button (owner direction, 2026-12-11).
+    /// </summary>
+    [TestMethod]
+    public void UI_GenericRequestItemPageMarkupTests_TheAnswerBox_TakesEnterAsTheAnswer()
+    {
+        var markup = File.ReadAllText(Path.Combine(RepositoryPatternScan.FindRepositoryRoot(), ItemPagePath));
+        var codeBehind = File.ReadAllText(Path.Combine(RepositoryPatternScan.FindRepositoryRoot(), ItemCodeBehindPath));
+
+        StringAssert.Contains(markup, @"KeyDown=""OnAnswerKeyDown""", "the answer box decides Enter for itself");
+        StringAssert.Contains(
+            markup,
+            @"SelectedItem=""{x:Bind ViewModel.SelectedOption, Mode=TwoWay}""",
+            "the option list states its own choice, which the answer then follows");
+        Assert.IsFalse(
+            markup.Contains(@"SelectedItem=""{x:Bind ViewModel.Answer", StringComparison.Ordinal),
+            "the list must not share the box's answer: an empty list reports a null selection and would delete what "
+            + "was just typed");
+        StringAssert.Contains(
+            codeBehind,
+            "private void OnAnswerKeyDown",
+            "and the page carries the handler the markup names, or the key does nothing");
+        StringAssert.Contains(
+            codeBehind,
+            "ContinueCommand.CanExecute(null)",
+            "Enter leaves only when the answer is one the step may leave with");
+    }
+
+    /// <summary>
     /// Every card draws its glyph on the title's row, and the block beneath the title is drawn only when the card has a
     /// subtitle or a badge — which is what keeps a card that names an item alone level with one that names a system too.
     /// </summary>

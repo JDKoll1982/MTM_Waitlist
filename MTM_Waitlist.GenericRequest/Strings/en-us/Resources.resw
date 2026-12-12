@@ -63,7 +63,7 @@
     <value>Back</value>
   </data>
   <data name="GenericRequest_Dunnage_Empty.Text" xml:space="preserve">
-    <value>This item has no dunnage types.</value>
+    <value>This item has no types.</value>
   </data>
   <data name="GenericRequest_WorkCenter_Intro.Text" xml:space="preserve">
     <value>Pick the work center the request belongs to. Only the work centers this building runs are offered.</value>
@@ -96,7 +96,7 @@
     <value>Type the part number, choose the sequence it is standing at, and check how much is on hand.</value>
   </data>
   <data name="GenericRequest_Dunnage_Title.Text" xml:space="preserve">
-    <value>Choose dunnage</value>
+    <value>Choose Non-Inventoried Item</value>
   </data>
   <data name="GenericRequest_Details_Empty.Text" xml:space="preserve">
     <value>There is nothing to state for this request.</value>
@@ -117,7 +117,7 @@
     <value>No die in Infor Visual matches that search.</value>
   </data>
   <data name="GenericRequest_Dunnage_Intro.Text" xml:space="preserve">
-    <value>Choose a dunnage type, then the part that stands in for it.</value>
+    <value>Choose a type, then the item that stands in for it.</value>
   </data>
   <data name="GenericRequest_Result_Title.Text" xml:space="preserve">
     <value>Result</value>
@@ -150,7 +150,7 @@
     <value>No scrap type is recorded.</value>
   </data>
   <data name="GenericRequest_Details_Quantity.Header" xml:space="preserve">
-    <value>Quantity</value>
+    <value>Skids Needed:</value>
   </data>
   <data name="GenericRequest_Category_Intro.Text" xml:space="preserve">
     <value>The category narrows the item list to the things this work center handles.</value>
@@ -177,7 +177,7 @@
     <value>Last attempt</value>
   </data>
   <data name="GenericRequest_Dunnage_Parts_Title.Text" xml:space="preserve">
-    <value>Dunnage parts</value>
+    <value>Items</value>
   </data>
   <data name="GenericRequest_Part_Stage_FinishedGood.Content" xml:space="preserve">
     <value>Finished good</value>
@@ -212,6 +212,9 @@
   <data name="GenericRequest_Category_JobFill_Attempted.Text" xml:space="preserve">
     <value>Last attempt</value>
   </data>
+  <data name="GenericRequest_Category_Other_Prompt.Text" xml:space="preserve">
+    <value>Enter a short description</value>
+  </data>
   <data name="GenericRequest_JobFill_FromJob.Text" xml:space="preserve">
     <value>From job {0}</value>
   </data>
@@ -234,7 +237,7 @@
     <value>Pick the scrap type the request needs.</value>
   </data>
   <data name="GenericRequest_Item_Intro.Text" xml:space="preserve">
-    <value>Six things a request can be about.</value>
+    <value>Choose what the request is about.</value>
   </data>
   <data name="GenericRequest_Item_Card_Part.Text" xml:space="preserve">
     <value>Part</value>
@@ -248,11 +251,11 @@
   <data name="GenericRequest_Item_Card_Die_Caption.Text" xml:space="preserve">
     <value>one die, or several</value>
   </data>
-  <data name="GenericRequest_Item_Card_Dunnage.Text" xml:space="preserve">
-    <value>Dunnage</value>
+  <data name="GenericRequest_Item_Card_NonInventoried.Text" xml:space="preserve">
+    <value>Non-Inventoried</value>
   </data>
-  <data name="GenericRequest_Item_Card_Dunnage_Caption.Text" xml:space="preserve">
-    <value>a type, then the part</value>
+  <data name="GenericRequest_Item_Card_NonInventoried_Caption.Text" xml:space="preserve">
+    <value>Tables, risers, banding, etc.</value>
   </data>
   <data name="GenericRequest_Item_Card_Scrap.Text" xml:space="preserve">
     <value>Scrap</value>
@@ -339,7 +342,7 @@
     <value>Choose a work center</value>
   </data>
   <data name="GenericRequest_Summary_Dunnage.Label" xml:space="preserve">
-    <value>Dunnage</value>
+    <value>Type and item</value>
   </data>
   <data name="GenericRequest_Details_Title.Text" xml:space="preserve">
     <value>Details</value>
@@ -363,7 +366,7 @@
     <value>Try again</value>
   </data>
   <data name="GenericRequest_Dunnage_Types_Title.Text" xml:space="preserve">
-    <value>Dunnage types</value>
+    <value>Item types</value>
   </data>
   <data name="GenericRequest_Item_Answer_Incomplete.Text" xml:space="preserve">
     <value>Answer the question above to continue.</value>
@@ -473,16 +476,73 @@
   <data name="GenericRequest_Part_Card_OnHand.Text" xml:space="preserve">
     <value>On hand: {0}</value>
   </data>
+  <data name="GenericRequest_Part_ShowNoStock.Content" xml:space="preserve">
+    <value>Show parts with no stock</value>
+  </data>
+  <data name="GenericRequest_Part_NoStockMatch.Text" xml:space="preserve">
+    <value>Every matching part has no stock. Check Show parts with no stock to see them.</value>
+  </data>
+  <data name="GenericRequest_Summary_Card.Text" xml:space="preserve">
+    <value>Request summary</value>
+  </data>
+  <data name="GenericRequest_Scrap_Desc3003Aluminum.Text" xml:space="preserve">
+    <value>Aluminum Sheet &amp; Plate</value>
+  </data>
+  <data name="GenericRequest_Scrap_Desc5052Aluminum.Text" xml:space="preserve">
+    <value>Alloy Aluminum</value>
+  </data>
+  <data name="GenericRequest_Scrap_DescGalvanizedSteel.Text" xml:space="preserve">
+    <value>Zinc Coated Steel</value>
+  </data>
+  <data name="GenericRequest_Scrap_DescSteel.Text" xml:space="preserve">
+    <value>Structural &amp; Carbon Steel</value>
+  </data>
+  <data name="GenericRequest_Scrap_DescSkeleton.Text" xml:space="preserve">
+    <value>Stamped Steel Metal Skeleton</value>
+  </data>
+  <data name="GenericRequest_Scrap_DescGaylord.Text" xml:space="preserve">
+    <value>Bulk Boxed / Loose Scrap</value>
+  </data>
+  <data name="GenericRequest_Summary_Copy.AutomationProperties.Name" xml:space="preserve">
+    <value>Copy the value</value>
+  </data>
+  <data name="GenericRequest_Summary_Copy.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="GenericRequest_Header.Step1" xml:space="preserve">
+    <value>Work Center</value>
+  </data>
+  <data name="GenericRequest_Header.Step2" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="GenericRequest_Header.Step3" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="GenericRequest_Header.Step4" xml:space="preserve">
+    <value>Part</value>
+  </data>
+  <data name="GenericRequest_Header.Step5" xml:space="preserve">
+    <value>Non-Inventoried</value>
+  </data>
+  <data name="GenericRequest_Header.Step6" xml:space="preserve">
+    <value>Scrap</value>
+  </data>
+  <data name="GenericRequest_Header.Step7" xml:space="preserve">
+    <value>Die</value>
+  </data>
+  <data name="GenericRequest_Header.Step8" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="GenericRequest_Header.Step9" xml:space="preserve">
+    <value>Review</value>
+  </data>
+  <data name="GenericRequest_Header.Step10" xml:space="preserve">
+    <value>Result</value>
+  </data>
   <data name="GenericRequest_Details_Reason_Label.Text" xml:space="preserve">
     <value>Why is this the material that should have been here?</value>
   </data>
   <data name="GenericRequest_Details_Reason.PlaceholderText" xml:space="preserve">
     <value>Say what went wrong, e.g. wrong gauge loaded on the press</value>
-  </data>
-  <data name="GenericRequest_Details_Skids_Label.Text" xml:space="preserve">
-    <value>How many skids?</value>
-  </data>
-  <data name="GenericRequest_Details_Skids.PlaceholderText" xml:space="preserve">
-    <value>Number of skids, if you know</value>
   </data>
 </root>

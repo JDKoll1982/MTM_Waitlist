@@ -49,14 +49,22 @@ public sealed class GenericRequestCategoryPageMarkupTests
     }
 
     [TestMethod]
-    public void UI_GenericRequestCategoryPageMarkupTests_TheStep_DrawsNoContinueButton()
+    public void UI_GenericRequestCategoryPageMarkupTests_TheContinueButton_AppearsOnlyBesideTheDescriptionTheOtherCategoryAsks()
     {
         var markup = ReadMarkup();
 
         StringAssert.Contains(
             markup,
-            @"ContinueVisible=""False""",
-            "the card is the way on, so a Continue button beside it would be a second control doing the same thing");
+            @"ContinueVisible=""{x:Bind ViewModel.ShowsContinue, Mode=OneWay}""",
+            "the card is the way on, so Continue appears only for the category that asks a question here");
+        StringAssert.Contains(
+            markup,
+            @"Text=""{x:Bind ViewModel.Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}""",
+            "and that question is the description the step collects");
+        StringAssert.Contains(
+            markup,
+            @"KeyDown=""OnDescriptionKeyDown""",
+            "Enter in the description is the description, so it leaves for the review");
     }
 
     [TestMethod]

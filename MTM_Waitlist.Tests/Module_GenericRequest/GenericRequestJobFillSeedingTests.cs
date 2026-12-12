@@ -302,7 +302,7 @@ public sealed class GenericRequestJobFillSeedingTests
     }
 
     private static GenericRequestPartOption Part(string partNumber) =>
-        new(partNumber, string.Empty, SequenceSource.VisualOwnPart);
+        new(partNumber, string.Empty, SequenceSource.VisualOwnPart, QuantityOnHand: 5m);
 
     private static GenericRequestItemOption Item(string code, bool needsPart) => new(
         Code: code,

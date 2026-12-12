@@ -17,8 +17,8 @@ public sealed class GenericRequestPartRuleTests
 {
     private static readonly GenericRequestPartOption[] s_completions =
     [
-        new("100-AAA", "Bracket", SequenceSource.VisualOwnPart),
-        new("100-AAA-01", "Bracket, revised", SequenceSource.WipFloor),
+        new("100-AAA", "Bracket", SequenceSource.VisualOwnPart, QuantityOnHand: 5m),
+        new("100-AAA-01", "Bracket, revised", SequenceSource.WipFloor, QuantityOnHand: 5m),
     ];
 
     [TestMethod]
@@ -255,8 +255,8 @@ public sealed class GenericRequestPartRuleTests
         var (viewModel, _) = Create(GenericRequestStepResult<GenericRequestPartOption>.Populated(
             (GenericRequestPartOption[])
             [
-                new("21-2884", "Bracket", SequenceSource.VisualOwnPart, "RM_PRESS"),
-                new("21-2884", string.Empty, SequenceSource.WipFloor),
+                new("21-2884", "Bracket", SequenceSource.VisualOwnPart, "RM_PRESS", QuantityOnHand: 5m),
+                new("21-2884", string.Empty, SequenceSource.WipFloor, QuantityOnHand: 5m),
             ],
             DateTimeOffset.UtcNow));
 
@@ -279,8 +279,8 @@ public sealed class GenericRequestPartRuleTests
         var (viewModel, navigator) = Create(GenericRequestStepResult<GenericRequestPartOption>.Populated(
             (GenericRequestPartOption[])
             [
-                new("21-2884", "Bracket", SequenceSource.VisualOwnPart, "RM_PRESS"),
-                new("21-2884", string.Empty, SequenceSource.WipFloor),
+                new("21-2884", "Bracket", SequenceSource.VisualOwnPart, "RM_PRESS", QuantityOnHand: 5m),
+                new("21-2884", string.Empty, SequenceSource.WipFloor, QuantityOnHand: 5m),
             ],
             DateTimeOffset.UtcNow));
         navigator.Draft.PartSystem = GenericRequestPartSystem.Wip;
@@ -308,7 +308,7 @@ public sealed class GenericRequestPartRuleTests
             new StubPartData(new GenericRequestPartCompletions(
                 GenericRequestStepResult<GenericRequestPartOption>.Unavailable(attemptedAtUtc),
                 GenericRequestStepResult<GenericRequestPartOption>.Populated(
-                    (GenericRequestPartOption[])[new("200-BBB", string.Empty, SequenceSource.WipFloor)],
+                    (GenericRequestPartOption[])[new("200-BBB", string.Empty, SequenceSource.WipFloor, QuantityOnHand: 5m)],
                     attemptedAtUtc))),
             navigator,
             new StubPartClassificationProvider());

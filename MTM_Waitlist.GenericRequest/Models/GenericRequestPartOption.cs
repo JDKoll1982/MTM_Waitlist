@@ -67,6 +67,25 @@ public sealed record GenericRequestPartOption(
         "GenericRequest_Part_Card_OnHand.Text".GetLocalized(),
         QuantityOnHand.ToString("0.##", CultureInfo.CurrentCulture));
 
+    /// <summary>Whether the supplying system holds any of this part. Zero is a real answer, not a missing one.</summary>
+    public bool HasStock => QuantityOnHand > 0m;
+
+    /// <summary>
+    /// The card's one secondary line: a floor card's operation and the operation's own name on one line, and a part
+    /// card's description alone. One line rather than three is what keeps the row the height of a row.
+    /// </summary>
+    public string SecondaryDisplay => HasOperation
+        ? Description.Length > 0
+            ? OperationDisplay + " \u2022 " + Description
+            : OperationDisplay
+        : Description;
+
+    /// <summary>Whether the card draws a secondary line at all.</summary>
+    public bool HasSecondary => SecondaryDisplay.Length > 0;
+
+    /// <summary>The glyph that says what kind of row this is, so a list of numbers can be scanned.</summary>
+    public string Glyph => GenericRequestPartGlyphs.For(this);
+
     /// <summary>
     /// Whether the supplying system classified the part at all. The WIP floor holds numbers without the plant's part
     /// master codes, so a floor row answers false and its kind is then unknown rather than guessed.

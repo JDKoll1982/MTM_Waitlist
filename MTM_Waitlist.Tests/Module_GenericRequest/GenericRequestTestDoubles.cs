@@ -211,9 +211,16 @@ internal sealed class StubNewRequestPickerService : INewRequestPickerService
     /// <summary>The definitions the picker holds for every category, unless a test says otherwise.</summary>
     public IReadOnlyList<RequestItemDefinition> Items { get; set; } = Array.Empty<RequestItemDefinition>();
 
+    /// <summary>
+    /// Whether the picker answers only the category it was asked about, which is what the live picker does. A test
+    /// that reads one category while a card on it is answered by another category's row needs this to be true.
+    /// </summary>
+    public bool HonourCategory { get; set; }
+
     public IReadOnlyList<RequestCategory> GetCategoriesInOrder() => Array.Empty<RequestCategory>();
 
-    public IReadOnlyList<RequestItemDefinition> GetItems(RequestCategory category) => Items;
+    public IReadOnlyList<RequestItemDefinition> GetItems(RequestCategory category) =>
+        HonourCategory ? Items.Where(item => item.Category == category).ToArray() : Items;
 
     public IReadOnlyList<RequestItemDefinition> GetVisibleItems(RequestCategory category, RequestJobPartAvailability availability) =>
         Array.Empty<RequestItemDefinition>();

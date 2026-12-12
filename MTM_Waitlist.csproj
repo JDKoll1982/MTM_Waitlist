@@ -78,6 +78,10 @@
     <Content Update="Assets\Placeholders\*.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <!--  The scrap step's six illustrations, one per shipped scrap type.  -->
+    <Content Update="Assets\Scrap\*.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <Content Update="Assets\Icons\*.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>

@@ -23,16 +23,13 @@
     <SolidColorBrush x:Key="GenericRequestCardGlowDepthBrush" Color="CornflowerBlue" />
 
     <!--
-        The part step's two systems each wear their own colour, so a card says which system supplied it before the
-        column header is read: green for Infor Visual, yellow for the WIP floor. Each family has a column edge and a
-        card edge, which is the two variants the sides are told apart by (owner direction, 2026-12-07).
+        The part step's two systems each keep their colour, but as a slim accent bar down the left of every row rather
+        than as a ring around it: green for Infor Visual, amber for the WIP floor. The row's own surface is the native
+        card fill, so the colour says which system answered without drawing a second outline (owner direction,
+        2026-12-11).
     -->
-    <SolidColorBrush x:Key="GenericRequestVisualColumnBrush" Color="SeaGreen" />
-    <SolidColorBrush x:Key="GenericRequestVisualCardEdgeBrush" Color="MediumSeaGreen" />
-    <SolidColorBrush x:Key="GenericRequestVisualCardGlowBrush" Color="PaleGreen" />
-    <SolidColorBrush x:Key="GenericRequestWipColumnBrush" Color="DarkGoldenrod" />
-    <SolidColorBrush x:Key="GenericRequestWipCardEdgeBrush" Color="Goldenrod" />
-    <SolidColorBrush x:Key="GenericRequestWipCardGlowBrush" Color="Khaki" />
+    <SolidColorBrush x:Key="GenericRequestVisualAccentBrush" Color="SeaGreen" />
+    <SolidColorBrush x:Key="GenericRequestWipAccentBrush" Color="Goldenrod" />
 
     <Style x:Key="GenericRequestCardItemStyle" TargetType="GridViewItem">
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -117,84 +114,27 @@
     <Style x:Key="GenericRequestCardClickItemStyle" BasedOn="{StaticResource GenericRequestCardItemStyle}" TargetType="GridViewItem" />
 
     <!--
-        The part card in its system's colour. The structure is the shared card's; what changes is where the colour
-        comes from — the ring and the card's own edge both read the container's BorderBrush, and the ring's middle
-        reads its Background — so one style per system says the whole palette (owner direction, 2026-12-07).
+        The part step draws rows, not tiles: one system's answer is a full-width single-line row on the native card
+        surface, with its system's colour in a slim bar down the left edge and the stock at the right. The row is one
+        line tall, so a term that matches six parts is read at a glance instead of scrolled through (owner direction,
+        2026-12-11).
+
+        A row is a button rather than a list item: the whole row is the choice, so it is keyboard-reachable and
+        pressed like any other button, and no list machinery sits between the page's own scroller and the rows. The
+        accent bar is inside the row content, because both columns share this one template.
     -->
-    <Style x:Key="GenericRequestPartItemStyle" TargetType="GridViewItem">
+    <Style x:Key="GenericRequestPartRowStyle" TargetType="Button">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-        <Setter Property="VerticalContentAlignment" Value="Stretch" />
-        <Setter Property="Margin" Value="0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Margin" Value="0,0,0,6" />
         <Setter Property="Padding" Value="0" />
-        <Setter Property="BorderThickness" Value="2" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="GridViewItem">
-                    <dev:GlowingBorder
-                        Margin="8"
-                        Padding="4"
-                        Duration="6"
-                        Glow="0.6"
-                        GlowBrush1="{TemplateBinding BorderBrush}"
-                        GlowBrush2="{TemplateBinding Background}"
-                        GlowBrush3="{TemplateBinding BorderBrush}"
-                        GlowSize="8"
-                        InnerGlow="0.3"
-                        Kind="Spin"
-                        Radius="8">
-                        <Border
-                            x:Name="CardRoot"
-                            MinHeight="120"
-                            Padding="16"
-                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="8">
-                            <VisualStateManager.VisualStateGroups>
-                                <VisualStateGroup x:Name="CommonStates">
-                                    <VisualState x:Name="Normal" />
-                                    <VisualState x:Name="PointerOver">
-                                        <VisualState.Setters>
-                                            <Setter Target="CardRoot.Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
-                                        </VisualState.Setters>
-                                    </VisualState>
-                                    <VisualState x:Name="Pressed">
-                                        <VisualState.Setters>
-                                            <Setter Target="CardRoot.Background" Value="{ThemeResource SubtleFillColorTertiaryBrush}" />
-                                        </VisualState.Setters>
-                                    </VisualState>
-                                    <VisualState x:Name="Selected">
-                                        <VisualState.Setters>
-                                            <Setter Target="CardRoot.BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
-                                            <Setter Target="CardRoot.BorderThickness" Value="2" />
-                                        </VisualState.Setters>
-                                    </VisualState>
-                                </VisualStateGroup>
-                            </VisualStateManager.VisualStateGroups>
-
-                            <ContentPresenter
-                                Padding="0"
-                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                Content="{TemplateBinding Content}"
-                                ContentTemplate="{TemplateBinding ContentTemplate}"
-                                ContentTransitions="{TemplateBinding ContentTransitions}" />
-                        </Border>
-                    </dev:GlowingBorder>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
-    <!--  Infor Visual's parts: the green family.  -->
-    <Style x:Key="GenericRequestPartVisualItemStyle" BasedOn="{StaticResource GenericRequestPartItemStyle}" TargetType="GridViewItem">
-        <Setter Property="BorderBrush" Value="{StaticResource GenericRequestVisualCardEdgeBrush}" />
-        <Setter Property="Background" Value="{StaticResource GenericRequestVisualCardGlowBrush}" />
-    </Style>
-
-    <!--  The WIP floor's parts: the yellow family.  -->
-    <Style x:Key="GenericRequestPartWipItemStyle" BasedOn="{StaticResource GenericRequestPartItemStyle}" TargetType="GridViewItem">
-        <Setter Property="BorderBrush" Value="{StaticResource GenericRequestWipCardEdgeBrush}" />
-        <Setter Property="Background" Value="{StaticResource GenericRequestWipCardGlowBrush}" />
+        <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorSecondaryBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
     </Style>
 </ResourceDictionary>

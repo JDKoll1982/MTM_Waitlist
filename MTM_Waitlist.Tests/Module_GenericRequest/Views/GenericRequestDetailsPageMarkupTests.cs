@@ -5,14 +5,14 @@ using MTM_Waitlist.Tests.Module_Mock;
 namespace MTM_Waitlist.Tests.Module_GenericRequest.Views;
 
 /// <summary>
-/// The details step asks how many, and only the two questions an Item's own declaration requires a person to answer:
-/// the reason a wrong material is being brought, and the skid count a returning pickup's card draws.
+/// The details step asks how many, and only the question an Item's own declaration requires a person to answer: the
+/// reason a wrong material is being brought.
 /// </summary>
 /// <remarks>
 /// Read as markup rather than by activating the page, because the suite runs headless. The retired description box is
-/// the absence that matters: a later edit that put it back would ask a handler's question again without anyone
-/// noticing. The two new boxes are the opposite case — a question the queue's declaration marks required would
-/// otherwise be raised with nothing in it.
+/// the absence that matters, and so is the skid box: the one figure this step asks for is the count a returning
+/// pickup's card draws, so asking it a second time in a second box was asking the same question twice (owner
+/// direction, 2026-12-11).
 /// </remarks>
 [TestClass]
 public sealed class GenericRequestDetailsPageMarkupTests
@@ -32,11 +32,11 @@ public sealed class GenericRequestDetailsPageMarkupTests
     }
 
     /// <summary>
-    /// The two questions the queue's declarations need a person to answer are on this step, each drawn only for the
-    /// Items that declare them.
+    /// The one question the queue's declarations need a person to answer is on this step, drawn only for the Items
+    /// that declare it. The skid box is gone, because the figure the step already asks for is that count.
     /// </summary>
     [TestMethod]
-    public void UI_GenericRequestDetailsPageMarkupTests_TheDeclaredQuestions_AreAskedOnlyForTheItemsThatDeclareThem()
+    public void UI_GenericRequestDetailsPageMarkupTests_TheDeclaredQuestion_IsAskedOnlyForTheItemsThatDeclareIt()
     {
         var markup = ReadMarkup();
 
@@ -46,11 +46,13 @@ public sealed class GenericRequestDetailsPageMarkupTests
             "Visibility=\"{x:Bind ViewModel.ReasonVisibility, Mode=OneWay}\"",
             "and only when the Item declares it, which the step's own view model decides");
 
-        StringAssert.Contains(markup, "{x:Bind ViewModel.SkidCount, Mode=TwoWay", "the returning pickups ask the skid count");
+        Assert.IsFalse(
+            markup.Contains("GenericRequest_Details_Skids", StringComparison.Ordinal),
+            "the second box that asked for a skid count is gone: the step's one figure covers it");
         StringAssert.Contains(
             markup,
-            "Visibility=\"{x:Bind ViewModel.SkidCountVisibility, Mode=OneWay}\"",
-            "and only when the Item's card draws that cell");
+            "{x:Bind ViewModel.Quantity, Mode=TwoWay}",
+            "and the figure the step does ask for is still its answer");
     }
 
     private static string ReadMarkup() =>

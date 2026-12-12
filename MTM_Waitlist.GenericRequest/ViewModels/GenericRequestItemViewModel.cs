@@ -63,6 +63,18 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
     [ObservableProperty]
     public partial string Answer { get; set; } = string.Empty;
 
+    /// <summary>
+    /// The option the list has chosen, for a card that asks with a list rather than a box.
+    /// </summary>
+    /// <remarks>
+    /// The list cannot be bound to <see cref="Answer"/> itself. A list that is empty — which is what every text
+    /// question draws — reports a null selection the moment its source changes, and a two-way binding would then write
+    /// that null back over the answer, deleting what the requester typed as they typed it (owner report,
+    /// 2026-12-11). The list therefore has its own property, and choosing an option states the answer through it.
+    /// </remarks>
+    [ObservableProperty]
+    public partial string? SelectedOption { get; set; }
+
     /// <summary>The question the chosen item asks, or empty when it asks nothing.</summary>
     public string PromptText => Selected?.PromptText ?? string.Empty;
 
@@ -224,7 +236,11 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
             }
         }
 
-        return null;
+        // A product is named by the part step, so a draft holding one of the four product codes belongs to the Part
+        // card: no shape produces them, and the card that derives them is the one the part step sits behind.
+        return GenericRequestItemShapes.PartDerivedCodes.Contains(Draft.ItemCode, StringComparer.OrdinalIgnoreCase)
+            ? Options.FirstOrDefault(option => option.Shape == GenericRequestItemShape.Part)
+            : null;
     }
 
     /// <summary>
@@ -270,7 +286,7 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
         Draft.RequiresDunnage = selected.NeedsDunnage;
         Draft.RequiresScrap = selected.NeedsScrap;
         Draft.RequiresDie = selected.NeedsDie;
-        Draft.Answer = selected.RequiresAnswer ? Answer.Trim() : string.Empty;
+        Draft.Answer = selected.RequiresAnswer ? (Answer ?? string.Empty).Trim() : string.Empty;
         Draft.EstimatedMinutes = selected.AllottedMinutes;
 
         // The item code is stated only where the card itself names it: a fixed thing, or a card that stands for a
@@ -288,9 +304,11 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
 
     /// <summary>Whether the chosen card's shape produces the item code the draft already holds.</summary>
     private bool ShapeOwnsCurrentCode(GenericRequestItemShape shape) =>
-        GenericRequestItemShapes.Find(Draft.Category, shape) is { } definition
-        && definition.Produces.Any(
-            produced => string.Equals(produced, Draft.ItemCode, StringComparison.OrdinalIgnoreCase));
+        (shape == GenericRequestItemShape.Part
+            && GenericRequestItemShapes.PartDerivedCodes.Contains(Draft.ItemCode, StringComparer.OrdinalIgnoreCase))
+        || (GenericRequestItemShapes.Find(Draft.Category, shape) is { } definition
+            && definition.Produces.Any(
+                produced => string.Equals(produced, Draft.ItemCode, StringComparison.OrdinalIgnoreCase)));
 
     /// <summary>The one stored code a shape records, or empty when the page behind the card decides which of several.</summary>
     private string SingleCodeFor(GenericRequestItemShape shape) =>
@@ -309,7 +327,7 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
         GenericRequestItemShapes.ThingChoices(Draft.Category)
             .FirstOrDefault(candidate => string.Equals(
                 GenericRequestItemCardText.ThingChoiceLabel(candidate),
-                Answer.Trim(),
+                (Answer ?? string.Empty).Trim(),
                 StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
@@ -343,6 +361,11 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
     partial void OnSelectedChanged(GenericRequestItemOption? value)
     {
         AnswerOptions.Clear();
+
+        // The list is emptied above, so whatever it had chosen belongs to the card that is gone. It is reset here
+        // rather than left to the list's own null report, which is deliberately not written back to the answer.
+        SelectedOption = null;
+
         foreach (var option in value?.AnswerOptions ?? Array.Empty<string>())
         {
             AnswerOptions.Add(option);
@@ -377,8 +400,44 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
         NotifyAnswerChanged();
     }
 
+    /// <summary>
+    /// Choosing an option states the answer, because a list choice and a typed answer are the same answer.
+    /// </summary>
+    /// <remarks>
+    /// The list clearing itself — which it does every time its contents change, and which it reports as a null
+    /// selection — states nothing and is deliberately not written back. Writing it back is what deleted the text the
+    /// requester had typed into the box beside it (owner report, 2026-12-11).
+    /// </remarks>
+    partial void OnSelectedOptionChanged(string? value)
+    {
+        if (!string.IsNullOrEmpty(value))
+        {
+            Answer = value;
+        }
+    }
+
     partial void OnAnswerChanged(string value)
     {
+        // The answer normally arrives from the box, but a list that is emptied and refilled can still report a null
+        // selection. A null is folded into "no answer" once, here, before anything reads the answer through the
+        // properties raised below (owner report, 2026-12-11).
+        if (value is null)
+        {
+            Answer = string.Empty;
+            return;
+        }
+
+        // An answer can also arrive without the requester touching the list — restored from a draft, or pre-filled by
+        // the step — so the list is brought to the same answer, and only a real answer is ever put in front of it. A
+        // list that cannot show the value reports null back, which the rule above leaves alone instead of deleting
+        // the answer.
+        if (IsChoiceAnswer
+            && !string.IsNullOrEmpty(value)
+            && !string.Equals(SelectedOption, value, StringComparison.Ordinal))
+        {
+            SelectedOption = value;
+        }
+
         OnPropertyChanged(nameof(IsAnswerIncomplete));
         OnPropertyChanged(nameof(IncompleteVisibility));
         NotifyAnswerChanged();
@@ -394,7 +453,10 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
 
     private bool IsTextAnswerWithinLimits(GenericRequestItemOption selected)
     {
-        var trimmed = Answer.Trim();
+        // The answer is drawn in two controls at once — the free-text box and the option list — and the option list
+        // reports a null selected item whenever the question changes or the list is refilled. A null is therefore a
+        // real value here, not an impossible one: it is read as no answer at all before its length is measured.
+        var trimmed = (Answer ?? string.Empty).Trim();
         var minimum = Math.Max(0, selected.MinLength);
 
         return trimmed.Length >= minimum

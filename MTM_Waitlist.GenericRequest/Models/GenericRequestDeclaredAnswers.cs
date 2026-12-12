@@ -102,7 +102,11 @@ internal static class GenericRequestDeclaredAnswers
                 Add(answers, "Part description", description);
                 Add(answers, "Quantity", requested);
                 Add(answers, "Total Qty In House", stock);
-                Add(answers, "Item Type", disposition);
+
+                // The item type is the state the floor named when the part was read there, and otherwise the plant's
+                // own Visual classification of the number: a delivery has no operation behind it, so the state it
+                // would show is the kind of part it is (owner direction, 2026-12-11).
+                Add(answers, "Item Type", disposition.Length > 0 ? disposition : partType);
                 break;
 
             case "deliver-flatstock":

@@ -6,43 +6,93 @@
     xmlns:controls="using:MTM_Waitlist.GenericRequest.Controls"
     xmlns:converters="using:MTM_Waitlist.Module_Settings.Converters"
     xmlns:models="using:MTM_Waitlist.GenericRequest.Models"
-    xmlns:shared="using:MTM_Waitlist.Module_Shared.Services"
+    xmlns:requestConverters="using:MTM_Waitlist.GenericRequest.Converters"
     HorizontalAlignment="Stretch"
     VerticalAlignment="Stretch">
 
     <Page.Resources>
         <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+        <requestConverters:GenericRequestPartAccentConverter x:Key="PartAccentConverter" />
 
         <!--
-            One part card, drawn in both columns. The column says which system supplied the card, so the card itself
-            carries only the number and the supplying system's description.
+            One part row, drawn in both columns. The column says which system supplied the row, so the row carries only
+            the part number, that system's description of it and how much of it the system holds. It is a single line:
+            the accent bar of the system that answered, the glyph that says what kind of row it is, the number with its
+            one secondary line, and the stock as a pill at the right, which keeps a list of six parts readable without
+            scrolling. The whole row is the choice, so it is a button.
         -->
-        <DataTemplate x:Key="PartCardTemplate" x:DataType="models:GenericRequestPartOption">
-            <Grid
+        <DataTemplate x:Key="PartRowTemplate" x:DataType="models:GenericRequestPartOption">
+            <Button
                 AutomationProperties.Name="{x:Bind PartNumber}"
-                VerticalAlignment="Center">
-                <StackPanel Spacing="4">
-                    <TextBlock
-                        Style="{StaticResource BodyStrongTextBlockStyle}"
-                        Text="{x:Bind PartNumber}"
-                        TextWrapping="Wrap" />
-                    <TextBlock
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="{x:Bind OperationDisplay}"
-                        Visibility="{x:Bind HasOperation, Converter={StaticResource BoolToVisibilityConverter}}" />
-                    <TextBlock
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="{x:Bind Description}"
-                        TextWrapping="Wrap" />
-                    <TextBlock
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="{x:Bind QuantityDisplay}"
-                        TextWrapping="Wrap" />
-                </StackPanel>
-            </Grid>
+                Click="OnPartClicked"
+                Style="{StaticResource GenericRequestPartRowStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="3" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!--  The system's colour, as the left edge of the row rather than a ring around it.  -->
+                    <Border
+                        Grid.Column="0"
+                        Background="{x:Bind Source, Converter={StaticResource PartAccentConverter}}"
+                        CornerRadius="5,0,0,5" />
+
+                    <Grid
+                        Grid.Column="1"
+                        Padding="16,10"
+                        ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <FontIcon
+                            Grid.Column="0"
+                            VerticalAlignment="Center"
+                            FontSize="{StaticResource MediumFontSize}"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Glyph="{x:Bind Glyph}" />
+
+                        <StackPanel
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Spacing="0">
+                            <TextBlock
+                                Style="{StaticResource BodyStrongTextBlockStyle}"
+                                Text="{x:Bind PartNumber}"
+                                TextTrimming="CharacterEllipsis" />
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{x:Bind SecondaryDisplay}"
+                                TextTrimming="CharacterEllipsis"
+                                Visibility="{x:Bind HasSecondary, Converter={StaticResource BoolToVisibilityConverter}}" />
+                        </StackPanel>
+
+                        <!--
+                            The stock at the far right: tinted when there is something to collect, neutral when the
+                            count is zero, so the one row that cannot be collected is the one that stands out.
+                        -->
+                        <Grid Grid.Column="2" VerticalAlignment="Center">
+                            <Border
+                                Background="{ThemeResource ControlFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="12" />
+                            <Border
+                                Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}"
+                                CornerRadius="12"
+                                Visibility="{x:Bind HasStock, Converter={StaticResource BoolToVisibilityConverter}}" />
+                            <TextBlock
+                                Margin="10,2"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{x:Bind QuantityDisplay}" />
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Button>
         </DataTemplate>
     </Page.Resources>
 
@@ -64,20 +114,44 @@
                 <StackPanel Spacing="16">
 
                     <!--
-                        A plain box, as the die step has: the matches it finds are drawn as cards beneath it, and the
-                        box keeps no list of its own. The text is driven by the step rather than the box, so a card
-                        that is clicked or a part is restored writes the box without being read back as typing.
-                        The plant is asked when the requester is done: on Enter, which also states the part, or when
-                        the box loses focus, which only reads (owner direction, 2026-12-07).
+                        The two statements the requester makes themselves sit on the search box's own line rather than
+                        under the cards: the stock box decides what the list shows, and the non-conforming box says
+                        where the stock is. The non-conforming box is always drawn, because a location state is always
+                        the requester's to state (owner direction, 2026-12-11).
+
+                        The text is driven by the step rather than the box, so a card that is clicked or a part is
+                        restored writes the box without being read back as typing. The plant is asked when the
+                        requester is done: on Enter, which also states the part, or when the box loses focus, which
+                        only reads (owner direction, 2026-12-07).
                     -->
-                    <TextBox
-                        x:Uid="GenericRequest_Part_Search"
-                        AutomationProperties.Name="{x:Bind ViewModel.Title}"
-                        KeyDown="OnSearchKeyDown"
-                        LostFocus="OnSearchLostFocus"
-                        PlaceholderText="{x:Bind ViewModel.Title}"
-                        Text="{x:Bind ViewModel.SearchText, Mode=OneWay}"
-                        TextChanged="OnSearchTextChanged" />
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBox
+                            x:Uid="GenericRequest_Part_Search"
+                            AutomationProperties.Name="{x:Bind ViewModel.Title}"
+                            KeyDown="OnSearchKeyDown"
+                            LostFocus="OnSearchLostFocus"
+                            PlaceholderText="{x:Bind ViewModel.Title}"
+                            Text="{x:Bind ViewModel.SearchText, Mode=OneWay}"
+                            TextChanged="OnSearchTextChanged" />
+
+                        <CheckBox
+                            x:Uid="GenericRequest_Part_ShowNoStock"
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            IsChecked="{x:Bind ViewModel.ShowZeroStock, Mode=TwoWay}" />
+
+                        <CheckBox
+                            x:Uid="GenericRequest_Part_Ncm"
+                            Grid.Column="2"
+                            VerticalAlignment="Center"
+                            IsChecked="{x:Bind ViewModel.IsNonConforming, Mode=TwoWay}" />
+                    </Grid>
 
                     <TextBlock
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -93,6 +167,18 @@
                         Visibility="{x:Bind ViewModel.NoMatchVisibility, Mode=OneWay}"
                         Style="{StaticResource BodyTextBlockStyle}" />
 
+                    <!--
+                        A term that matched, but only parts the system holds none of, says so: the box beside the
+                        search box is the answer, and telling the requester the number is unknown would be a lie about
+                        two systems that answered.
+                    -->
+                    <TextBlock
+                        x:Uid="GenericRequest_Part_NoStockMatch"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        TextWrapping="Wrap"
+                        Visibility="{x:Bind ViewModel.NoStockMatchVisibility, Mode=OneWay}"
+                        Style="{StaticResource BodyTextBlockStyle}" />
+
                     <!--  How many parts the term matched, drawn before the cards as the die step draws its count.  -->
                     <TextBlock
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -104,10 +190,11 @@
                         The two systems answer into two columns: Infor Visual on the left, the WIP floor on the right.
                         A number both systems hold is two different parts to this plant, so it is offered in both
                         places rather than one shadowing the other. A column whose own read failed says so in its own
-                        place, because the other system's cards are still worth reading.
-                        A system that answered with no part at all keeps no column: the other takes the whole width,
-                        and the bordered panel around each side is what tells them apart (owner direction,
-                        2026-12-07). The progress bar sits in the middle of the space the cards will fill.
+                        place, because the other system's rows are still worth reading.
+                        A system that answered with no part at all keeps no column: the other takes the whole width
+                        (owner direction, 2026-12-07). Each panel is a native card on a hairline border, and the
+                        system's colour is the accent bar down its rows rather than a ring around the panel (owner
+                        direction, 2026-12-11). The progress bar sits in the middle of the space the rows will fill.
                     -->
                     <Grid>
                         <Grid Visibility="{x:Bind ViewModel.CompletionsVisibility, Mode=OneWay}">
@@ -121,14 +208,25 @@
                                 Grid.ColumnSpan="{x:Bind ViewModel.VisualColumnSpan, Mode=OneWay}"
                                 Padding="12"
                                 Margin="0,0,8,0"
-                                BorderBrush="{StaticResource GenericRequestVisualColumnBrush}"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="1"
                                 CornerRadius="8"
                                 Visibility="{x:Bind ViewModel.VisualColumnVisibility, Mode=OneWay}">
                                 <StackPanel Spacing="8">
-                                    <TextBlock
-                                        x:Uid="GenericRequest_Part_Visual_Header"
-                                        Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                    <StackPanel
+                                        Orientation="Horizontal"
+                                        Spacing="8"
+                                        VerticalAlignment="Center">
+                                        <TextBlock
+                                            x:Uid="GenericRequest_Part_Visual_Header"
+                                            VerticalAlignment="Center"
+                                            Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                        <InfoBadge
+                                            VerticalAlignment="Center"
+                                            Style="{ThemeResource InformationalValueInfoBadgeStyle}"
+                                            Value="{x:Bind ViewModel.VisualCount, Mode=OneWay}" />
+                                    </StackPanel>
 
                                     <TextBlock
                                         x:Uid="GenericRequest_Part_Visual_Unavailable"
@@ -142,24 +240,16 @@
                                         Command="{x:Bind ViewModel.RetryCommand}"
                                         Visibility="{x:Bind ViewModel.VisualUnavailableVisibility, Mode=OneWay}" />
 
-                                    <GridView
+                                    <ItemsControl
                                         x:Uid="GenericRequest_Part_Visual_List"
-                                        IsItemClickEnabled="True"
-                                        ItemClick="OnPartClicked"
-                                        ItemContainerStyle="{StaticResource GenericRequestPartVisualItemStyle}"
-                                        ItemTemplate="{StaticResource PartCardTemplate}"
-                                        ItemsSource="{x:Bind ViewModel.VisualCompletions}"
-                                        ScrollViewer.VerticalScrollBarVisibility="Disabled"
-                                        ScrollViewer.VerticalScrollMode="Disabled"
-                                        SelectionMode="None"
-                                        shared:CardGridSizing.MaximumColumns="3"
-                                        shared:CardGridSizing.MinimumCardWidth="240">
-                                        <GridView.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <ItemsWrapGrid HorizontalAlignment="Stretch" Orientation="Horizontal" />
-                                            </ItemsPanelTemplate>
-                                        </GridView.ItemsPanel>
-                                    </GridView>
+                                        ItemTemplate="{StaticResource PartRowTemplate}"
+                                        ItemsSource="{x:Bind ViewModel.VisualCompletions}">
+                                        <ItemsControl.ItemContainerStyle>
+                                            <Style TargetType="ContentPresenter">
+                                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                            </Style>
+                                        </ItemsControl.ItemContainerStyle>
+                                    </ItemsControl>
                                 </StackPanel>
                             </Border>
 
@@ -168,14 +258,25 @@
                                 Grid.ColumnSpan="{x:Bind ViewModel.WipColumnSpan, Mode=OneWay}"
                                 Padding="12"
                                 Margin="8,0,0,0"
-                                BorderBrush="{StaticResource GenericRequestWipColumnBrush}"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="1"
                                 CornerRadius="8"
                                 Visibility="{x:Bind ViewModel.WipColumnVisibility, Mode=OneWay}">
                                 <StackPanel Spacing="8">
-                                    <TextBlock
-                                        x:Uid="GenericRequest_Part_Wip_Header"
-                                        Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                    <StackPanel
+                                        Orientation="Horizontal"
+                                        Spacing="8"
+                                        VerticalAlignment="Center">
+                                        <TextBlock
+                                            x:Uid="GenericRequest_Part_Wip_Header"
+                                            VerticalAlignment="Center"
+                                            Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                        <InfoBadge
+                                            VerticalAlignment="Center"
+                                            Style="{ThemeResource InformationalValueInfoBadgeStyle}"
+                                            Value="{x:Bind ViewModel.WipCount, Mode=OneWay}" />
+                                    </StackPanel>
 
                                     <TextBlock
                                         x:Uid="GenericRequest_Part_Wip_Unavailable"
@@ -189,24 +290,16 @@
                                         Command="{x:Bind ViewModel.RetryCommand}"
                                         Visibility="{x:Bind ViewModel.WipUnavailableVisibility, Mode=OneWay}" />
 
-                                    <GridView
+                                    <ItemsControl
                                         x:Uid="GenericRequest_Part_Wip_List"
-                                        IsItemClickEnabled="True"
-                                        ItemClick="OnPartClicked"
-                                        ItemContainerStyle="{StaticResource GenericRequestPartWipItemStyle}"
-                                        ItemTemplate="{StaticResource PartCardTemplate}"
-                                        ItemsSource="{x:Bind ViewModel.WipCompletions}"
-                                        ScrollViewer.VerticalScrollBarVisibility="Disabled"
-                                        ScrollViewer.VerticalScrollMode="Disabled"
-                                        SelectionMode="None"
-                                        shared:CardGridSizing.MaximumColumns="3"
-                                        shared:CardGridSizing.MinimumCardWidth="240">
-                                        <GridView.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <ItemsWrapGrid HorizontalAlignment="Stretch" Orientation="Horizontal" />
-                                            </ItemsPanelTemplate>
-                                        </GridView.ItemsPanel>
-                                    </GridView>
+                                        ItemTemplate="{StaticResource PartRowTemplate}"
+                                        ItemsSource="{x:Bind ViewModel.WipCompletions}">
+                                        <ItemsControl.ItemContainerStyle>
+                                            <Style TargetType="ContentPresenter">
+                                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                            </Style>
+                                        </ItemsControl.ItemContainerStyle>
+                                    </ItemsControl>
                                 </StackPanel>
                             </Border>
                         </Grid>
@@ -217,27 +310,6 @@
                             <ProgressBar IsIndeterminate="True" VerticalAlignment="Center" />
                         </Grid>
                     </Grid>
-
-                    <!--
-                        What the stated part is, and the two things its number cannot say: where the product is in the
-                        plant's flow, and whether the stock sits at a non-conforming location.
-                    -->
-                    <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.NonConformingVisibility, Mode=OneWay}">
-                        <StackPanel Spacing="4" Visibility="{x:Bind ViewModel.ProductStateVisibility, Mode=OneWay}">
-                            <TextBlock
-                                x:Uid="GenericRequest_Part_ProductState_Title"
-                                Style="{StaticResource BodyStrongTextBlockStyle}" />
-                            <ComboBox
-                                AutomationProperties.Name="{x:Bind ViewModel.Title}"
-                                HorizontalAlignment="Stretch"
-                                ItemsSource="{x:Bind ViewModel.ProductStateChoices}"
-                                SelectedItem="{x:Bind ViewModel.ProductStateChoice, Mode=TwoWay}" />
-                        </StackPanel>
-
-                        <CheckBox
-                            x:Uid="GenericRequest_Part_Ncm"
-                            IsChecked="{x:Bind ViewModel.IsNonConforming, Mode=TwoWay}" />
-                    </StackPanel>
 
                     <!--
                         The wrong-material correction: only Deliver carries an item for it, and only for a material, so
@@ -304,68 +376,29 @@
                         </Border>
                     </StackPanel>
 
-                    <StackPanel Spacing="8">
+                    <!--
+                        The figure itself is on the row the part was taken from, and on the detail card a coil or a
+                        flatstock draws, so it is not repeated below the rows. What stays is the one thing those
+                        cannot say: a read that failed, with its own attempt time and retry, because a failure that
+                        said nothing would leave the step waiting with no way on (owner direction, 2026-12-11).
+                    -->
+                    <StackPanel
+                        Spacing="8"
+                        Visibility="{x:Bind ViewModel.QuantityUnavailableVisibility, Mode=OneWay}">
                         <TextBlock
-                            x:Uid="GenericRequest_Part_Quantity_Title"
-                            Visibility="{x:Bind ViewModel.QuantityHeadingVisibility, Mode=OneWay}"
-                            Style="{StaticResource BodyStrongTextBlockStyle}" />
-
-                        <StackPanel
-                            Orientation="Horizontal"
-                            Spacing="12"
-                            Visibility="{x:Bind ViewModel.QuantityAnsweredVisibility, Mode=OneWay}">
-                            <TextBlock
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Text="{x:Bind ViewModel.StageLabel, Mode=OneWay}"
-                                Visibility="{x:Bind ViewModel.StageVisibility, Mode=OneWay}"
-                                Style="{StaticResource BodyTextBlockStyle}" />
-                            <TextBlock
-                                Text="{x:Bind ViewModel.QuantityFigure, Mode=OneWay}"
-                                Style="{StaticResource SubtitleTextBlockStyle}" />
-                            <TextBlock
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Text="{x:Bind ViewModel.QuantityAnsweredBy, Mode=OneWay}"
-                                Style="{StaticResource BodyTextBlockStyle}" />
-                        </StackPanel>
-
-                        <StackPanel
-                            Orientation="Horizontal"
-                            Spacing="8"
-                            Visibility="{x:Bind ViewModel.NextResourceVisibility, Mode=OneWay}">
-                            <TextBlock
-                                x:Uid="GenericRequest_Part_NextResource"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Style="{StaticResource BodyTextBlockStyle}" />
-                            <TextBlock
-                                Text="{x:Bind ViewModel.NextResourceDisplay, Mode=OneWay}"
-                                Style="{StaticResource BodyTextBlockStyle}" />
-                        </StackPanel>
-
-                        <TextBlock
-                            x:Uid="GenericRequest_Part_Quantity_NothingOnHand"
+                            x:Uid="GenericRequest_Part_Quantity_Unavailable"
                             Foreground="{ThemeResource SystemFillColorCautionBrush}"
                             TextWrapping="Wrap"
-                            Visibility="{x:Bind ViewModel.NothingOnHandVisibility, Mode=OneWay}"
                             Style="{StaticResource BodyTextBlockStyle}" />
-
-                        <StackPanel
-                            Spacing="8"
-                            Visibility="{x:Bind ViewModel.QuantityUnavailableVisibility, Mode=OneWay}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
                             <TextBlock
-                                x:Uid="GenericRequest_Part_Quantity_Unavailable"
-                                Foreground="{ThemeResource SystemFillColorCautionBrush}"
-                                TextWrapping="Wrap"
-                                Style="{StaticResource BodyTextBlockStyle}" />
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Text="{x:Bind ViewModel.QuantityAttemptedAtDisplay, Mode=OneWay}"
-                                    Style="{StaticResource CaptionTextBlockStyle}" />
-                                <Button
-                                    x:Uid="GenericRequest_Part_Quantity_Retry"
-                                    AutomationProperties.Name="{x:Bind ViewModel.Title}"
-                                    Command="{x:Bind ViewModel.RetryQuantityCommand}" />
-                            </StackPanel>
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Text="{x:Bind ViewModel.QuantityAttemptedAtDisplay, Mode=OneWay}"
+                                Style="{StaticResource CaptionTextBlockStyle}" />
+                            <Button
+                                x:Uid="GenericRequest_Part_Quantity_Retry"
+                                AutomationProperties.Name="{x:Bind ViewModel.Title}"
+                                Command="{x:Bind ViewModel.RetryQuantityCommand}" />
                         </StackPanel>
                     </StackPanel>
 

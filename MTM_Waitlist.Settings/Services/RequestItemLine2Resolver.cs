@@ -82,6 +82,15 @@ public sealed class RequestItemLine2Resolver
         ArgumentNullException.ThrowIfNull(item);
 
         var template = item.CardLine1Template ?? string.Empty;
+        if (template.Length == 0)
+        {
+            // A card whose identifier is a value — a part number, a die, a scrap type — says what the item is before
+            // it, so the heading and the value read as one statement: `Pickup Finished Goods (FG): 21-28841-006`.
+            // A card whose identifier is the item's own name already says it, and naming it twice would read
+            // `Pickup Riser Table: Riser Table` (owner direction, 2026-12-11).
+            return IdentifierIsAValue(item) ? ComposedHeading(item) : item.UmbrellaVerb;
+        }
+
         if (template.IndexOf('{') < 0)
         {
             return item.UmbrellaVerb;
@@ -93,6 +102,24 @@ public sealed class RequestItemLine2Resolver
         return TryResolveTemplate(template, tokens, out var text, out _)
             ? text
             : item.UmbrellaVerb;
+    }
+
+    /// <summary>Whether the Item's identifier is a value rather than the Item's own name.</summary>
+    private static bool IdentifierIsAValue(RequestItemDefinition item) =>
+        (item.CardLine2Template ?? string.Empty).Contains('{', StringComparison.Ordinal);
+
+    /// <summary>
+    /// The heading a card wears when its identifier is a value: the category, then the item, then a colon.
+    /// </summary>
+    private static string ComposedHeading(RequestItemDefinition item)
+    {
+        var categoryName = RequestItemCatalog.ResolveCategoryName(item.Category);
+        var itemName = ResolveDisplayName(item);
+
+        // The Other category's item is called Other as well, so naming both would read `Other Other:`.
+        return string.Equals(categoryName, itemName, StringComparison.OrdinalIgnoreCase)
+            ? $"{categoryName}:"
+            : $"{categoryName} {itemName}:";
     }
 
     /// <summary>

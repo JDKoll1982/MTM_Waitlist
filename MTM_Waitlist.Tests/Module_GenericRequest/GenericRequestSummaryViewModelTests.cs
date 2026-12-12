@@ -129,16 +129,23 @@ public sealed class GenericRequestSummaryViewModelTests
             "a scrap request has no stage, so the review must not report one as 'Not recorded'.");
     }
 
+    /// <summary>
+    /// The stage is gone from the review: the step no longer asks where the product is, so a proved part's review
+    /// has no stage to report and must not draw one from a value nobody chose (owner direction, 2026-12-11).
+    /// </summary>
     [TestMethod]
-    public async Task ViewModel_GenericRequestSummaryViewModelTests_LoadAsync_AProvedPartRequestStillReviewsItsStage()
+    public async Task ViewModel_GenericRequestSummaryViewModelTests_LoadAsync_AProvedPartRequestReviewsNoStage()
     {
         var (viewModel, _) = Create(new StubGenericRequestStepData(), PartDraft());
 
         await viewModel.LoadAsync();
 
-        Assert.IsTrue(
+        Assert.IsFalse(
             Labels(viewModel).Any(label => label.Contains("Stage", StringComparison.OrdinalIgnoreCase)),
-            "a proved part's stage is derived and is exactly what the review is for.");
+            "the stage row is gone from the review, whichever kind of request is being reviewed");
+        Assert.IsTrue(
+            viewModel.Rows.Any(row => row.Value.Contains("MMC0001000", StringComparison.Ordinal)),
+            "and the part the requester stated is still on the review");
     }
 
     [TestMethod]

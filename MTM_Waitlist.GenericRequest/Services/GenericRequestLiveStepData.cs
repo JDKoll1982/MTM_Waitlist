@@ -135,6 +135,22 @@ public sealed class GenericRequestLiveStepData : IGenericRequestStepData
             return GenericRequestStepResult<GenericRequestItemOption>.Empty(DateTimeOffset.UtcNow);
         }
 
+        // The Other card is offered on every category, but the row that gives it its question lives under the Other
+        // category rather than this one. Without it the card asks nothing, so a press would leave the step with no
+        // description at all — which is exactly what the request is for (owner direction, 2026-12-11).
+        IReadOnlyList<RequestItemDefinition> offered = definitions;
+        var otherDefinition = requestCategory == RequestCategory.Other
+            ? null
+            : _pickerService.GetItems(RequestCategory.Other).FirstOrDefault(
+                definition => string.Equals(definition.Id, "other", StringComparison.OrdinalIgnoreCase));
+
+        if (otherDefinition is not null
+            && !definitions.Any(
+                definition => string.Equals(definition.Id, otherDefinition.Id, StringComparison.OrdinalIgnoreCase)))
+        {
+            offered = definitions.Append(otherDefinition).ToArray();
+        }
+
         RequestItemConfigurationSet configurations;
         try
         {
@@ -155,7 +171,7 @@ public sealed class GenericRequestLiveStepData : IGenericRequestStepData
         // An item whose configuration cannot be read cannot be offered, because the flow would then present it
         // without the question it was supposed to ask. The whole step reports unavailable rather than quietly
         // dropping the item, so the requester is told the source is not usable (FR-021, FR-029).
-        foreach (var definition in definitions)
+        foreach (var definition in offered)
         {
             if (!configurations.Contains(definition.Id))
             {
@@ -164,7 +180,7 @@ public sealed class GenericRequestLiveStepData : IGenericRequestStepData
             }
         }
 
-        var options = definitions
+        var options = offered
             .Select(definition => ToOption(definition, configurations.Get(definition.Id)))
             .ToArray();
 

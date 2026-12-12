@@ -1,5 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using MTM_Waitlist.Module_Settings.Models;
+using MTM_Waitlist.Tests.Module_Mock;
 
 namespace MTM_Waitlist.Tests.Module_Settings;
 
@@ -81,11 +82,15 @@ public sealed class RequestItemCatalogTests
     public void Service_RequestItemCatalogTests_Catalog_UmbrellaVerbOverridesTheWrongMaterialItems()
     {
         // The two wrong-material Items carry their own first line, pinned verbatim, rather than the
-        // plain Category word (contract §2, FR-029); the die Items do the same (FR-053).
+        // plain Category word (contract §2, FR-029); the die and scrap Items do the same (FR-053).
         Assert.AreEqual("Wrong Coil Bring:", RequestItemCatalog.FindById("deliver-wrong-coil")!.UmbrellaVerb);
         Assert.AreEqual("Wrong Flatstock Bring:", RequestItemCatalog.FindById("deliver-wrong-flatstock")!.UmbrellaVerb);
         Assert.AreEqual("Pickup Die:", RequestItemCatalog.FindById("pickup-die")!.UmbrellaVerb);
         Assert.AreEqual("Deliver Die:", RequestItemCatalog.FindById("deliver-die")!.UmbrellaVerb);
+        Assert.AreEqual(
+            "Pickup Scrap:",
+            RequestItemCatalog.FindById("pickup-scrap")!.UmbrellaVerb,
+            "A scrap card names the kind of request, so the type its identifier fills reads as the thing picked up.");
         Assert.AreEqual("Deliver", RequestItemCatalog.FindById("deliver-coil")!.UmbrellaVerb);
     }
 
@@ -101,6 +106,28 @@ public sealed class RequestItemCatalogTests
             Assert.IsFalse(
                 string.IsNullOrWhiteSpace(item.CardLine2Template),
                 $"Item '{item.Id}' must carry a Line 2 template.");
+        }
+    }
+
+    /// <summary>
+    /// Every Item's display name is shipped, so a card's heading names the item in the plant's own words rather than
+    /// falling back to the catalogue's normalized spelling (owner direction, 2026-12-11).
+    /// </summary>
+    [TestMethod]
+    public void Service_RequestItemCatalogTests_Catalog_EveryItemsDisplayNameIsShipped()
+    {
+        var resources = File.ReadAllText(Path.Combine(
+            RepositoryPatternScan.FindRepositoryRoot(),
+            "Strings",
+            "en-us",
+            "Resources.resw"));
+
+        foreach (var item in RequestItemCatalog.Items)
+        {
+            StringAssert.Contains(
+                resources,
+                $"name=\"{RequestItemCatalog.DisplayNameResourceKeyFor(item.Id)}\"",
+                $"Item '{item.Id}' has no display-name entry, so its card heading would read its catalogue code spelling.");
         }
     }
 

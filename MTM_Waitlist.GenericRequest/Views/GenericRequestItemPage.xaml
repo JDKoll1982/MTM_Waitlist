@@ -155,6 +155,7 @@
                         Style="{StaticResource BodyStrongTextBlockStyle}" />
                     <TextBox
                         AutomationProperties.Name="{x:Bind ViewModel.PromptText, Mode=OneWay}"
+                        KeyDown="OnAnswerKeyDown"
                         MaxLength="{x:Bind ViewModel.MaxAnswerLength, Mode=OneWay}"
                         Text="{x:Bind ViewModel.Answer, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                         Visibility="{x:Bind ViewModel.TextAnswerVisibility, Mode=OneWay}" />
@@ -162,7 +163,7 @@
                         AutomationProperties.Name="{x:Bind ViewModel.PromptText, Mode=OneWay}"
                         HorizontalAlignment="Stretch"
                         ItemsSource="{x:Bind ViewModel.AnswerOptions, Mode=OneWay}"
-                        SelectedItem="{x:Bind ViewModel.Answer, Mode=TwoWay}"
+                        SelectedItem="{x:Bind ViewModel.SelectedOption, Mode=TwoWay}"
                         Visibility="{x:Bind ViewModel.ChoiceAnswerVisibility, Mode=OneWay}" />
                     <TextBlock
                         Foreground="{ThemeResource SystemFillColorCautionBrush}"

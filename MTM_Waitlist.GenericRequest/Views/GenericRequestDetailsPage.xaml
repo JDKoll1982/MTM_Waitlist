@@ -37,16 +37,6 @@
                         Text="{x:Bind ViewModel.Reason, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                         TextWrapping="Wrap" />
                 </StackPanel>
-
-                <StackPanel Spacing="4" Visibility="{x:Bind ViewModel.SkidCountVisibility, Mode=OneWay}">
-                    <TextBlock
-                        x:Uid="GenericRequest_Details_Skids_Label"
-                        Style="{StaticResource BodyStrongTextBlockStyle}" />
-                    <TextBox
-                        x:Uid="GenericRequest_Details_Skids"
-                        AutomationProperties.Name="{x:Bind ViewModel.Title}"
-                        Text="{x:Bind ViewModel.SkidCount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                </StackPanel>
             </StackPanel>
         </controls:GenericRequestStepFrame.Body>
     </controls:GenericRequestStepFrame>

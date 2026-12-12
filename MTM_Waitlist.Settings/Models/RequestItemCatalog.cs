@@ -113,6 +113,10 @@ public static class RequestItemCatalog
         // appends the requesting job's part number so the handler knows which part the die is for (FR-005).
         "pickup-die" => PinnedLine1ForKey(id, "Pickup Die:"),
         "deliver-die" => PinnedLine1ForKey(id, "Deliver Die:"),
+        // The scrap Item's card reads `Pickup Scrap: <type>`: the kind of request, then the type the requester
+        // stated, which the identifier supplies. Without this the card reads `Pickup Gaylord` — the category word
+        // and the type run together, with nothing saying what is being picked up (owner direction, 2026-12-11).
+        "pickup-scrap" => PinnedLine1ForKey(id, "Pickup Scrap:"),
         _ => category switch
         {
             RequestCategory.Pickup => "Pickup",

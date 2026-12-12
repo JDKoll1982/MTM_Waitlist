@@ -58,6 +58,49 @@ public sealed class GenericRequestItemQuestionTests
     }
 
     [TestMethod]
+    public async Task Service_GenericRequestItemQuestionTests_TheOtherCardAsksItsDescriptionQuestionOnAnyCategory()
+    {
+        // The symptom this pins: the Other card is offered on every category, but the row that gives it its question
+        // is stored under the Other category. Read only for the chosen category, the card asked nothing, so pressing
+        // it left the item step with no description at all (owner direction, 2026-12-11).
+        var data = LiveData(
+            [
+                Definition("pickup-coil", "{part_number}"),
+                Definition("other", "{answer}", RequestCategory.Other),
+            ],
+            [
+                new RequestItemConfiguration { Item = "pickup-coil" },
+                new RequestItemConfiguration
+                {
+                    Item = "other",
+                    RequiresAnswer = true,
+                    AnswerValueType = RequestItemValueType.Text,
+                    PromptText = "Enter a short description",
+                    MinLength = 5,
+                    MaxLength = 200,
+                    DetailFields = Array.Empty<RequestItemFieldDefinition>(),
+                },
+            ],
+            honourCategory: true);
+
+        var result = await data.ReadItemsAsync(RequestCategory.Pickup.ToString());
+        var cards = GenericRequestItemShapes.CardsFor(
+            RequestCategory.Pickup.ToString(),
+            result.Items,
+            GenericRequestPartSystem.Visual);
+
+        var other = cards.Single(card => card.Shape == GenericRequestItemShape.Other);
+
+        Assert.AreEqual(
+            GenericRequestAnswerKind.Text,
+            other.AnswerKind,
+            "the Other card asks for the description its stored row declares, so the step stays to collect it");
+        Assert.AreEqual("Enter a short description", other.PromptText, "and asks it in the row's own words");
+        Assert.AreEqual(5, other.MinLength, "the answer is held to the row's shortest acceptable length");
+        Assert.AreEqual(200, other.MaxLength, "and to its longest");
+    }
+
+    [TestMethod]
     public async Task Service_GenericRequestItemQuestionTests_AnItemWithItsOwnOptionsIsStillAskedOnTheItemStep()
     {
         var configuration = Configuration(
@@ -116,12 +159,25 @@ public sealed class GenericRequestItemQuestionTests
         RequestItemDefinition definition,
         RequestItemConfiguration configuration)
     {
-        var data = new GenericRequestLiveStepData(
+        var data = LiveData([definition], [configuration], honourCategory: false);
+
+        var result = await data.ReadItemsAsync(definition.Category.ToString());
+
+        Assert.AreEqual(GenericRequestPresentation.Populated, result.Presentation, "the item step must offer the item");
+
+        return result.Items;
+    }
+
+    private static GenericRequestLiveStepData LiveData(
+        RequestItemDefinition[] definitions,
+        RequestItemConfiguration[] configurations,
+        bool honourCategory) =>
+        new(
             new StubWorkCenterCatalogService(),
-            new StubNewRequestPickerService { Items = (MTM_Waitlist.Module_Settings.Models.RequestItemDefinition[])[definition] },
+            new StubNewRequestPickerService { Items = definitions, HonourCategory = honourCategory },
             new StubRequestItemConfigurationService
             {
-                Configurations = RequestItemConfigurationSet.From((MTM_Waitlist.Module_Settings.Models.RequestItemConfiguration[])[configuration]),
+                Configurations = RequestItemConfigurationSet.From(configurations),
             },
             new RecordingGenericRequestSubmitter(),
             new StubPersonIdentity(),
@@ -131,21 +187,17 @@ public sealed class GenericRequestItemQuestionTests
             new FakeDunnageCatalogueReader(),
             new FakeLuggerArrangementService());
 
-        var result = await data.ReadItemsAsync(definition.Category.ToString());
-
-        Assert.AreEqual(GenericRequestPresentation.Populated, result.Presentation, "the item step must offer the item");
-
-        return result.Items;
-    }
-
-    private static RequestItemDefinition Definition(string id, string cardLine2Template) => new()
+    private static RequestItemDefinition Definition(
+        string id,
+        string cardLine2Template,
+        RequestCategory category = RequestCategory.Pickup) => new()
     {
-        Category = RequestCategory.Pickup,
+        Category = category,
         Order = 1,
         Id = id,
         DisplayNameResourceKey = $"RequestItem.{id}.DisplayName",
         NormalizedName = id,
-        UmbrellaVerb = "Pickup",
+        UmbrellaVerb = category.ToString(),
         CardLine2Template = cardLine2Template,
         ProducedValue = cardLine2Template,
     };

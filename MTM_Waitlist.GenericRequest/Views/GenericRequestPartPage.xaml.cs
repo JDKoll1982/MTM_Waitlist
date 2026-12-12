@@ -63,8 +63,8 @@ public sealed partial class GenericRequestPartPage : Page
     }
 
     /// <summary>
-    /// Choosing a match is the acceptance: the card the requester clicked names the part the request is about.
+    /// Choosing a match is the acceptance: the row the requester pressed names the part the request is about.
     /// </summary>
-    private void OnPartClicked(object sender, ItemClickEventArgs e)
-        => _ = ViewModel.SelectPartFromItemAsync(e.ClickedItem);
+    private void OnPartClicked(object sender, RoutedEventArgs e)
+        => _ = ViewModel.SelectPartFromItemAsync((sender as FrameworkElement)?.DataContext);
 }

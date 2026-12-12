@@ -1,5 +1,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
+using Microsoft.UI.Xaml;
+
 using MTM_Waitlist.GenericRequest.Contracts;
 using MTM_Waitlist.GenericRequest.Models;
 using MTM_Waitlist.GenericRequest.ViewModels;
@@ -102,7 +104,7 @@ public sealed class GenericRequestCategoryViewModelTests
     public async Task ViewModel_GenericRequestCategoryViewModelTests_ContinueCommand_AChangedCategoryClearsEverythingStatedBelowIt()
     {
         var (viewModel, _, navigator) = Create(
-            Populated(("Pickup", "Move it"), ("Other", "Anything else")),
+            Populated(("Pickup", "Move it"), ("Deliver", "Deliver it")),
             draft =>
             {
                 draft.WorkCenter = "WC-1";
@@ -128,12 +130,12 @@ public sealed class GenericRequestCategoryViewModelTests
             });
 
         await viewModel.LoadAsync();
-        viewModel.SelectCategoryCommand.Execute(viewModel.Options.Single(option => option.Code == "Other"));
+        viewModel.SelectCategoryCommand.Execute(viewModel.Options.Single(option => option.Code == "Deliver"));
         await viewModel.ContinueCommand.ExecuteAsync(null);
 
         var draft = navigator.Draft;
 
-        Assert.AreEqual("Other", draft.Category);
+        Assert.AreEqual("Deliver", draft.Category);
         Assert.AreEqual("WC-1", draft.WorkCenter, "the work center the requester chose is kept");
         Assert.AreEqual("Expo Drive", draft.Building);
 
@@ -182,6 +184,56 @@ public sealed class GenericRequestCategoryViewModelTests
         Assert.AreEqual("pickup-die", navigator.Draft.ItemCode, "going back and forward changes nothing");
         Assert.AreEqual("FGT0602-01", navigator.Draft.DieNumber);
         Assert.IsTrue(navigator.Draft.RequiresDie);
+    }
+
+    [TestMethod]
+    public async Task ViewModel_GenericRequestCategoryViewModelTests_ChoosingTheOtherCategory_AsksForTheDescriptionBeforeItLeaves()
+    {
+        var (viewModel, _, navigator) = Create(
+            Populated(("Pickup", "Move it"), ("Other", "Anything else")),
+            _ => { });
+
+        await viewModel.LoadAsync();
+        viewModel.SelectFromItem(viewModel.Options.Single(option => option.Code == "Other"));
+
+        Assert.AreEqual(
+            0,
+            navigator.Visited.Count,
+            "the Other category asks a question here, so its click cannot leave the step");
+        Assert.AreEqual(Visibility.Visible, viewModel.QuestionVisibility, "the description box is drawn");
+        Assert.IsTrue(viewModel.ShowsContinue, "and Continue is the way on beside it");
+        Assert.IsFalse(
+            viewModel.ContinueCommand.CanExecute(null),
+            "a request that is only a description cannot leave without one");
+
+        viewModel.Description = "the standing desk by the window";
+
+        Assert.IsTrue(viewModel.ContinueCommand.CanExecute(null), "the description is the answer");
+    }
+
+    [TestMethod]
+    public async Task ViewModel_GenericRequestCategoryViewModelTests_ContinueCommand_TheOtherCategoryRecordsTheDescriptionAndLeadsToTheReview()
+    {
+        var (viewModel, _, navigator) = Create(Populated(("Other", "Anything else")), _ => { });
+
+        await viewModel.LoadAsync();
+        viewModel.SelectCategoryCommand.Execute(viewModel.Options[0]);
+        viewModel.Description = "  the standing desk by the window  ";
+        await viewModel.ContinueCommand.ExecuteAsync(null);
+
+        var draft = navigator.Draft;
+
+        Assert.AreEqual("Other", draft.Category);
+        Assert.AreEqual("other", draft.ItemCode, "the description is the Other item, so it records that item's code");
+        Assert.AreEqual(
+            "the standing desk by the window",
+            draft.Answer,
+            "and the words the requester wrote, without the spaces around them");
+        Assert.IsFalse(draft.RequiresPart, "a description asks for no part, die, dunnage or scrap");
+        Assert.AreEqual(
+            GenericRequestStep.Summary,
+            navigator.CurrentStep,
+            "the category asked the only question there was, so the review follows it");
     }
 
     [TestMethod]

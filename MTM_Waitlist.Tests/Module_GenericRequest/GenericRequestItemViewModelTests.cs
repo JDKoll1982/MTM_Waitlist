@@ -9,9 +9,9 @@ using MTM_Waitlist.Module_Settings.Models;
 namespace MTM_Waitlist.Tests.Module_GenericRequest;
 
 /// <summary>
-/// The item step offers one card per question — six on Pickup — and carries the one answer a card asks: the thing a
-/// thing card names, or the description the <c>Other</c> card keeps from its configured question. Every other card's
-/// question is asked by the page behind it, so the card itself asks nothing.
+/// The item step offers one card per question — five on Pickup — and carries the one answer a card asks: the
+/// description the <c>Other</c> card keeps from its configured question. Every other card's question is asked by the
+/// page behind it, so the card itself asks nothing.
 /// </summary>
 [TestClass]
 public sealed class GenericRequestItemViewModelTests
@@ -21,8 +21,6 @@ public sealed class GenericRequestItemViewModelTests
     private const string PartCard = "Part";
 
     private const string OtherCard = "Other";
-
-    private const string ThingCard = "Thing at this work centre";
 
     /// <summary>The configured <c>other</c> row: the one card that keeps a configured question of its own.</summary>
     private static GenericRequestItemOption OtherItem(int minLength = 5) => new(
@@ -93,6 +91,52 @@ public sealed class GenericRequestItemViewModelTests
             string.Empty,
             navigator.Draft.Answer,
             "a card whose question the page behind it asks records no answer here");
+    }
+
+    [TestMethod]
+    public async Task Unit_GenericRequestItemViewModelTests_AClearedAnswerIsReadAsNoAnswerRatherThanCrashing()
+    {
+        var (viewModel, _) = Create(OtherItem());
+        await viewModel.LoadAsync();
+
+        viewModel.Selected = Card(viewModel, OtherCard);
+
+        // The option list reports a null selected item whenever its contents change, and the free-text box shares the
+        // same answer, so a null reaches this property while the requester is typing (owner report, 2026-12-11).
+        viewModel.Answer = null!;
+
+        Assert.AreEqual(
+            string.Empty,
+            viewModel.Answer,
+            "a cleared answer is no answer, not a null string the length check would trip over");
+        Assert.IsTrue(viewModel.IsAnswerIncomplete, "and the step says the answer is still owed");
+        Assert.IsFalse(viewModel.ContinueCommand.CanExecute(null), "so the flow does not advance on nothing");
+
+        viewModel.Answer = "the standing desk by the window";
+
+        Assert.IsFalse(viewModel.IsAnswerIncomplete, "a real answer completes the question");
+        Assert.IsTrue(viewModel.ContinueCommand.CanExecute(null), "and the flow may advance");
+    }
+
+    [TestMethod]
+    public async Task Unit_GenericRequestItemViewModelTests_TheOptionListClearingItselfDoesNotDeleteATypedAnswer()
+    {
+        // The symptom this pins: the free-text box and the option list were bound to one answer, so the empty list a
+        // text question draws reported a null selection on every keystroke and wrote it back over what was typed
+        // (owner report, 2026-12-11).
+        var (viewModel, _) = Create(OtherItem());
+        await viewModel.LoadAsync();
+
+        viewModel.Selected = Card(viewModel, OtherCard);
+        viewModel.Answer = "the standing desk";
+
+        viewModel.SelectedOption = null;
+
+        Assert.AreEqual(
+            "the standing desk",
+            viewModel.Answer,
+            "the list reporting that it has nothing chosen says nothing about what was typed in the box");
+        Assert.IsTrue(viewModel.ContinueCommand.CanExecute(null), "so the typed answer still carries the step");
     }
 
     [TestMethod]
@@ -182,15 +226,15 @@ public sealed class GenericRequestItemViewModelTests
         var (viewModel, _) = Create(OtherItem());
         await viewModel.LoadAsync();
         var part = Card(viewModel, PartCard);
-        var thing = Card(viewModel, ThingCard);
+        var other = Card(viewModel, OtherCard);
 
         viewModel.Selected = part;
 
         Assert.AreSame(part, viewModel.Selected);
 
-        viewModel.Selected = thing;
+        viewModel.Selected = other;
 
-        Assert.AreSame(thing, viewModel.Selected, "the card moved to is the choice");
+        Assert.AreSame(other, viewModel.Selected, "the card moved to is the choice");
         Assert.AreNotSame(part, viewModel.Selected, "and the card left behind is not");
     }
 

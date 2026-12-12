@@ -1,3 +1,5 @@
+using System.Globalization;
+
 using CommunityToolkit.Mvvm.ComponentModel;
 
 using Microsoft.UI.Xaml;
@@ -53,31 +55,26 @@ public sealed partial class GenericRequestDetailsViewModel : GenericRequestStepV
     [ObservableProperty]
     public partial string Reason { get; set; } = string.Empty;
 
-    /// <summary>
-    /// How many skids the requester needs. Asked only by the four returning pickups, whose cards draw it as one of
-    /// their two cells.
-    /// </summary>
-    [ObservableProperty]
-    public partial string SkidCount { get; set; } = string.Empty;
-
     private static readonly string[] s_wrongMaterialItems = ["deliver-wrong-coil", "deliver-wrong-flatstock"];
 
     private static readonly string[] s_returningPickupItems =
         ["pickup-fg", "pickup-ncm", "pickup-wip", "pickup-outside-service"];
 
+    /// <summary>
+    /// How many skids the requester needs, which is the one number this step now asks for: the four returning pickups
+    /// declare the count their cards draw as one of their two cells, and the skid box that asked for it a second time
+    /// was asking the same question twice (owner direction, 2026-12-11).
+    /// </summary>
+    public bool AsksSkidCount => Matches(s_returningPickupItems);
+
     /// <summary>Whether this request is one of the two wrong-material deliveries, which must give a reason.</summary>
     public bool AsksReason => Matches(s_wrongMaterialItems);
 
-    /// <summary>Whether this request is one of the four returning pickups, whose card draws the skid count.</summary>
-    public bool AsksSkidCount => Matches(s_returningPickupItems);
-
     public Visibility ReasonVisibility => AsksReason ? Visibility.Visible : Visibility.Collapsed;
-
-    public Visibility SkidCountVisibility => AsksSkidCount ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>
     /// The reason is the one question here that the queue's own declaration marks required, so the step is not
-    /// answered until it is given. The skid count is optional: the card draws the cell when it is answered and
+    /// answered until it is given. The figure is optional: the card draws the cell it covers when it is answered and
     /// leaves it out when it is not, which is the same rule the board applies to every unreadable cell.
     /// </summary>
     protected override bool CanAnswer => !AsksReason || Reason.Trim().Length > 0;
@@ -88,7 +85,6 @@ public sealed partial class GenericRequestDetailsViewModel : GenericRequestStepV
 
         Quantity = Draft.Quantity;
         Reason = Draft.Reason;
-        SkidCount = Draft.SkidCount;
 
         Apply(availability);
 
@@ -99,7 +95,12 @@ public sealed partial class GenericRequestDetailsViewModel : GenericRequestStepV
     {
         Draft.Quantity = Quantity;
         Draft.Reason = AsksReason ? Reason.Trim() : string.Empty;
-        Draft.SkidCount = AsksSkidCount ? SkidCount.Trim() : string.Empty;
+
+        // The one number the step asks for is also the count a returning pickup's card shows, so the declared
+        // answer stays filled and the board has no blank cell to draw.
+        Draft.SkidCount = AsksSkidCount
+            ? Quantity.ToString("0.##", CultureInfo.InvariantCulture)
+            : string.Empty;
     }
 
     partial void OnReasonChanged(string value) => NotifyAnswerChanged();

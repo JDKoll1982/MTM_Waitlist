@@ -94,23 +94,15 @@ public sealed partial class GenericRequestSummaryViewModel : GenericRequestStepV
 
         Rows.Clear();
 
-        Add("GenericRequest_Summary_WorkCenter.Label", Draft.WorkCenter);
-        Add("GenericRequest_Summary_Category.Label", Draft.Category);
-        Add("GenericRequest_Summary_Item.Label", Draft.ItemName);
-        Add("GenericRequest_Summary_Answer.Label", Draft.Answer);
-        Add("GenericRequest_Summary_Part.Label", Draft.PartNumber);
+        Add("GenericRequest_Summary_WorkCenter.Label", Draft.WorkCenter, GenericRequestSummaryGlyphs.WorkCenter);
+        Add("GenericRequest_Summary_Category.Label", Draft.Category, GenericRequestSummaryGlyphs.Category, isPill: true);
+        Add("GenericRequest_Summary_Item.Label", Draft.ItemName, GenericRequestSummaryGlyphs.Item);
+        Add("GenericRequest_Summary_Answer.Label", Draft.Answer, GenericRequestSummaryGlyphs.Answer);
+        Add("GenericRequest_Summary_Part.Label", Draft.PartNumber, GenericRequestSummaryGlyphs.Part, isCopyable: true);
 
-        // Stage is derived from a proved part's operation state, so only a request type that visits the part step
-        // has one to review. A scrap, dunnage or die request has no stage at all, and a "Not recorded" row on it
-        // would be reporting the absence of something the request never had (FR-009).
-        if (Draft.RequiresPart)
-        {
-            Add("GenericRequest_Summary_Stage.Label", StageKey(Draft.PartStage).GetLocalized());
-        }
-
-        Add("GenericRequest_Summary_Sequence.Label", Draft.Sequence);
-        Add("GenericRequest_Summary_Dunnage.Label", Join(Draft.DunnageType, Draft.DunnagePart));
-        Add("GenericRequest_Summary_Scrap.Label", Draft.ScrapType);
+        Add("GenericRequest_Summary_Sequence.Label", Draft.Sequence, GenericRequestSummaryGlyphs.Sequence);
+        Add("GenericRequest_Summary_Dunnage.Label", Join(Draft.DunnageType, Draft.DunnagePart), GenericRequestSummaryGlyphs.Dunnage);
+        Add("GenericRequest_Summary_Scrap.Label", Draft.ScrapType, GenericRequestSummaryGlyphs.Scrap);
 
         // A die request may be for several dies, so every one of them is reviewed. A review that showed only the
         // first would understate what is about to be raised (FR-011).
@@ -118,38 +110,51 @@ public sealed partial class GenericRequestSummaryViewModel : GenericRequestStepV
         {
             foreach (var die in Draft.SelectedDies)
             {
-                Add("GenericRequest_Summary_Die.Label", $"{die.DieNumber} ({die.LocationText})");
+                Add("GenericRequest_Summary_Die.Label", $"{die.DieNumber} ({die.LocationText})", GenericRequestSummaryGlyphs.Die);
             }
         }
         else
         {
-            Add("GenericRequest_Summary_Die.Label", Draft.DieNumber);
+            Add("GenericRequest_Summary_Die.Label", Draft.DieNumber, GenericRequestSummaryGlyphs.Die);
         }
-        Add("GenericRequest_Summary_Estimate.Label", Draft.EstimatedMinutes is { } minutes
-            ? minutes.ToString("0", CultureInfo.CurrentCulture)
-            : string.Empty);
-        Add("GenericRequest_Summary_Quantity.Label", Draft.PartNumber.Length == 0 ? string.Empty : Draft.Quantity.ToString("0.##", CultureInfo.CurrentCulture));
-        Add("GenericRequest_Summary_Description.Label", Draft.Description);
+        Add(
+            "GenericRequest_Summary_Estimate.Label",
+            Draft.EstimatedMinutes is { } minutes
+                ? minutes.ToString("0", CultureInfo.CurrentCulture)
+                : string.Empty,
+            GenericRequestSummaryGlyphs.Estimate);
+        Add(
+            "GenericRequest_Summary_Quantity.Label",
+            Draft.PartNumber.Length == 0 ? string.Empty : Draft.Quantity.ToString("0.##", CultureInfo.CurrentCulture),
+            GenericRequestSummaryGlyphs.Quantity,
+            isPill: true);
+        Add("GenericRequest_Summary_Description.Label", Draft.Description, GenericRequestSummaryGlyphs.Description);
 
         OnPropertyChanged(nameof(UnavailableText));
         Apply(availability);
     }
 
-    private void Add(string labelKey, string value)
+    /// <summary>Add one reviewed answer, drawn as the kind of row its answer deserves.</summary>
+    /// <param name="labelKey">The resource key naming the answer.</param>
+    /// <param name="value">The answer, which is left off the review when it is empty.</param>
+    /// <param name="glyph">The scan aid the row draws before its label.</param>
+    /// <param name="isPill">Whether a short answer is drawn as a pill rather than as plain text.</param>
+    /// <param name="isCopyable">Whether the answer carries the button that copies it.</param>
+    private void Add(string labelKey, string value, string glyph, bool isPill = false, bool isCopyable = false)
     {
-        if (!string.IsNullOrWhiteSpace(value))
+        if (string.IsNullOrWhiteSpace(value))
         {
-            Rows.Add(new GenericRequestSummaryRow(labelKey.GetLocalized(), value));
+            return;
         }
-    }
 
-    /// <summary>The resource key naming a derived stage, so the review says which of the two types the plant has it is.</summary>
-    private static string StageKey(GenericRequestPartStage stage) => stage switch
-    {
-        GenericRequestPartStage.Wip => "GenericRequest_Part_Stage_Wip.Content",
-        GenericRequestPartStage.FinishedGood => "GenericRequest_Part_Stage_FinishedGood.Content",
-        _ => "GenericRequest_Part_Stage_Unknown.Content",
-    };
+        Rows.Add(new GenericRequestSummaryRow(
+            labelKey.GetLocalized(),
+            value,
+            glyph,
+            isPill,
+            isCopyable,
+            ShowsDivider: Rows.Count > 0));
+    }
 
     private static string Join(string first, string second) =>
         string.IsNullOrWhiteSpace(first) ? second
