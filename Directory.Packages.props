@@ -14,6 +14,11 @@
   -->
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!--
+      Needed to lift Microsoft.Data.SqlClient 8.0.0's transitive Microsoft.Bcl.Cryptography 10.0.15 to
+      the patched 10.0.16 (CVE-2026-128145, GHSA-jhxf-6qff-p2jg, high). See the Data access group below.
+    -->
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
 
   <ItemGroup Label="UI platform">
@@ -30,17 +35,29 @@
     <PackageVersion Include="CommunityToolkit.WinUI.Animations" Version="8.2.251219" />
   </ItemGroup>
 
+  <!--
+    11.0.1 is the servicing wave that pairs with the .NET 11.0.1 security fix. It matters here because
+    Microsoft.Extensions.Hosting brings System.Text.Json 11.0.0 transitively (through Configuration.Json,
+    Logging.Console and Logging.EventSource), and 11.0.0 is affected by CVE-2026-136570
+    (GHSA-mr7c-36pq-2g89, high). Every package in the wave must move together: 11.0.1 requires sibling
+    packages at 11.0.1, and holding one back restores a downgrade (NU1605).
+  -->
   <ItemGroup Label="Hosting, configuration, logging and options">
-    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.Extensions.Options" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Options" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup Label="Data access">
     <PackageVersion Include="MySqlConnector" Version="3.0.0" />
     <PackageVersion Include="Microsoft.Data.SqlClient" Version="8.0.0" />
+    <!--
+      Transitive pin (no project references it directly). SqlClient 8.0.0 is the newest release and still
+      asks for the vulnerable 10.0.15, so 10.0.16 comes from the transitive-pinning switch above.
+    -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="11.0.0" />
   </ItemGroup>
 

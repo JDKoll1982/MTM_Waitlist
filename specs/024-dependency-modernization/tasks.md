@@ -628,3 +628,16 @@ the suite green at 2,909 passed, 65 skipped, 0 failed.
   builds them by reflection. `SettingsJsonContext` and `MockServiceJsonContext` cover the three libraries `T081`
   enumerated and not these two, so FR-013's "each store" is not yet true · those four files — per FR-013 (partial)
 
+- [x] **T127** [US2] [DEP-002] [DEP-005] Clear the two high-severity NuGet audit warnings the .NET 11.0.1 /
+  10.0.16 servicing wave of 2026-12-08 fixes. **Recorded before the edit:** `Microsoft.Extensions.Hosting`,
+  `.Configuration.Abstractions`, `.DependencyInjection.Abstractions`, `.Logging.Abstractions` and `.Options`
+  were 11.0.0, and `Microsoft.Bcl.Cryptography` resolved to 10.0.15 through `Microsoft.Data.SqlClient` 8.0.0.
+  The five `Microsoft.Extensions.*` packages move to 11.0.1 together, because 11.0.1 requires its siblings at
+  11.0.1 and holding one back restores a downgrade: that wave's `Configuration.Json`, `Logging.Console` and
+  `Logging.EventSource` ask for `System.Text.Json` 11.0.1 instead of the 11.0.0 that carries CVE-2026-136570
+  (GHSA-mr7c-36pq-2g89). `Microsoft.Bcl.Cryptography` has no newer SqlClient to arrive with — 8.0.0 is the
+  newest release — so it is pinned at 10.0.16 (CVE-2026-128145, GHSA-jhxf-6qff-p2jg) with
+  `CentralPackageTransitivePinningEnabled`; it is the only `PackageVersion` in the file that no project
+  references directly. `dotnet restore` on the solution then reports no NU1903, no NU1605 and no NU1109 ·
+  `Directory.Packages.props` — per FR-002, FR-005, FR-008
+
