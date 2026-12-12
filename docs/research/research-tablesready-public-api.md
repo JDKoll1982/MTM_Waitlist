@@ -11,9 +11,13 @@
 
 ## 1. Purpose and verdict
 
-The API is small and functional — six endpoints covering create/update/cancel for walk-ins and reservations.
-There is **no read API at all**. It is usable for a one-way push integration, but it has several behaviours a
-caller must code around, and four defects that can silently corrupt or leak data:
+The API is small and functional — six write routes covering create/update/cancel for walk-ins and
+reservations, plus four undocumented read/utility routes found by probing (`POST /public/parties`,
+`GET /public/waitlist/:waitlistId`, `GET /public/servertime`, `GET /public/token/:token`). **None of them can
+list the tenant's parties or return its history**: the only list-shaped read is scoped to a customer account
+and answered empty for every identifier tried, and the per-party status page is switched off on this tenant
+(§9). It is usable for a one-way push integration, but it has several behaviours a caller must code around,
+and four defects that can silently corrupt or leak data:
 
 | # | Verdict item | Severity | Confirmed |
 |---|---|---|---|
@@ -22,7 +26,7 @@ caller must code around, and four defects that can silently corrupt or leak data
 | D3 | `id` is **not unique** — re-posting the same `id` creates a second party, and update/delete then only reach the newest one | High (lost updates) | Yes |
 | D4 | `DELETE` is a soft cancel that is repeatable, and `PUT` still edits a cancelled party | Medium (no state guard) | Yes |
 | D5 | Name longer than 200 characters is **truncated silently**, and a missing name is accepted even though the docs mark it required | Medium | Yes |
-| D6 | Any path or verb outside the six routes answers with a **302 redirect to the web app**, not a JSON 404/405 | Low | Yes |
+| D6 | Any path or verb outside the routes listed in §4 answers with a **302 redirect to the web app**, not a JSON 404/405 | Low | Yes |
 | D7 | Unsupported `Content-Type: text/plain` leaks a raw JavaScript `TypeError` string | Low | Yes |
 | D8 | Rejecting a same-day booking in the past quotes only a clock time ("must be after 6:50 pm"), never a date | Low | Yes |
 
@@ -89,6 +93,11 @@ Only these six routes exist. Everything else 30x-redirects.
 | POST | `/public/reservations` | Create a reservation |
 | PUT | `/public/reservations/:id` | Update a reservation |
 | DELETE | `/public/reservations/:id` | Cancel a reservation |
+| POST | `/public/parties` | List the parties belonging to one customer account (`username`) — undocumented, §9.1 |
+| GET | `/public/waitlist/:waitlistId` | Guest-facing status for one party — undocumented, §9.2 |
+| POST | `/public/waitlist/:waitlistId` | Guest-facing "join this waitlist" — undocumented, §9.2 |
+| GET | `/public/servertime` | Server clock in epoch ms — undocumented, §9.4 |
+| GET | `/public/token/:token` | Resolve a share/invite token — undocumented, §9.4 |
 
 `:id` accepts **either** the caller-supplied `id` (`publicId` in responses) **or** the internal `_id` UUID.
 An `_id` is the only way to reach a specific record when a `publicId` is duplicated (see §6.3).
@@ -228,11 +237,12 @@ trigger real text messaging. Use a number you control, or none, when testing.
 
 Unicode (accented, CJK, emoji) is stored and returned intact.
 
-### 6.7 No read, no bulk, no pagination
+### 6.7 No bulk, no pagination, and almost no reads
 
-Every `GET` under `/public/*` redirects to the web app. There is no list, detail-read, status-lookup or bulk
-endpoint; a caller must keep its own mirror if it needs to know what is on the waitlist. The vendor's
-counterpart for reading data back is webhooks configured in the web app (§9).
+There is no bulk route and no pagination parameter anywhere — query strings are ignored by the write routes.
+Read access is limited to customer-scoped and guest-scoped views (§9); nothing lists the tenant's parties or
+recent history. A caller that needs to know what is on the waitlist must keep its own mirror, or receive the
+`party.*` webhooks configured in the web app.
 
 ### 6.8 Load and latency characteristics
 
@@ -312,11 +322,93 @@ body parser failed before validation and the raw runtime message reached the cli
 
 ---
 
-## 9. Not covered by this study
+## 9. Read access, history and recent parties
+
+The question this section answers: **can the API tell you what has recently happened on the waitlist?**
+The answer is no, not with an API key — and that took 30 probe calls to establish, so the evidence is recorded
+here rather than summarised.
+
+### 9.1 The probe matrix
+
+Probing found the six write routes plus the routes below. A **GET** on any other `/public/*` path — 
+`/public/parties`, `/public/history`, `/public/reports`, `/public/export`, `/public/party/list`,
+`/public/waitlists`, `/public/restaurant/parties`, `/public/events`, `/public/log`, `/public/status`,
+`/public/v1/parties`, `/public/parties/recent`, `/public/waitlist/:id/history`,
+`/public/waitlist/:id/parties` — answers `302 Found → https://host.tablesready.com/`, i.e. it does not exist.
+`/public/waitlist/recent` and `/public/waitlist/all` are treated as guest codes, not flags.
+
+| Route | Verb | Status | Body |
+|---|---|---|---|
+| `/public/parties` | POST | 201 | `{"success":true,"parties":[]}` — see §9.2 |
+| `/public/waitlist/:waitlistId` | GET | 200 | `{"success":false,"error":"viewing public waitlist not enabled","data":null}` on this tenant |
+| `/public/waitlist/:waitlistId` | POST | 201 | `{"success":false,"error":"adding to public waitlist not enabled","data":null}` |
+| `/public/servertime` | GET | 200 | `{"success":true,"data":1797035020469}` |
+| `/public/token/:token` | GET | 200 | `{"success":false,"error":"error getting token"}` |
+| `/v.1/getParties` | GET | 401 | `Unauthorized` with the API key as `appkey` **or** as `Bearer` |
+| `/v.1/token` | POST | 401 | `Unauthorized` — the key cannot be exchanged for a staff session |
+
+### 9.2 `POST /public/parties` — a customer's parties
+
+The only route that returns a **list of parties**. It requires exactly one field and rejects everything else:
+
+```text
+POST /public/parties   {"username": "<customer username>"}
+
+400 {"success":false,"error":"\"username\" is required"}            (missing)
+400 {"success":false,"error":"\"password\" is not allowed"}         (extra field, same for email/phone)
+201 {"success":true,"parties":[]}                                    (valid, unknown customer)
+```
+
+This is a customer-portal lookup, not a tenant listing: it is keyed on a customer account, and it answered
+`parties: []` for every identifier tried — the vendor's example phone number `+18558987243`, a party name, a
+`publicId`, a bare number, an email address, `admin`, `test`, and mixed case. Every call returned an empty
+array with HTTP 201, so an empty result is indistinguishable from a wrong identifier. Because no customer
+records exist on this tenant, **the non-empty response shape could not be observed**; assume the party objects
+match §5, but that is an assumption, not a finding.
+
+Note the risk this route implies: it needs only the tenant's API key and a username, with no password, so any
+holder of the key can enumerate a guest's party history if that guest has a customer account. Whether that is
+the vendor's intent was not determined.
+
+### 9.3 Staff history lives behind a session token
+
+The web app has a `/history` route (`HistoryModule` in the app bundle). Its data comes from
+`GET /v.1/getParties`, which returns `{parties, counts}` and is the same call the "active parties" screen uses
+(`GET /v.1/parties?includeSeated=true`). Both answer `401 Unauthorized` to the API key, and `/v.1/token` will
+not mint a session from it. Reading that history therefore requires a **staff login**, not an API key.
+
+The vendor's own answer for outbound data is webhooks (`support.tablesready.com/article/86-webhooks`):
+four events — `party.created`, `party.updated`, `party.checked_in`, `party.marked` — each POSTing the full party
+object (the §5 shape) to a URL chosen in Settings → Integrations. That requires a browser session to configure;
+it cannot be set up through the API.
+
+### 9.4 Utility routes
+
+`GET /public/servertime` returns the server clock as epoch milliseconds. It is the only clock reference the
+API offers, and it is worth using to detect drift before computing `quoted_time`.
+
+`GET /public/token/:token` resolves a share or invite token. An arbitrary token returns
+`{"success":false,"error":"error getting token"}`; a valid token shape was not available.
+
+### 9.5 What this means for "recent history"
+
+| Need | Available with an API key? | Route |
+|---|---|---|
+| Create/update/cancel a party | Yes | §4 |
+| Confirm one party's status (queued vs cancelled) | Only if the tenant enables the public waitlist view | `GET /public/waitlist/:waitlistId` |
+| List a known customer's parties | Yes, but empty for every customer tested | `POST /public/parties` |
+| List the tenant's recent parties / history | **No** | 401 on `/v.1/getParties`; no public equivalent |
+| Receive events as they happen | Only via a webhook configured in the browser | §9.3 |
+
+The practical consequence for an integration is stated in §6.7: keep your own mirror, and use webhooks if the
+tenant's staff can add them.
+
+## 10. Not covered by this study
 
 | Area | Status |
 |---|---|
-| Webhooks (`support.tablesready.com/article/86-webhooks`) | Not exercised; configured in the web app, not the API. This is the only documented way to get party data *out*. |
+| Webhooks (`support.tablesready.com/article/86-webhooks`) | Documented and located (§9.3); **not exercised** — they are configured in the web app, not the API, and no staff session was used. This is the vendor's only outbound channel. |
+| `POST /public/parties` with a real customer account | Not observed — every identifier returned an empty array, so the non-empty response shape is an assumption, not a finding (§9.2). |
 | SMS delivery | Not verified. Phone-bearing parties were created with the vendor's own example number; delivery cannot be confirmed from the API. |
 | Other tenants / multi-location keys | Only one tenant was tested; regional defaults (quoted time, timezone, messaging provider) are tenant settings. |
 | Manager/internal API (`/v.1/*`) | Confirmed to reject the API key; not explored further, by choice. |
@@ -325,7 +417,7 @@ body parser failed before validation and the raw runtime message reached the cli
 
 ---
 
-## 10. Integration checklist
+## 11. Integration checklist
 
 1. Resolve the API host as `https://api.tablesready.com`; never the web app host, and never infer success
    from an HTTP 200 HTML body.
@@ -343,10 +435,12 @@ body parser failed before validation and the raw runtime message reached the cli
 8. Expect `DELETE` to mean *cancel*; assume the record persists and may still be editable.
 9. Budget for a 30-minute lead time on same-day bookings and surface the vendor's message to operators.
 10. Keep the key server-side, even though CORS would allow it in a browser.
+11. Do not plan on reading history: keep a local mirror of every party you create, and ask the tenant's staff
+    to add `party.*` webhooks if you need to know when a party is seated, marked or checked in (§9).
 
 ---
 
-## 11. Test log (condensed)
+## 12. Test log (condensed)
 
 Every call below was made against the live tenant between 2026-12-12T00:17Z and 00:35Z.
 
@@ -388,12 +482,28 @@ Every call below was made against the live tenant between 2026-12-12T00:17Z and 
 | 34 | `x-api-key`, `?appkey=`, `Bearer` | rejected |
 | 35 | Form-urlencoded body | 201 — accepted alongside JSON |
 | 36 | `text/plain` body | 400 with raw JavaScript `TypeError` |
-| 37 | `GET /public/*`, `POST /public/foo`, `PATCH` | 302 to the web app, no JSON error |
+| 37 | `GET /public/walk-in`, `POST /public/foo`, `PATCH /public/walk-in/:id` | 302 to the web app, no JSON error |
 | 38 | `GET /v.1/parties` with the key (Bearer and header) | 401 Unauthorized — no internal access |
 | 39 | 25 rapid `DELETE`s | 25 × 200 in 2.6 s, no throttling |
 | 40 | `POST` latency, 5 samples | 109–119 ms |
+| 41 | 14 candidate list/history GETs (`/public/parties`, `/public/history`, `/public/party`, `/public/status`, `/public/events`, …) | all 302 to the web app |
+| 42 | `POST /public/parties` `{}` | 400 `"username" is required` |
+| 43 | `POST /public/parties` with `password`/`email`/`phone` | 400 `"x" is not allowed` |
+| 44 | `POST /public/parties` with 8 identifiers (phone, name, `publicId`, number, email, `admin`, `test`, mixed case) | 201 `{"success":true,"parties":[]}` every time |
+| 45 | `GET /public/waitlist/:id` for a cancelled party | `{"success":false,"error":"party_cancelled","data":null}` |
+| 46 | `GET /public/waitlist/:id` for a live party | `{"success":false,"error":"viewing public waitlist not enabled","data":null}` |
+| 47 | `GET /public/waitlist/notarealid` | `{"success":false,"error":"Error finding account","data":null}` |
+| 48 | `POST /public/waitlist/:id` `{}` | 201 `{"success":false,"error":"adding to public waitlist not enabled",…}` |
+| 49 | `GET /public/waitlist/:id/history`, `/parties`; `/public/waitlists`; `/public/waitlist/recent`, `/all` | 302 / treated as guest codes |
+| 50 | `GET /public/servertime` | 200 `{"success":true,"data":1797035020469}` |
+| 51 | `GET /public/token/abc123` | 200 `{"success":false,"error":"error getting token"}` |
+| 52 | `GET /v.1/getParties` (appkey and Bearer) | 401 Unauthorized |
+| 53 | `POST /v.1/token` with appkey | 401 Unauthorized — no session from the key |
+| 54 | `POST /public/{parties,history,reports,export,party/list,restaurant/parties}` | only `/public/parties` answered (validation); rest 302 |
+| 55 | `POST /public/walk-in?limit=10&offset=0` | 201 — query string ignored |
 
 **Clean-up.** Every party created during testing was cancelled, and a final sweep confirmed no party
-returned without a `canceled_time`. One party remains that the API cannot address: an early `POST {}` probe
-created a record with `publicId: ""` before the empty-payload behaviour was known, and the documented route
-has no way to name it. See the action list in the chat reply.
+returned without a `canceled_time`; the two parties created for the read-access study were verified cancelled
+through `GET /public/waitlist/:waitlistId` (`party_cancelled`). One party remains that the API cannot address:
+an early `POST {}` probe created a record with `publicId: ""` before the empty-payload behaviour was known, and
+the documented route has no way to name it. See the action list in the chat reply.
