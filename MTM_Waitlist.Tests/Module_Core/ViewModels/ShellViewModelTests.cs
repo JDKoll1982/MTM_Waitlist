@@ -36,6 +36,46 @@ public sealed class ShellViewModelTests
     private const string StartupServiceRegistrationPath = "MTM_Waitlist.Startup/Services/DependencyInjection/ModuleDependencyInjectionExtensions.cs";
     private const string ResourcesPath = "Strings/en-us/Resources.resw";
 
+    // ── The generic request's step bar ──────────────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Every step the generic flow can visit has a label in the header's step bar, and every label the bar names is
+    /// shipped. The bar is built from the flow's own order, so a step with no label would throw the moment a request
+    /// reached it, and a label with no resource would draw a bare key (owner direction, 2026-12-11).
+    /// </summary>
+    [TestMethod]
+    public void ViewModel_ShellViewModelTests_TheGenericStepBar_LabelsEveryStepTheFlowCanVisit()
+    {
+        var root = RepositoryPatternScan.FindRepositoryRoot();
+        var source = File.ReadAllText(Path.Combine(root, ShellViewModelPath));
+        var resources = File.ReadAllText(Path.Combine(
+            root,
+            "MTM_Waitlist.GenericRequest",
+            "Strings",
+            "en-us",
+            "Resources.resw"));
+
+        foreach (var step in Enum.GetValues<MTM_Waitlist.GenericRequest.Contracts.GenericRequestStep>())
+        {
+            StringAssert.Contains(
+                source,
+                $"[GenericRequestStep.{step}] = (\"GenericRequest_Header.Step",
+                $"the step bar has no label for the '{step}' step, so reaching it would throw");
+        }
+
+        var keys = Regex.Matches(source, @"GenericRequest_Header\.Step\d+")
+            .Select(match => match.Value)
+            .Distinct(StringComparer.Ordinal);
+
+        foreach (var key in keys)
+        {
+            StringAssert.Contains(
+                resources,
+                $"name=\"{key}\"",
+                $"the step bar names '{key}', which the generic request's resources do not ship");
+        }
+    }
+
     // ── The badge offers Sign out (FR-033) ──────────────────────────────────────────────────────────────
 
     [TestMethod]

@@ -5,6 +5,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
+using MTM_Waitlist.GenericRequest.Contracts;
+using MTM_Waitlist.GenericRequest.Services;
 using MTM_Waitlist.Module_Core.Contracts.Services;
 using MTM_Waitlist.Module_Core.Helpers;
 using MTM_Waitlist.Module_Core.Models;
@@ -28,6 +30,7 @@ public partial class ShellViewModel : ObservableRecipient
     private readonly IBuildingSelectionService _buildingSelectionService;
     private readonly IWaitlistSortPreferenceService _sortPreferenceService;
     private readonly SignOutService _signOutService;
+    private readonly IGenericRequestNavigator _genericRequestNavigator;
     private readonly SetupWorkflowState _setupWorkflowState;
     private readonly IPersonIdentity _personIdentity;
     private Type? _currentPageType;
@@ -346,7 +349,8 @@ public partial class ShellViewModel : ObservableRecipient
         SetupWorkflowState setupWorkflowState,
         IPersonIdentity personIdentity,
         IWaitlistSortPreferenceService sortPreferenceService,
-        SignOutService signOutService)
+        SignOutService signOutService,
+        IGenericRequestNavigator genericRequestNavigator)
     {
         ArgumentNullException.ThrowIfNull(navigationService);
         ArgumentNullException.ThrowIfNull(navigationViewService);
@@ -355,6 +359,7 @@ public partial class ShellViewModel : ObservableRecipient
         ArgumentNullException.ThrowIfNull(personIdentity);
         ArgumentNullException.ThrowIfNull(sortPreferenceService);
         ArgumentNullException.ThrowIfNull(signOutService);
+        ArgumentNullException.ThrowIfNull(genericRequestNavigator);
 
         NavigationService = navigationService;
         NavigationService.Navigated += OnNavigated;
@@ -362,6 +367,7 @@ public partial class ShellViewModel : ObservableRecipient
         _buildingSelectionService = buildingSelectionService;
         _sortPreferenceService = sortPreferenceService;
         _signOutService = signOutService;
+        _genericRequestNavigator = genericRequestNavigator;
         _setupWorkflowState = setupWorkflowState;
         _setupWorkflowState.PropertyChanged += OnSetupWorkflowStateChanged;
         _personIdentity = personIdentity;
@@ -466,6 +472,15 @@ public partial class ShellViewModel : ObservableRecipient
             return;
         }
 
+        // The generic request wizard steps through the same header bar the work-order wizard uses, over exactly the
+        // steps this draft visits: the part, dunnage, scrap and die steps are only in the bar when the chosen item
+        // asks for them (owner direction, 2026-12-11).
+        if (IsGenericRequestPage(e.SourcePageType))
+        {
+            UpdateGenericRequestHeader();
+            return;
+        }
+
         // New Request wizard pages keep the shell header visible and step through a
         // changing title and progress stepper so the user always knows where they
         // are in the flow.
@@ -533,6 +548,71 @@ public partial class ShellViewModel : ObservableRecipient
         var (title, stepIndex) = GetNewRequestStep(pageType);
         HeaderText = title;
         UpdateHeaderProgress(s_newRequestStepLabelKeys, s_newRequestStepLabelFallbacks, stepIndex);
+    }
+
+    /// <summary>
+    /// The short label each generic-request step wears in the header bar, and the resource key that carries it.
+    /// </summary>
+    /// <remarks>
+    /// One entry per step rather than one per position, because the bar is built from the steps this draft will
+    /// actually visit: a request whose item needs no die never shows a Die step, and the numbers on the bar are the
+    /// positions in that same list.
+    /// </remarks>
+    private static readonly Dictionary<GenericRequestStep, (string Key, string Fallback)> s_genericStepLabels = new()
+    {
+        [GenericRequestStep.WorkCenter] = ("GenericRequest_Header.Step1", "Work Center"),
+        [GenericRequestStep.Category] = ("GenericRequest_Header.Step2", "Category"),
+        [GenericRequestStep.Item] = ("GenericRequest_Header.Step3", "Item"),
+        [GenericRequestStep.Part] = ("GenericRequest_Header.Step4", "Part"),
+        [GenericRequestStep.Dunnage] = ("GenericRequest_Header.Step5", "Non-Inventoried"),
+        [GenericRequestStep.Scrap] = ("GenericRequest_Header.Step6", "Scrap"),
+        [GenericRequestStep.Die] = ("GenericRequest_Header.Step7", "Die"),
+        [GenericRequestStep.Details] = ("GenericRequest_Header.Step8", "Details"),
+        [GenericRequestStep.Summary] = ("GenericRequest_Header.Step9", "Review"),
+        [GenericRequestStep.Result] = ("GenericRequest_Header.Step10", "Result"),
+    };
+
+    /// <summary>
+    /// Whether the page is one of the generic request wizard's screens. The dunnage step's page is hosted from
+    /// <c>Module_GenericRequest</c>, so both namespaces count.
+    /// </summary>
+    private static bool IsGenericRequestPage(Type pageType) =>
+        pageType.Namespace?.StartsWith("MTM_Waitlist.GenericRequest.Views", StringComparison.Ordinal) == true
+        || pageType.Namespace?.StartsWith("MTM_Waitlist.Module_GenericRequest.Views", StringComparison.Ordinal) == true;
+
+    /// <summary>
+    /// Show where the generic request flow is, in the header bar the work-order and setup wizards already use.
+    /// </summary>
+    /// <remarks>
+    /// The bar lists the steps this draft visits, in the order the flow rules give them, and marks the one the
+    /// navigator says is on screen. Nothing here decides the flow: <see cref="GenericRequestFlowRules"/> does, and
+    /// this reads the same answer the screens navigate by.
+    /// </remarks>
+    private void UpdateGenericRequestHeader()
+    {
+        _isWaitlistPageActive = false;
+        Selected = null;
+
+        var step = _genericRequestNavigator.CurrentStep;
+        var order = GenericRequestFlowRules.Order(_genericRequestNavigator.Draft);
+        var keys = new string[order.Count];
+        var fallbacks = new string[order.Count];
+        var stepIndex = 1;
+
+        for (var position = 0; position < order.Count; position++)
+        {
+            var labels = s_genericStepLabels[order[position]];
+            keys[position] = labels.Key;
+            fallbacks[position] = labels.Fallback;
+
+            if (order[position] == step)
+            {
+                stepIndex = position + 1;
+            }
+        }
+
+        HeaderText = "Generic Request — " + s_genericStepLabels[step].Fallback;
+        UpdateHeaderProgress(keys, fallbacks, stepIndex);
     }
 
     private static (string Title, int Step) GetSetupStep(Type pageType, SetupWorkflowState setupWorkflowState)
