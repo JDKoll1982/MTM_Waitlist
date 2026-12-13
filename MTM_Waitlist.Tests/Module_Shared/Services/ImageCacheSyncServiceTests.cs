@@ -520,6 +520,40 @@ public sealed class ImageCacheSyncServiceTests
         Assert.IsFalse(File.Exists(archived));
     }
 
+    /// <summary>
+    /// A stamp that cannot be read is no record of a sweep, so the sweep runs rather than waiting for tomorrow.
+    /// </summary>
+    /// <remarks>
+    /// The stamp is a date written by an earlier launch. A file that holds something else — a partial write, a
+    /// person's edit, another tool's file — says nothing about whether today's sweep ran, so treating it as "already
+    /// run" would silently stop the archive cleanup until the next day.
+    /// </remarks>
+    [TestMethod]
+    public void Service_ImageCacheSyncServiceTests_AStampThatCannotBeReadRunsTheSweepRatherThanWaitingADay()
+    {
+        var source = SourceKeepingArchives(_shareRoot, _cacheRoot, days: 30);
+
+        ImageCacheSyncService.Synchronize((MTM_Waitlist.Module_Shared.Services.ImageCacheSource[])[source]);
+
+        File.WriteAllText(Path.Combine(_cacheRoot, "archive-sweep.stamp"), "not a date");
+
+        var sharePicture = WriteSharedPicture(@"request_item\pickup-coil.png");
+        var archived = Path.Combine(
+            Path.GetDirectoryName(sharePicture)!,
+            AppStoragePaths.ArchiveFolderName,
+            $"pickup-coil-01-01-2020-01{Path.GetExtension(sharePicture)}");
+        Directory.CreateDirectory(Path.GetDirectoryName(archived)!);
+        File.WriteAllBytes(archived, [9, 9, 9]);
+
+        var second = ImageCacheSyncService.Synchronize((MTM_Waitlist.Module_Shared.Services.ImageCacheSource[])[source]);
+
+        Assert.AreEqual(
+            1,
+            second.ArchivesRemoved,
+            "an unreadable stamp cannot vouch for today's sweep, so the sweep runs and the archive goes.");
+        Assert.IsFalse(File.Exists(archived));
+    }
+
     /// <summary>A source whose archive sweep is switched on, with the period stated in days.</summary>
     private static ImageCacheSource SourceKeepingArchives(string shareRoot, string cacheRoot, int days) =>
         new("test pictures", shareRoot, cacheRoot, ArchiveKeepDays: days);

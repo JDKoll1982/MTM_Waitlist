@@ -90,6 +90,23 @@ public sealed class GenericRequestScrapSubmissionTests
     }
 
     [TestMethod]
+    public async Task Service_GenericRequestScrapSubmissionTests_SubmitAsync_AQueueThatRefusesTheWriteIsReportedAsAFailure()
+    {
+        var queue = new RecordingGenericRequestSubmitter
+        {
+            SubmitResult = _ => GenericRequestSubmitResult.PersistenceFailure("the store refused the row"),
+        };
+
+        var result = await CreateLive(queue).SubmitAsync(ScrapDraft("Steel"));
+
+        Assert.IsFalse(result.IsRaised, "a refused write raised nothing.");
+        StringAssert.Contains(
+            result.FailureMessage,
+            "the store refused the row",
+            "the queue's own sentence is what the screen shows, so it must survive the refusal (FR-019).");
+    }
+
+    [TestMethod]
     public async Task Service_GenericRequestScrapSubmissionTests_ReadStepAvailabilityAsync_TheScrapStepIsAnswerableWithNoJobAnywhere()
     {
         var data = CreateLive(new RecordingGenericRequestSubmitter());
@@ -107,7 +124,56 @@ public sealed class GenericRequestScrapSubmissionTests
             "The die step's source is the live Infor Visual search, so it can be shown without a job read either (020 FR-001).");
     }
 
-    private static GenericRequestLiveStepData CreateLive(IGenericRequestSubmitter requests) =>
+    /// <summary>An empty draft is refused before anything is read or written.</summary>
+    [TestMethod]
+    public async Task Service_GenericRequestScrapSubmissionTests_SubmitAsync_ADraftThatWasNeverDescribedIsRefusedWithAReason()
+    {
+        var result = await CreateLive(new RecordingGenericRequestSubmitter()).SubmitAsync(null!);
+
+        Assert.IsFalse(result.IsRaised, "there is nothing to raise without a draft.");
+        StringAssert.Contains(
+            result.FailureMessage,
+            "has to be described",
+            "a request that was never described is refused in words rather than in a fault (FR-019).");
+    }
+
+    /// <summary>
+    /// A person the account records do not hold is refused with the verification's own sentence, not a generic fault.
+    /// </summary>
+    [TestMethod]
+    public async Task Service_GenericRequestScrapSubmissionTests_SubmitAsync_AnUnverifiedRequesterIsRefusedWithTheVerificationsReason()
+    {
+        var data = CreateLive(new RecordingGenericRequestSubmitter(), directoryFindsThePerson: false);
+
+        var result = await data.SubmitAsync(ScrapDraft("Steel"));
+
+        Assert.IsFalse(result.IsRaised, "a request must be raised for a person the account records hold.");
+        Assert.IsFalse(
+            string.IsNullOrWhiteSpace(result.FailureMessage),
+            "the verification's reason is what the screen shows, so it must survive the refusal (FR-020).");
+    }
+
+    /// <summary>A queue that cannot be reached is reported as a failure to try again, never as a raised request.</summary>
+    [TestMethod]
+    public async Task Service_GenericRequestScrapSubmissionTests_SubmitAsync_AQueueThatCannotBeReachedIsReportedAsAFailureToTryAgain()
+    {
+        var queue = new RecordingGenericRequestSubmitter
+        {
+            SubmitFailure = new InvalidOperationException("no route to the queue"),
+        };
+
+        var result = await CreateLive(queue).SubmitAsync(ScrapDraft("Steel"));
+
+        Assert.IsFalse(result.IsRaised, "an unreachable queue raised nothing.");
+        StringAssert.Contains(
+            result.FailureMessage,
+            "queue could not be reached",
+            "the person is told the write could not be made, and that trying again is the remedy (FR-019).");
+    }
+
+    private static GenericRequestLiveStepData CreateLive(
+        IGenericRequestSubmitter requests,
+        bool directoryFindsThePerson = true) =>
         new(
             new StubWorkCenterCatalogService(),
             new StubNewRequestPickerService(),
@@ -116,7 +182,9 @@ public sealed class GenericRequestScrapSubmissionTests
             new StubPersonIdentity(),
             new StubEmployeeDirectoryService
             {
-                Found = new EmployeeIdentity { EmployeeNumber = "1234", DisplayName = "J. Koll", IsActive = true },
+                Found = directoryFindsThePerson
+                    ? new EmployeeIdentity { EmployeeNumber = "1234", DisplayName = "J. Koll", IsActive = true }
+                    : null,
             },
             new StubGenericRequestDieData(),
             new FakeDunnageCatalogueReader(),

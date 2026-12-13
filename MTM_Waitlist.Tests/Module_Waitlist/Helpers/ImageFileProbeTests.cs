@@ -116,6 +116,52 @@ public sealed class ImageFileProbeTests
         Assert.IsTrue(ImageFileProbe.CarriesPicture(bmpPath), "A BMP states its size in its header.");
     }
 
+    [TestMethod]
+    public void Helper_ImageFileProbeTests_AGifWithoutItsVersionTagIsNotAPicture()
+    {
+        var gifPath = Path.Combine(_directory, "not-a-gif.gif");
+        var bytes = new byte[10];
+        System.Text.Encoding.ASCII.GetBytes("GIF99a").CopyTo(bytes, 0);
+        File.WriteAllBytes(gifPath, bytes);
+
+        Assert.IsFalse(
+            ImageFileProbe.CarriesPicture(gifPath),
+            "A file that only opens like a GIF states no size, so it is no picture.");
+    }
+
+    [TestMethod]
+    public void Helper_ImageFileProbeTests_AJpegThatEndsBeforeItsFrameHeaderIsNotAPicture()
+    {
+        var path = Path.Combine(_directory, "ends-before-frame.jpg");
+        File.WriteAllBytes(path, [0xFF, 0xD8, 0xFF, 0xD9]);
+
+        Assert.IsFalse(
+            ImageFileProbe.CarriesPicture(path),
+            "An image that ends before its frame header states no size, so it is no picture.");
+    }
+
+    [TestMethod]
+    public void Helper_ImageFileProbeTests_AJpegWhoseSegmentLengthIsInvalidIsNotAPicture()
+    {
+        var path = Path.Combine(_directory, "invalid-segment.jpg");
+        File.WriteAllBytes(path, [0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x01]);
+
+        Assert.IsFalse(
+            ImageFileProbe.CarriesPicture(path),
+            "A segment that declares less than its own length cannot be walked, so the size is unknown.");
+    }
+
+    [TestMethod]
+    public void Helper_ImageFileProbeTests_AJpegThatStopsMidMarkerIsNotAPicture()
+    {
+        var path = Path.Combine(_directory, "ends-mid-marker.jpg");
+        File.WriteAllBytes(path, [0xFF, 0xD8, 0xFF]);
+
+        Assert.IsFalse(
+            ImageFileProbe.CarriesPicture(path),
+            "A header that runs out before another marker states no size, so it is no picture.");
+    }
+
     /// <summary>
     /// The answers that are not pictures: nothing named at all, a path with no file behind it, and a file that is
     /// no kind of picture.

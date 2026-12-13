@@ -64,7 +64,7 @@ public sealed class MockMirrorRefreshWriter : IMockMirrorRefreshWriter
     /// Counts the payload's top-level elements so the caller can record how many rows the new
     /// snapshot holds. The procedure independently validates the same count before swapping.
     /// </summary>
-    private static int CountPayloadRows(string jsonPayload)
+    internal static int CountPayloadRows(string jsonPayload)
     {
         var trimmed = jsonPayload.AsSpan().Trim();
 

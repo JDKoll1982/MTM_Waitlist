@@ -87,6 +87,32 @@ public sealed class GenericRequestDieSubmissionTests
         Assert.AreEqual(1, requests.Submitted.Count);
     }
 
+    /// <summary>
+    /// A write that fails part-way through the chosen dies stops the batch and says how much of it landed, rather
+    /// than reporting a whole batch that only partly did (FR-019).
+    /// </summary>
+    [TestMethod]
+    public async Task Service_GenericRequestDieSubmissionTests_SubmitAsync_ASecondDieThatFailsStopsTheBatchAndSaysHowManyWereRaised()
+    {
+        var raises = 0;
+        var requests = new RecordingGenericRequestSubmitter
+        {
+            SubmitResult = _ => ++raises == 1
+                ? GenericRequestSubmitResult.Raised(Guid.NewGuid())
+                : GenericRequestSubmitResult.PersistenceFailure("the second row was refused"),
+        };
+
+        var result = await CreateLive(requests).SubmitAsync(
+            DieDraft(Die("FGT0602-01", "U-B0-01"), Die("FGT0602-02", "U-B0-02")));
+
+        Assert.IsFalse(result.IsRaised, "a batch that partly landed is not a raised request.");
+        StringAssert.Contains(
+            result.FailureMessage,
+            "1 of 2 requests were raised before it failed",
+            "the failure states how much of the batch landed (FR-019).");
+        Assert.AreEqual(2, requests.Submitted.Count, "the walk stops at the failure rather than carrying on over it.");
+    }
+
     private static GenericRequestDieOption Die(string number, string location) =>
         new(number, "DIE", location);
 

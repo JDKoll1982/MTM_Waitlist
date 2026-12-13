@@ -539,11 +539,19 @@ internal sealed class RecordingGenericRequestSubmitter : IGenericRequestSubmitte
     /// </summary>
     public Func<GenericRequestSubmitRequest, GenericRequestSubmitResult>? SubmitResult { get; set; }
 
+    /// <summary>When set, every raise throws it, standing in for a queue that cannot be reached.</summary>
+    public Exception? SubmitFailure { get; set; }
+
     public Task<GenericRequestSubmitResult> SubmitAsync(
         GenericRequestSubmitRequest request,
         CancellationToken cancellationToken = default)
     {
         Submitted.Add(request);
+
+        if (SubmitFailure is not null)
+        {
+            throw SubmitFailure;
+        }
 
         return Task.FromResult(
             SubmitResult is not null ? SubmitResult(request) : GenericRequestSubmitResult.Raised(Guid.NewGuid()));

@@ -79,6 +79,19 @@ public sealed class PartPictureCoverageServiceTests
     }
 
     [TestMethod]
+    public async Task Service_PartPictureCoverageServiceTests_GetMissingPartsAsync_APicturedSetThatCannotBeReadContributesNothingRatherThanListingEveryPart()
+    {
+        _readService.FailScopeReads = new InvalidOperationException("the store is unreachable");
+
+        var missing = await CreateService(new StubPartNumberSource(PartPictureSystem.Wip, "MMC0001000")).GetMissingPartsAsync();
+
+        Assert.AreEqual(
+            0,
+            missing.Count,
+            "An unreadable pictured set is not evidence that every named part has no picture.");
+    }
+
+    [TestMethod]
     public async Task Service_PartPictureCoverageServiceTests_EveryNamedPartPictured_AnswersAnEmptyList()
     {
         _readService.AddOverride("wip_part", "MMC0001000", "WIP/MMC/MMC0001000.png");

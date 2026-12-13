@@ -137,6 +137,36 @@ public sealed class MockServiceRefreshClientTests
     }
 
     [TestMethod]
+    public async Task Service_MockServiceRefreshClientTests_RequestRefreshAsync_WhenTheServiceIsAlreadyRefreshingSaysSoRatherThanReportingAServerError()
+    {
+        var handler = new RecordingHandler(HttpStatusCode.Conflict, """{"error":"busy"}""");
+        var client = CreateClient(handler, Endpoint, UserName);
+
+        var result = await client.RequestRefreshAsync(null);
+
+        Assert.IsFalse(result.Succeeded);
+        StringAssert.Contains(
+            result.Message,
+            "already running a refresh cycle",
+            "a 409 is the service saying a cycle is in flight, which the person can act on.");
+    }
+
+    [TestMethod]
+    public async Task Service_MockServiceRefreshClientTests_RequestRefreshAsync_AnUnexpectedStatusStatesTheCodeTheServiceAnswered()
+    {
+        var handler = new RecordingHandler(HttpStatusCode.InternalServerError, """{"error":"boom"}""");
+        var client = CreateClient(handler, Endpoint, UserName);
+
+        var result = await client.RequestRefreshAsync(null);
+
+        Assert.IsFalse(result.Succeeded);
+        StringAssert.Contains(
+            result.Message,
+            "500",
+            "a status the client does not know is reported with its code rather than a guess at its cause.");
+    }
+
+    [TestMethod]
     public async Task Service_MockServiceRefreshClientTests_RequestRefreshAsync_WhenTheServiceIsAbsentFailsGracefullyWithoutThrowing()
     {
         var handler = new RecordingHandler(new HttpRequestException("connection refused"));
