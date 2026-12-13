@@ -47,7 +47,7 @@
     "csharpXamlGraph.includeExternalTypes": true,
     "csharpXamlGraph.maxNodes": 40000,
     "sonarlint.connectedMode.project": {
-        "connectionId": "SonarQube_Server",
+        "connectionId": "SonarQube-Server",
         "projectKey": "MTM_Waitlist"
     }
 }

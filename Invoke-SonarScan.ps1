@@ -136,12 +136,27 @@ if (-not $TestProject) {
 
 $testDirectory = [System.IO.Path]::GetRelativePath($repo, (Split-Path -Parent $TestProject)).Replace('\', '/')
 
+# Analysis scope is the waitlist application and its libraries. Repository tooling and design
+# documents are not shipped code, so they stay out of the project. The identical list is stored on
+# the server (Project Settings > Analysis Scope > Source File Exclusions) because SonarQube for IDE
+# in connected mode reads that setting; a scanner parameter overrides the server value, so the two
+# must agree — edit both together.
+$excludedPaths = @(
+    'docs/**/*'
+    'capabilities/**/*'
+    '.specify/**/*'
+    '.github/**/*'
+    'scripts/**/*'
+    'specs/**/*'
+)
+
 $beginArgs = @(
     'begin',
     "/k:$ProjectKey",
     "/d:sonar.host.url=$ServerUrl",
     "/d:sonar.token=$token",
-    "/d:sonar.cs.cobertura.reportsPaths=$reportRelative"
+    "/d:sonar.cs.cobertura.reportsPaths=$reportRelative",
+    "/d:sonar.exclusions=$($excludedPaths -join ',')"
     # No sonar.tests: the scanner computes test files from the project types and rejects that
     # property with a warning of its own.
 )
