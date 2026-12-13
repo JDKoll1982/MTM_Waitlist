@@ -1,7 +1,6 @@
 {
-  "project": {
-    "projectKey": "MTM_Waitlist",
-    "path": ".",
-    "serverUrl": "http://localhost:9000"
+  "sonarlint.connectedMode.project": {
+    "connectionId": "SonarQube_Server",
+    "projectKey": "MTM_Waitlist"
   }
 }
