@@ -69,6 +69,7 @@ Paths are relative to the repository root. *Modal* says whether the surface open
 | Dialog | Module_Waitlist | PartStockDialog.xaml | `Module_Waitlist/Views/PartStockDialog.xaml` | yes |
 | Page | MTM_Waitlist.Mock.Service | ServiceSettingsPage.xaml | `MTM_Waitlist.Mock.Service/Views/ServiceSettingsPage.xaml` | no |
 | Page | MTM_Waitlist.Mock.Service | ServiceStatusPage.xaml | `MTM_Waitlist.Mock.Service/Views/ServiceStatusPage.xaml` | no |
+| Page | MTM_Waitlist.Mock.Service | ServiceWipSurfacePage.xaml | `MTM_Waitlist.Mock.Service/Views/ServiceWipSurfacePage.xaml` | no |
 | Page | Module_Core | ShellPage.xaml | `Module_Core/Views/ShellPage.xaml` | no |
 | Page | Module_Settings | AdministrationSettingsPage.xaml | `Module_Settings/Views/AdministrationSettingsPage.xaml` | no |
 | Page | Module_Settings | CreateUserPage.xaml | `Module_Settings/Views/CreateUserPage.xaml` | no |

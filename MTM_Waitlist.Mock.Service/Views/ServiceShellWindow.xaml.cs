@@ -48,6 +48,11 @@ public sealed partial class ServiceShellWindow : Window
         ToolTipService.SetToolTip(StatusNavigationItem, statusLabel);
         AutomationProperties.SetName(StatusNavigationItem, statusLabel);
 
+        var wipQueryLabel = "Service_Shell.NavigationWipQuery".GetLocalized();
+        WipQueryNavigationItem.Content = wipQueryLabel;
+        ToolTipService.SetToolTip(WipQueryNavigationItem, wipQueryLabel);
+        AutomationProperties.SetName(WipQueryNavigationItem, wipQueryLabel);
+
         // The settings entry belongs to the control rather than to this window's markup: the NavigationView
         // places it at the bottom of the pane and gives it the gear icon. Its tooltip and automation name are
         // taken from this app's resources so both read it in the app's own words.
@@ -196,11 +201,18 @@ public sealed partial class ServiceShellWindow : Window
         // a reference to a menu item of ours.
         var isSettings = args.IsSettingsSelected;
 
+        // Three destinations, one frame. The WIP query surface is its own page rather than a section on the
+        // waitlist's status page, because it describes another application's reads and must never be read as
+        // this service's own health.
+        var pageType = isSettings
+            ? typeof(ServiceSettingsPage)
+            : args.SelectedItem == WipQueryNavigationItem
+                ? typeof(ServiceWipSurfacePage)
+                : typeof(ServiceStatusPage);
+
         // A Frame needs a parameterless page constructor; the container travels as the navigation
         // parameter and each page reads it in OnNavigatedTo.
-        ContentFrame.Navigate(
-            isSettings ? typeof(ServiceSettingsPage) : typeof(ServiceStatusPage),
-            _services);
+        ContentFrame.Navigate(pageType, _services);
     }
 
     private void OnAppWindowClosing(Microsoft.UI.Windowing.AppWindow sender, Microsoft.UI.Windowing.AppWindowClosingEventArgs args)

@@ -64,6 +64,9 @@
     <Content Include="..\Assets\Icons\service-status.png"
              Link="Assets\Icons\service-status.png"
              CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\Assets\Icons\validation.png"
+             Link="Assets\Icons\wip-query.png"
+             CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- The shape catalog validates that each shape's source Visual script exists on disk, and the

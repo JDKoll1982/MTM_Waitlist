@@ -592,4 +592,31 @@
   <data name="Service_Outcome.Pending" xml:space="preserve">
     <value>Waiting for the first refresh</value>
   </data>
+  <data name="Service_Shell.NavigationWipQuery" xml:space="preserve">
+    <value>WIP query surface</value>
+  </data>
+  <data name="Service_WipSurface.Title" xml:space="preserve">
+    <value>WIP query surface</value>
+  </data>
+  <data name="Service_WipSurface.Subtitle" xml:space="preserve">
+    <value>Read-only answers for the MTM WIP application's Infor Visual reads. This surface never refreshes, backs up or restores anything, and nothing here is the waitlist's own health.</value>
+  </data>
+  <data name="Service_WipSurface.DisabledMessage" xml:space="preserve">
+    <value>This host does not answer the surface: MTM_WIP_QUERY_SURFACE is off, so every /api/visual request is not routed at all.</value>
+  </data>
+  <data name="Service_WipSurface.FixtureNote" xml:space="preserve">
+    <value>Every value below is a fixture, deliberately obvious so nothing can mistake it for production data. Column names are the ones WIP's own queries alias.</value>
+  </data>
+  <data name="Service_WipSurface.ValuesHeader" xml:space="preserve">
+    <value>Identifier families</value>
+  </data>
+  <data name="Service_WipSurface.TablesHeader" xml:space="preserve">
+    <value>Table-shaped reads</value>
+  </data>
+  <data name="Service_WipSurface.ValueCountFormat" xml:space="preserve">
+    <value>{0} values</value>
+  </data>
+  <data name="Service_WipSurface.TableDetailFormat" xml:space="preserve">
+    <value>{0} columns, {1} rows</value>
+  </data>
 </root>

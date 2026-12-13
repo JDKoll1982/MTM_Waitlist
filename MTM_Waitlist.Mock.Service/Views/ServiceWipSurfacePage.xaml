@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="MTM_Waitlist.Mock.Service.Views.ServiceWipSurfacePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:models="using:MTM_Waitlist.Mock.Service.Models"
+    mc:Ignorable="d">
+
+    <!--
+        A separate destination on purpose. This surface reports what the service answers for a DIFFERENT
+        application, so it is its own page rather than a section on the waitlist's status or settings page:
+        nothing here can be mistaken for the waitlist's own health, and nothing here can change it.
+    -->
+    <ScrollViewer
+        Padding="24"
+        HorizontalScrollBarVisibility="Disabled"
+        HorizontalScrollMode="Disabled">
+        <StackPanel Spacing="16">
+
+            <StackPanel Spacing="4">
+                <TextBlock Style="{ThemeResource TitleTextBlockStyle}" Text="{x:Bind ViewModel.TitleText}" />
+                <TextBlock
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Style="{ThemeResource BodyTextBlockStyle}"
+                    Text="{x:Bind ViewModel.SubtitleText}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+
+            <InfoBar
+                IsClosable="False"
+                IsOpen="{x:Bind ViewModel.IsDisabled}"
+                Message="{x:Bind ViewModel.DisabledMessageText}"
+                Severity="Warning" />
+
+            <InfoBar
+                IsClosable="False"
+                IsOpen="{x:Bind ViewModel.IsEnabled}"
+                Message="{x:Bind ViewModel.FixtureNoteText}"
+                Severity="Informational" />
+
+            <StackPanel Spacing="8">
+                <TextBlock Style="{ThemeResource SubtitleTextBlockStyle}" Text="{x:Bind ViewModel.ValuesHeaderText}" />
+                <ItemsControl ItemsSource="{x:Bind ViewModel.Values}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:WipQueryRow">
+                            <Grid Padding="0,4" ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="240" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{x:Bind Name}" />
+                                <TextBlock Grid.Column="1" Style="{ThemeResource BodyTextBlockStyle}" Text="{x:Bind Detail}" TextWrapping="Wrap" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <StackPanel Spacing="8">
+                <TextBlock Style="{ThemeResource SubtitleTextBlockStyle}" Text="{x:Bind ViewModel.TablesHeaderText}" />
+                <ItemsControl ItemsSource="{x:Bind ViewModel.Tables}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:WipQueryRow">
+                            <Grid Padding="0,4" ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="240" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{x:Bind Name}" />
+                                <TextBlock Grid.Column="1" Style="{ThemeResource BodyTextBlockStyle}" Text="{x:Bind Detail}" TextWrapping="Wrap" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -65,6 +65,16 @@
                         <BitmapIcon UriSource="ms-appx:///Assets/Icons/service-status.png" ShowAsMonochrome="False" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
+                <NavigationViewItem AutomationProperties.AutomationId="ServiceShellWindow_WipQueryNavItem" x:Name="WipQueryNavigationItem" Tag="wip-query">
+                    <NavigationViewItem.Icon>
+                        <!--
+                            A destination of its own because it describes a different application's reads.
+                            Its icon is not the status glyph, so the two surfaces are never confused at a
+                            glance in the collapsed pane.
+                        -->
+                        <BitmapIcon UriSource="ms-appx:///Assets/Icons/wip-query.png" ShowAsMonochrome="False" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
             </NavigationView.MenuItems>
 
             <Frame x:Name="ContentFrame" />
