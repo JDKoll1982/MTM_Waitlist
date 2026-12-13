@@ -135,6 +135,7 @@ public sealed class ServiceApiHost : IAsyncDisposable
         application.UseAuthentication();
         application.UseAuthorization();
         application.MapServiceApi();
+        application.MapVisualQueryApi();
 
         try
         {
