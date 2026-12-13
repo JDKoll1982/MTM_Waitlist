@@ -33,9 +33,42 @@
 
   <PropertyGroup>
     <!--
+      SonarQube is this repository's only code-quality analyzer, and its results live on the server rather than in
+      the build log. The SDK's built-in .NET analyzers (CAxxxx, SYSLIBxxxx) and the MSTest analyzers are switched
+      off so every rule has one owner: the SonarScanner injects the Sonar analyzers into the same build, and the
+      server is what reports on them. The C# compiler's own warnings (CSxxxx) are unaffected, and the IDE's
+      SonarQube extension still shows the same rules while typing.
+    -->
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+    <MSTestAnalysisMode>None</MSTestAnalysisMode>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!--
       WinUIEx exposes its obsolete Icon converter through generated XAML metadata.
     -->
     <NoWarn>$(NoWarn);CS0618</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!--
+      The C#/WinRT analyzer's trimming and AOT advisories (CsWinRT1028, CsWinRT1030) ship with the Windows SDK
+      projection, so they are not covered by EnableNETAnalyzers. They only matter for a trimmed or AOT-compiled
+      publish, and this application publishes neither (see Properties/PublishProfiles: PublishTrimmed is false and
+      no profile sets PublishAot), so they are suppressed here to keep SonarQube the only source of findings.
+      Remove this suppression in the same change that starts publishing trimmed or AOT.
+    -->
+    <NoWarn>$(NoWarn);CsWinRT1028;CsWinRT1030</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!--
+      The scanner's Roslyn import crashes on a suppressed warning that the compiler recorded against a source
+      generator's output: the generated mapping points one character past the end of the short user property it
+      came from, and SonarQube rejects the range. Suppressed diagnostics add nothing to the analysis, so they are
+      kept out of the compiler's error log.
+    -->
+    <ReportSuppressedDiagnostics>false</ReportSuppressedDiagnostics>
   </PropertyGroup>
 
   <PropertyGroup>

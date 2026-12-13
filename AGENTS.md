@@ -11,7 +11,9 @@ dotnet test MTM_Waitlist.Tests\MTM_Waitlist.Tests.csproj
 dotnet run --project MTM_Waitlist.csproj
 ```
 
-There is no CI workflow and no `.editorconfig`. Warnings are not errors. The test project carries a
+There is no CI workflow and no `.editorconfig`. Warnings are not errors. SonarQube is the only linter:
+`Directory.Build.props` turns the SDK's .NET analyzers and the MSTest analyzers off, and the rules that matter
+are reported by the scan in `Invoke-SonarScan.ps1`. The test project carries a
 suite of `*AuditTests` guardrails that fail the build on architecture regressions — read the failing test
 before assuming the failure is environmental.
 

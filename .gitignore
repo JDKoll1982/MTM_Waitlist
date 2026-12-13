@@ -66,9 +66,6 @@ artifacts/
 # ASP.NET Scaffolding
 ScaffoldingReadMe.txt
 
-# StyleCop
-StyleCopReport.xml
-
 # Files built by Visual Studio
 *_i.c
 *_p.c
@@ -378,6 +375,13 @@ MigrationBackup/
 FodyWeavers.xsd
 # Tooltip inventory generated artifacts
 scripts/assets/tooltip-inventory/
+
+# SonarQube scanner working files. They are rewritten on every scan, hold absolute machine paths, and are not
+# input to anything: the project's own settings live on the server and in Invoke-SonarScan.ps1.
+/.sonarqube/
+
+# MSBuild binary logs captured for one-off diagnosis.
+*.binlog
 
 .codegraphy/*
 
