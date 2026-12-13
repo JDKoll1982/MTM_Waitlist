@@ -1,0 +1,1670 @@
+{
+  "GeneratedAt": "2026-12-13T07:33:47.5203935-06:00",
+  "ComputerName": "JOHNSPC",
+  "UserProfile": "C:\\Users\\johnk",
+  "UserName": "JOHNSPC\\johnk",
+  "OS": {
+    "Caption": "Microsoft Windows 11 Home",
+    "Version": "10.0.26300",
+    "BuildNumber": "26300",
+    "OSArchitecture": "64-bit",
+    "InstallDate": "2026-10-17T15:38:17-05:00"
+  },
+  "Hardware": {
+    "Manufacturer": "Micro-Star International Co., Ltd.",
+    "Model": "MS-7E06",
+    "TotalPhysicalMemoryBytes": 68399423488,
+    "CPU": "Intel(R) Core(TM) i9-14900K",
+    "LogicalProcessors": 32,
+    "BIOSVersion": "A.K0"
+  },
+  "PowerShell": {
+    "Version": "7.7.1",
+    "Edition": "Core",
+    "Profile": "C:\\Users\\johnk\\OneDrive\\Documents\\PowerShell\\Microsoft.PowerShell_profile.ps1"
+  },
+  "PATH": {
+    "Machine": [
+      "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9\\bin",
+      "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9\\libnvvp",
+      "C:\\Program Files\\SqlCmd\\",
+      "C:\\WINDOWS\\system32",
+      "C:\\WINDOWS",
+      "C:\\WINDOWS\\System32\\Wbem",
+      "C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\",
+      "C:\\WINDOWS\\System32\\OpenSSH\\",
+      "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR",
+      "C:\\Program Files\\Git\\cmd",
+      "C:\\Program Files\\nodejs\\",
+      "C:\\Program Files\\dotnet\\",
+      "C:\\Program Files\\GitHub CLI\\",
+      "C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common",
+      "C:\\Program Files\\NVIDIA Corporation\\Nsight Compute 2025.2.1\\",
+      "C:\\Program Files\\WSL\\",
+      "C:\\Program Files\\Docker\\Docker\\resources\\bin"
+    ],
+    "User": [
+      "C:\\Users\\johnk\\AppData\\Local\\sonarqube-cli\\bin",
+      "C:\\Users\\johnk\\.local\\bin",
+      "C:\\Users\\johnk\\AppData\\Local\\Programs\\Python\\Launcher\\",
+      "C:\\Users\\johnk\\AppData\\Local\\Programs\\Python\\Python313\\Scripts\\",
+      "C:\\Users\\johnk\\AppData\\Local\\Programs\\Python\\Python313\\",
+      "C:\\Users\\johnk\\AppData\\Local\\Microsoft\\WindowsApps",
+      "C:\\Users\\johnk\\AppData\\Local\\Programs\\Microsoft VS Code\\bin",
+      "C:\\Users\\johnk\\AppData\\Roaming\\npm",
+      "C:\\Users\\johnk\\AppData\\Local\\Microsoft\\WinGet\\Packages\\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe",
+      "C:\\Users\\johnk\\.dotnet\\tools",
+      "C:\\Users\\johnk\\AppData\\Local\\Microsoft\\WinGet\\Packages\\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\\ripgrep-15.2.0-x86_64-pc-windows-msvc",
+      "C:\\Users\\johnk\\.lmstudio\\bin",
+      "C:\\Program Files\\MySQL\\MySQL Server 8.4\\bin",
+      "C:\\Users\\johnk\\AppData\\Local\\Microsoft\\WinGet\\Packages\\AquaSecurity.Trivy_Microsoft.Winget.Source_8wekyb3d8bbwe",
+      "C:\\Users\\johnk\\AppData\\Local\\Programs\\Zed\\bin"
+    ]
+  },
+  "SafeEnvironmentVariables": [
+    {
+      "Name": "PROGRAMFILES",
+      "Value": "C:\\Program Files"
+    },
+    {
+      "Name": "PROGRAMFILES(X86)",
+      "Value": "C:\\Program Files (x86)"
+    },
+    {
+      "Name": "LOCALAPPDATA",
+      "Value": "C:\\Users\\johnk\\AppData\\Local"
+    },
+    {
+      "Name": "APPDATA",
+      "Value": "C:\\Users\\johnk\\AppData\\Roaming"
+    },
+    {
+      "Name": "USERPROFILE",
+      "Value": "C:\\Users\\johnk"
+    }
+  ],
+  "InstalledSoftware": [
+    {
+      "DisplayName": "${{arpDisplayName}}",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "AION 2",
+      "DisplayVersion": null,
+      "Publisher": "NC",
+      "InstallDate": null,
+      "InstallLocation": "D:\\SteamLibrary\\steamapps\\common\\AION2"
+    },
+    {
+      "DisplayName": "Bellwright",
+      "DisplayVersion": null,
+      "Publisher": "Donkey Crew",
+      "InstallDate": null,
+      "InstallLocation": "D:\\SteamLibrary\\steamapps\\common\\Bellwright"
+    },
+    {
+      "DisplayName": "Chrome Remote Desktop",
+      "DisplayVersion": "1.0",
+      "Publisher": "Google\\Chrome",
+      "InstallDate": "20261129",
+      "InstallLocation": null
+    },
+    {
+      "DisplayName": "Chrome Remote Desktop Host",
+      "DisplayVersion": "159.0.8154.7",
+      "Publisher": "Google LLC",
+      "InstallDate": "20261210",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Comfy Desktop 1.1.10",
+      "DisplayVersion": "1.1.10",
+      "Publisher": "Comfy Org",
+      "InstallDate": null,
+      "InstallLocation": null
+    },
+    {
+      "DisplayName": "Compute Sanitizer",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "Copilot",
+      "DisplayVersion": "159.0.4402.55",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": "C:\\Program Files (x86)\\Microsoft\\Copilot\\Application"
+    },
+    {
+      "DisplayName": "CUBLAS Development",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "CUBLAS Runtime",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "CUDA CCCL",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "CUDA Documentation",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "CUDA Profiler API",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "CUDA Profiler Tools",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "CUDART Runtime",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "CUFFT Development",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "cuobjdump",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "CUPTI",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "CURAND Development",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "CURAND Runtime",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "CUSOLVER Development",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "CUSOLVER Runtime",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "CUSPARSE Development",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "CUSPARSE Runtime",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "cuxxfilt",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "Cyberpunk 2077",
+      "DisplayVersion": null,
+      "Publisher": "CD PROJEKT RED",
+      "InstallDate": null,
+      "InstallLocation": "D:\\SteamLibrary\\steamapps\\common\\Cyberpunk 2077"
+    },
+    {
+      "DisplayName": "Demo Suite",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "Disassembler",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "Docker Desktop",
+      "DisplayVersion": "4.102.0",
+      "Publisher": "Docker Inc.",
+      "InstallDate": null,
+      "InstallLocation": "C:\\Program Files\\Docker\\Docker"
+    },
+    {
+      "DisplayName": "DRAGON QUEST BUILDERS™ 2",
+      "DisplayVersion": null,
+      "Publisher": "Square Enix",
+      "InstallDate": null,
+      "InstallLocation": "D:\\SteamLibrary\\steamapps\\common\\DRAGON QUEST BUILDERS 2"
+    },
+    {
+      "DisplayName": "Dungeons 4",
+      "DisplayVersion": null,
+      "Publisher": "Realmforge Studios",
+      "InstallDate": null,
+      "InstallLocation": "D:\\SteamLibrary\\steamapps\\common\\Dungeons 4"
+    },
+    {
+      "DisplayName": "Fabledom",
+      "DisplayVersion": null,
+      "Publisher": "Grenaa Games",
+      "InstallDate": null,
+      "InstallLocation": "D:\\SteamLibrary\\steamapps\\common\\Fabledom"
+    },
+    {
+      "DisplayName": "Git",
+      "DisplayVersion": "2.56.0.2",
+      "Publisher": "The Git Development Community",
+      "InstallDate": "20261017",
+      "InstallLocation": "C:\\Program Files\\Git\\"
+    },
+    {
+      "DisplayName": "GitHub CLI",
+      "DisplayVersion": "2.102.0",
+      "Publisher": "GitHub, Inc.",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Google Chrome",
+      "DisplayVersion": "158.0.8127.109",
+      "Publisher": "Google LLC",
+      "InstallDate": "20261208",
+      "InstallLocation": "C:\\Program Files\\Google\\Chrome\\Application"
+    },
+    {
+      "DisplayName": "Graphviz",
+      "DisplayVersion": "16.1.2",
+      "Publisher": "Graphviz",
+      "InstallDate": null,
+      "InstallLocation": null
+    },
+    {
+      "DisplayName": "Intel(R) Chipset Device Software",
+      "DisplayVersion": "10.1.20062.8627",
+      "Publisher": "Intel Corporation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Intel(R) Management Engine Components",
+      "DisplayVersion": "1.0.0.0",
+      "Publisher": "Intel Corporation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Intel(R) Management Engine Components",
+      "DisplayVersion": "2541.8.41.0",
+      "Publisher": "Intel Corporation",
+      "InstallDate": null,
+      "InstallLocation": "C:\\Program Files (x86)\\Intel\\Intel(R) Management Engine Components"
+    },
+    {
+      "DisplayName": "Intel(R) Management Engine Driver",
+      "DisplayVersion": "1.0.0.0",
+      "Publisher": "Intel Corporation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Intel(R) ME WMI Provider",
+      "DisplayVersion": "1.0.0.0",
+      "Publisher": "Intel Corporation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Intel(R) Serial IO",
+      "DisplayVersion": "30.100.2417.30",
+      "Publisher": "Intel Corporation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "LM Studio 0.4.28+2",
+      "DisplayVersion": "0.4.28+2",
+      "Publisher": "LM Studio",
+      "InstallDate": null,
+      "InstallLocation": null
+    },
+    {
+      "DisplayName": "MAMP & MAMP PRO version 5.0.6",
+      "DisplayVersion": "5.0.6",
+      "Publisher": "MAMP GmbH",
+      "InstallDate": "20261017",
+      "InstallLocation": "C:\\MAMP\\"
+    },
+    {
+      "DisplayName": "Medieval Dynasty",
+      "DisplayVersion": null,
+      "Publisher": "Render Cube",
+      "InstallDate": null,
+      "InstallLocation": "D:\\SteamLibrary\\steamapps\\common\\Medieval Dynasty"
+    },
+    {
+      "DisplayName": "MEGAsync",
+      "DisplayVersion": "6.7.1",
+      "Publisher": "Mega Limited",
+      "InstallDate": null,
+      "InstallLocation": null
+    },
+    {
+      "DisplayName": "Microsoft .NET 10.0 Templates 10.0.405 x64",
+      "DisplayVersion": "40.11.52607",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft .NET AppHost Pack - 10.0.16 (x64)",
+      "DisplayVersion": "80.64.63230",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft .NET Host - 10.0.16 (x64)",
+      "DisplayVersion": "80.64.63230",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft .NET Host - 6.0.5 (x86)",
+      "DisplayVersion": "48.23.40665",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft .NET Host - 8.0.34 (x64)",
+      "DisplayVersion": "64.136.61665",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261121",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft .NET Host - 9.0.23 (x64)",
+      "DisplayVersion": "72.92.61664",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261116",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft .NET Host FX Resolver - 10.0.16 (x64)",
+      "DisplayVersion": "80.64.63230",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft .NET Host FX Resolver - 6.0.5 (x86)",
+      "DisplayVersion": "48.23.40665",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft .NET Host FX Resolver - 8.0.34 (x64)",
+      "DisplayVersion": "64.136.61665",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261121",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft .NET Host FX Resolver - 9.0.23 (x64)",
+      "DisplayVersion": "72.92.61664",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261116",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft .NET Runtime - 10.0.16 (x64)",
+      "DisplayVersion": "80.64.63230",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft .NET Runtime - 6.0.5 (x86)",
+      "DisplayVersion": "48.23.40665",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft .NET Runtime - 8.0.34 (x64)",
+      "DisplayVersion": "64.136.61665",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261121",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft .NET Runtime - 9.0.23 (x64)",
+      "DisplayVersion": "72.92.61664",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261116",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft .NET SDK 10.0.405 (x64)",
+      "DisplayVersion": "10.4.526.57119",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": null
+    },
+    {
+      "DisplayName": "Microsoft .NET Targeting Pack - 10.0.16 (x64)",
+      "DisplayVersion": "80.64.63230",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft .NET Toolset 10.0.405 (x64)",
+      "DisplayVersion": "40.11.52607",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft ASP.NET Core Runtime - 10.0.16 (x64)",
+      "DisplayVersion": "80.64.63230",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft ASP.NET Core Targeting Pack - 10.0.16 (x64)",
+      "DisplayVersion": "80.64.63230",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft Edge",
+      "DisplayVersion": "159.0.4402.55",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application"
+    },
+    {
+      "DisplayName": "Microsoft Edge WebView2 Runtime",
+      "DisplayVersion": "158.0.4370.61",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261205",
+      "InstallLocation": "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application"
+    },
+    {
+      "DisplayName": "Microsoft ODBC Driver 17 for SQL Server",
+      "DisplayVersion": "17.11.1.1",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft OneDrive",
+      "DisplayVersion": "26.218.1108.0006",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": null,
+      "InstallLocation": null
+    },
+    {
+      "DisplayName": "Microsoft Visual C++ 2010  x64 Redistributable - 10.0.40219",
+      "DisplayVersion": "10.0.40219",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261101",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft Visual C++ 2010  x86 Redistributable - 10.0.40219",
+      "DisplayVersion": "10.0.40219",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261101",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft Visual C++ 2012 Redistributable (x64) - 11.0.61030",
+      "DisplayVersion": "11.0.61030.0",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": null,
+      "InstallLocation": null
+    },
+    {
+      "DisplayName": "Microsoft Visual C++ 2012 x64 Additional Runtime - 11.0.61030",
+      "DisplayVersion": "11.0.61030",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft Visual C++ 2012 x64 Minimum Runtime - 11.0.61030",
+      "DisplayVersion": "11.0.61030",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft Visual C++ 2013 Redistributable (x64) - 12.0.30501",
+      "DisplayVersion": "12.0.30501.0",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": null,
+      "InstallLocation": null
+    },
+    {
+      "DisplayName": "Microsoft Visual C++ 2013 Redistributable (x86) - 12.0.30501",
+      "DisplayVersion": "12.0.30501.0",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": null,
+      "InstallLocation": null
+    },
+    {
+      "DisplayName": "Microsoft Visual C++ 2013 x64 Additional Runtime - 12.0.21005",
+      "DisplayVersion": "12.0.21005",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft Visual C++ 2013 x64 Minimum Runtime - 12.0.21005",
+      "DisplayVersion": "12.0.21005",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft Visual C++ 2013 x86 Additional Runtime - 12.0.21005",
+      "DisplayVersion": "12.0.21005",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261018",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft Visual C++ 2013 x86 Minimum Runtime - 12.0.21005",
+      "DisplayVersion": "12.0.21005",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261018",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft Visual C++ 2022 X64 Additional Runtime - 14.52.37025",
+      "DisplayVersion": "14.52.37025",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft Visual C++ 2022 X64 Minimum Runtime - 14.52.37025",
+      "DisplayVersion": "14.52.37025",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft Visual C++ 2022 X86 Additional Runtime - 14.52.37025",
+      "DisplayVersion": "14.52.37025",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft Visual C++ 2022 X86 Minimum Runtime - 14.52.37025",
+      "DisplayVersion": "14.52.37025",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft Visual C++ v14 Redistributable (x64) - 14.52.37025",
+      "DisplayVersion": "14.52.37025.0",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": null,
+      "InstallLocation": null
+    },
+    {
+      "DisplayName": "Microsoft Visual C++ v14 Redistributable (x86) - 14.52.37025",
+      "DisplayVersion": "14.52.37025.0",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": null,
+      "InstallLocation": null
+    },
+    {
+      "DisplayName": "Microsoft Visual Studio Code (User)",
+      "DisplayVersion": "1.150.0",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261210",
+      "InstallLocation": "C:\\Users\\johnk\\AppData\\Local\\Programs\\Microsoft VS Code\\"
+    },
+    {
+      "DisplayName": "Microsoft Visual Studio Installer",
+      "DisplayVersion": "4.11.24.2075",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261018",
+      "InstallLocation": "\"C:\\Program Files (x86)\\Microsoft Visual Studio\\Installer\""
+    },
+    {
+      "DisplayName": "Microsoft Visual Studio Setup WMI Provider",
+      "DisplayVersion": "3.7.2182.35401",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261029",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft Windows Application Compatibility Fix Database",
+      "DisplayVersion": null,
+      "Publisher": null,
+      "InstallDate": null,
+      "InstallLocation": null
+    },
+    {
+      "DisplayName": "Microsoft Windows Desktop Runtime - 10.0.16 (x64)",
+      "DisplayVersion": "80.64.63230",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft Windows Desktop Runtime - 6.0.5 (x86)",
+      "DisplayVersion": "48.23.40699",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft Windows Desktop Runtime - 6.0.5 (x86)",
+      "DisplayVersion": "6.0.5.31215",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": null,
+      "InstallLocation": null
+    },
+    {
+      "DisplayName": "Microsoft Windows Desktop Runtime - 8.0.34 (x64)",
+      "DisplayVersion": "64.136.61676",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261121",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft Windows Desktop Runtime - 8.0.34 (x64)",
+      "DisplayVersion": "8.0.34.36622",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": null,
+      "InstallLocation": null
+    },
+    {
+      "DisplayName": "Microsoft Windows Desktop Runtime - 9.0.23 (x64)",
+      "DisplayVersion": "72.92.61674",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261116",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft Windows Desktop Runtime - 9.0.23 (x64)",
+      "DisplayVersion": "9.0.23.36622",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": null,
+      "InstallLocation": null
+    },
+    {
+      "DisplayName": "Microsoft Windows Desktop Targeting Pack - 10.0.16 (x64)",
+      "DisplayVersion": "80.64.63230",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft.NET.Sdk.Android.Manifest-10.0.100 (x64)",
+      "DisplayVersion": "36.1.2",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft.NET.Sdk.iOS.Manifest-10.0.100 (x64)",
+      "DisplayVersion": "26.0.11017",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft.NET.Sdk.MacCatalyst.Manifest-10.0.100 (x64)",
+      "DisplayVersion": "26.0.11017",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft.NET.Sdk.macOS.Manifest-10.0.100 (x64)",
+      "DisplayVersion": "26.0.11017",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft.NET.Sdk.Maui.Manifest-10.0.100 (x64)",
+      "DisplayVersion": "10.0.0",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft.NET.Sdk.tvOS.Manifest-10.0.100 (x64)",
+      "DisplayVersion": "26.0.11017",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft.NET.Workload.Emscripten.Current.Manifest-10.0.100 (x64)",
+      "DisplayVersion": "81.208.63230",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft.NET.Workload.Emscripten.net6.Manifest-10.0.100 (x64)",
+      "DisplayVersion": "81.208.63230",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft.NET.Workload.Emscripten.net7.Manifest-10.0.100 (x64)",
+      "DisplayVersion": "81.208.63230",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft.NET.Workload.Emscripten.net8.Manifest-10.0.100 (x64)",
+      "DisplayVersion": "81.208.63230",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft.NET.Workload.Emscripten.net9.Manifest-10.0.100 (x64)",
+      "DisplayVersion": "81.208.63230",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft.NET.Workload.Mono.Toolchain.Current.Manifest-10.0.100 (x64)",
+      "DisplayVersion": "81.208.63230",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft.NET.Workload.Mono.Toolchain.net6.Manifest-10.0.100 (x64)",
+      "DisplayVersion": "81.208.63230",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft.NET.Workload.Mono.Toolchain.net7.Manifest-10.0.100 (x64)",
+      "DisplayVersion": "81.208.63230",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft.NET.Workload.Mono.Toolchain.net8.Manifest-10.0.100 (x64)",
+      "DisplayVersion": "81.208.63230",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Microsoft.NET.Workload.Mono.Toolchain.net9.Manifest-10.0.100 (x64)",
+      "DisplayVersion": "81.208.63230",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Middle-earth™: Shadow of War™",
+      "DisplayVersion": null,
+      "Publisher": "Monolith Productions",
+      "InstallDate": null,
+      "InstallLocation": "D:\\SteamLibrary\\steamapps\\common\\ShadowOfWar"
+    },
+    {
+      "DisplayName": "MSBuild Structured Log Viewer",
+      "DisplayVersion": "2.3.269",
+      "Publisher": "Kirill Osenkov",
+      "InstallDate": "20261212",
+      "InstallLocation": "C:\\Users\\johnk\\AppData\\Local\\MSBuildStructuredLogViewer"
+    },
+    {
+      "DisplayName": "MySQL Server 26.10",
+      "DisplayVersion": "26.10.0",
+      "Publisher": "Oracle Corporation",
+      "InstallDate": "20261102",
+      "InstallLocation": "C:\\Program Files\\MySQL\\MySQL Server 26.10\\"
+    },
+    {
+      "DisplayName": "MySQL Server 8.4",
+      "DisplayVersion": "8.4.9",
+      "Publisher": "Oracle Corporation",
+      "InstallDate": "20261017",
+      "InstallLocation": "C:\\Program Files\\MySQL\\MySQL Server 8.4\\"
+    },
+    {
+      "DisplayName": "MySQL Workbench",
+      "DisplayVersion": "26.10.0.0",
+      "Publisher": "Oracle Corporation",
+      "InstallDate": "20261102",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "No Man's Sky",
+      "DisplayVersion": null,
+      "Publisher": "Hello Games",
+      "InstallDate": null,
+      "InstallLocation": "D:\\SteamLibrary\\steamapps\\common\\No Man's Sky"
+    },
+    {
+      "DisplayName": "Node.js",
+      "DisplayVersion": "24.22.0",
+      "Publisher": "Node.js Foundation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "NPP Development",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "NPP Runtime",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "nvcc",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "NVFATBIN Runtime",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "NVIDIA AIUser Container",
+      "DisplayVersion": "1.51",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261107",
+      "InstallLocation": "C:\\Program Files\\NVIDIA Corporation\\Installer2\\NvContainer.AIUser.{7F2049A4-D3F1-4CF7-97D6-ACA149CE56A1}"
+    },
+    {
+      "DisplayName": "NVIDIA App 11.0.9.585",
+      "DisplayVersion": "11.0.9.585",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261107",
+      "InstallLocation": "C:\\Program Files\\NVIDIA Corporation\\Installer2\\Display.NvApp.{DB40179B-09D9-4452-9BC1-CF38D4AD4543}"
+    },
+    {
+      "DisplayName": "NVIDIA App driver settings",
+      "DisplayVersion": "1.0",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261107",
+      "InstallLocation": "C:\\Program Files\\NVIDIA Corporation\\Installer2\\Display.NvApp.NvCPL.{16F54A91-820A-4024-B3C8-2BDD3970E13A}"
+    },
+    {
+      "DisplayName": "NVIDIA Backend",
+      "DisplayVersion": "11.0.9.585",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261107",
+      "InstallLocation": "C:\\Program Files\\NVIDIA Corporation\\Installer2\\Display.NvApp.NvBackend.{1F7E45B8-21BF-4AEC-AA49-C8556BB91AFA}"
+    },
+    {
+      "DisplayName": "NVIDIA Container",
+      "DisplayVersion": "1.51",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261107",
+      "InstallLocation": "C:\\Program Files\\NVIDIA Corporation\\NvContainer"
+    },
+    {
+      "DisplayName": "NVIDIA CUDA Development 12.9",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "NVIDIA CUDA Documentation 12.9",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "NVIDIA CUDA Runtime 12.9",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA Corporation\\Installer2\\CUDARuntimes_12.9.{2F6B98B8-E3C6-4F4F-AA98-8EE44CB1CDC4}"
+    },
+    {
+      "DisplayName": "NVIDIA CUDA Toolkit 12.9",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "NVIDIA CUDA Visual Studio Integration 12.9",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "NVIDIA FrameView SDK 1.9.12728.38614306",
+      "DisplayVersion": "1.9.12728.38614306",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261107",
+      "InstallLocation": "C:\\Program Files\\NVIDIA Corporation\\FrameViewSDK"
+    },
+    {
+      "DisplayName": "NVIDIA Graphics Driver 621.47",
+      "DisplayVersion": "621.47",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261202",
+      "InstallLocation": "C:\\Program Files\\NVIDIA Corporation\\Installer2\\Display.Driver.{7916602A-CAF5-4C2F-97A5-848B56213D26}"
+    },
+    {
+      "DisplayName": "NVIDIA HD Audio Driver 1.4.6.6",
+      "DisplayVersion": "1.4.6.6",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261202",
+      "InstallLocation": "C:\\Program Files\\NVIDIA Corporation\\Installer2\\HDAudio.Driver.{7080DE79-D911-492D-B41C-59FDD24CDD53}"
+    },
+    {
+      "DisplayName": "NVIDIA Install Application",
+      "DisplayVersion": "2.1002.474.0",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261202",
+      "InstallLocation": "C:\\Program Files\\NVIDIA Corporation\\Installer2\\InstallerCore"
+    },
+    {
+      "DisplayName": "NVIDIA LocalSystem Container",
+      "DisplayVersion": "1.51",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261107",
+      "InstallLocation": "C:\\Program Files\\NVIDIA Corporation\\Installer2\\NvContainer.LocalSystem.{60154B2E-FDED-41B7-9974-B24F43A35B81}"
+    },
+    {
+      "DisplayName": "NVIDIA MessageBus 3 for NvApp",
+      "DisplayVersion": "3.21",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261107",
+      "InstallLocation": "C:\\Program Files\\NVIDIA Corporation\\Installer2\\Display.NvApp.MessageBus.{78205EC1-BCF4-4388-9029-BBA262DF47D6}"
+    },
+    {
+      "DisplayName": "NVIDIA Nsight Compute 2025.2.1",
+      "DisplayVersion": "25.2.1.0",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "NVIDIA Nsight Systems 2025.1.3",
+      "DisplayVersion": "25.1.3.140",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "NVIDIA Nsight Visual Studio Edition 2025.2.1.25125",
+      "DisplayVersion": "25.2.1.25125",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "NVIDIA NvDLISR",
+      "DisplayVersion": "1.0",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261107",
+      "InstallLocation": "C:\\Program Files\\NVIDIA Corporation\\Installer2\\NvDLISR.{24DEF304-28E7-4A9E-B19B-69F3C0BADBAF}"
+    },
+    {
+      "DisplayName": "NVIDIA PhysX System Software 9.26.0904",
+      "DisplayVersion": "9.26.0904",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261023",
+      "InstallLocation": "C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX"
+    },
+    {
+      "DisplayName": "NVIDIA Session Container",
+      "DisplayVersion": "1.51",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261107",
+      "InstallLocation": "C:\\Program Files\\NVIDIA Corporation\\Installer2\\NvContainer.Session.{44EA7479-90E0-4F7C-9A4F-8E8AF02FE135}"
+    },
+    {
+      "DisplayName": "NVIDIA ShadowPlay 11.0.9.0",
+      "DisplayVersion": "11.0.9.0",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261107",
+      "InstallLocation": "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\ShadowPlay"
+    },
+    {
+      "DisplayName": "NVIDIA Telemetry Client",
+      "DisplayVersion": "19.8.6.0",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261107",
+      "InstallLocation": "C:\\Program Files\\NVIDIA Corporation\\NvTelemetry"
+    },
+    {
+      "DisplayName": "NVIDIA User Container",
+      "DisplayVersion": "1.51",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261107",
+      "InstallLocation": "C:\\Program Files\\NVIDIA Corporation\\Installer2\\NvContainer.User.{DFE18140-03A2-44B4-ADEA-A207278C8A20}"
+    },
+    {
+      "DisplayName": "NVIDIA Virtual Audio 4.92.0.0",
+      "DisplayVersion": "4.92.0.0",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261107",
+      "InstallLocation": "C:\\Program Files\\NVIDIA Corporation\\Installer2\\VirtualAudio.Driver.{4DC77954-5B14-4A8B-AF8B-4BC0E5425828}"
+    },
+    {
+      "DisplayName": "NVIDIA Watchdog Plugin for NvContainer",
+      "DisplayVersion": "1.51",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261107",
+      "InstallLocation": "C:\\Program Files\\NVIDIA Corporation\\Installer2\\NvPlugin.Watchdog.{CE81F4A1-CA5D-4E1D-88A8-E9B04200B325}"
+    },
+    {
+      "DisplayName": "NVJITLINK Runtime",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "NVJPEG Development",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "NVJPEG Runtime",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "NVML Development",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "nvprune",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "NVRTC Development",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "NVRTC Runtime",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "NVTX Development",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "Occupancy Calculator",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "Once Human",
+      "DisplayVersion": null,
+      "Publisher": "Starry Studio",
+      "InstallDate": null,
+      "InstallLocation": "D:\\SteamLibrary\\steamapps\\common\\Once Human"
+    },
+    {
+      "DisplayName": "OPENCL Runtime",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "Palworld",
+      "DisplayVersion": null,
+      "Publisher": "Pocketpair",
+      "InstallDate": null,
+      "InstallLocation": "D:\\SteamLibrary\\steamapps\\common\\Palworld"
+    },
+    {
+      "DisplayName": "Photos",
+      "DisplayVersion": "26.218.1108.0006",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": null,
+      "InstallLocation": null
+    },
+    {
+      "DisplayName": "PowerShell 7.6.10.0-x64",
+      "DisplayVersion": "7.6.10.0",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": null,
+      "InstallLocation": null
+    },
+    {
+      "DisplayName": "Python 3.13.15 (64-bit)",
+      "DisplayVersion": "3.13.15150.0",
+      "Publisher": "Python Software Foundation",
+      "InstallDate": null,
+      "InstallLocation": null
+    },
+    {
+      "DisplayName": "Python 3.13.15 Add to Path (64-bit)",
+      "DisplayVersion": "3.13.15150.0",
+      "Publisher": "Python Software Foundation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Python 3.13.15 Core Interpreter (64-bit)",
+      "DisplayVersion": "3.13.15150.0",
+      "Publisher": "Python Software Foundation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Python 3.13.15 Development Libraries (64-bit)",
+      "DisplayVersion": "3.13.15150.0",
+      "Publisher": "Python Software Foundation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Python 3.13.15 Documentation (64-bit)",
+      "DisplayVersion": "3.13.15150.0",
+      "Publisher": "Python Software Foundation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Python 3.13.15 Executables (64-bit)",
+      "DisplayVersion": "3.13.15150.0",
+      "Publisher": "Python Software Foundation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Python 3.13.15 pip Bootstrap (64-bit)",
+      "DisplayVersion": "3.13.15150.0",
+      "Publisher": "Python Software Foundation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Python 3.13.15 Standard Library (64-bit)",
+      "DisplayVersion": "3.13.15150.0",
+      "Publisher": "Python Software Foundation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Python 3.13.15 Tcl/Tk Support (64-bit)",
+      "DisplayVersion": "3.13.15150.0",
+      "Publisher": "Python Software Foundation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Python 3.13.15 Test Suite (64-bit)",
+      "DisplayVersion": "3.13.15150.0",
+      "Publisher": "Python Software Foundation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Python Launcher",
+      "DisplayVersion": "3.14.7150.0",
+      "Publisher": "Python Software Foundation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Realtek Audio Driver",
+      "DisplayVersion": "6.0.10007.1",
+      "Publisher": "Realtek Semiconductor Corp.",
+      "InstallDate": "20261017",
+      "InstallLocation": "C:\\Program Files (x86)\\Realtek\\Audio\\Drivers"
+    },
+    {
+      "DisplayName": "REDlauncher",
+      "DisplayVersion": "5.6.0.18",
+      "Publisher": "CD Projekt RED",
+      "InstallDate": "20261129",
+      "InstallLocation": "C:\\Users\\johnk\\AppData\\Local\\Programs\\CD Projekt RED\\REDlauncher\\"
+    },
+    {
+      "DisplayName": "RipGrep MSVC",
+      "DisplayVersion": "15.2.0",
+      "Publisher": "BurntSushi",
+      "InstallDate": "20261017",
+      "InstallLocation": "C:\\Users\\johnk\\AppData\\Local\\Microsoft\\WinGet\\Packages\\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe"
+    },
+    {
+      "DisplayName": "Samsung Magician",
+      "DisplayVersion": "9.1.0.230",
+      "Publisher": "Samsung Electronics",
+      "InstallDate": "20261202",
+      "InstallLocation": "C:\\Program Files (x86)\\Samsung\\Samsung Magician\\"
+    },
+    {
+      "DisplayName": "SignalRgb",
+      "DisplayVersion": "2.5.86",
+      "Publisher": "WhirlwindFX",
+      "InstallDate": "20261106",
+      "InstallLocation": "C:\\Users\\johnk\\AppData\\Local\\VortxEngine"
+    },
+    {
+      "DisplayName": "Sqlcmd Tools",
+      "DisplayVersion": "1.10.0",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261017",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "StarRupture",
+      "DisplayVersion": null,
+      "Publisher": "Creepy Jar",
+      "InstallDate": null,
+      "InstallLocation": "D:\\SteamLibrary\\steamapps\\common\\StarRupture"
+    },
+    {
+      "DisplayName": "Steam",
+      "DisplayVersion": "2.10.91.91",
+      "Publisher": "Valve Corporation",
+      "InstallDate": null,
+      "InstallLocation": null
+    },
+    {
+      "DisplayName": "The Elder Scrolls V: Skyrim Special Edition",
+      "DisplayVersion": null,
+      "Publisher": "Bethesda Game Studios",
+      "InstallDate": null,
+      "InstallLocation": "D:\\SteamLibrary\\steamapps\\common\\Skyrim Special Edition"
+    },
+    {
+      "DisplayName": "Trivy",
+      "DisplayVersion": "0.77.0",
+      "Publisher": "Aqua Security Software",
+      "InstallDate": "20261210",
+      "InstallLocation": "C:\\Users\\johnk\\AppData\\Local\\Microsoft\\WinGet\\Packages\\AquaSecurity.Trivy_Microsoft.Winget.Source_8wekyb3d8bbwe"
+    },
+    {
+      "DisplayName": "uv",
+      "DisplayVersion": "0.13.1",
+      "Publisher": "Astral Software Inc.",
+      "InstallDate": "20261017",
+      "InstallLocation": "C:\\Users\\johnk\\AppData\\Local\\Microsoft\\WinGet\\Packages\\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe"
+    },
+    {
+      "DisplayName": "Virtual Desktop Service",
+      "DisplayVersion": "1.18.60",
+      "Publisher": "Virtual Desktop, Inc.",
+      "InstallDate": "20261018",
+      "InstallLocation": "C:\\Program Files\\Virtual Desktop\\"
+    },
+    {
+      "DisplayName": "Virtual Desktop Streamer",
+      "DisplayVersion": "1.34.22",
+      "Publisher": "Virtual Desktop, Inc.",
+      "InstallDate": "20261018",
+      "InstallLocation": "C:\\Program Files\\Virtual Desktop Streamer\\"
+    },
+    {
+      "DisplayName": "Visual Profiler",
+      "DisplayVersion": "12.9",
+      "Publisher": "NVIDIA Corporation",
+      "InstallDate": "20261114",
+      "InstallLocation": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"
+    },
+    {
+      "DisplayName": "Vortex",
+      "DisplayVersion": "2.12.0",
+      "Publisher": "Black Tree Gaming Ltd.",
+      "InstallDate": null,
+      "InstallLocation": null
+    },
+    {
+      "DisplayName": "Vulkan Run Time Libraries 1.0.65.1",
+      "DisplayVersion": "1.0.65.1",
+      "Publisher": "LunarG, Inc.",
+      "InstallDate": null,
+      "InstallLocation": null
+    },
+    {
+      "DisplayName": "Windows Subsystem for Linux",
+      "DisplayVersion": "3.0.5.0",
+      "Publisher": "Microsoft Corporation",
+      "InstallDate": "20261212",
+      "InstallLocation": ""
+    },
+    {
+      "DisplayName": "Zed",
+      "DisplayVersion": "1.32.0",
+      "Publisher": "Zed Industries",
+      "InstallDate": "20261211",
+      "InstallLocation": "C:\\Users\\johnk\\AppData\\Local\\Programs\\Zed\\"
+    }
+  ],
+  "VSCodeExtensions": [
+    "alfredoperez.speckit-companion@0.42.0",
+    "cweijan.dbclient-jdbc@1.4.6",
+    "cweijan.vscode-mysql-client2@9.0.3",
+    "gruntfuggly.todo-tree@0.0.226",
+    "mechatroner.rainbow-csv@3.24.1",
+    "ms-dotnettools.csdevkit@11.15.36",
+    "ms-dotnettools.csharp@11.10.7",
+    "ms-dotnettools.msbuild-binlog-analyzer@2.0.0",
+    "ms-dotnettools.vscode-dotnet-runtime@3.2.0",
+    "ms-python.debugpy@2026.6.0",
+    "ms-python.python@2026.14.0",
+    "ms-python.vscode-pylance@2026.4.1",
+    "ms-python.vscode-python-envs@1.46.0",
+    "ms-vscode.powershell@2026.1.2",
+    "mtm-local.csharp-xaml-graph@0.8.2",
+    "sonarsource.sonarlint-vscode@6.5.0",
+    "stephanvs.dot@0.0.1",
+    "tomoki1207.pdf@1.2.2",
+    "vizards.deepseek-v4-for-copilot@0.9.6",
+    "wakatime.vscode-wakatime@30.2.1",
+    "zovo.zovo-graphviz-preview@0.2.8"
+  ],
+  "VisualStudio": {
+    "Available": true,
+    "Path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\Installer\\vswhere.exe",
+    "Output": "[]",
+    "ExitCode": 0
+  },
+  "Commands": {
+    "pwsh": {
+      "Available": true,
+      "Path": "C:\\Users\\johnk\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe",
+      "Output": "PowerShell 7.7.1",
+      "ExitCode": 0
+    },
+    "dotnet": {
+      "Available": true,
+      "Path": "C:\\Program Files\\dotnet\\dotnet.exe",
+      "Output": ".NET SDK:\r\n Version:           10.0.405\r\n Commit:            13555f31c6\r\n Workload version:  10.0.400-manifests.66f4e42f\r\n MSBuild version:   18.9.25+13555f31c\r\n\r\nRuntime Environment:\r\n OS Name:     Windows\r\n OS Version:  10.0.26300\r\n OS Platform: Windows\r\n RID:         win-x64\r\n Base Path:   C:\\Program Files\\dotnet\\sdk\\10.0.405\\\r\n\r\n.NET workloads installed:\r\nThere are no installed workloads to display.\r\nConfigured to use workload sets when installing new manifests.\r\nNo workload sets are installed. Run \"dotnet workload restore\" to install a workload set.\r\n\r\nHost:\r\n  Version:      10.0.16\r\n  Architecture: x64\r\n  Commit:       70751fcf86\r\n\r\n.NET SDKs installed:\r\n  10.0.405 [C:\\Program Files\\dotnet\\sdk]\r\n\r\n.NET runtimes installed:\r\n  Microsoft.AspNetCore.App 10.0.16 [C:\\Program Files\\dotnet\\shared\\Microsoft.AspNetCore.App]\r\n  Microsoft.NETCore.App 8.0.34 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]\r\n  Microsoft.NETCore.App 9.0.23 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]\r\n  Microsoft.NETCore.App 10.0.16 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]\r\n  Microsoft.WindowsDesktop.App 8.0.34 [C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App]\r\n  Microsoft.WindowsDesktop.App 9.0.23 [C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App]\r\n  Microsoft.WindowsDesktop.App 10.0.16 [C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App]\r\n\r\nOther architectures found:\r\n  x86   [C:\\Program Files (x86)\\dotnet]\r\n    registered at [HKLM\\SOFTWARE\\dotnet\\Setup\\InstalledVersions\\x86\\InstallLocation]\r\n\r\nEnvironment variables:\r\n  Not set\r\n\r\nglobal.json file:\r\n  Not found\r\n\r\nLearn more:\r\n  https://aka.ms/dotnet/info\r\n\r\nDownload .NET:\r\n  https://aka.ms/dotnet/download",
+      "ExitCode": 0
+    },
+    "dotnetSdks": {
+      "Available": true,
+      "Path": "C:\\Program Files\\dotnet\\dotnet.exe",
+      "Output": "10.0.405 [C:\\Program Files\\dotnet\\sdk]",
+      "ExitCode": 0
+    },
+    "dotnetRuntimes": {
+      "Available": true,
+      "Path": "C:\\Program Files\\dotnet\\dotnet.exe",
+      "Output": "Microsoft.AspNetCore.App 10.0.16 [C:\\Program Files\\dotnet\\shared\\Microsoft.AspNetCore.App]\r\nMicrosoft.NETCore.App 8.0.34 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]\r\nMicrosoft.NETCore.App 9.0.23 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]\r\nMicrosoft.NETCore.App 10.0.16 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]\r\nMicrosoft.WindowsDesktop.App 8.0.34 [C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App]\r\nMicrosoft.WindowsDesktop.App 9.0.23 [C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App]\r\nMicrosoft.WindowsDesktop.App 10.0.16 [C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App]",
+      "ExitCode": 0
+    },
+    "dotnetWorkloads": {
+      "Available": true,
+      "Path": "C:\\Program Files\\dotnet\\dotnet.exe",
+      "Output": "Workload version: 10.0.400-manifests.66f4e42f\r\n\r\nInstalled Workload Id      Manifest Version      Installation Source\r\n--------------------------------------------------------------------\r\n\r\nUse `dotnet workload search` to find additional workloads to install.",
+      "ExitCode": 0
+    },
+    "dotnetGlobalTools": {
+      "Available": true,
+      "Path": "C:\\Program Files\\dotnet\\dotnet.exe",
+      "Output": "Package Id                       Version              Commands           \r\n-------------------------------------------------------------------------\r\ndotnet-coverage                  18.12.0              dotnet-coverage    \r\ndotnet-sonarscanner              12.1.0               dotnet-sonarscanner\r\nmicrosoft.aitools.binlogmcp      3.0.5                binlog-mcp         \r\nxamlmcp.server                   1.0.0-preview.3      xamlmcp",
+      "ExitCode": 0
+    },
+    "winget": {
+      "Available": true,
+      "Path": "C:\\Users\\johnk\\AppData\\Local\\Microsoft\\WindowsApps\\winget.exe",
+      "Output": "v1.30.320",
+      "ExitCode": 0
+    },
+    "wingetList": {
+      "Available": true,
+      "Path": "C:\\Users\\johnk\\AppData\\Local\\Microsoft\\WindowsApps\\winget.exe",
+      "Output": "Name                                                         Id                                                                                Version            Available       Source\r\n----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\nAION 2                                                       ARP\\Machine\\X64\\Steam App 3393110                                                 Unknown                            \r\nApp Installer                                                Microsoft.AppInstaller                                                            1.30.319.0                         winget\r\nAV1 Video Extension                                          MSIX\\Microsoft.AV1VideoExtension_2.0.35.0_x64__8wekyb3d8bbwe                      2.0.35.0                           \r\nAVC Encoder Video Extension                                  MSIX\\Microsoft.AVCEncoderVideoExtension_1.1.57.0_x64__8wekyb3d8bbwe               1.1.57.0                           \r\nBellwright                                                   ARP\\Machine\\X64\\Steam App 1812450                                                 Unknown                            \r\nChrome Remote Desktop                                        ARP\\User\\X64\\583cc9ff81e2008b99d35c52f3ea2979                                     1.0                                \r\nChrome Remote Desktop Host                                   Google.ChromeRemoteDesktopHost                                                    159.0.8154.7                       winget\r\nComfy Desktop 1.1.10                                         Comfy.ComfyUI-Desktop                                                             1.1.10             1.2.5           winget\r\nCopilot                                                      ARP\\Machine\\X86\\Microsoft Copilot                                                 159.0.4402.55                      \r\nCopilot                                                      Microsoft.365Copilot                                                              159.0.4402.55                      winget\r\nCyberpunk 2077                                               ARP\\Machine\\X64\\Steam App 1091500                                                 Unknown                            \r\nDevWinUI Gallery App                                         MSIX\\34768MahdiHosseini.DevWinUIGalleryApp_11.1.0.0_x64__d3xezqjn0px2r            11.1.0.0                           \r\nDocker Desktop                                               Docker.DockerDesktop                                                              4.102.0                            winget\r\nDRAGON QUEST BUILDERSTM 2                                    ARP\\Machine\\X64\\Steam App 1072420                                                 Unknown                            \r\nDungeons 4                                                   ARP\\Machine\\X64\\Steam App 1643310                                                 Unknown                            \r\nFabledom                                                     ARP\\Machine\\X64\\Steam App 1651560                                                 Unknown                            \r\nGit                                                          Git.Git                                                                           2.56.0.2           2.56.1.2        winget\r\nGitHub CLI                                                   GitHub.cli                                                                        2.102.0            2.106.1         winget\r\nGoogle Chrome                                                ARP\\Machine\\X86\\Google Chrome                                                     158.0.8127.109                     \r\nGraphviz                                                     Graphviz.Graphviz                                                                 16.1.2             16.1.3          winget\r\nHEIF Image Extension                                         MSIX\\Microsoft.HEIFImageExtension_1.2.65.0_x64__8wekyb3d8bbwe                     1.2.65.0                           \r\nHEVC Video Extensions from Device Manufacturer               MSIX\\Microsoft.HEVCVideoExtension_2.5.48.0_x64__8wekyb3d8bbwe                     2.5.48.0                           \r\nInk.Handwriting.en-US.1.0                                    MSIX\\Microsoft.Ink.Handwriting.en-US.1.0_0.1377.316.0_x64__8wekyb3d8bbwe          0.1377.316.0                       \r\nInk.Handwriting.en-US.1.0                                    MSIX\\Microsoft.Ink.Handwriting.en-US.1.0_0.1377.316.0_x86__8wekyb3d8bbwe          0.1377.316.0                       \r\nIntel(R) Chipset Device Software                             ARP\\Machine\\X86\\{588c6a55-cb27-4dc8-9798-5c3ffabe500d}                            10.1.20062.8627                    \r\nIntel(R) Management Engine Components                        ARP\\Machine\\X64\\{1CEAC85D-2590-4760-800F-8DE5E91F3700}                            2541.8.41.0                        \r\nIntel(R) Serial IO                                           ARP\\Machine\\X64\\{9FD91C5C-44AE-4D9D-85BE-AE52816B0294}                            30.100.2417.30                     \r\nIntel® Graphics Software                                     MSIX\\AppUp.IntelArcSoftware_26.40.2803.0_x64__8j3eq9eme6ctt                       26.40.2803.0                       \r\nLM Studio 0.4.28+2                                           ElementLabs.LMStudio                                                              0.4.28+2           0.4.30+2        winget\r\nMAMP & MAMP PRO version 5.0.6                                MAMP.MAMP                                                                         5.0.6                              winget\r\nMedieval Dynasty                                             ARP\\Machine\\X64\\Steam App 1129580                                                 Unknown                            \r\nMEGAsync                                                     Mega.MEGASync                                                                     6.7.1                              winget\r\nMEGAsync                                                     MSIX\\MEGASyncShellSparse_6.7.1.0_x64__45aapp3a75bk2                               6.7.1.0                            \r\nMicrosoft .Net Native Framework Package 1.3                  MSIX\\Microsoft.NET.Native.Framework.1.3_1.3.24211.0_x64__8wekyb3d8bbwe            1.3.24211.0                        \r\nMicrosoft .Net Native Framework Package 1.3                  MSIX\\Microsoft.NET.Native.Framework.1.3_1.3.24211.0_x86__8wekyb3d8bbwe            1.3.24211.0                        \r\nMicrosoft .Net Native Framework Package 1.7                  MSIX\\Microsoft.NET.Native.Framework.1.7_1.7.27413.0_x64__8wekyb3d8bbwe            1.7.27413.0                        \r\nMicrosoft .Net Native Framework Package 1.7                  MSIX\\Microsoft.NET.Native.Framework.1.7_1.7.27413.0_x86__8wekyb3d8bbwe            1.7.27413.0                        \r\nMicrosoft .Net Native Framework Package 2.1                  MSIX\\Microsoft.NET.Native.Framework.2.1_2.1.27427.0_x64__8wekyb3d8bbwe            2.1.27427.0                        \r\nMicrosoft .Net Native Framework Package 2.1                  MSIX\\Microsoft.NET.Native.Framework.2.1_2.1.27427.0_x86__8wekyb3d8bbwe            2.1.27427.0                        \r\nMicrosoft .Net Native Framework Package 2.2                  MSIX\\Microsoft.NET.Native.Framework.2.2_2.2.29512.0_x64__8wekyb3d8bbwe            2.2.29512.0                        \r\nMicrosoft .Net Native Framework Package 2.2                  MSIX\\Microsoft.NET.Native.Framework.2.2_2.2.29512.0_x86__8wekyb3d8bbwe            2.2.29512.0                        \r\nMicrosoft .Net Native Runtime Package 1.4                    MSIX\\Microsoft.NET.Native.Runtime.1.4_1.4.24201.0_x64__8wekyb3d8bbwe              1.4.24201.0                        \r\nMicrosoft .Net Native Runtime Package 1.4                    MSIX\\Microsoft.NET.Native.Runtime.1.4_1.4.24201.0_x86__8wekyb3d8bbwe              1.4.24201.0                        \r\nMicrosoft .Net Native Runtime Package 1.7                    MSIX\\Microsoft.NET.Native.Runtime.1.7_1.7.27422.0_x64__8wekyb3d8bbwe              1.7.27422.0                        \r\nMicrosoft .Net Native Runtime Package 1.7                    MSIX\\Microsoft.NET.Native.Runtime.1.7_1.7.27422.0_x86__8wekyb3d8bbwe              1.7.27422.0                        \r\nMicrosoft .Net Native Runtime Package 2.1                    MSIX\\Microsoft.NET.Native.Runtime.2.1_2.1.26424.0_x64__8wekyb3d8bbwe              2.1.26424.0                        \r\nMicrosoft .Net Native Runtime Package 2.1                    MSIX\\Microsoft.NET.Native.Runtime.2.1_2.1.26424.0_x86__8wekyb3d8bbwe              2.1.26424.0                        \r\nMicrosoft .Net Native Runtime Package 2.2                    Microsoft.DotNet.Native.Runtime                                                   2.2.28604.0                        winget\r\nMicrosoft .Net Native Runtime Package 2.2                    Microsoft.DotNet.Native.Runtime                                                   2.2.28604.0                        winget\r\nMicrosoft .NET SDK 10.0.405 (x64)                            Microsoft.DotNet.SDK.10                                                           10.0.405                           winget\r\nMicrosoft Edge                                               Microsoft.Edge                                                                    159.0.4402.55                      winget\r\nMicrosoft Edge                                               MSIX\\Microsoft.MicrosoftEdge.Stable_155.0.4283.62_neutral__8wekyb3d8bbwe          155.0.4283.62                      \r\nMicrosoft Engagement Framework                               MSIX\\Microsoft.Services.Store.Engagement_10.0.23012.0_x64__8wekyb3d8bbwe          10.0.23012.0                       \r\nMicrosoft Engagement Framework                               MSIX\\Microsoft.Services.Store.Engagement_10.0.23012.0_x86__8wekyb3d8bbwe          10.0.23012.0                       \r\nMicrosoft Ink Handwriting Recognition (en-US)                MSIX\\Microsoft.Ink.Handwriting.Main.en-US.1.0.1_0.1377.316.0_x64__8wekyb3d8bbwe   0.1377.316.0                       \r\nMicrosoft ODBC Driver 17 for SQL Server                      Microsoft.msodbcsql.17                                                            17.11.1.1                          winget\r\nMicrosoft OneDrive                                           Microsoft.OneDrive                                                                26.218.1108.0006                   winget\r\nMicrosoft Sticky Notes                                       MSIX\\Microsoft.MicrosoftStickyNotes_4.0.6105.0_x64__8wekyb3d8bbwe                 4.0.6105.0                         \r\nMicrosoft Store                                              MSIX\\Microsoft.WindowsStore_22610.1401.18.0_x64__8wekyb3d8bbwe                    22610.1401.18.0                    \r\nMicrosoft Visual C++ 2010  x64 Redistributable - 10.0.40219  Microsoft.VCRedist.2010.x64                                                       10.0.40219                         winget\r\nMicrosoft Visual C++ 2010  x86 Redistributable - 10.0.40219  Microsoft.VCRedist.2010.x86                                                       10.0.40219                         winget\r\nMicrosoft Visual C++ 2012 Redistributable (x64) - 11.0.61030 Microsoft.VCRedist.2012.x64                                                       11.0.61030.0                       winget\r\nMicrosoft Visual C++ 2013 Redistributable (x64) - 12.0.30501 Microsoft.VCRedist.2013.x64                                                       12.0.30501.0       12.0.40664.0    winget\r\nMicrosoft Visual C++ 2013 Redistributable (x86) - 12.0.30501 Microsoft.VCRedist.2013.x86                                                       12.0.30501.0       12.0.40664.0    winget\r\nMicrosoft Visual C++ 2015 UWP Desktop Runtime Package        Microsoft.VCLibs.Desktop.14                                                       14.0.33728.0                       winget\r\nMicrosoft Visual C++ 2015 UWP Desktop Runtime Package        Microsoft.VCLibs.Desktop.14                                                       14.0.33728.0                       winget\r\nMicrosoft Visual C++ 2015 UWP Runtime Package                Microsoft.VCLibs.14                                                               14.0.33519.0                       winget\r\nMicrosoft Visual C++ 2015 UWP Runtime Package                Microsoft.VCLibs.14                                                               14.0.33519.0                       winget\r\nMicrosoft Visual C++ v14 Redistributable (x64) - 14.52.37025 Microsoft.VCRedist.2015+.x64                                                      14.52.37025.0      14.52.37029.0   winget\r\nMicrosoft Visual C++ v14 Redistributable (x86) - 14.52.37025 Microsoft.VCRedist.2015+.x86                                                      14.52.37025.0      14.52.37029.0   winget\r\nMicrosoft Visual Studio Code (User)                          Microsoft.VisualStudioCode                                                        1.150.0                            winget\r\nMicrosoft Visual Studio Installer                            ARP\\Machine\\X64\\{6F320B93-EE3C-4826-85E0-ADF79F8D4C61}                            4.11.24.2075                       \r\nMicrosoft Visual Studio Setup WMI Provider                   ARP\\Machine\\X86\\{E281F6E2-136B-4AF0-895B-253279711697}                            3.7.2182.35401                     \r\nMicrosoft Windows Application Compatibility Fix Database     ARP\\Machine\\X64\\{22221111-1111-1111-1111-111111111111}.sdb                        Unknown                            \r\nMicrosoft Windows Desktop Runtime - 6.0.5 (x86)              Microsoft.DotNet.DesktopRuntime.6                                                 6.0.5              6.0.36          winget\r\nMicrosoft Windows Desktop Runtime - 8.0.34 (x64)             Microsoft.DotNet.DesktopRuntime.8                                                 8.0.34                             winget\r\nMicrosoft Windows Desktop Runtime - 9.0.23 (x64)             Microsoft.DotNet.DesktopRuntime.9                                                 9.0.23                             winget\r\nMicrosoft.UI.Xaml.2.0                                        MSIX\\Microsoft.UI.Xaml.2.0_2.1810.18004.0_x64__8wekyb3d8bbwe                      2.1810.18004.0                     \r\nMicrosoft.UI.Xaml.2.0                                        MSIX\\Microsoft.UI.Xaml.2.0_2.1810.18004.0_x86__8wekyb3d8bbwe                      2.1810.18004.0                     \r\nMicrosoft.UI.Xaml.2.4                                        MSIX\\Microsoft.UI.Xaml.2.4_2.42007.9001.0_x64__8wekyb3d8bbwe                      2.42007.9001.0                     \r\nMicrosoft.UI.Xaml.2.4                                        MSIX\\Microsoft.UI.Xaml.2.4_2.42007.9001.0_x86__8wekyb3d8bbwe                      2.42007.9001.0                     \r\nMicrosoft.UI.Xaml.2.7                                        Microsoft.UI.Xaml.2.7                                                             7.2409.9001.0                      winget\r\nMicrosoft.UI.Xaml.2.7                                        Microsoft.UI.Xaml.2.7                                                             7.2409.9001.0                      winget\r\nMicrosoft.UI.Xaml.2.8                                        Microsoft.UI.Xaml.2.8                                                             8.2511.26001.0                     winget\r\nMicrosoft.UI.Xaml.2.8                                        Microsoft.UI.Xaml.2.8                                                             8.2501.31001.0                     winget\r\nMiddle-earthTM: Shadow of WarTM                              ARP\\Machine\\X64\\Steam App 356190                                                  Unknown                            \r\nMobile devices                                               MSIX\\MicrosoftWindows.CrossDevice_1.26101.77.0_x64__cw5n1h2txyewy                 1.26101.77.0                       \r\nMPEG-2 Video Extension                                       MSIX\\Microsoft.MPEG2VideoExtension_1.2.32.0_x64__8wekyb3d8bbwe                    1.2.32.0                           \r\nMSBuild Structured Log Viewer                                KirillOsenkov.MSBuildStructuredLogViewer                                          2.3.269                            winget\r\nMySQL Server 26.10                                           Oracle.MySQL                                                                      26.10.0                            winget\r\nMySQL Server 8.4                                             Oracle.MySQL                                                                      8.4.9                              winget\r\nMySQL Workbench                                              Oracle.MySQLWorkbench                                                             < 26.10.0.1        26.10.0.1       winget\r\nNo Man's Sky                                                 ARP\\Machine\\X64\\Steam App 275850                                                  Unknown                            \r\nNode.js                                                      OpenJS.NodeJS.24                                                                  24.22.0            24.22.3         winget\r\nNVIDIA App 11.0.9.585                                        ARP\\Machine\\X64\\{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}_Display.NvApp              11.0.9.585                         \r\nNVIDIA CUDA Toolkit 12.9                                     Nvidia.CUDA                                                                       12.9               13.5            winget\r\nNVIDIA FrameView SDK 1.9.12728.38614306                      ARP\\Machine\\X64\\{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}_FrameViewSdk               1.9.12728.38614306                 \r\nNVIDIA Graphics Driver 621.47                                ARP\\Machine\\X64\\{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}_Display.Driver             621.47                             \r\nNVIDIA HD Audio Driver 1.4.6.6                               ARP\\Machine\\X64\\{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}_HDAudio.Driver             1.4.6.6                            \r\nNVIDIA Nsight Compute 2025.2.1                               Nvidia.Nsight.Compute                                                             < 2026.3.1         2026.4.1        winget\r\nNVIDIA Nsight Systems 2025.1.3                               ARP\\Machine\\X64\\{99EEABF5-7586-4562-B2D1-008620242D09}                            25.1.3.140                         \r\nNVIDIA Nsight Visual Studio Edition 2025.2.1.25125           ARP\\Machine\\X64\\{396E48B8-41BD-4CF4-A7E0-39EA7608A9C6}                            25.2.1.25125                       \r\nNVIDIA PhysX System Software 9.26.0904                       Nvidia.PhysX                                                                      9.26.0904                          winget\r\nOnce Human                                                   ARP\\Machine\\X64\\Steam App 2139460                                                 Unknown                            \r\nOneDrive                                                     MSIX\\Microsoft.OneDriveSync_26218.1108.6.0_neutral__8wekyb3d8bbwe                 26218.1108.6.0                     \r\nOutlook for Windows                                          Microsoft.Outlook                                                                 1.2026.1013.100    1.2026.1201.200 winget\r\nPaint                                                        MSIX\\Microsoft.Paint_11.2609.441.0_x64__8wekyb3d8bbwe                             11.2609.441.0                      \r\nPalworld                                                     ARP\\Machine\\X64\\Steam App 1623730                                                 Unknown                            \r\nPhone Link                                                   MSIX\\Microsoft.YourPhone_1.26102.185.0_x64__8wekyb3d8bbwe                         1.26102.185.0                      \r\nPhotos                                                       ARP\\User\\X64\\ODPhotosOneDriveSetup.exe                                            26.218.1108.0006                   \r\nPhotos                                                       MSIX\\Microsoft.OneDrive.Photos_26.218.1108.6_neutral__8wekyb3d8bbwe               26.218.1108.6                      \r\nPowerShell                                                   Microsoft.PowerShell                                                              7.7.1.0                            winget\r\nPowerShell 7.6.10.0-x64                                      Microsoft.PowerShell                                                              7.6.10.0                           winget\r\nPython 3.13.15 (64-bit)                                      Python.Python.3.13                                                                3.13.15            3.13.17         winget\r\nPython Launcher                                              Python.Launcher                                                                   3.14.7             3.15.3          winget\r\nRaw Image Extension                                          MSIX\\Microsoft.RawImageExtension_2.5.49.0_x64__8wekyb3d8bbwe                      2.5.49.0                           \r\nRealtek Audio Control                                        MSIX\\RealtekSemiconductorCorp.RealtekAudioControl_1.54.398.0_x64__dt26b99r8h8gj   1.54.398.0                         \r\nRealtek Audio Driver                                         ARP\\Machine\\X86\\{F132AF7F-7BCA-4EDE-8A7C-958108FE7DBC}                            6.0.10007.1                        \r\nRipGrep MSVC                                                 BurntSushi.ripgrep.MSVC                                                           15.2.0             16.0.0          winget\r\nSamsung Magician                                             ARP\\Machine\\X86\\{29AE3F9F-7158-4ca7-B1ED-28A73ECDB215}_is1                        9.1.0.230                          \r\nSignalRgb                                                    WhirlwindFX.SignalRgb                                                             2.5.86                             winget\r\nSignalRGB                                                    MSIX\\SignalRGB_1.0.2.6_x64__4n6rtbnm9e9y2                                         1.0.2.6                            \r\nSnipping Tool                                                MSIX\\Microsoft.ScreenSketch_11.2609.15.0_x64__8wekyb3d8bbwe                       11.2609.15.0                       \r\nSqlcmd Tools                                                 Microsoft.Sqlcmd                                                                  1.10.0                             winget\r\nStarRupture                                                  ARP\\Machine\\X64\\Steam App 1631270                                                 Unknown                            \r\nStart Experiences App                                        MSIX\\Microsoft.StartExperiencesApp_1.398.2.0_x64__8wekyb3d8bbwe                   1.398.2.0                          \r\nSteam                                                        Valve.Steam                                                                       2.10.91.91                         winget\r\nStore Experience Host                                        MSIX\\Microsoft.StorePurchaseApp_22610.1401.2.0_x64__8wekyb3d8bbwe                 22610.1401.2.0                     \r\nThe Elder Scrolls V: Skyrim Special Edition                  ARP\\Machine\\X64\\Steam App 489830                                                  Unknown                            \r\nTrivy                                                        AquaSecurity.Trivy                                                                0.77.0                             winget\r\nuv                                                           astral-sh.uv                                                                      0.13.1             0.13.15         winget\r\nVirtual Desktop Service                                      ARP\\Machine\\X64\\{DFA353D0-3678-4EBB-A95D-54071D95BB57}                            1.18.60                            \r\nVirtual Desktop Streamer                                     VirtualDesktop.Streamer                                                           1.34.22            1.34.25         winget\r\nVisual Studio Code                                           MSIX\\Microsoft.VisualStudioCode_1.0.150.0_neutral__8wekyb3d8bbwe                  1.0.150.0                          \r\nVortex                                                       NexusMods.Vortex                                                                  2.12.0                             winget\r\nVP9 Video Extensions                                         MSIX\\Microsoft.VP9VideoExtensions_1.2.48.0_x64__8wekyb3d8bbwe                     1.2.48.0                           \r\nWeb Media Extensions                                         MSIX\\Microsoft.WebMediaExtensions_2.1.51.0_x64__8wekyb3d8bbwe                     2.1.51.0                           \r\nWebP Image Extension                                         MSIX\\Microsoft.WebpImageExtension_1.2.47.0_x64__8wekyb3d8bbwe                     1.2.47.0                           \r\nWidgets Platform Runtime                                     MSIX\\Microsoft.WidgetsPlatformRuntime_1.6.23.0_x64__8wekyb3d8bbwe                 1.6.23.0                           \r\nWindows Advanced Settings                                    MSIX\\Microsoft.Windows.DevHome_0.2100.858.0_x64__8wekyb3d8bbwe                    0.2100.858.0                       \r\nWindows App Development CLI                                  Microsoft.WinAppCli                                                               0.7.1.0            0.8.0           winget\r\nWindows Application Compatibility Enhancements               MSIX\\Microsoft.ApplicationCompatibilityEnhancements_1.2511.9.0_x64__8wekyb3d8bbwe 1.2511.9.0                         \r\nWindows Calculator                                           MSIX\\Microsoft.WindowsCalculator_11.2607.0.0_x64__8wekyb3d8bbwe                   11.2607.0.0                        \r\nWindows Clock                                                MSIX\\Microsoft.WindowsAlarms_1.1.192.0_x64__8wekyb3d8bbwe                         1.1.192.0                          \r\nWindows Community Toolkit Gallery                            MSIX\\Microsoft.UWPCommunityToolkitSampleApp_8.2.0.0_x64__8wekyb3d8bbwe            8.2.0.0                            \r\nWindows HDR Calibration                                      MSIX\\MicrosoftCorporationII.WindowsHDRCalibration_1.1.2.0_x64__8wekyb3d8bbwe      1.1.2.0                            \r\nWindows Notepad                                              MSIX\\Microsoft.WindowsNotepad_11.2609.11.0_x64__8wekyb3d8bbwe                     11.2609.11.0                       \r\nWindows Package Manager Source (winget) V2                   MSIX\\Microsoft.Winget.Source_2026.1213.1211.18_neutral__8wekyb3d8bbwe             2026.1213.1211.18                  \r\nWindows Photo Viewer                                         MSIX\\Microsoft.Windows.Photos_2608.1401.21.0_x64__8wekyb3d8bbwe                   2608.1401.21.0                     \r\nWindows Security                                             MSIX\\Microsoft.SecHealthUI_1000.29700.1004.0_x64__8wekyb3d8bbwe                   1000.29700.1004.0                  \r\nWindows Sound Recorder                                       MSIX\\Microsoft.WindowsSoundRecorder_1.1.136.0_x64__8wekyb3d8bbwe                  1.1.136.0                          \r\nWindows Subsystem for Linux                                  Microsoft.WSL                                                                     3.0.5.0                            winget\r\nWindows Terminal                                             Microsoft.WindowsTerminal                                                         1.25.3131.0                        winget\r\nWindows Web Experience Pack                                  MSIX\\MicrosoftWindows.Client.WebExperience_526.28801.60.0_x64__cw5n1h2txyewy      526.28801.60.0                     \r\nWindowsAppRuntime.1.1                                        Microsoft.WindowsAppRuntime.1.1                                                   1.1.5                              winget\r\nWindowsAppRuntime.1.1                                        Microsoft.WindowsAppRuntime.1.1                                                   1.1.5                              winget\r\nWindowsAppRuntime.1.5                                        Microsoft.WindowsAppRuntime.1.5                                                   1.5.9                              winget\r\nWindowsAppRuntime.1.5                                        Microsoft.WindowsAppRuntime.1.5                                                   1.5.9                              winget\r\nWindowsAppRuntime.1.8                                        Microsoft.WindowsAppRuntime.1.8                                                   1.8.12                             winget\r\nWindowsAppRuntime.1.8                                        Microsoft.WindowsAppRuntime.1.8                                                   1.8.12                             winget\r\nWindowsAppRuntime.2                                          Microsoft.WindowsAppRuntime.2                                                     2.7.2.0                            winget\r\nWindowsAppRuntime.2                                          Microsoft.WindowsAppRuntime.2                                                     2.7.2.0                            winget\r\nWindowsAppRuntime.2                                          Microsoft.WindowsAppRuntime.2                                                     2.7.0.0                            winget\r\nWindowsAppRuntime.2                                          Microsoft.WindowsAppRuntime.2                                                     2.6.5.0                            winget\r\nWindowsAppRuntime.2                                          Microsoft.WindowsAppRuntime.2                                                     2.6.4.0                            winget\r\nWinUI Gallery                                                MSIX\\Microsoft.WinUI3ControlsGallery_3.0.4.0_x64__8wekyb3d8bbwe                   3.0.4.0                            \r\nZed                                                          ZedIndustries.Zed                                                                 1.32.0                             winget\r\nZed                                                          MSIX\\ZedIndustries.Zed_1.0.0.0_neutral__japxn1gcva8rg                             1.0.0.0",
+      "ExitCode": 0
+    },
+    "git": {
+      "Available": true,
+      "Path": "C:\\Program Files\\Git\\cmd\\git.exe",
+      "Output": "git version 2.56.0.windows.2",
+      "ExitCode": 0
+    },
+    "gh": {
+      "Available": true,
+      "Path": "C:\\Program Files\\GitHub CLI\\gh.exe",
+      "Output": "gh version 2.102.0 (2026-09-30)\r\nhttps://github.com/cli/cli/releases/tag/v2.102.0",
+      "ExitCode": 0
+    },
+    "code": {
+      "Available": true,
+      "Path": "C:\\Users\\johnk\\AppData\\Local\\Programs\\Microsoft VS Code\\bin\\code.cmd",
+      "Output": "1.150.0\r\nc1c08d4bc39acf595a956a93846b9cd257d466af\r\nx64",
+      "ExitCode": 0
+    },
+    "node": {
+      "Available": true,
+      "Path": "C:\\Program Files\\nodejs\\node.exe",
+      "Output": "v24.22.0",
+      "ExitCode": 0
+    },
+    "npm": {
+      "Available": true,
+      "Path": "C:\\Program Files\\nodejs\\npm.ps1",
+      "Output": "11.19.1",
+      "ExitCode": 0
+    },
+    "npmGlobals": {
+      "Available": true,
+      "Path": "C:\\Program Files\\nodejs\\npm.ps1",
+      "Output": "C:\\Users\\johnk\\AppData\\Roaming\\npm\r\n`-- @github/copilot@1.0.98",
+      "ExitCode": 0
+    },
+    "nvm": {
+      "Available": false,
+      "Path": null,
+      "Output": null,
+      "ExitCode": null
+    },
+    "python": {
+      "Available": true,
+      "Path": "C:\\Users\\johnk\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "Output": "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]\r\nC:\\Users\\johnk\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "ExitCode": 0
+    },
+    "pythonPackages": {
+      "Available": true,
+      "Path": "C:\\Users\\johnk\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "Output": "[{\"name\": \"archspec\", \"version\": \"0.2.6\"}, {\"name\": \"astc-encoder-py\", \"version\": \"0.1.12\"}, {\"name\": \"attrs\", \"version\": \"26.1.0\"}, {\"name\": \"backports.zstd\", \"version\": \"1.8.0\"}, {\"name\": \"brotli\", \"version\": \"1.2.1\"}, {\"name\": \"cffi\", \"version\": \"2.1.1\"}, {\"name\": \"colorama\", \"version\": \"0.4.6\"}, {\"name\": \"contourpy\", \"version\": \"1.4.0\"}, {\"name\": \"cryptography\", \"version\": \"50.0.2\"}, {\"name\": \"cycler\", \"version\": \"0.12.1\"}, {\"name\": \"etcpak\", \"version\": \"0.9.15\"}, {\"name\": \"flatbuffers\", \"version\": \"25.12.19\"}, {\"name\": \"fmod_toolkit\", \"version\": \"0.1.3\"}, {\"name\": \"fonttools\", \"version\": \"4.68.0\"}, {\"name\": \"frida\", \"version\": \"17.24.3\"}, {\"name\": \"frida-tools\", \"version\": \"14.11.0\"}, {\"name\": \"fsspec\", \"version\": \"2026.9.0\"}, {\"name\": \"inflate64\", \"version\": \"1.0.4\"}, {\"name\": \"kiwisolver\", \"version\": \"1.5.1\"}, {\"name\": \"lz4\", \"version\": \"4.4.5\"}, {\"name\": \"matplotlib\", \"version\": \"3.11.2\"}, {\"name\": \"multivolumefile\", \"version\": \"0.2.3\"}, {\"name\": \"networkx\", \"version\": \"3.7\"}, {\"name\": \"numpy\", \"version\": \"2.5.4\"}, {\"name\": \"onnxruntime\", \"version\": \"1.32.0\"}, {\"name\": \"packaging\", \"version\": \"26.3\"}, {\"name\": \"pillow\", \"version\": \"13.0.0\"}, {\"name\": \"pip\", \"version\": \"26.2.1\"}, {\"name\": \"prompt_toolkit\", \"version\": \"3.0.53\"}, {\"name\": \"protobuf\", \"version\": \"7.36.2\"}, {\"name\": \"psutil\", \"version\": \"7.2.2\"}, {\"name\": \"py7zr\", \"version\": \"1.1.4\"}, {\"name\": \"pybcj\", \"version\": \"1.0.8\"}, {\"name\": \"pycparser\", \"version\": \"3.12\"}, {\"name\": \"pycryptodomex\", \"version\": \"3.24.2\"}, {\"name\": \"pyfmodex\", \"version\": \"0.7.2\"}, {\"name\": \"Pygments\", \"version\": \"2.21.0\"}, {\"name\": \"pymupdf\", \"version\": \"2.1\"}, {\"name\": \"pymupdf_layout\", \"version\": \"2.1\"}, {\"name\": \"pymupdf4llm\", \"version\": \"2.1\"}, {\"name\": \"PyMySQL\", \"version\": \"1.2.3\"}, {\"name\": \"pyparsing\", \"version\": \"3.3.3\"}, {\"name\": \"pypdf\", \"version\": \"7.1.0\"}, {\"name\": \"pyppmd\", \"version\": \"1.3.1\"}, {\"name\": \"python-dateutil\", \"version\": \"4.0.0\"}, {\"name\": \"PyYAML\", \"version\": \"6.0.3\"}, {\"name\": \"tabulate\", \"version\": \"0.10.0\"}, {\"name\": \"texttable\", \"version\": \"1.7.3\"}, {\"name\": \"texture2ddecoder\", \"version\": \"1.0.6\"}, {\"name\": \"tpk_ar\", \"version\": \"0.2.4\"}, {\"name\": \"tree-sitter\", \"version\": \"0.26.0\"}, {\"name\": \"tree-sitter-c-sharp\", \"version\": \"0.23.5\"}, {\"name\": \"tzdata\", \"version\": \"2026.6\"}, {\"name\": \"UnityPy\", \"version\": \"1.25.4\"}, {\"name\": \"wcwidth\", \"version\": \"0.9.3\"}, {\"name\": \"websockets\", \"version\": \"13.1\"}]",
+      "ExitCode": 0
+    },
+    "uv": {
+      "Available": true,
+      "Path": "C:\\Users\\johnk\\AppData\\Local\\Microsoft\\WinGet\\Packages\\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe\\uv.exe",
+      "Output": "uv 0.13.1 (62faed335 2026-10-13 x86_64-pc-windows-msvc)",
+      "ExitCode": 0
+    },
+    "uvTools": {
+      "Available": true,
+      "Path": "C:\\Users\\johnk\\AppData\\Local\\Microsoft\\WinGet\\Packages\\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe\\uv.exe",
+      "Output": "serena-agent v2.1.0\r\n- serena\r\n- serena-agent\r\n- serena-hooks\r\nspecify-cli v1.4.3\r\n- specify",
+      "ExitCode": 0
+    },
+    "pandoc": {
+      "Available": false,
+      "Path": null,
+      "Output": null,
+      "ExitCode": null
+    },
+    "typst": {
+      "Available": false,
+      "Path": null,
+      "Output": null,
+      "ExitCode": null
+    },
+    "mysql": {
+      "Available": true,
+      "Path": "C:\\Program Files\\MySQL\\MySQL Server 8.4\\bin\\mysql.exe",
+      "Output": "C:\\Program Files\\MySQL\\MySQL Server 8.4\\bin\\mysql.exe  Ver 8.4.9 for Win64 on x86_64 (MySQL Community Server - GPL)",
+      "ExitCode": 0
+    },
+    "docker": {
+      "Available": true,
+      "Path": "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe",
+      "Output": "Docker version 29.10.1, build c48360f",
+      "ExitCode": 0
+    },
+    "wsl": {
+      "Available": true,
+      "Path": "C:\\WINDOWS\\system32\\wsl.exe",
+      "Output": "D\u0000e\u0000f\u0000a\u0000u\u0000l\u0000t\u0000 \u0000D\u0000i\u0000s\u0000t\u0000r\u0000i\u0000b\u0000u\u0000t\u0000i\u0000o\u0000n\u0000:\u0000 \u0000d\u0000o\u0000c\u0000k\u0000e\u0000r\u0000-\u0000d\u0000e\u0000s\u0000k\u0000t\u0000o\u0000p\u0000\r\n\u0000\r\n\u0000D\u0000e\u0000f\u0000a\u0000u\u0000l\u0000t\u0000 \u0000V\u0000e\u0000r\u0000s\u0000i\u0000o\u0000n\u0000:\u0000 \u00002\u0000\r\n\u0000\r\n\u0000",
+      "ExitCode": 0
+    },
+    "java": {
+      "Available": false,
+      "Path": null,
+      "Output": null,
+      "ExitCode": null
+    },
+    "copilot": {
+      "Available": true,
+      "Path": "C:\\Users\\johnk\\AppData\\Roaming\\npm\\copilot.ps1",
+      "Output": "GitHub Copilot CLI 1.0.117.\r\nRun 'copilot update' to check for updates.",
+      "ExitCode": 0
+    },
+    "specify": {
+      "Available": true,
+      "Path": "C:\\Users\\johnk\\.local\\bin\\specify.exe",
+      "Output": "specify 1.4.3",
+      "ExitCode": 0
+    },
+    "csharpier": {
+      "Available": false,
+      "Path": null,
+      "Output": null,
+      "ExitCode": null
+    },
+    "mmdc": {
+      "Available": false,
+      "Path": null,
+      "Output": null,
+      "ExitCode": null
+    },
+    "dotnetSonarScanner": {
+      "Available": true,
+      "Path": "C:\\Users\\johnk\\.dotnet\\tools\\dotnet-sonarscanner.exe",
+      "Output": "SonarScanner for .NET 12.1\r\nUsing the .NET Core version of the SonarScanner for .NET\r\nDefault properties file was found at C:\\Users\\johnk\\.dotnet\\tools\\.store\\dotnet-sonarscanner\\12.1.0\\dotnet-sonarscanner\\12.1.0\\tools\\netcoreapp3.1\\any\\SonarQube.Analysis.xml\r\nLoading analysis properties from C:\\Users\\johnk\\.dotnet\\tools\\.store\\dotnet-sonarscanner\\12.1.0\\dotnet-sonarscanner\\12.1.0\\tools\\netcoreapp3.1\\any\\SonarQube.Analysis.xml\r\nPlease specify the command 'begin' or 'end' to indicate whether pre- or post-processing is required.",
+      "ExitCode": 1
+    },
+    "dotnetCoverage": {
+      "Available": true,
+      "Path": "C:\\Users\\johnk\\.dotnet\\tools\\dotnet-coverage.exe",
+      "Output": "18.12.0+e67518936dc54d459b37375c5eef5dc89f05d535",
+      "ExitCode": 0
+    }
+  }
+}

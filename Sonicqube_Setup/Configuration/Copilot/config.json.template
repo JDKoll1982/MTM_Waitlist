@@ -1,0 +1,35 @@
+{
+  "firstLaunchAt": "2026-10-24T16:08:19.615Z",
+  "installedPlugins": [
+    {
+      "name": "dotnet",
+      "marketplace": "dotnet-agent-skills",
+      "installed_at": "2026-12-03T11:44:13.6775876Z",
+      "enabled": true,
+      "version": "0.2.6",
+      "cache_path": "__USERPROFILE__\\.copilot\\installed-plugins\\dotnet-agent-skills\\dotnet",
+      "source_sha": "262de718b026459afa038613aa8d23c52519b268583e8808cf3ab6c9d9e664b2",
+      "installed_source": {
+        "source": "github",
+        "repo": "dotnet/skills"
+      }
+    },
+    {
+      "name": "sonarqube",
+      "marketplace": "awesome-copilot",
+      "version": "2.8.1",
+      "installed_at": "2026-12-13T02:30:38.2271861Z",
+      "cache_path": "__USERPROFILE__\\.copilot\\installed-plugins\\awesome-copilot\\sonarqube",
+      "installed_source": {
+        "source": "github",
+        "repo": "github/awesome-copilot",
+        "ref": "marketplace"
+      },
+      "source_sha": "91a524502580ffd0b107854dfbde1cfc158d3a1621c855a74462caa2c23c9a13",
+      "enabled": true
+    }
+  ],
+  "trustedFolders": [
+    "__USERPROFILE__\\Source\\repos\\MTM_Waitlist"
+  ]
+}

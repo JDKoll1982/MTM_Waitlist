@@ -1,0 +1,8 @@
+[core]
+	editor = \"C:\\Users\\johnk\\AppData\\Local\\Programs\\Microsoft VS Code\\bin\\code\" --wait
+[user]
+	name = John Koll
+	email = jkoll@mantoolmfg.com
+[init]
+	defaultBranch = master
+

@@ -1,0 +1,43 @@
+{
+  "deepseek-copilot.experimental.stabilizeToolList": false,
+  "chat.todoListTool.enabled": true,
+  "chat.agent.todoList": {
+    "position": "default"
+  },
+  "speckit.aiProvider": "ide-chat",
+  "git.autofetch": true,
+  "chat.tools.terminal.outputLocation": "terminal",
+  "security.workspace.trust.untrustedFiles": "open",
+  "chat.agent.sandbox.fileSystem.userConfiguredPaths": {
+    "readonlyPaths": [
+      "__LOCALAPPDATA__\\Packages",
+      "__LOCALAPPDATA__"
+    ],
+    "readwritePaths": [
+      "__USERPROFILE__\\.copilot",
+      "__APPDATA__\\Code\\User"
+    ]
+  },
+  "chat.agent.sandbox.network.allowLocalNetwork": true,
+  "chat.editor.workingSet.enabled": true,
+  "chat.viewProgressBadge.enabled": true,
+  "rainbow_csv.enable_debug_logging": true,
+  "github.copilot.chat.agentDebugLog.enabled": true,
+  "github.copilot.chat.agentDebugLog.fileLogging.enabled": true,
+  "chat.agentHost.agentDebugLog.enabled": true,
+  "todo-tree.ripgrep.ripgrep": "__LOCALAPPDATA__\\Microsoft\\WinGet\\Links\\rg.exe",
+  "task.allowAutomaticTasks": "on",
+  "workbench.startupEditor": "none",
+  "chat.viewSessions.orientation": "stacked",
+  "chat.permissions.default": "autoApprove",
+  "sonarlint.connectedMode.connections.sonarqube": [
+    {
+      "serverUrl": "http://localhost:9000",
+      "connectionId": "SonarQube-Server"
+    }
+  ],
+  "sonarlint.rules": {
+    "secrets:S6702": "<REDACTED>"
+  },
+  "editor.accessibilitySupport": "off"
+}

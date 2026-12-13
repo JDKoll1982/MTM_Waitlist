@@ -1,0 +1,18 @@
+{
+  "disabledMcpServers": [
+    "github-mcp-server"
+  ],
+  "extraKnownMarketplaces": {
+    "dotnet-agent-skills": {
+      "source": {
+        "source": "github",
+        "repo": "dotnet/skills"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "dotnet@dotnet-agent-skills": true,
+    "computer-use": true,
+    "sonarqube@awesome-copilot": true
+  }
+}
