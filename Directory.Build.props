@@ -52,13 +52,14 @@
 
   <PropertyGroup>
     <!--
-      The C#/WinRT analyzer's trimming and AOT advisories (CsWinRT1028, CsWinRT1030) ship with the Windows SDK
-      projection, so they are not covered by EnableNETAnalyzers. They only matter for a trimmed or AOT-compiled
-      publish, and this application publishes neither (see Properties/PublishProfiles: PublishTrimmed is false and
-      no profile sets PublishAot), so they are suppressed here to keep SonarQube the only source of findings.
-      Remove this suppression in the same change that starts publishing trimmed or AOT.
+      The C#/WinRT analyzer's trimming and AOT advisories (CsWinRT1028, CsWinRT1030, CsWinRT1032) ship with the
+      Windows SDK projection, so they are not covered by EnableNETAnalyzers. They only matter for a trimmed or
+      AOT-compiled publish, and this application publishes neither (see Properties/PublishProfiles: PublishTrimmed
+      is false and no profile sets PublishAot), so they are suppressed here to keep SonarQube the only source of
+      findings. CsWinRT1032 covers a collection expression targeting a read-only interface. Remove this
+      suppression in the same change that starts publishing trimmed or AOT.
     -->
-    <NoWarn>$(NoWarn);CsWinRT1028;CsWinRT1030</NoWarn>
+    <NoWarn>$(NoWarn);CsWinRT1028;CsWinRT1030;CsWinRT1032</NoWarn>
   </PropertyGroup>
 
   <PropertyGroup>
