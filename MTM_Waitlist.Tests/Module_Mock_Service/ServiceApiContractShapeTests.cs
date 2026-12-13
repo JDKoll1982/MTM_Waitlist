@@ -44,7 +44,12 @@ public sealed class ServiceApiContractShapeTests
     /// <summary>The payloads added for the WIP query surface.</summary>
     private static readonly string[] s_visualShapes =
     [
+        "AnalyticsDataPointPayload(DateTime Date, Decimal Quantity, Int32 Count, String PartNumber, String ReceivedBy, String Type)",
+        "CoilFlatstockPayload(String AutoIssueLocation, String Customer, String Description, String DetailedType, String Gauge, String GenericType, String Length, String PartId, String Progression, String ScrapLocation, String Thickness, String WhereUsed, String Width)",
         "ConnectionPayload(Boolean Reachable, String Source)",
+        "ReceivingAnalyticsPayload(IReadOnlyList<AnalyticsDataPointPayload> Forecast, IReadOnlyList<AnalyticsDataPointPayload> History)",
+        "TableColumnPayload(String Name, String Type)",
+        "TablePayload(IReadOnlyList<IReadOnlyList<String>> Rows, IReadOnlyList<TableColumnPayload> Columns, String Shape, String Source)",
         "ValuesPayload(IReadOnlyList<String> Values, String Kind)",
     ];
 

@@ -16,30 +16,36 @@ namespace MTM_Waitlist.Mock.Service.Api;
 /// surface, which is the whole reason it is a separate group rather than extra routes under <c>/api</c>.
 /// </para>
 /// <para>
-/// <b>Values are fixtures, not data.</b> They exist so a caller with no Visual connection can exercise its
-/// own screens; they are obviously fake by construction, so nothing can mistake a mock identifier for a
-/// real part, die or warehouse. Filling them from the mirrored cache is a later change, and it will be
-/// visible as a change to <see cref="ValuesFor"/> alone.
+/// <b>The surface is switchable off.</b> A host that must not answer it sets <c>MTM_WIP_QUERY_SURFACE=off</c>
+/// and the group is never mapped, so a request reaches a 404 rather than a disabled handler. The switch is an
+/// environment variable rather than a service setting on purpose: it belongs to the host's deployment, not to
+/// the waitlist's configuration model, and it therefore cannot appear in the waitlist's settings UI.
 /// </para>
 /// </remarks>
 public static class VisualQueryEndpoints
 {
-    private static readonly Dictionary<string, string[]> s_values = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["warehouse-ids"] = ["MOCK-WH-01", "MOCK-WH-02"],
-        ["location-ids"] = ["MOCK-LOC-A1", "MOCK-LOC-B1", "MOCK-LOC-B2"],
-        ["part-ids"] = ["MOCK-1001", "MOCK-1002", "MOCK-1003"],
-        ["die-ids"] = ["MOCK-DIE-01", "MOCK-DIE-02"],
-        ["coil-flatstock-part-ids"] = ["MOCK-CFS-01", "MOCK-CFS-02"],
-        ["user-ids"] = ["MOCK-JDOE", "MOCK-BSMITH"],
-        ["analytics-users"] = ["MOCK-JDOE", "MOCK-BSMITH", "MOCK-MJONES"],
-        ["work-orders"] = ["MOCK-WO-0001", "MOCK-WO-0002"],
-        ["purchase-orders"] = ["MOCK-PO-0001"],
-        ["customer-orders"] = ["MOCK-SO-0001"],
-    };
+    /// <summary>The environment variable that disables the whole surface.</summary>
+    public const string EnabledEnvironmentVariable = "MTM_WIP_QUERY_SURFACE";
+
+    /// <summary>The values that turn the surface off. Anything else, including nonsense, leaves it on.</summary>
+    private static readonly string[] s_disablingValues = ["off", "false", "0", "no"];
 
     /// <summary>
-    /// Maps the connection test and the identifier-value routes.
+    /// Whether this host should answer the surface.
+    /// </summary>
+    /// <remarks>
+    /// Only an explicit disabling value turns it off. Absent, empty or unparsable means enabled, because the
+    /// surface exists to serve a caller and a typo in a deployment switch should not silently remove it — an
+    /// operator who wrote <c>MTM_WIP_QUERY_SURFACE=FALSE</c> meant off, and one who wrote <c>of</c> is better
+    /// served by the surface still answering than by silence.
+    /// </remarks>
+    /// <param name="value">The raw setting, usually from the environment.</param>
+    /// <returns><see langword="true"/> unless the value explicitly disables it.</returns>
+    public static bool IsEnabled(string? value) =>
+        !(value is { } raw && s_disablingValues.Contains(raw.Trim(), StringComparer.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// Maps the connection test, the identifier values, the table-shaped reads and the two typed reads.
     /// </summary>
     /// <param name="app">The application to map onto.</param>
     /// <returns>The same application, for chaining.</returns>
@@ -60,20 +66,30 @@ public static class VisualQueryEndpoints
             new VisualQueryContracts.ConnectionPayload(Reachable: true, Source: "mock")));
 
         group.MapGet("/values/{kind}", (string kind) =>
-            ValuesFor(kind) is { } values
+            VisualQueryFixtures.Values.TryGetValue(kind, out string[]? values)
                 ? Results.Json(new VisualQueryContracts.ValuesPayload(kind, values))
-                : Results.Json(
-                    new ServiceApiContracts.ApiErrorPayload(
-                        "unknownKind",
-                        $"'{kind}' is not a value family this surface answers."),
-                    statusCode: StatusCodes.Status404NotFound));
+                : NotFound("values", kind));
+
+        group.MapGet("/table/{shape}", (string shape) =>
+            VisualQueryFixtures.Tables.TryGetValue(shape, out VisualQueryContracts.TablePayload? table)
+                ? Results.Json(table)
+                : NotFound("table", shape));
+
+        group.MapGet("/coil-flatstock", () => Results.Json(VisualQueryFixtures.CoilFlatstock));
+
+        group.MapGet("/receiving-analytics", () => Results.Json(VisualQueryFixtures.ReceivingAnalytics));
 
         return app;
     }
 
-    /// <summary>Returns the fixture values for a family, or <see langword="null"/> when it is unknown.</summary>
-    /// <param name="kind">The value family asked for.</param>
-    /// <returns>The values, or <see langword="null"/>.</returns>
-    private static string[]? ValuesFor(string kind) =>
-        s_values.TryGetValue(kind, out string[]? values) ? values : null;
+    /// <summary>Answers an unknown shape or family.</summary>
+    /// <param name="surface">Which surface was asked.</param>
+    /// <param name="name">What was asked for.</param>
+    /// <returns>A 404 carrying the service's existing error payload shape.</returns>
+    private static IResult NotFound(string surface, string name) =>
+        Results.Json(
+            new ServiceApiContracts.ApiErrorPayload(
+                "unknownShape",
+                $"'{name}' is not a {surface} shape this surface answers."),
+            statusCode: StatusCodes.Status404NotFound);
 }

@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using MTM_Waitlist.Mock.Contracts;
+using MTM_Waitlist.Mock.Service.Api;
 using MTM_Waitlist.Mock.Service.Contracts;
 using MTM_Waitlist.Mock.Service.Models;
 using MTM_Waitlist.Mock.Services;
@@ -322,7 +323,8 @@ public sealed class ServiceHostBuilder
             provider.GetRequiredService<ServiceApiOperations>(),
             provider.GetRequiredService<ServiceConfigurationStore>(),
             provider.GetRequiredService<IServiceOperatorRoleResolver>(),
-            provider.GetRequiredService<ILogger<ServiceApiHost>>()));
+            provider.GetRequiredService<ILogger<ServiceApiHost>>(),
+            VisualQueryEndpoints.IsEnabled(Environment.GetEnvironmentVariable(VisualQueryEndpoints.EnabledEnvironmentVariable))));
 
         // The settings and status surfaces resolve their view models from this container, so the pages
         // and the API report the same state.
@@ -338,5 +340,10 @@ public sealed class ServiceHostBuilder
             provider.GetRequiredService<ServiceConfigurationStore>(),
             provider.GetRequiredService<BackupScheduler>(),
             provider.GetRequiredService<TimeProvider>()));
+
+        // The WIP query surface reads only its own fixtures, so it resolves without the operations facade:
+        // opening the page reports what the surface answers and cannot touch the waitlist's cache.
+        _services.AddSingleton(provider => new ViewModels.ServiceWipSurfaceViewModel(
+            VisualQueryEndpoints.IsEnabled(Environment.GetEnvironmentVariable(VisualQueryEndpoints.EnabledEnvironmentVariable))));
     }
 }

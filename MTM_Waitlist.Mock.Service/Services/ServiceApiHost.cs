@@ -34,6 +34,7 @@ public sealed class ServiceApiHost : IAsyncDisposable
     private readonly ServiceConfigurationStore _configurationStore;
     private readonly IServiceOperatorRoleResolver _roleResolver;
     private readonly ILogger<ServiceApiHost> _logger;
+    private readonly bool _serveWipQuerySurface;
 
     private WebApplication? _application;
 
@@ -46,11 +47,17 @@ public sealed class ServiceApiHost : IAsyncDisposable
     /// share one resolver, and so a test can start the host without a live application store.
     /// </param>
     /// <param name="logger">Logger.</param>
+    /// <param name="serveWipQuerySurface">
+    /// Whether to map the MTM WIP query surface. Defaults to enabled; a host that must not answer it passes
+    /// <see langword="false"/> and the routes are never mapped, so a request 404s rather than reaching a
+    /// disabled handler.
+    /// </param>
     public ServiceApiHost(
         ServiceApiOperations operations,
         ServiceConfigurationStore configurationStore,
         IServiceOperatorRoleResolver roleResolver,
-        ILogger<ServiceApiHost> logger)
+        ILogger<ServiceApiHost> logger,
+        bool serveWipQuerySurface = true)
     {
         ArgumentNullException.ThrowIfNull(operations);
         ArgumentNullException.ThrowIfNull(configurationStore);
@@ -61,6 +68,7 @@ public sealed class ServiceApiHost : IAsyncDisposable
         _configurationStore = configurationStore;
         _roleResolver = roleResolver;
         _logger = logger;
+        _serveWipQuerySurface = serveWipQuerySurface;
     }
 
     /// <summary>Whether the API is currently listening.</summary>
@@ -135,7 +143,17 @@ public sealed class ServiceApiHost : IAsyncDisposable
         application.UseAuthentication();
         application.UseAuthorization();
         application.MapServiceApi();
-        application.MapVisualQueryApi();
+
+        if (_serveWipQuerySurface)
+        {
+            application.MapVisualQueryApi();
+        }
+        else
+        {
+            _logger.LogInformation(
+                "The MTM WIP query surface is not mapped: {Variable} disables it on this host.",
+                VisualQueryEndpoints.EnabledEnvironmentVariable);
+        }
 
         try
         {
