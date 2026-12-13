@@ -137,7 +137,7 @@ public sealed class ServiceSchemaComparer
         }
     }
 
-    private static void BuildTableChanges(
+    internal static void BuildTableChanges(
         Dictionary<string, Model_TableSnapshot> expected,
         Dictionary<string, Model_TableSnapshot> live,
         string database,
@@ -456,7 +456,7 @@ public sealed class ServiceSchemaComparer
             && string.Equals(expectedText, liveText, StringComparison.Ordinal);
     }
 
-    private static void BuildObjectChanges(
+    internal static void BuildObjectChanges(
         IReadOnlyList<Model_SqlObject> objects,
         string database,
         IReadOnlySet<string> alreadySeeded,
@@ -529,7 +529,7 @@ public sealed class ServiceSchemaComparer
         }
     }
     /// <summary>The stored and expected object texts one comparison reads.</summary>
-    private sealed record ObjectTexts(
+    internal sealed record ObjectTexts(
         IReadOnlyDictionary<string, string> Expected,
         IReadOnlyDictionary<string, string> Live,
         IReadOnlySet<string> Unbuildable);

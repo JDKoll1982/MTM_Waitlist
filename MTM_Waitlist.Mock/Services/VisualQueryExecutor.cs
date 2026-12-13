@@ -1,3 +1,4 @@
+using System.Data.Common;
 using System.Runtime.InteropServices;
 using Microsoft.Data.SqlClient;
 using MTM_Waitlist.Module_Core.Helpers;
@@ -197,7 +198,7 @@ public sealed class VisualQueryExecutor : IVisualQueryExecutor
     }
 
     /// <summary>Adds the read script's parameters, naming each one with the at sign the script expects.</summary>
-    private static void AddParameters(SqlCommand command, IReadOnlyDictionary<string, object?> parameters)
+    internal static void AddParameters(SqlCommand command, IReadOnlyDictionary<string, object?> parameters)
     {
         foreach (var parameter in parameters)
         {
@@ -207,8 +208,8 @@ public sealed class VisualQueryExecutor : IVisualQueryExecutor
     }
 
     /// <summary>Reads every row the command returned, in the order the reader yields them.</summary>
-    private static async Task<List<IReadOnlyDictionary<string, object?>>> ReadRowsAsync(
-        SqlDataReader reader,
+    internal static async Task<List<IReadOnlyDictionary<string, object?>>> ReadRowsAsync(
+        DbDataReader reader,
         CancellationToken cancellationToken)
     {
         var rows = new List<IReadOnlyDictionary<string, object?>>();
@@ -222,7 +223,7 @@ public sealed class VisualQueryExecutor : IVisualQueryExecutor
     }
 
     /// <summary>Reads the row the reader is on, keyed by column name with a null for a database null.</summary>
-    private static Dictionary<string, object?> ReadRow(SqlDataReader reader)
+    internal static Dictionary<string, object?> ReadRow(DbDataReader reader)
     {
         var row = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
 
