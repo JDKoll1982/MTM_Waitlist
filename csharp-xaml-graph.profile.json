@@ -160,10 +160,11 @@
       "Register",
       "RegisterAttached"
     ],
-    "addCallPattern": "^Add(Singleton|Transient|Scoped|Keyed)",
+    "addCallPattern": "^(Add(Singleton|Transient|Scoped|Keyed)|Configure)$",
     "serviceLocator": [
       "GetService",
-      "GetRequiredService"
+      "GetRequiredService",
+      "Resolve"
     ],
     "dataContextCasts": [
       "is",
