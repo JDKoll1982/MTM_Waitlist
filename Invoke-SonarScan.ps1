@@ -214,6 +214,34 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Host '[3/4] test under coverage'
+
+# The deployment tool's engine and gateway are only exercised by cases that need a practice MySQL server, and those
+# cases skip when no connection is configured — which leaves the largest block of the tool's code unmeasured. When the
+# local instance answers, the gate is turned on for this run only. The connection string is composed from the existing
+# per-user MTM_MYSQL_PASSWORD variable: no credential is stored in this script, and none is printed. Set
+# MTM_DEPLOYMENT_TEST_CONNECTION_STRING yourself to point the cases at another this-machine server.
+if (-not $env:MTM_DEPLOYMENT_TEST_CONNECTION_STRING -and $env:MTM_MYSQL_PASSWORD) {
+    $practiceServerUp = $false
+    try {
+        $probe = [System.Net.Sockets.TcpClient]::new()
+        try {
+            $probe.ConnectAsync('localhost', 3306).GetAwaiter().GetResult()
+            $practiceServerUp = $probe.Connected
+        }
+        finally { $probe.Dispose() }
+    }
+    catch { $practiceServerUp = $false }
+
+    if ($practiceServerUp) {
+        $env:MTM_DEPLOYMENT_TEST_CONNECTION_STRING =
+            "Server=localhost;Port=3306;User Id=root;Password=$($env:MTM_MYSQL_PASSWORD);AllowPublicKeyRetrieval=True;"
+        Write-Host '    live gate: local MySQL answered, so the deployment-tool cases run instead of skipping'
+    }
+    else {
+        Write-Host '    live gate: no local MySQL answered, so the deployment-tool cases skip'
+    }
+}
+
 $testCommand = "dotnet test `"$TestProject`" -c $Configuration --no-build"
 & dotnet coverage collect $testCommand -f cobertura -o $reportPath
 if ($LASTEXITCODE -ne 0) {
