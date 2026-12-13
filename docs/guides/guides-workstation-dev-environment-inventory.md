@@ -439,8 +439,9 @@ server on the destination is already committed:
   (`sqb_`), and imports Cobertura coverage from `artifacts/coverage/cobertura.xml`.
 - `.github/skills/sonarqube-findings-remediation/` — the read/report path. Its helper
   `scripts/Save-SonarQubeAuditToken.ps1` stores a **separate** User-type `Browse` token at
-  `%LOCALAPPDATA%\SonarQube\Secrets\MTM_Waitlist_Audit.dpapi` (DPAPI, current user), and
-  `scripts/Export-SonarQubeFindings.ps1` writes read-only exports under `%LOCALAPPDATA%\SonarQube\Reports`.
+  `%LOCALAPPDATA%\SonarQube\Secrets\MTM_Waitlist_Audit.dpapi` (DPAPI, current user). Findings are read with
+  `sonarqube-cli` (`sonar list issues -p MTM_Waitlist`, `sonar quality-gate status -p MTM_Waitlist`), whose
+  token lives in the Windows keychain after a one-time `sonar auth login --with-token`.
 
 To bring the destination in line:
 

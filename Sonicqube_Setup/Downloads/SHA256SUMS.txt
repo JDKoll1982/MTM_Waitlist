@@ -1,0 +1,26 @@
+9c02c9ed120f671b900e6b9471d890e3b2414117a7e53f4ae2e855466fa2b7c9  astral-sh.uv_0.13.15\Dependencies\Microsoft Visual C++ v14 Redistributable (x64)_14.52.37029.0_Machine_X64_burn_en-US.exe
+7d2fb41e49b94592e0287e2e952e79e47d605cabcbd889ca28f02f484fd515dd  astral-sh.uv_0.13.15\Dependencies\Microsoft Visual C++ v14 Redistributable (x64)_14.52.37029.0_Machine_X64_burn_en-US.yaml
+e587ecde8bf8e197842beb200717f8affcd7d89cffad6144405d0d82764d2831  astral-sh.uv_0.13.15\uv_0.13.15_X64_portable_en-US.yaml
+acd56d3aa1f34368c52f7f5d3230abdf3e17f43247c396c0096821f5219b5c6c  astral-sh.uv_0.13.15\uv_0.13.15_X64_portable_en-US.zip
+2316010b90643b9b762b57bb3b1711994a1b508478513d24cb63d6b24a9e2862  Docker.DockerDesktop_4.102.0\Docker Desktop_4.102.0_Machine_X64_exe_en-US.exe
+b049eb99b13189c6bc6ff0633b13349ce61d68ee5c3214e09ca47c9399e32b18  Docker.DockerDesktop_4.102.0\Docker Desktop_4.102.0_Machine_X64_exe_en-US.yaml
+24742e4539f122f0427e33b195c96c93a5369da1f5da95f642825ce3813ff815  EclipseAdoptium.Temurin.21.JDK_21.0.13.102\Eclipse Temurin JDK with Hotspot 21_21.0.13.102_Machine_X64_wix_en-US.msi
+fbf4f16ba88c4ade3976ee6fa93182a89fcdc7fb184a5ee023d4265d87c67b55  EclipseAdoptium.Temurin.21.JDK_21.0.13.102\Eclipse Temurin JDK with Hotspot 21_21.0.13.102_Machine_X64_wix_en-US.yaml
+4666c08263a3d9e2b2631cc27a4b4b4fac67ce9815470b8fe10219dc09bd8b1f  Git.Git_2.56.1.2\Git_2.56.1.2_User_X64_inno_en-US.exe
+3053fff022459840ebb466b0f5300db5d17954b2f9728626d7934b2a09d08dbe  Git.Git_2.56.1.2\Git_2.56.1.2_User_X64_inno_en-US.yaml
+0be401e485c1be981fc0c01fda32f2582efeb0d002e5598b297b5ebb948482ed  GitHub.cli_2.106.1\GitHub CLI_2.106.1_Machine_X64_wix_en-US.msi
+0359d047d5eaa3c5ae9968591059af3f767d390f2f3d07b9fc1fd922b685ca0b  GitHub.cli_2.106.1\GitHub CLI_2.106.1_Machine_X64_wix_en-US.yaml
+b639ee719d2131c4fcf14b6a23113274ea77dc314b6067ecfe605628bdc64047  Microsoft.DotNet.SDK.10_10.0.405\Microsoft .NET SDK 10.0_10.0.405_Machine_X64_burn_en-US.exe
+0f1f3bb0e7412a2ce9151e9d49960ca25689a37b88b7c2811ea55ee2ae4f8542  Microsoft.DotNet.SDK.10_10.0.405\Microsoft .NET SDK 10.0_10.0.405_Machine_X64_burn_en-US.yaml
+5e53f222e28bd08af2bd8c9f604cbe626f2452c275a53a6925ea069d5cf2c637  Microsoft.PowerShell_7.7.1\PowerShell_7.7.1.0_X64_msix_en-US.msix
+53b6d16ba50d05cfd7dd68f07eed814b5a2e468745d71690f53b71339149b393  Microsoft.PowerShell_7.7.1\PowerShell_7.7.1.0_X64_msix_en-US.yaml
+b79b0a2c05ec3a32b1eaf6b94a8f0ba993570bf1549a856b36b8eb913f559f0b  Microsoft.VisualStudioCode_Latest\Microsoft Visual Studio Code_1.149.1_User_X64_inno_en-US.exe
+b716770bd0edbbb4712908b94b1b2c63fc651c867371790a905b1ff93f27b201  Microsoft.VisualStudioCode_Latest\Microsoft Visual Studio Code_1.149.1_User_X64_inno_en-US.yaml
+602cbdabc96eee5791ce5240c335d93932787ce746d35a48016ac16ddd734ca4  OpenJS.NodeJS.LTS_26.15.0\Node.js (LTS)_26.15.0_Machine_X64_wix_en-US.msi
+05d4da1a098b742427b8bad591f21eae535826b01f074e045466645b316a8790  OpenJS.NodeJS.LTS_26.15.0\Node.js (LTS)_26.15.0_Machine_X64_wix_en-US.yaml
+9c02c9ed120f671b900e6b9471d890e3b2414117a7e53f4ae2e855466fa2b7c9  Oracle.MySQL_8.0.43\Dependencies\Microsoft Visual C++ v14 Redistributable (x64)_14.52.37029.0_Machine_X64_burn_en-US.exe
+7d2fb41e49b94592e0287e2e952e79e47d605cabcbd889ca28f02f484fd515dd  Oracle.MySQL_8.0.43\Dependencies\Microsoft Visual C++ v14 Redistributable (x64)_14.52.37029.0_Machine_X64_burn_en-US.yaml
+f60502eb1ee10a9c1d0a26706a627d224dfae466d82ef3eb9d76a8a718db9d80  Oracle.MySQL_8.0.43\MySQL_8.0.43_Machine_X86_wix_en-US.msi
+23ae008dae94879b3c6a40a111bbe87e5d05c428c13b06b2b59c8c32efb2aef0  Oracle.MySQL_8.0.43\MySQL_8.0.43_Machine_X86_wix_en-US.yaml
+5da012101ba2e17113a9a1cd901e9ce1441086f2b7ecb5de06ec94163899a190  Python.Python.3.13_3.13.17\Python 3.13_3.13.17_User_X64_burn_en-US.exe
+7236b46fdeb251056b86ff4720bfda3d8dccbfaef8db1c4f4cdc955f0f859517  Python.Python.3.13_3.13.17\Python 3.13_3.13.17_User_X64_burn_en-US.yaml

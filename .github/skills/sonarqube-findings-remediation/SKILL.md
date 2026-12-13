@@ -32,21 +32,22 @@ Known profile for the user's current MTM workspace:
 
 | Item | Known value |
 |---|---|
-| Repository | `C:\Users\johnk\Source\repos\MTM_Waitlist` |
+| Repository | the current workspace root — discover with `git rev-parse --show-toplevel`; never hardcode a user profile |
 | SonarQube URL | `http://localhost:9000` |
 | Project key | `MTM_Waitlist` |
 | Solution | `MTM_Waitlist.sln` |
 | Main application | `MTM_Waitlist.csproj` |
 | Test project | `MTM_Waitlist.Tests\MTM_Waitlist.Tests.csproj` |
-| SDK observed | .NET SDK `10.0.404` |
+| SDK observed | .NET SDK `10.0.x` — read `dotnet --list-sdks`; the patch moves between workstations |
 | Target framework observed | `net10.0-windows10.0.19041.0` |
 | UI stack | WinUI 3 / XAML |
 | Test framework | MSTest 4 |
 | Coverage collector | `coverlet.collector` |
 | Build platform observed | `x64` output under `bin\x64\Debug` |
 | Scanner observed | SonarScanner for .NET global tool `12.1.0` |
-| Analysis credential path observed | `%LOCALAPPDATA%\SonarQube\Secrets\MTM_Waitlist_Local.dpapi` (scanner-only credential; not a Web API read token) |
-| Preferred report directory | `%LOCALAPPDATA%\SonarQube\Reports\MTM_Waitlist` |
+| Analysis credential path | `%USERPROFILE%\Documents\SonarQube\MTM_Waitlist.token` (one line, read by `Invoke-SonarScan.ps1`), or `SONAR_TOKEN` when that file is absent. It is scanner-only and is **not** a Web API read token — read-only callers use the audit token below. |
+| Read-only audit credential | `%LOCALAPPDATA%\SonarQube\Secrets\MTM_Waitlist_Audit.dpapi`, written by `scripts/Save-SonarQubeAuditToken.ps1` (DPAPI CurrentUser) |
+| `sonar` CLI credential | Windows keychain, written by `sonar auth login`; check with `sonar auth status` |
 
 Observed baseline from the user's first analysis (not a promise about the current server state): 17 MSBuild projects (16 main, 1 test), 8,807 preprocessed files, 626 source files with imported coverage data, successful upload, 3,187 test cases (3,114 passed, 1 failed, 72 skipped). The one observed failing test was `Audit_GenericRequestPartDataTests_AnUnreachableSourceIsAnsweredFromTheMirrorInsteadOfRefused` in `GenericRequestPartDataTests.cs:284`. Re-run tests before treating this as current.
 
@@ -70,20 +71,21 @@ At the beginning of every run, discover the actual repo root, branch, SDK, solut
 Preferred sources, in order:
 
 1. Connected SonarQube MCP/IDE integration, if its tools are actually available and their schema is documented in the current session.
-2. The SonarQube Web API using the included `scripts/Export-SonarQubeFindings.ps1` helper.
-3. The SonarQube UI, if API access is unavailable.
+2. The `sonarqube-cli` (`sonar`), authenticated once with `sonar auth login --with-token` so the credential lives in the Windows keychain. `sonar list issues -p <project>` returns the authoritative issue set and `sonar quality-gate status -p <project>` returns the verdict; both were verified against `/api/issues/search` and `/api/qualitygates/project_status` on 2026-12-13 and returned the same totals.
+3. Direct read-only Web API calls, when the CLI is unavailable.
+4. The SonarQube UI, if API access is unavailable.
 
-For Web API retrieval:
+For retrieval, whichever source is used:
 
 - Use a **User-type token** through `Authorization: Bearer <token>` for current Web API authentication. A Project Analysis token may authenticate the scanner but lack permission to browse issues. The issues search endpoint requires `Browse` permission on the project.
-- Use a dedicated least-privilege user with project `Browse` permission. Do not request system administration rights for ordinary issue retrieval.
+- Use a dedicated least-privilege user with project `Browse` permission. Do not request system administration rights for ordinary issue retrieval, and do not leave a global-administrator token as the only stored credential.
 - Do not reuse the project analysis token as the read/report token unless the server explicitly confirms it has the needed permission.
 - Retrieve the project issue list, quality-gate status, server version, and useful measures. Preserve the raw JSON response and export a readable report outside the repo.
 - Paginate carefully. `api/issues/search` is paginated and has a 10,000-result ceiling in common Server versions. If the total reaches the limit, report the export as incomplete and use a supported narrower query strategy; never claim that the whole project was exported.
 - On HTTP 401, distinguish invalid/expired token from authentication scheme errors. On HTTP 403, explain the likely missing `Browse` permission. On HTTP 503, issue indexing may still be running; wait for processing and retry. Do not repeatedly hammer the server.
 - Prefer current instance Web API documentation (`<server>/web_api`) because endpoints and parameters can change between versions.
 
-The included `scripts/Save-SonarQubeAuditToken.ps1` helper stores a dedicated User-type Browse token at `%LOCALAPPDATA%\SonarQube\Secrets\MTM_Waitlist_Audit.dpapi` using DPAPI CurrentUser and restrictive ACLs. Run that helper once, then run `scripts/Export-SonarQubeFindings.ps1` to write JSON/CSV/Markdown exports under `%LOCALAPPDATA%\SonarQube\Reports` (outside the repository). The exporter uses `/api/server/version`, `/api/issues/search`, `/api/qualitygates/project_status`, and `/api/measures/component`. It is read-only. If the local server version has changed and a route or metric is unavailable, inspect its live Web API documentation before changing the helper.
+The included `scripts/Save-SonarQubeAuditToken.ps1` helper stores a dedicated User-type Browse token at `%LOCALAPPDATA%\SonarQube\Secrets\MTM_Waitlist_Audit.dpapi` using DPAPI CurrentUser and restrictive ACLs. It is the least-privilege credential to hand to any read-only caller; `sonar` keeps its own token in the OS keychain. If the local server version has changed and a route or metric is unavailable, inspect its live Web API documentation before changing anything.
 
 ### Phase 2 — Build a complete triage inventory
 

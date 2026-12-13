@@ -4,7 +4,7 @@ This is a convenience profile for the user's current workstation. Re-discover pa
 
 ## Known local setup
 
-- Repository: `C:\Users\johnk\Source\repos\MTM_Waitlist`
+- Repository: the current workspace root — discover it with `git rev-parse --show-toplevel` rather than assuming a profile folder
 - Git branch observed: `master`, tracking `origin/master`
 - SonarQube Server: `http://localhost:9000`
 - SonarQube project key: `MTM_Waitlist`
@@ -13,7 +13,7 @@ This is a convenience profile for the user's current workstation. Re-discover pa
 - Solution: `MTM_Waitlist.sln`
 - Main app project: `MTM_Waitlist.csproj`
 - Test project: `MTM_Waitlist.Tests\MTM_Waitlist.Tests.csproj`
-- SDK observed: `10.0.404`
+- SDK observed: `10.0.x` — read `dotnet --list-sdks`; the patch level differs between workstations
 - Main app target: `net10.0-windows10.0.19041.0`
 - `UseWinUI=true`
 - Tests: MSTest 4, with `Microsoft.NET.Test.Sdk`, `MSTest.TestAdapter`, `MSTest.TestFramework`, and `coverlet.collector`

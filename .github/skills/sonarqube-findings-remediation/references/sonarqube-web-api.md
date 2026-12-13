@@ -11,7 +11,7 @@ These notes support the skill; the live Web API documentation bundled with the r
 - Do not use the system passcode or an administrator token for routine export.
 - Never log, print, commit, or include token values in generated reports.
 
-## Read-only endpoints used by the exporter
+## Read-only endpoints used for retrieval
 
 | Endpoint | Purpose | Required input |
 |---|---|---|

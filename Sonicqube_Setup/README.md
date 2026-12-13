@@ -28,11 +28,14 @@ only what is missing, restore reviewed configuration, and prove the result.
 | `Reports/download-integrity-check.csv` | Integrity result: every row `Not applicable: package-manager entry` |
 | `Logs/` | Inspection and download logs |
 | `SHA256SUMS.txt` | Hash of every file in this package |
+| `Downloads/` | Installers fetched with `winget download` on the destination (2026-12-13), one folder per package, with `INSTALL-ORDER.md` and its own `SHA256SUMS.txt`. Git-ignored — the binaries never enter history. |
 
 ## Status and known limitations
 
-- **No installer binaries.** The owner chose references-only on 2026-12-13, so nothing was downloaded, hashed or
-  signature-checked. Install through winget or the stated package manager.
+- **No installer binaries came with the source capture.** The owner chose references-only on 2026-12-13, so
+  nothing was downloaded, hashed or signature-checked on `JOHNSPC`. Install through winget or the stated package
+  manager. A later run **on the destination** added `Downloads/` with winget-verified installers so the same set
+  can be rebuilt offline; `Downloads/INSTALL-ORDER.md` lists them in dependency order.
 - **The reference inventory describes a different machine** (`MTMFG-161`/`jkoll`). It is bundled for context; this
   package's live facts win.
 - **The source has real gaps** (no Java, MySQL 26.10/8.4 instead of 8.0, long paths disabled). They are recorded,

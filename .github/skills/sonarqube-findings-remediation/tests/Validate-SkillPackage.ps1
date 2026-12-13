@@ -8,7 +8,6 @@ $failures = New-Object System.Collections.Generic.List[string]
 
 $requiredFiles = @(
     'SKILL.md',
-    'scripts\Export-SonarQubeFindings.ps1',
     'scripts\Save-SonarQubeAuditToken.ps1',
     'references\sonarqube-web-api.md',
     'references\mtm-waitlist-profile.md',
@@ -31,32 +30,15 @@ if (Test-Path $skillPath) {
         'Preserve the working tree',
         'Never hide findings',
         'Definition of done',
-        'MQR'
+        'MQR',
+        'sonar list issues'
     )) {
         if ($skill -notmatch [regex]::Escape($requiredPhrase)) {
             [void]$failures.Add("SKILL.md is missing required safeguard/topic: $requiredPhrase")
         }
     }
-}
-
-$scriptPath = Join-Path $SkillRoot 'scripts\Export-SonarQubeFindings.ps1'
-if (Test-Path $scriptPath) {
-    $scriptText = Get-Content -LiteralPath $scriptPath -Raw
-    foreach ($requiredPattern in @(
-        'Authorization\s*=\s*"Bearer',
-        '/api/issues/search',
-        '/api/qualitygates/project_status',
-        'ConvertTo-SecureString',
-        'ZeroFreeBSTR',
-        '10,000',
-        'Export-Csv'
-    )) {
-        if ($scriptText -notmatch $requiredPattern) {
-            [void]$failures.Add("Exporter is missing required behavior/pattern: $requiredPattern")
-        }
-    }
-    if ($scriptText -match '(?i)(sonar\.token=|sqp_[a-z0-9]{20,})') {
-        [void]$failures.Add('Exporter must not contain a hard-coded scanner token or secret literal.')
+    if ($skill -match '(?i)Export-SonarQubeFindings') {
+        [void]$failures.Add('SKILL.md still references the retired Export-SonarQubeFindings.ps1 helper; retrieval is done with sonarqube-cli.')
     }
 }
 
