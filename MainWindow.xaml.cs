@@ -12,8 +12,8 @@ namespace MTM_Waitlist;
 
 public sealed partial class MainWindow : WindowEx
 {
-    /// <summary>Where the launch surface opens at, before the configured size could be read.</summary>
-    private static readonly SizeInt32 s_defaultLaunchSize = new(460, 560);
+    /// <summary>The square the launch surface opens at, before the configured size could be read.</summary>
+    private static readonly SizeInt32 s_defaultLaunchSize = new(640, 640);
 
     private readonly Microsoft.UI.Dispatching.DispatcherQueue? _dispatcherQueue;
     private readonly UISettings? _settings;

@@ -26,7 +26,7 @@
 
         Owner report 2026-12-12: at the launch window's own size the progress bar was cut off by the bottom edge,
         because the stack is taller than a short window. The reading block now scrolls when the window cannot hold
-        it, and the window's default size is set to the height the block actually reads at. The strip, the
+        it, and the window's default size is a square large enough to hold the block. The strip, the
         copyright line and the button bar stay outside the scrolling area, so a fault shown in the strip is never
         below a fold.
     -->

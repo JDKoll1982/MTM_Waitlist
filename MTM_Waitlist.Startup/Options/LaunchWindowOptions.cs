@@ -12,10 +12,10 @@ namespace MTM_Waitlist.Module_Startup.Options;
 /// failure.
 /// </para>
 /// <para>
-/// <b>The default is the smallest the surface reads at.</b> What the window holds is the mark, the progress bar
+/// <b>The default is a square that reads comfortably.</b> What the window holds is the mark, the progress bar
 /// with its count, the one line stating the work under way, the strip a stopped launch states its cause in and the
-/// button bar, so the default is the shape those need rather than a dialog's shape. A workstation that wants a
-/// larger launch surface states the two figures here.
+/// button bar, and both default figures are equal so the launch surface opens square. A workstation that wants a
+/// different launch surface states the two figures here.
 /// </para>
 /// </remarks>
 public sealed class LaunchWindowOptions
@@ -35,14 +35,17 @@ public sealed class LaunchWindowOptions
     /// </summary>
     public const int MinimumUsableHeight = 240;
 
-    /// <summary>The width in device-independent pixels. The default is the smallest the surface reads at.</summary>
-    public int Width { get; set; } = 460;
+    /// <summary>
+    /// The width in device-independent pixels. The default is the square the launch surface is drawn at.
+    /// </summary>
+    public int Width { get; set; } = 640;
 
     /// <summary>
-    /// The height in device-independent pixels. The default is the smallest the surface reads at, which is the mark,
-    /// the progress block with its percentage and step count, the copyright line and the button bar stacked.
+    /// The height in device-independent pixels. It defaults to the same figure as the width, so the launch surface
+    /// opens square: the mark, the progress block with its percentage and step count, the feed line, the copyright
+    /// line and the button bar stacked.
     /// </summary>
-    public int Height { get; set; } = 560;
+    public int Height { get; set; } = 640;
 
     /// <summary>
     /// Whether both stated dimensions are large enough to draw the feed around.
