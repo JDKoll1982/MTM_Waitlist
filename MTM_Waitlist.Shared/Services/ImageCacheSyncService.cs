@@ -212,7 +212,7 @@ public sealed class ImageCacheSyncService : IImageCacheSyncService
                 break;
             }
 
-            if (string.IsNullOrWhiteSpace(source.SourceRoot) || Directory.Exists(source.SourceRoot) is false)
+            if (string.IsNullOrWhiteSpace(source.SourceRoot) || !Directory.Exists(source.SourceRoot))
             {
                 // The share is named, because "the pictures could not be read" with no folder in it is a fault
                 // nobody can act on: the reader needs to know which root was missing to see whether the setting or
@@ -226,7 +226,7 @@ public sealed class ImageCacheSyncService : IImageCacheSyncService
                 continue;
             }
 
-            if (ImageCachePaths.TryPrepareCacheFolder(source.CacheRoot) is false)
+            if (!ImageCachePaths.TryPrepareCacheFolder(source.CacheRoot))
             {
                 // The pictures are readable and this account cannot write where the copies go. Settling that here,
                 // before the walk, is what keeps the two faults apart: reporting this one as an unreachable share
@@ -336,6 +336,41 @@ public sealed class ImageCacheSyncService : IImageCacheSyncService
         // What the share holds, gathered before anything is deleted, so the deletion pass can only ever remove a
         // copy whose original was genuinely looked for and not found.
         var onShare = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        var (copied, examined, notCopied, completed) = CopyFromShare(source, onShare, progress, cancellationToken);
+        if (!completed)
+        {
+            return (copied, 0, 0, notCopied);
+        }
+
+        // The walk is over, so the last number is the whole of what this source held: reported even when the
+        // throttle above has not come round, because a surface showing "174 checked" is the proof it finished.
+        progress?.Report(new ImageCacheSyncProgress(source.Label, examined, copied));
+
+        var (removed, removalCompleted) = RemoveStaleCopies(source, onShare, cancellationToken);
+        if (!removalCompleted)
+        {
+            return (copied, removed, 0, notCopied);
+        }
+
+        RemoveEmptyFolders(source.CacheRoot);
+
+        // The archive cleanup runs as part of the same visit to the root rather than in a step of its own: the run
+        // is already there, the period is already in hand, and a picture that was replaced stops taking up space
+        // without anybody having to remember to tidy up (FR-011, FR-037).
+        var archivesRemoved = RemoveExpiredArchives(source, cancellationToken);
+
+        return (copied, removed, archivesRemoved, notCopied);
+    }
+
+    /// <summary>Copies the share's pictures into the cache, gathering what the share holds as it goes.</summary>
+    /// <returns>The counts reached, and whether the walk ran to the end.</returns>
+    private static (int Copied, int Examined, int NotCopied, bool Completed) CopyFromShare(
+        ImageCacheSource source,
+        HashSet<string> onShare,
+        IProgress<ImageCacheSyncProgress>? progress,
+        CancellationToken cancellationToken)
+    {
         var copied = 0;
         var notCopied = 0;
         var examined = 0;
@@ -359,12 +394,12 @@ public sealed class ImageCacheSyncService : IImageCacheSyncService
                     + $"had been copied and {notCopied} could not be. Nothing was removed, because the share was only "
                     + "half read.");
 
-                return (copied, 0, 0, notCopied);
+                return (copied, examined, notCopied, false);
             }
 
             var sharedPath = shared.FullName;
 
-            if (ImageCachePaths.IsSupportedPicture(sharedPath) is false)
+            if (!ImageCachePaths.IsSupportedPicture(sharedPath))
             {
                 continue;
             }
@@ -378,48 +413,75 @@ public sealed class ImageCacheSyncService : IImageCacheSyncService
             onShare.Add(relativePath);
             examined++;
 
-            var cachePath = ImageCachePaths.CachePathFor(source.CacheRoot, relativePath);
-            var cacheDirectory = Path.GetDirectoryName(cachePath);
-            if (string.IsNullOrWhiteSpace(cacheDirectory) is false)
+            if (MirrorPicture(source, shared, relativePath, out var failed))
             {
-                Directory.CreateDirectory(cacheDirectory);
-            }
-
-            if (ImageCachePaths.ShouldCopyToCache(shared, cachePath) is false)
-            {
-                ReportProgressIfDue(progress, source.Label, examined, copied);
-                continue;
-            }
-
-            try
-            {
-                File.Copy(sharedPath, cachePath, overwrite: true);
-
-                // The copy carries the share's own last-written time. Without that stamp every cached picture would
-                // differ from its original on the next run and be copied again for ever.
-                File.SetLastWriteTimeUtc(cachePath, shared.LastWriteTimeUtc);
                 copied++;
             }
-            catch (Exception exception)
+            else if (failed)
             {
-                // One picture that will not copy — held open on this machine, or a name the file system refuses —
-                // must not abandon the other hundred and forty and leave the cache half built with nothing said.
-                // The count carries the fault out to the caller, which reports it; the picture's own path and fault
-                // are recorded here, because a count on its own cannot say which picture to go and look at.
                 notCopied++;
-
-                AppLog.Warn(
-                    LogModule,
-                    $"The picture '{sharedPath}' could not be copied to '{cachePath}': {exception.GetType().Name}: {exception.Message}");
             }
 
             ReportProgressIfDue(progress, source.Label, examined, copied);
         }
 
-        // The walk is over, so the last number is the whole of what this source held: reported even when the
-        // throttle above has not come round, because a surface showing "174 checked" is the proof it finished.
-        progress?.Report(new ImageCacheSyncProgress(source.Label, examined, copied));
+        return (copied, examined, notCopied, true);
+    }
 
+    /// <summary>Mirrors one picture into the cache when the cached copy is missing or out of date.</summary>
+    /// <param name="failed">Whether a copy was needed and could not be written.</param>
+    /// <returns><see langword="true"/> when a copy was written.</returns>
+    private static bool MirrorPicture(
+        ImageCacheSource source,
+        FileInfo shared,
+        string relativePath,
+        out bool failed)
+    {
+        failed = false;
+
+        var cachePath = ImageCachePaths.CachePathFor(source.CacheRoot, relativePath);
+        var cacheDirectory = Path.GetDirectoryName(cachePath);
+        if (!string.IsNullOrWhiteSpace(cacheDirectory))
+        {
+            Directory.CreateDirectory(cacheDirectory);
+        }
+
+        if (!ImageCachePaths.ShouldCopyToCache(shared, cachePath))
+        {
+            return false;
+        }
+
+        try
+        {
+            File.Copy(shared.FullName, cachePath, overwrite: true);
+
+            // The copy carries the share's own last-written time. Without that stamp every cached picture would
+            // differ from its original on the next run and be copied again for ever.
+            File.SetLastWriteTimeUtc(cachePath, shared.LastWriteTimeUtc);
+            return true;
+        }
+        catch (Exception exception)
+        {
+            // One picture that will not copy — held open on this machine, or a name the file system refuses —
+            // must not abandon the other hundred and forty and leave the cache half built with nothing said.
+            // The count carries the fault out to the caller, which reports it; the picture's own path and fault
+            // are recorded here, because a count on its own cannot say which picture to go and look at.
+            failed = true;
+
+            AppLog.Warn(
+                LogModule,
+                $"The picture '{shared.FullName}' could not be copied to '{cachePath}': {exception.GetType().Name}: {exception.Message}");
+            return false;
+        }
+    }
+
+    /// <summary>Deletes the cached copies whose originals are no longer on the share.</summary>
+    /// <returns>How many copies were removed, and whether the pass ran to the end.</returns>
+    private static (int Removed, bool Completed) RemoveStaleCopies(
+        ImageCacheSource source,
+        HashSet<string> onShare,
+        CancellationToken cancellationToken)
+    {
         var removed = 0;
 
         foreach (var cachePath in Directory.EnumerateFiles(source.CacheRoot, "*", SearchOption.AllDirectories))
@@ -428,10 +490,10 @@ public sealed class ImageCacheSyncService : IImageCacheSyncService
             {
                 // Safe to stop here: the share was read in full, so every copy removed so far was removed for the
                 // right reason and the rest are simply left for the next run.
-                return (copied, removed, 0, notCopied);
+                return (removed, false);
             }
 
-            if (ImageCachePaths.IsSupportedPicture(cachePath) is false)
+            if (!ImageCachePaths.IsSupportedPicture(cachePath))
             {
                 continue;
             }
@@ -446,14 +508,7 @@ public sealed class ImageCacheSyncService : IImageCacheSyncService
             removed++;
         }
 
-        RemoveEmptyFolders(source.CacheRoot);
-
-        // The archive cleanup runs as part of the same visit to the root rather than in a step of its own: the run
-        // is already there, the period is already in hand, and a picture that was replaced stops taking up space
-        // without anybody having to remember to tidy up (FR-011, FR-037).
-        var archivesRemoved = RemoveExpiredArchives(source, cancellationToken);
-
-        return (copied, removed, archivesRemoved, notCopied);
+        return (removed, true);
     }
 
     /// <summary>
@@ -505,17 +560,8 @@ public sealed class ImageCacheSyncService : IImageCacheSyncService
             return 0;
         }
 
-        var sweptOn = Path.Combine(source.CacheRoot, ArchiveSweepStampName);
         var today = DateTime.Today;
-
-        if (File.Exists(sweptOn)
-            && DateTime.TryParseExact(
-                ReadStampText(sweptOn),
-                ArchiveSweepStampFormat,
-                CultureInfo.InvariantCulture,
-                DateTimeStyles.None,
-                out var lastSweep)
-            && lastSweep.Date >= today)
+        if (!IsArchiveSweepDue(source.CacheRoot, today, out var sweptOn))
         {
             return 0;
         }
@@ -523,11 +569,53 @@ public sealed class ImageCacheSyncService : IImageCacheSyncService
         // Whole days, because a whole day is all an archive's name carries: the period is inclusive, so a picture
         // archived on the day the period names is still inside it.
         var cutoff = today.AddDays(-source.ArchiveKeepDays);
-        var removed = 0;
 
         // The archive folders are found by name and read on their own, rather than by reading every file under the
         // root a second time: this runs on the splash screen's thread, and the walk of the picture tree is the cost
         // the local copy exists to keep off the screens.
+        var removed = RemoveExpiredArchiveFiles(source, cutoff, cancellationToken);
+
+        // Stamped only for a sweep that ran to the end: a cancelled one has not seen the whole share, and claiming
+        // otherwise would leave the archives it never reached for another day.
+        if (!cancellationToken.IsCancellationRequested)
+        {
+            WriteStamp(sweptOn, today.ToString(ArchiveSweepStampFormat, CultureInfo.InvariantCulture));
+        }
+
+        return removed;
+    }
+
+    /// <summary>Whether today's sweep has still to run, and where the day the last one ran is kept.</summary>
+    private static bool IsArchiveSweepDue(string cacheRoot, DateTime today, out string sweptOn)
+    {
+        sweptOn = Path.Combine(cacheRoot, ArchiveSweepStampName);
+
+        if (!File.Exists(sweptOn))
+        {
+            return true;
+        }
+
+        if (!DateTime.TryParseExact(
+                ReadStampText(sweptOn),
+                ArchiveSweepStampFormat,
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.None,
+                out var lastSweep))
+        {
+            return true;
+        }
+
+        return lastSweep.Date < today;
+    }
+
+    /// <summary>Removes the archived pictures past the retention period, folder by folder.</summary>
+    private static int RemoveExpiredArchiveFiles(
+        ImageCacheSource source,
+        DateTime cutoff,
+        CancellationToken cancellationToken)
+    {
+        var removed = 0;
+
         foreach (var archiveFolder in Directory.EnumerateDirectories(
             source.SourceRoot,
             AppStoragePaths.ArchiveFolderName,
@@ -538,34 +626,40 @@ public sealed class ImageCacheSyncService : IImageCacheSyncService
                 break;
             }
 
-            foreach (var path in Directory.EnumerateFiles(archiveFolder, "*", SearchOption.AllDirectories))
-            {
-                if (cancellationToken.IsCancellationRequested)
-                {
-                    break;
-                }
-
-                if (ImageCachePaths.IsSupportedPicture(path) is false)
-                {
-                    continue;
-                }
-
-                var archivedOn = ReadArchivedOn(path);
-                if (archivedOn is null || archivedOn.Value.Date >= cutoff)
-                {
-                    continue;
-                }
-
-                File.Delete(path);
-                removed++;
-            }
+            removed += RemoveExpiredArchiveFilesInFolder(archiveFolder, cutoff, cancellationToken);
         }
 
-        // Stamped only for a sweep that ran to the end: a cancelled one has not seen the whole share, and claiming
-        // otherwise would leave the archives it never reached for another day.
-        if (cancellationToken.IsCancellationRequested is false)
+        return removed;
+    }
+
+    /// <summary>Removes the archived pictures past the retention period from one archive folder.</summary>
+    private static int RemoveExpiredArchiveFilesInFolder(
+        string archiveFolder,
+        DateTime cutoff,
+        CancellationToken cancellationToken)
+    {
+        var removed = 0;
+
+        foreach (var path in Directory.EnumerateFiles(archiveFolder, "*", SearchOption.AllDirectories))
         {
-            WriteStamp(sweptOn, today.ToString(ArchiveSweepStampFormat, CultureInfo.InvariantCulture));
+            if (cancellationToken.IsCancellationRequested)
+            {
+                break;
+            }
+
+            if (!ImageCachePaths.IsSupportedPicture(path))
+            {
+                continue;
+            }
+
+            var archivedOn = ReadArchivedOn(path);
+            if (archivedOn is null || archivedOn.Value.Date >= cutoff)
+            {
+                continue;
+            }
+
+            File.Delete(path);
+            removed++;
         }
 
         return removed;
@@ -620,7 +714,7 @@ public sealed class ImageCacheSyncService : IImageCacheSyncService
     private static DateTime? ReadArchivedOn(string path)
     {
         var archiveFolder = Path.GetFileName(Path.GetDirectoryName(path));
-        if (string.Equals(archiveFolder, AppStoragePaths.ArchiveFolderName, StringComparison.OrdinalIgnoreCase) is false)
+        if (!string.Equals(archiveFolder, AppStoragePaths.ArchiveFolderName, StringComparison.OrdinalIgnoreCase))
         {
             return null;
         }
@@ -667,7 +761,7 @@ public sealed class ImageCacheSyncService : IImageCacheSyncService
     /// <param name="cacheRoot">The cache folder for one source.</param>
     private static void RemoveEmptyFolders(string cacheRoot)
     {
-        if (Directory.Exists(cacheRoot) is false)
+        if (!Directory.Exists(cacheRoot))
         {
             return;
         }

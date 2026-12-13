@@ -9,17 +9,10 @@ namespace MTM_Waitlist.Notifications;
 
 public class AppNotificationService : IAppNotificationService
 {
-    private readonly INavigationService _navigationService;
-    private readonly IAppWindowProvider _appWindowProvider;
     private readonly RequestDeepLinkHandler _requestDeepLinkHandler;
 
-    public AppNotificationService(
-        INavigationService navigationService,
-        IAppWindowProvider appWindowProvider,
-        RequestDeepLinkHandler requestDeepLinkHandler)
+    public AppNotificationService(RequestDeepLinkHandler requestDeepLinkHandler)
     {
-        _navigationService = navigationService;
-        _appWindowProvider = appWindowProvider;
         _requestDeepLinkHandler = requestDeepLinkHandler;
     }
 

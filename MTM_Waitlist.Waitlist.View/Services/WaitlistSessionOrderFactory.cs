@@ -379,94 +379,23 @@ public static class WaitlistSessionOrderFactory
         var source = field.Source?.Trim() ?? string.Empty;
 
         if (WaitlistCardCellRules.IsDieShopField(request.Item, label))
-        {            // The die Items' die-shop cell is the one cell with no label: its phrase IS its value, so what the
-            // requester ticked is read here and the phrase — chosen by the Item's direction — is what lands in
-            // the cell. An unticked checkbox is no answer, so the third cell stays absent rather than drawing
-            // the other half of the choice (FR-055, FR-081). The answer is read as a labelled one, never as
-            // the request's single answer, so the die the flow asked for can never be mistaken for this flag.
-            var given = CapturedAnswer(label, request, required: false);
-
-            return new WaitlistLineCardCell
-            {
-                Value = WaitlistCardCellRules.IsDieShopAnswerGiven(given)
-                    ? WaitlistCardCellRules.DieShopPhrase(request.Item) ?? string.Empty
-                    : string.Empty,
-                Order = field.Order,
-            };
+        {
+            return ResolveDieShopCell(field, request, label);
         }
 
         if (string.Equals(source, RequestItemFieldDefinition.Sources.Answer, StringComparison.OrdinalIgnoreCase))
         {
-            var answer = CapturedAnswer(label, request, field.IsRequired);
-
-            if (answer is null && field.IsRequired)
-            {
-                WarnUnreadableDeclaredField(
-                    request,
-                    label,
-                    "the answer it declares it needs was not captured");
-            }
-
-            return new WaitlistLineCardCell
-            {
-                Label = label,
-                Value = answer ?? string.Empty,
-                Order = field.Order,
-
-                // The one cell on a hopper card that pictures the answer it shows: the size word is also the key
-                // that size's reference picture is filed under, so the card opens the same picture the New
-                // Request hopper step drew (FR-077, FR-078, D22). Any other answer-sourced cell opens none.
-                ReferencePartNumber = WaitlistCardCellRules.ReferencePicturePart(request.Item, label, answer) ?? string.Empty,
-                ReferencePartScope = WaitlistCardCellRules.ReferencePictureScope,
-                DrawsPicture = WaitlistCardCellRules.ReferencePicturePart(request.Item, label, answer) is not null,
-            };
+            return ResolveAnswerCell(field, request, label);
         }
 
         if (string.Equals(source, RequestItemFieldDefinition.Sources.Job, StringComparison.OrdinalIgnoreCase))
         {
-            // A generic work center has no job, so a generic scrap request's two facts come from the request's own
-            // answer and from the arrangement read for this load, resolved by the same rule the work-order card's
-            // lugger came from (FR-006, FR-007). Every other job-sourced cell still reads the job.
-            var isGenericScrap = WaitlistCardCellRules.IsScrapItem(request.Item) && request.IsGeneric;
-
-            // A label the requesting job does not carry is the designed absence, not a fault: a job with no die
-            // draws no Die cell and nothing is logged for it (FR-057, RequestJobFieldValues). The label that
-            // resolves is the declared one, and an answer captured under it outranks the job's own (FR-082).
-            var jobValue = isGenericScrap
-                ? ResolveStatedScrapCell(label, request, arrangement)
-                : ResolveStatedDieCell(label, request) is { } statedDieValue
-                    ? statedDieValue
-                    : RequestJobFieldValues.Resolve(label, jobAvailability, AnswersWithComponent(request));
-
-            // The scrap Item's lugger cell is pictured with the lugger's own artwork, beside the name the card
-            // already spells out — the same shape the hopper card's size cell has. The picture is resolved where
-            // the arrangement is in hand, so this cell carries it rather than looking one up (owner decision,
-            // 2026-10-26). A lugger with no picture draws the application's one shared placeholder, exactly as a
-            // size with no picture does, because a cell that names a lugger and shows nothing reads as broken.
-            // A generic request's lugger picture is not the job's, so none of the job's artwork is borrowed for it.
-            var isLuggerLocation = WaitlistCardCellRules.IsLuggerLocationField(label);
-
-            return new WaitlistLineCardCell
-            {
-                Label = label,
-                Value = jobValue ?? string.Empty,
-                Order = field.Order,
-                DrawsPicture = isLuggerLocation && !string.IsNullOrWhiteSpace(jobValue),
-                ResolvedReferenceImagePath = isLuggerLocation && !isGenericScrap
-                    ? jobAvailability?.LuggerLocationImagePath ?? string.Empty
-                    : string.Empty,
-            };
+            return ResolveJobCell(field, request, jobAvailability, arrangement, label);
         }
 
         if (string.Equals(source, RequestItemFieldDefinition.Sources.Fixed, StringComparison.OrdinalIgnoreCase))
         {
-            // A fixed field is one the request itself decides, and `Destination` is the one such field that is
-            // a cell: every Deliver Item is delivered to the work centre that asked for it, so the cell reads
-            // the request's own requesting work centre and nothing asks the requester where it goes (FR-042,
-            // FR-057, research R1). Any other fixed label resolves nothing, so its cell is hidden without a
-            // warning — the value does not exist yet rather than existing and failing to be read.
-            var fixedValue = WaitlistCardCellRules.RequestWorkCentreValue(label, request);
-            return new WaitlistLineCardCell { Label = label, Value = fixedValue ?? string.Empty, Order = field.Order };
+            return ResolveFixedCell(field, request, label);
         }
 
         WarnUnreadableDeclaredField(
@@ -477,6 +406,118 @@ public static class WaitlistSessionOrderFactory
         return new WaitlistLineCardCell { Label = label, Order = field.Order };
     }
 
+    /// <summary>
+    /// The die Items' die-shop cell, which is the one cell with no label: its phrase IS its value, so what the
+    /// requester ticked is read here and the phrase — chosen by the Item's direction — is what lands in the cell.
+    /// </summary>
+    /// <remarks>
+    /// An unticked checkbox is no answer, so the third cell stays absent rather than drawing the other half of the
+    /// choice (FR-055, FR-081). The answer is read as a labelled one, never as the request's single answer, so the
+    /// die the flow asked for can never be mistaken for this flag.
+    /// </remarks>
+    private static WaitlistLineCardCell ResolveDieShopCell(
+        RequestItemFieldDefinition field,
+        WaitlistRequest request,
+        string label)
+    {
+        var given = CapturedAnswer(label, request, required: false);
+
+        return new WaitlistLineCardCell
+        {
+            Value = WaitlistCardCellRules.IsDieShopAnswerGiven(given)
+                ? WaitlistCardCellRules.DieShopPhrase(request.Item) ?? string.Empty
+                : string.Empty,
+            Order = field.Order,
+        };
+    }
+
+    /// <summary>An answer-sourced cell, which on a hopper card also pictures the answer it shows.</summary>
+    private static WaitlistLineCardCell ResolveAnswerCell(
+        RequestItemFieldDefinition field,
+        WaitlistRequest request,
+        string label)
+    {
+        var answer = CapturedAnswer(label, request, field.IsRequired);
+
+        if (answer is null && field.IsRequired)
+        {
+            WarnUnreadableDeclaredField(
+                request,
+                label,
+                "the answer it declares it needs was not captured");
+        }
+
+        return new WaitlistLineCardCell
+        {
+            Label = label,
+            Value = answer ?? string.Empty,
+            Order = field.Order,
+
+            // The one cell on a hopper card that pictures the answer it shows: the size word is also the key
+            // that size's reference picture is filed under, so the card opens the same picture the New
+            // Request hopper step drew (FR-077, FR-078, D22). Any other answer-sourced cell opens none.
+            ReferencePartNumber = WaitlistCardCellRules.ReferencePicturePart(request.Item, label, answer) ?? string.Empty,
+            ReferencePartScope = WaitlistCardCellRules.ReferencePictureScope,
+            DrawsPicture = WaitlistCardCellRules.ReferencePicturePart(request.Item, label, answer) is not null,
+        };
+    }
+
+    /// <summary>A job-sourced cell, which for a generic request reads the request's own stored answer instead.</summary>
+    private static WaitlistLineCardCell ResolveJobCell(
+        RequestItemFieldDefinition field,
+        WaitlistRequest request,
+        RequestJobPartAvailability? jobAvailability,
+        LuggerArrangementSnapshot? arrangement,
+        string label)
+    {
+        // A generic work center has no job, so a generic scrap request's two facts come from the request's own
+        // answer and from the arrangement read for this load, resolved by the same rule the work-order card's
+        // lugger came from (FR-006, FR-007). Every other job-sourced cell still reads the job.
+        var isGenericScrap = WaitlistCardCellRules.IsScrapItem(request.Item) && request.IsGeneric;
+
+        // A label the requesting job does not carry is the designed absence, not a fault: a job with no die
+        // draws no Die cell and nothing is logged for it (FR-057, RequestJobFieldValues). The label that
+        // resolves is the declared one, and an answer captured under it outranks the job's own (FR-082).
+        var jobValue = isGenericScrap
+            ? ResolveStatedScrapCell(label, request, arrangement)
+            : ResolveStatedDieCell(label, request) is { } statedDieValue
+                ? statedDieValue
+                : RequestJobFieldValues.Resolve(label, jobAvailability, AnswersWithComponent(request));
+
+        // The scrap Item's lugger cell is pictured with the lugger's own artwork, beside the name the card
+        // already spells out — the same shape the hopper card's size cell has. The picture is resolved where
+        // the arrangement is in hand, so this cell carries it rather than looking one up (owner decision,
+        // 2026-10-26). A lugger with no picture draws the application's one shared placeholder, exactly as a
+        // size with no picture does, because a cell that names a lugger and shows nothing reads as broken.
+        // A generic request's lugger picture is not the job's, so none of the job's artwork is borrowed for it.
+        var isLuggerLocation = WaitlistCardCellRules.IsLuggerLocationField(label);
+
+        return new WaitlistLineCardCell
+        {
+            Label = label,
+            Value = jobValue ?? string.Empty,
+            Order = field.Order,
+            DrawsPicture = isLuggerLocation && !string.IsNullOrWhiteSpace(jobValue),
+            ResolvedReferenceImagePath = isLuggerLocation && !isGenericScrap
+                ? jobAvailability?.LuggerLocationImagePath ?? string.Empty
+                : string.Empty,
+        };
+    }
+
+    /// <summary>A fixed-sourced cell, of which <c>Destination</c> is the only one the request decides itself.</summary>
+    private static WaitlistLineCardCell ResolveFixedCell(
+        RequestItemFieldDefinition field,
+        WaitlistRequest request,
+        string label)
+    {
+        // A fixed field is one the request itself decides, and `Destination` is the one such field that is
+        // a cell: every Deliver Item is delivered to the work centre that asked for it, so the cell reads
+        // the request's own requesting work centre and nothing asks the requester where it goes (FR-042,
+        // FR-057, research R1). Any other fixed label resolves nothing, so its cell is hidden without a
+        // warning — the value does not exist yet rather than existing and failing to be read.
+        var fixedValue = WaitlistCardCellRules.RequestWorkCentreValue(label, request);
+        return new WaitlistLineCardCell { Label = label, Value = fixedValue ?? string.Empty, Order = field.Order };
+    }
     /// <summary>
     /// The value a generic scrap request's card names for one of its two cells: the type the requester stated, or
     /// the lugger the arrangement assigns to that type right now (FR-006, FR-008, FR-009, FR-010).

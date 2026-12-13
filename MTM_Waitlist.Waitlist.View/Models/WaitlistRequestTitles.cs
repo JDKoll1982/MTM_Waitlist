@@ -93,10 +93,7 @@ public static class WaitlistRequestTitles
         // The die is handed over when a template names the die at all — as its own composed value, as the part and
         // the die written together, or as either half of it — so an Item that writes `{die}` is not left unresolved
         // while one that writes `{die_number}` still resolves (FR-053, FR-056).
-        var namesDie = NamesToken(item, "die")
-            || NamesToken(item, "die_number")
-            || NamesToken(item, "die_location")
-            || NamesToken(item, "die_with_part");
+        var namesDie = NamesDie(item);
 
         var storedDie = namesDie ? answer : null;
         var choseADie = !string.IsNullOrWhiteSpace(storedDie);
@@ -105,14 +102,12 @@ public static class WaitlistRequestTitles
         // A generic request has no job, so the die and where it lives are the two answers the request stored when
         // it was raised. Without them the card could name the die from its value alone but never its location
         // (020 FR-012).
-        var statedDie = request is { IsGeneric: true } ? GenericRequestDieAnswer.TryRead(request.Answers) : null;
+        var statedDie = StatedDie(request);
 
         // A generic request has no job, so the part it proved is recorded on the request itself rather than on a job
         // snapshot. Without it a generic part request's card names no part at all: the value column carries the
         // answer only for the items that are one answer, and a proved part is not (owner report, 2026-12-11).
-        var statedPart = request is { IsGeneric: true }
-            ? Trimmed(GenericRequestPartAnswer.TryRead(request.Answers)?.PartNumber) ?? Trimmed(answer)
-            : null;
+        var statedPart = StatedPart(request, answer);
 
         return new RequestItemLine2Context(
             Answer: answer,
@@ -125,10 +120,10 @@ public static class WaitlistRequestTitles
             DunnagePart: NamesToken(item, "dunnage_part") ? answer : null,
             JobPartNumber: NamesToken(item, "job_part_number") ? job?.JobPartNumber : null,
             DieNumber: namesDie
-                ? (choseADie ? chosen?.PartNumber ?? statedDie?.DieNumber ?? storedDie : job?.DieNumber)
+                ? DieNumberText(choseADie, chosen, statedDie, storedDie, job)
                 : null,
             DieLocation: namesDie
-                ? (choseADie ? chosen?.Location ?? statedDie?.DieLocation : job?.DieLocation)
+                ? DieLocationText(choseADie, chosen, statedDie, job)
                 : null,
             // The part the die is for: what a generic request recorded when it was raised — the part the die was
             // found through — or, for a work-order request, the job's own part. The card's first line writes the two
@@ -137,6 +132,40 @@ public static class WaitlistRequestTitles
                 ? statedDie?.DiePartNumber ?? job?.JobPartNumber
                 : null);
     }
+
+    /// <summary>Whether an Item's template names the die at all, in any of the four forms it can be written.</summary>
+    private static bool NamesDie(RequestItemDefinition? item) =>
+        NamesToken(item, "die")
+        || NamesToken(item, "die_number")
+        || NamesToken(item, "die_location")
+        || NamesToken(item, "die_with_part");
+
+    /// <summary>The die the request stated, for a generic request that recorded one, or <see langword="null"/>.</summary>
+    private static GenericRequestDieAnswer? StatedDie(WaitlistRequest? request) =>
+        request is { IsGeneric: true } ? GenericRequestDieAnswer.TryRead(request.Answers) : null;
+
+    /// <summary>The part a generic request proved, or <see langword="null"/> for a work-order request.</summary>
+    private static string? StatedPart(WaitlistRequest? request, string? answer) =>
+        request is { IsGeneric: true }
+            ? Trimmed(GenericRequestPartAnswer.TryRead(request.Answers)?.PartNumber) ?? Trimmed(answer)
+            : null;
+
+    /// <summary>The die the card names: the one chosen when one was stored, otherwise the job's own die.</summary>
+    private static string? DieNumberText(
+        bool choseADie,
+        RequestDiePart? chosen,
+        GenericRequestDieAnswer? statedDie,
+        string? storedDie,
+        RequestJobPartAvailability? job) =>
+        choseADie ? chosen?.PartNumber ?? statedDie?.DieNumber ?? storedDie : job?.DieNumber;
+
+    /// <summary>Where the die lives: its own location when one was chosen, otherwise the job's die location.</summary>
+    private static string? DieLocationText(
+        bool choseADie,
+        RequestDiePart? chosen,
+        GenericRequestDieAnswer? statedDie,
+        RequestJobPartAvailability? job) =>
+        choseADie ? chosen?.Location ?? statedDie?.DieLocation : job?.DieLocation;
 
     /// <summary>
     /// The scrap type a generic request states on itself, or <see langword="null"/> when it states none or is a

@@ -308,7 +308,7 @@ public sealed class MySqlHelperServer : IMySqlHelperServer, IReviewedQueueScript
 
         var databaseName = GetDatabaseName(databaseTarget);
 
-        for (var attempt = 1; ; attempt++)
+        for (var attempt = 1; attempt <= _retryPolicy.MaxAttempts; attempt++)
         {
             var attemptedUtc = DateTime.UtcNow;
 
@@ -366,6 +366,9 @@ public sealed class MySqlHelperServer : IMySqlHelperServer, IReviewedQueueScript
                 await _retryPolicy.DelayBeforeRetryAsync(attempt, cancellationToken).ConfigureAwait(false);
             }
         }
+
+        // The body answers on every attempt; the compiler cannot prove it, so the method is closed here.
+        return unavailableResult;
     }
 
     /// <summary>

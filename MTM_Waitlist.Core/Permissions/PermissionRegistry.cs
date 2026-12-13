@@ -61,8 +61,8 @@ public static class PermissionRegistry
     /// </summary>
     public sealed record Entry(
         string Key,
-        string LabelResourceKey,
-        string GatesResourceKey,
+        string LabelKey,
+        string GatesKey,
         Area BelongsTo,
         bool Fallback,
         IReadOnlyList<string> GateSites);

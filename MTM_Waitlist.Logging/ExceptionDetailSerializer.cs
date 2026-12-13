@@ -262,26 +262,13 @@ public static class ExceptionDetailSerializer
 
             if (current is '"' or '\'')
             {
-                var closing = message.IndexOf(current, index + 1);
-                if (closing < 0)
-                {
-                    index++;
-                    continue;
-                }
-
-                normalized.Append("<value>");
-                index = closing + 1;
+                index = AppendQuotedPlaceholder(message, index, normalized);
                 continue;
             }
 
             if (char.IsDigit(current))
             {
-                while (index < message.Length && char.IsDigit(message[index]))
-                {
-                    index++;
-                }
-
-                normalized.Append("<n>");
+                index = AppendDigitPlaceholder(message, index, normalized);
                 continue;
             }
 
@@ -290,6 +277,31 @@ public static class ExceptionDetailSerializer
         }
 
         return CollapseWhitespace(normalized.ToString()).Trim();
+    }
+
+    /// <summary>Replaces the quoted value opening at <paramref name="index"/> and answers where reading resumes.</summary>
+    private static int AppendQuotedPlaceholder(string message, int index, StringBuilder normalized)
+    {
+        var closing = message.IndexOf(message[index], index + 1);
+        if (closing < 0)
+        {
+            return index + 1;
+        }
+
+        normalized.Append("<value>");
+        return closing + 1;
+    }
+
+    /// <summary>Replaces the digit run starting at <paramref name="index"/> and answers where reading resumes.</summary>
+    private static int AppendDigitPlaceholder(string message, int index, StringBuilder normalized)
+    {
+        while (index < message.Length && char.IsDigit(message[index]))
+        {
+            index++;
+        }
+
+        normalized.Append("<n>");
+        return index;
     }
 
     private static void AppendNode(

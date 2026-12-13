@@ -41,7 +41,6 @@ public sealed class PartPictureCollisionTests
             _readService,
             _writer,
             storageService,
-            configurationResolver,
             new FakeMySqlHelperServer(),
             NullLogger<PartPictureWriteService>.Instance);
     }

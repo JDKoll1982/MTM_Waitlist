@@ -342,42 +342,52 @@ public partial class App : Application, IServiceRuntime
     /// </remarks>
     private void StartShowRequestListener(CancellationToken cancellationToken)
     {
-        _showRequestListener = Task.Run(() =>
+        _showRequestListener = Task.Run(
+            () => ListenForShowRequests(cancellationToken),
+            CancellationToken.None);
+    }
+
+    /// <summary>The wait loop behind <see cref="StartShowRequestListener"/>.</summary>
+    private void ListenForShowRequests(CancellationToken cancellationToken)
+    {
+        WaitHandle[] requests = [_showStatusRequest, _showSettingsRequest];
+
+        try
         {
-            WaitHandle[] requests = [_showStatusRequest, _showSettingsRequest];
-
-            try
+            while (!cancellationToken.IsCancellationRequested)
             {
-                while (!cancellationToken.IsCancellationRequested)
+                var signalled = WaitHandle.WaitAny(requests, TimeSpan.FromSeconds(1));
+
+                if (signalled == WaitHandle.WaitTimeout)
                 {
-                    var signalled = WaitHandle.WaitAny(requests, TimeSpan.FromSeconds(1));
-
-                    if (signalled == WaitHandle.WaitTimeout)
-                    {
-                        continue;
-                    }
-
-                    var showSettings = signalled == 1;
-
-                    _uiDispatcher?.TryEnqueue(() =>
-                    {
-                        if (_services is null)
-                        {
-                            _pendingSurface = showSettings
-                                ? ServiceActivationParser.RequestedSurface.Settings
-                                : ServiceActivationParser.RequestedSurface.Status;
-                            return;
-                        }
-
-                        ShowWindow(showSettings);
-                    });
+                    continue;
                 }
+
+                QueueShowRequest(signalled == 1);
             }
-            catch (ObjectDisposedException)
+        }
+        catch (ObjectDisposedException)
+        {
+            // Shutdown disposed the handles while this was waiting; the process is ending.
+        }
+    }
+
+    /// <summary>Marshals one show request to the UI thread, holding it until the container exists.</summary>
+    /// <param name="showSettings"><see langword="true"/> for settings, <see langword="false"/> for status.</param>
+    private void QueueShowRequest(bool showSettings)
+    {
+        _uiDispatcher?.TryEnqueue(() =>
+        {
+            if (_services is null)
             {
-                // Shutdown disposed the handles while this was waiting; the process is ending.
+                _pendingSurface = showSettings
+                    ? ServiceActivationParser.RequestedSurface.Settings
+                    : ServiceActivationParser.RequestedSurface.Status;
+                return;
             }
-        }, CancellationToken.None);
+
+            ShowWindow(showSettings);
+        });
     }
 
     /// <summary>Opens the window a launch asked for, when it asked for one.</summary>

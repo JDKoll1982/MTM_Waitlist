@@ -569,32 +569,37 @@ public partial class WaitlistViewViewModel : ObservableRecipient, INavigationAwa
 
         foreach (var order in orders)
         {
-            var status = order.Status;
-            var assignee = order.AssignedMaterialHandler;
             var isRequester = IsRequesterOrder(order, _currentRequesterEmployeeNumber);
-            var isAssignee = RequestActionPolicy.CanViewerCompleteOrRelease(status, assignee, _currentRequesterEmployeeNumber, canHandle);
+            var isAssignee = RequestActionPolicy.CanViewerCompleteOrRelease(order.Status, order.AssignedMaterialHandler, _currentRequesterEmployeeNumber, canHandle);
 
-            order.CanAccept = RequestActionPolicy.CanViewerAccept(status, canHandle);
+            order.CanAccept = RequestActionPolicy.CanViewerAccept(order.Status, canHandle);
             order.CanCompleteOrRelease = isAssignee;
             order.CanCancelRequest = (isRequester && CanRequesterCancel(order)) || isAssignee;
 
-            order.AcceptCommand = order.CanAccept ? AcceptRequestCommand : null;
-            order.AcceptActionText = order.CanAccept ? "Waitlist_Action.AcceptRequest".GetLocalized() : string.Empty;
+            ApplyActionCommands(order);
 
-            order.CompleteCommand = order.CanCompleteOrRelease ? CompleteRequestCommand : null;
-            order.CompleteActionText = order.CanCompleteOrRelease ? "Waitlist_Action.CompleteRequest".GetLocalized() : string.Empty;
-
-            // Give back rides the same gate as Complete: it is the assignee's other option on their own claim,
-            // and it is what puts a request the handler cannot work back on the open list (FR-047).
-            order.ReleaseCommand = order.CanCompleteOrRelease ? ReleaseRequestCommand : null;
-            order.ReleaseActionText = order.CanCompleteOrRelease ? "Waitlist_Action.ReleaseRequest".GetLocalized() : string.Empty;
-
-            order.CancelCommand = order.CanCancelRequest ? CancelRequestCommand : null;
-            order.CancelActionText = order.CanCancelRequest ? "Waitlist_Action.CancelRequest".GetLocalized() : string.Empty;
-
-            order.HasNewMessages = await HasUnseenActivityAsync(order).ConfigureAwait(false);
-            order.NewMessageTooltip = order.HasNewMessages ? "Waitlist_NewMessages.Tooltip".GetLocalized() : string.Empty;
+            var hasNewMessages = await HasUnseenActivityAsync(order).ConfigureAwait(false);
+            order.HasNewMessages = hasNewMessages;
+            order.NewMessageTooltip = hasNewMessages ? "Waitlist_NewMessages.Tooltip".GetLocalized() : string.Empty;
         }
+    }
+
+    /// <summary>Carries each allowed action's command and label onto the row, and leaves a refused one empty.</summary>
+    private void ApplyActionCommands(SampleOrder order)
+    {
+        order.AcceptCommand = order.CanAccept ? AcceptRequestCommand : null;
+        order.AcceptActionText = order.CanAccept ? "Waitlist_Action.AcceptRequest".GetLocalized() : string.Empty;
+
+        order.CompleteCommand = order.CanCompleteOrRelease ? CompleteRequestCommand : null;
+        order.CompleteActionText = order.CanCompleteOrRelease ? "Waitlist_Action.CompleteRequest".GetLocalized() : string.Empty;
+
+        // Give back rides the same gate as Complete: it is the assignee's other option on their own claim,
+        // and it is what puts a request the handler cannot work back on the open list (FR-047).
+        order.ReleaseCommand = order.CanCompleteOrRelease ? ReleaseRequestCommand : null;
+        order.ReleaseActionText = order.CanCompleteOrRelease ? "Waitlist_Action.ReleaseRequest".GetLocalized() : string.Empty;
+
+        order.CancelCommand = order.CanCancelRequest ? CancelRequestCommand : null;
+        order.CancelActionText = order.CanCancelRequest ? "Waitlist_Action.CancelRequest".GetLocalized() : string.Empty;
     }
 
     /// <summary>

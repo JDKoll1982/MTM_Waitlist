@@ -34,7 +34,6 @@ public sealed class PartPictureWriteService : IPartPictureWriteService
     private readonly IImageOverrideReadService _readService;
     private readonly IImageOverrideWriteService _writeService;
     private readonly IImageStorageService _storageService;
-    private readonly IImageStorageConfigurationResolver _configurationResolver;
     private readonly IMySqlHelperServer _mySqlHelperServer;
     private readonly ILogger<PartPictureWriteService> _logger;
 
@@ -42,14 +41,12 @@ public sealed class PartPictureWriteService : IPartPictureWriteService
         IImageOverrideReadService readService,
         IImageOverrideWriteService writeService,
         IImageStorageService storageService,
-        IImageStorageConfigurationResolver configurationResolver,
         IMySqlHelperServer mySqlHelperServer,
         ILogger<PartPictureWriteService> logger)
     {
         _readService = readService ?? throw new ArgumentNullException(nameof(readService));
         _writeService = writeService ?? throw new ArgumentNullException(nameof(writeService));
         _storageService = storageService ?? throw new ArgumentNullException(nameof(storageService));
-        _configurationResolver = configurationResolver ?? throw new ArgumentNullException(nameof(configurationResolver));
         _mySqlHelperServer = mySqlHelperServer ?? throw new ArgumentNullException(nameof(mySqlHelperServer));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }

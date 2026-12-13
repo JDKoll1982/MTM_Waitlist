@@ -73,50 +73,73 @@ public sealed class MockMirrorRefreshWriter : IMockMirrorRefreshWriter
             return 0;
         }
 
+        return CountTopLevelElements(trimmed[1..^1]);
+    }
+
+    /// <summary>
+    /// Counts the elements at the array body's own depth, ignoring the brackets inside string literals.
+    /// </summary>
+    /// <param name="body">The payload without its outer brackets.</param>
+    private static int CountTopLevelElements(ReadOnlySpan<char> body)
+    {
         var count = 0;
+        var depth = 0;
         var inString = false;
         var escaped = false;
-        var depth = 0;
 
-        foreach (var character in trimmed[1..^1])
+        foreach (var character in body)
         {
             if (inString)
             {
-                if (escaped)
-                {
-                    escaped = false;
-                }
-                else if (character == '\\')
-                {
-                    escaped = true;
-                }
-                else if (character == '"')
-                {
-                    inString = false;
-                }
-
+                inString = IsStillInsideString(character, ref escaped);
                 continue;
             }
 
-            switch (character)
+            if (character == '"')
             {
-                case '"':
-                    inString = true;
-                    break;
-                case '{' or '[':
-                    if (depth == 0)
-                    {
-                        count++;
-                    }
-
-                    depth++;
-                    break;
-                case '}' or ']':
-                    depth--;
-                    break;
+                inString = true;
+                continue;
             }
+
+            if (IsContainerOpener(character) && depth == 0)
+            {
+                count++;
+            }
+
+            depth += DepthStep(character);
         }
 
         return count;
     }
+
+    /// <summary>
+    /// Applies one character of a string literal to the scan, reporting whether the literal is still open.
+    /// </summary>
+    private static bool IsStillInsideString(char character, ref bool escaped)
+    {
+        if (escaped)
+        {
+            escaped = false;
+            return true;
+        }
+
+        if (character == '\\')
+        {
+            escaped = true;
+            return true;
+        }
+
+        return character != '"';
+    }
+
+    /// <summary>Whether the character opens an object or an array.</summary>
+    private static bool IsContainerOpener(char character) => character is '{' or '[';
+
+    /// <summary>Whether the character opens or closes a container.</summary>
+    private static int DepthStep(char character) => character switch
+    {
+        '{' or '[' => 1,
+        '}' or ']' => -1,
+        _ => 0,
+    };
 }

@@ -76,34 +76,7 @@ public sealed class ImageOverrideWriteService : IImageOverrideWriteService
         long? userId = null,
         CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(scope))
-        {
-            throw new ArgumentNullException(nameof(scope), "Scope cannot be null or empty");
-        }
-
-        if (string.IsNullOrWhiteSpace(scopeItemId))
-        {
-            throw new ArgumentNullException(nameof(scopeItemId), "Scope item ID cannot be null or empty");
-        }
-
-        if (string.IsNullOrWhiteSpace(imagePath))
-        {
-            throw new ArgumentNullException(nameof(imagePath), "Image path cannot be null or empty");
-        }
-
-        if (!s_validScopes.Contains(scope))
-        {
-            throw new ArgumentException(
-                $"Invalid scope '{scope}'. Must be one of: {string.Join(", ", s_validScopes)}", 
-                nameof(scope));
-        }
-
-        if (imagePath.Length > MaxImagePathLength)
-        {
-            throw new ArgumentException(
-                $"Image path exceeds maximum length of {MaxImagePathLength} characters", 
-                nameof(imagePath));
-        }
+        ValidateCreateArguments(scope, scopeItemId, imagePath);
 
         try
         {
@@ -233,6 +206,39 @@ public sealed class ImageOverrideWriteService : IImageOverrideWriteService
                 AffectedScope = scope,
                 AffectedScopeItemId = scopeItemId
             };
+        }
+    }
+
+    /// <summary>Refuses an argument before anything is written, stating which one and why.</summary>
+    private static void ValidateCreateArguments(string scope, string scopeItemId, string imagePath)
+    {
+        if (string.IsNullOrWhiteSpace(scope))
+        {
+            throw new ArgumentNullException(nameof(scope), "Scope cannot be null or empty");
+        }
+
+        if (string.IsNullOrWhiteSpace(scopeItemId))
+        {
+            throw new ArgumentNullException(nameof(scopeItemId), "Scope item ID cannot be null or empty");
+        }
+
+        if (string.IsNullOrWhiteSpace(imagePath))
+        {
+            throw new ArgumentNullException(nameof(imagePath), "Image path cannot be null or empty");
+        }
+
+        if (!s_validScopes.Contains(scope))
+        {
+            throw new ArgumentException(
+                $"Invalid scope '{scope}'. Must be one of: {string.Join(", ", s_validScopes)}",
+                nameof(scope));
+        }
+
+        if (imagePath.Length > MaxImagePathLength)
+        {
+            throw new ArgumentException(
+                $"Image path exceeds maximum length of {MaxImagePathLength} characters",
+                nameof(imagePath));
         }
     }
 

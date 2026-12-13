@@ -41,6 +41,7 @@ public sealed class PartClassificationMap
     public const string ToolingProductCode = "MFG_TOOLING";
 
     private readonly Dictionary<(PartCodeKind Kind, string Code), PartClassification> _byCode;
+    private readonly IReadOnlyList<PartClassification> _rows;
 
     /// <summary>Builds the map from the rows a store read returned.</summary>
     /// <param name="rows">The classification rows, in the order the read returned them.</param>
@@ -55,10 +56,12 @@ public sealed class PartClassificationMap
             // duplicated code can never take a screen down.
             _byCode.TryAdd((row.Kind, NormalizeCode(row.Code)), row);
         }
+
+        _rows = _byCode.Values.ToArray();
     }
 
     /// <summary>The rows this map was built from, ordered the way the read answered them.</summary>
-    public IReadOnlyList<PartClassification> Rows => _byCode.Values.ToArray();
+    public IReadOnlyList<PartClassification> Rows => _rows;
 
     /// <summary>
     /// The rows the application ships with: the same set the seed writes, so a store that cannot be asked still

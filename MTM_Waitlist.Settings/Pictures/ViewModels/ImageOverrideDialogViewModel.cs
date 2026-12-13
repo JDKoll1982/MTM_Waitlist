@@ -343,10 +343,8 @@ public abstract partial class ImageOverrideDialogViewModel : ObservableObject
             return true;
         }
 
-        var needsShare = dirtyRows.Any(r => !string.IsNullOrWhiteSpace(r.CustomPath));
-        if (needsShare && !await _storageService.IsShareAccessibleAsync(cancellationToken).ConfigureAwait(true))
+        if (!await IsShareReadyAsync(dirtyRows, cancellationToken).ConfigureAwait(true))
         {
-            ErrorMessage = $"The image share '{await _storageService.GetConfiguredSharePathAsync().ConfigureAwait(true)}' is unavailable. No changes were saved.";
             return false;
         }
 
@@ -354,48 +352,10 @@ public abstract partial class ImageOverrideDialogViewModel : ObservableObject
 
         foreach (var row in dirtyRows)
         {
-            try
+            var failure = await SaveRowAsync(row, cancellationToken).ConfigureAwait(true);
+            if (failure is not null)
             {
-                if (string.IsNullOrWhiteSpace(row.CustomPath))
-                {
-                    var deleted = await _writeService.DeleteIfExistsAsync(Scope, row.ItemId, null, cancellationToken).ConfigureAwait(true);
-                    if (deleted)
-                    {
-                        row.SetPersistedPath(string.Empty);
-                    }
-
-                    continue;
-                }
-
-                var stored = await _storageService
-                    .ValidateAndStoreImageAsync(row.CustomPath, Scope, row.ItemId, cancellationToken)
-                    .ConfigureAwait(true);
-
-                if (!stored.Success)
-                {
-                    failures.Add($"{row.DisplayName}: {stored.ErrorMessage}");
-                    continue;
-                }
-
-                var storedPath = stored.StoredFilePath ?? row.CustomPath;
-
-                var existing = await _readService.GetOverrideAsync(Scope, row.ItemId, cancellationToken).ConfigureAwait(true);
-                var result = existing is null
-                    ? await _writeService.CreateOverrideAsync(Scope, row.ItemId, storedPath, null, cancellationToken).ConfigureAwait(true)
-                    : await _writeService.UpdateOverrideAsync(Scope, row.ItemId, storedPath, null, cancellationToken).ConfigureAwait(true);
-
-                if (!result.Success)
-                {
-                    failures.Add($"{row.DisplayName}: {result.ErrorMessage}");
-                    continue;
-                }
-
-                row.SetPersistedPath(storedPath);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to save override for {Scope}:{ItemId}", Scope, row.ItemId);
-                failures.Add($"{row.DisplayName}: {ex.Message}");
+                failures.Add(failure);
             }
         }
 
@@ -412,6 +372,71 @@ public abstract partial class ImageOverrideDialogViewModel : ObservableObject
 
         ApplyFilter();
         return true;
+    }
+
+    /// <summary>Checks the share the rows will write to, and states why Save is refused when it is unreachable.</summary>
+    private async Task<bool> IsShareReadyAsync(List<ImageOverrideRow> dirtyRows, CancellationToken cancellationToken)
+    {
+        var needsShare = dirtyRows.Any(r => !string.IsNullOrWhiteSpace(r.CustomPath));
+        if (!needsShare)
+        {
+            return true;
+        }
+
+        if (await _storageService.IsShareAccessibleAsync(cancellationToken).ConfigureAwait(true))
+        {
+            return true;
+        }
+
+        ErrorMessage = $"The image share '{await _storageService.GetConfiguredSharePathAsync().ConfigureAwait(true)}' is unavailable. No changes were saved.";
+        return false;
+    }
+
+    /// <summary>Commits one row, answering the failure to report or <see langword="null"/> when it saved.</summary>
+    private async Task<string?> SaveRowAsync(ImageOverrideRow row, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(row.CustomPath))
+            {
+                var deleted = await _writeService.DeleteIfExistsAsync(Scope, row.ItemId, null, cancellationToken).ConfigureAwait(true);
+                if (deleted)
+                {
+                    row.SetPersistedPath(string.Empty);
+                }
+
+                return null;
+            }
+
+            var stored = await _storageService
+                .ValidateAndStoreImageAsync(row.CustomPath, Scope, row.ItemId, cancellationToken)
+                .ConfigureAwait(true);
+
+            if (!stored.Success)
+            {
+                return $"{row.DisplayName}: {stored.ErrorMessage}";
+            }
+
+            var storedPath = stored.StoredFilePath ?? row.CustomPath;
+
+            var existing = await _readService.GetOverrideAsync(Scope, row.ItemId, cancellationToken).ConfigureAwait(true);
+            var result = existing is null
+                ? await _writeService.CreateOverrideAsync(Scope, row.ItemId, storedPath, null, cancellationToken).ConfigureAwait(true)
+                : await _writeService.UpdateOverrideAsync(Scope, row.ItemId, storedPath, null, cancellationToken).ConfigureAwait(true);
+
+            if (!result.Success)
+            {
+                return $"{row.DisplayName}: {result.ErrorMessage}";
+            }
+
+            row.SetPersistedPath(storedPath);
+            return null;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to save override for {Scope}:{ItemId}", Scope, row.ItemId);
+            return $"{row.DisplayName}: {ex.Message}";
+        }
     }
 
     private void NotifyStateChanged()

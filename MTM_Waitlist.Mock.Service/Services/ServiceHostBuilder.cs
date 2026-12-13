@@ -331,7 +331,6 @@ public sealed class ServiceHostBuilder
             provider.GetRequiredService<BackupEngine>(),
             provider.GetRequiredService<BackupArtifactStore>(),
             provider.GetRequiredService<RestoreService>(),
-            provider.GetRequiredService<TimeProvider>(),
             capabilityGate: ResolveCapabilityGate(provider)));
 
         _services.AddSingleton(provider => new ViewModels.ServiceStatusViewModel(

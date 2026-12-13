@@ -105,7 +105,6 @@ public sealed class GenericRequestScrapOptionsTests
             new RecordingGenericRequestSubmitter(),
             new StubPersonIdentity(),
             new StubEmployeeDirectoryService(),
-            new StubGenericRequestPartData(),
             new StubGenericRequestDieData(),
             new FakeDunnageCatalogueReader(),
             arrangement);

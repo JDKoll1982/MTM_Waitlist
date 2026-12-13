@@ -44,6 +44,7 @@ public interface IPartNumberSource
 public sealed class PartPictureCoverageService
 {
     private readonly IReadOnlyList<IPartNumberSource> _sources;
+    private readonly IReadOnlyList<PartPictureSystem> _coveredSystems;
     private readonly IImageOverrideReadService _readService;
     private readonly ILogger<PartPictureCoverageService> _logger;
 
@@ -53,13 +54,13 @@ public sealed class PartPictureCoverageService
         ILogger<PartPictureCoverageService> logger)
     {
         _sources = sources?.ToList() ?? throw new ArgumentNullException(nameof(sources));
+        _coveredSystems = _sources.Select(source => source.System).Distinct().ToList();
         _readService = readService ?? throw new ArgumentNullException(nameof(readService));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
     /// <summary>The systems this service can currently list parts for.</summary>
-    public IReadOnlyList<PartPictureSystem> CoveredSystems =>
-        _sources.Select(source => source.System).Distinct().ToList();
+    public IReadOnlyList<PartPictureSystem> CoveredSystems => _coveredSystems;
 
     /// <summary>
     /// The parts the application can name that have no picture, in the sources' own order.
@@ -74,66 +75,94 @@ public sealed class PartPictureCoverageService
         {
             var scope = source.System.ToScopeString();
 
-            IReadOnlyList<string> named;
-            try
-            {
-                named = await source.GetPartNumbersAsync(cancellationToken).ConfigureAwait(false);
-            }
-            catch (OperationCanceledException)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "The parts the application can name for {Scope} could not be read.", scope);
-                continue;
-            }
-
-            if (named.Count == 0)
+            var named = await ReadNamedPartsAsync(source, scope, cancellationToken).ConfigureAwait(false);
+            if (named is not { Count: > 0 })
             {
                 continue;
             }
 
-            HashSet<string> pictured;
-            try
+            var pictured = await ReadPicturedIdsAsync(scope, cancellationToken).ConfigureAwait(false);
+            if (pictured is null)
             {
-                var rows = await _readService.GetOverridesByScopeAsync(scope, cancellationToken).ConfigureAwait(false);
-                pictured = new HashSet<string>(
-                    rows.Select(row => row.ScopeItemId?.Trim() ?? string.Empty).Where(id => id.Length > 0),
-                    StringComparer.OrdinalIgnoreCase);
-            }
-            catch (OperationCanceledException)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "The pictures already stored for {Scope} could not be read.", scope);
                 continue;
             }
 
-            foreach (var partNumber in named
-                         .Select(value => value?.Trim() ?? string.Empty)
-                         .Where(value => value.Length > 0)
-                         .Distinct(StringComparer.OrdinalIgnoreCase))
-            {
-                if (pictured.Contains(partNumber))
-                {
-                    continue;
-                }
-
-                missing.Add(new PartPictureMissRow
-                {
-                    Scope = scope,
-                    SystemName = SystemNameFor(source.System),
-                    PartNumber = partNumber,
-                    FamilyFolder = PartPictureLayout.FamilyFolderFor(partNumber),
-                    RelativePath = RelativeFolderAndNameFor(scope, partNumber),
-                });
-            }
+            AddMissingParts(missing, source.System, scope, named, pictured);
         }
 
         return missing;
+    }
+
+    /// <summary>Reads the parts the source can name, or <see langword="null"/> when the read failed or was cancelled.</summary>
+    private async Task<IReadOnlyList<string>?> ReadNamedPartsAsync(
+        IPartNumberSource source,
+        string scope,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await source.GetPartNumbersAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "The parts the application can name for {Scope} could not be read.", scope);
+            return null;
+        }
+    }
+
+    /// <summary>Reads the ids already pictured in the scope, or <see langword="null"/> when the read failed or was cancelled.</summary>
+    private async Task<HashSet<string>?> ReadPicturedIdsAsync(string scope, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var rows = await _readService.GetOverridesByScopeAsync(scope, cancellationToken).ConfigureAwait(false);
+            return new HashSet<string>(
+                rows.Select(row => row.ScopeItemId?.Trim() ?? string.Empty).Where(id => id.Length > 0),
+                StringComparer.OrdinalIgnoreCase);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "The pictures already stored for {Scope} could not be read.", scope);
+            return null;
+        }
+    }
+
+    private static void AddMissingParts(
+        List<PartPictureMissRow> missing,
+        PartPictureSystem system,
+        string scope,
+        IReadOnlyList<string> named,
+        HashSet<string> pictured)
+    {
+        var systemName = SystemNameFor(system);
+
+        foreach (var partNumber in named
+                     .Select(value => value?.Trim() ?? string.Empty)
+                     .Where(value => value.Length > 0)
+                     .Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            if (pictured.Contains(partNumber))
+            {
+                continue;
+            }
+
+            missing.Add(new PartPictureMissRow
+            {
+                Scope = scope,
+                SystemName = systemName,
+                PartNumber = partNumber,
+                FamilyFolder = PartPictureLayout.FamilyFolderFor(partNumber),
+                RelativePath = RelativeFolderAndNameFor(scope, partNumber),
+            });
+        }
     }
 
     /// <summary>

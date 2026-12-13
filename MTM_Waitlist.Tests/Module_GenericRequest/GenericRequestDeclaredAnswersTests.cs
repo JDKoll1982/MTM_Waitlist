@@ -198,7 +198,6 @@ public sealed class GenericRequestDeclaredAnswersTests
             {
                 Found = new EmployeeIdentity { EmployeeNumber = "1234", DisplayName = "J. Koll", IsActive = true },
             },
-            new StubGenericRequestPartData(),
             new StubGenericRequestDieData(),
             new FakeDunnageCatalogueReader(),
             new FakeLuggerArrangementService());

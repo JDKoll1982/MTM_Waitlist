@@ -52,27 +52,41 @@ public partial class SetupReviewViewModel : ObservableRecipient, INavigationAwar
 
     public ObservableCollection<SetupDunnagePart> DunnagePairAssignments => State.SelectedDunnageParts;
 
-    public IReadOnlyList<SetupDunnageAssignmentDisplay> DunnageAssignmentDisplays => State.SelectedDunnageParts
-        .GroupBy(part => string.IsNullOrWhiteSpace(part.PartNumber) ? part.DisplayName : part.PartNumber, StringComparer.OrdinalIgnoreCase)
-        .Select(group => group.First())
-        .Select(part => new SetupDunnageAssignmentDisplay
-        {
-            PartNumber = part.PartNumber,
-            DisplayName = string.IsNullOrWhiteSpace(part.DisplayName) ? part.PartNumber : part.DisplayName,
-            IconGlyph = ResolveTypeIconGlyph(part.TypeId)
-        })
-        .OrderBy(item => item.DisplayName, StringComparer.OrdinalIgnoreCase)
-        .ToArray();
+    private IReadOnlyList<SetupDunnageAssignmentDisplay> _dunnageAssignmentDisplays = [];
+    private IReadOnlyList<SetupSubordinatePartGroup> _subordinatePartGroups = [];
 
-    public IReadOnlyList<SetupSubordinatePartGroup> SubordinatePartGroups => State.SubordinateParts
-        .GroupBy(part => string.IsNullOrWhiteSpace(part.Category) ? "Other" : part.Category)
-        .OrderBy(group => group.Key)
-        .Select(group => new SetupSubordinatePartGroup
-        {
-            Category = group.Key,
-            Parts = group.ToArray()
-        })
-        .ToArray();
+    public IReadOnlyList<SetupDunnageAssignmentDisplay> DunnageAssignmentDisplays => _dunnageAssignmentDisplays;
+
+    public IReadOnlyList<SetupSubordinatePartGroup> SubordinatePartGroups => _subordinatePartGroups;
+
+    /// <summary>
+    /// Rebuilds the two grouped lists the page draws. Both read the workflow state afresh, so the review shows what
+    /// was actually selected rather than what an earlier visit left behind.
+    /// </summary>
+    private void RefreshReviewCollections()
+    {
+        _dunnageAssignmentDisplays = State.SelectedDunnageParts
+            .GroupBy(part => string.IsNullOrWhiteSpace(part.PartNumber) ? part.DisplayName : part.PartNumber, StringComparer.OrdinalIgnoreCase)
+            .Select(group => group.First())
+            .Select(part => new SetupDunnageAssignmentDisplay
+            {
+                PartNumber = part.PartNumber,
+                DisplayName = string.IsNullOrWhiteSpace(part.DisplayName) ? part.PartNumber : part.DisplayName,
+                IconGlyph = ResolveTypeIconGlyph(part.TypeId)
+            })
+            .OrderBy(item => item.DisplayName, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        _subordinatePartGroups = State.SubordinateParts
+            .GroupBy(part => string.IsNullOrWhiteSpace(part.Category) ? "Other" : part.Category)
+            .OrderBy(group => group.Key)
+            .Select(group => new SetupSubordinatePartGroup
+            {
+                Category = group.Key,
+                Parts = group.ToArray()
+            })
+            .ToArray();
+    }
 
     public string PageTitle => "Setup_Review.Title".GetLocalized();
 
@@ -135,6 +149,8 @@ public partial class SetupReviewViewModel : ObservableRecipient, INavigationAwar
         {
             part.ImagePath = await ResolvePartPictureAsync(part.PartNumber).ConfigureAwait(true);
         }
+
+        RefreshReviewCollections();
 
         OnPropertyChanged(nameof(PageTitle));
         OnPropertyChanged(nameof(ProgressText));

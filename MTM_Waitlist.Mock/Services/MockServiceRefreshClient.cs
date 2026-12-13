@@ -114,14 +114,7 @@ public sealed class MockServiceRefreshClient : IMockServiceRefreshClient
 
             if (!response.IsSuccessStatusCode)
             {
-                return RefreshRequestResult.Unavailable(response.StatusCode switch
-                {
-                    System.Net.HttpStatusCode.Unauthorized =>
-                        "The on-host refresh service refused the user name this workstation presented.",
-                    System.Net.HttpStatusCode.Conflict =>
-                        "The on-host refresh service is already running a refresh cycle.",
-                    _ => $"The on-host refresh service returned {(int)response.StatusCode} ({response.ReasonPhrase}).",
-                });
+                return RefreshRequestResult.Unavailable(DescribeRefusal(response));
             }
 
             var payload = await response.Content
@@ -133,18 +126,7 @@ public sealed class MockServiceRefreshClient : IMockServiceRefreshClient
                 return RefreshRequestResult.Unavailable("The on-host refresh service returned an unreadable response.");
             }
 
-            var outcomes = new Dictionary<string, string>(StringComparer.Ordinal);
-            foreach (var result in payload.Results)
-            {
-                if (!string.IsNullOrWhiteSpace(result.ShapeKey))
-                {
-                    outcomes[result.ShapeKey] = string.IsNullOrWhiteSpace(result.Outcome)
-                        ? "unknown"
-                        : result.Outcome;
-                }
-            }
-
-            return new RefreshRequestResult { Succeeded = true, ShapeOutcomes = outcomes };
+            return new RefreshRequestResult { Succeeded = true, ShapeOutcomes = BuildOutcomes(payload.Results) };
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -157,6 +139,36 @@ public sealed class MockServiceRefreshClient : IMockServiceRefreshClient
             return RefreshRequestResult.Unavailable($"The on-host refresh service could not be reached ({ex.GetType().Name}).");
         }
     }
+
+    /// <summary>
+    /// The shape outcomes one answer reported, keyed by shape; an unnamed shape is left out and an unnamed
+    /// outcome is recorded as unknown.
+    /// </summary>
+    private static Dictionary<string, string> BuildOutcomes(IReadOnlyList<RefreshShapeOutcomeBody> results)
+    {
+        var outcomes = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        foreach (var result in results.Where(result => !string.IsNullOrWhiteSpace(result.ShapeKey)))
+        {
+            // The Where above guarantees a shape key; the compiler cannot narrow a lambda's result.
+            outcomes[result.ShapeKey!] = string.IsNullOrWhiteSpace(result.Outcome)
+                ? "unknown"
+                : result.Outcome;
+        }
+
+        return outcomes;
+    }
+
+    /// <summary>The value-free reason a refused request was not accepted.</summary>
+    private static string DescribeRefusal(HttpResponseMessage response) =>
+        response.StatusCode switch
+        {
+            System.Net.HttpStatusCode.Unauthorized =>
+                "The on-host refresh service refused the user name this workstation presented.",
+            System.Net.HttpStatusCode.Conflict =>
+                "The on-host refresh service is already running a refresh cycle.",
+            _ => $"The on-host refresh service returned {(int)response.StatusCode} ({response.ReasonPhrase}).",
+        };
 
     private static string EnsureTrailingSlash(string endpoint)
         => endpoint.EndsWith('/') ? endpoint : endpoint + "/";

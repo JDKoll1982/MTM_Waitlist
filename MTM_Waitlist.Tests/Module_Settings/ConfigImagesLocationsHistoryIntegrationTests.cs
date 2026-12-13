@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using MTM_Waitlist.Module_Core.Models;
@@ -75,7 +75,6 @@ public sealed class ConfigImagesLocationsHistoryIntegrationTests
                     _helper),
                 NullLogger<ImageOverrideWriteService>.Instance),
             new ImageStorageService(configurationResolver, NullLogger<ImageStorageService>.Instance),
-            configurationResolver,
             _helper,
             NullLogger<PartPictureWriteService>.Instance);
 

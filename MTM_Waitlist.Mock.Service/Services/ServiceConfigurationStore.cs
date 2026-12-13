@@ -225,6 +225,21 @@ public sealed class ServiceConfigurationStore
             throw new ArgumentException("API bind address must not be empty.", nameof(configuration));
         }
 
+        ValidateBackupPolicies(configuration);
+
+        if (configuration.MysqldumpPath is { Length: > 0 } dumpPath && !File.Exists(dumpPath))
+        {
+            throw new ArgumentException($"Configured mysqldump path does not exist: '{dumpPath}'.", nameof(configuration));
+        }
+    }
+
+    /// <summary>
+    /// Rejects a missing, unretained or unwritable backup policy for any of the fixed store set.
+    /// </summary>
+    /// <param name="configuration">The configuration to validate.</param>
+    /// <exception cref="ArgumentException">A store's policy is invalid.</exception>
+    private static void ValidateBackupPolicies(ServiceConfiguration configuration)
+    {
         foreach (var store in BackupStoreExtensions.All)
         {
             if (!configuration.BackupPolicies.TryGetValue(store, out var policy))
@@ -243,11 +258,6 @@ public sealed class ServiceConfigurationStore
             }
 
             EnsureWritableDirectory(policy.DestinationDirectory, store);
-        }
-
-        if (configuration.MysqldumpPath is { Length: > 0 } dumpPath && !File.Exists(dumpPath))
-        {
-            throw new ArgumentException($"Configured mysqldump path does not exist: '{dumpPath}'.", nameof(configuration));
         }
     }
 

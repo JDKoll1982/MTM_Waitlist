@@ -35,7 +35,6 @@ public sealed partial class ServiceSettingsViewModel : ObservableObject, IServic
     private readonly BackupArtifactStore _artifactStore;
     private readonly RestoreService _restoreService;
     private readonly IServiceCapabilityGate? _capabilityGate;
-    private readonly TimeProvider _timeProvider;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasStatusMessage))]
@@ -112,7 +111,6 @@ public sealed partial class ServiceSettingsViewModel : ObservableObject, IServic
     /// <param name="backupEngine">Runs backups on demand and reports tool availability.</param>
     /// <param name="artifactStore">Supplies the restore picker's artifact list.</param>
     /// <param name="restoreService">Performs the confirmed, host-only restore.</param>
-    /// <param name="timeProvider">Time source for display text.</param>
     /// <param name="capabilityGate">
     /// Reports which stores this machine can reach. A store it reports as unreachable has its backup and restore
     /// refused on this surface too, with the reason, rather than attempted. Omitted or <see langword="null"/> 
@@ -123,7 +121,6 @@ public sealed partial class ServiceSettingsViewModel : ObservableObject, IServic
         BackupEngine backupEngine,
         BackupArtifactStore artifactStore,
         RestoreService restoreService,
-        TimeProvider? timeProvider = null,
         IServiceCapabilityGate? capabilityGate = null)
     {
         ArgumentNullException.ThrowIfNull(configurationStore);
@@ -136,7 +133,6 @@ public sealed partial class ServiceSettingsViewModel : ObservableObject, IServic
         _artifactStore = artifactStore;
         _restoreService = restoreService;
         _capabilityGate = capabilityGate;
-        _timeProvider = timeProvider ?? TimeProvider.System;
 
         // Partial observable properties cannot carry initializers, so the defaults live here.
         StatusMessage = string.Empty;
@@ -892,17 +888,9 @@ public sealed partial class ServiceSettingsViewModel : ObservableObject, IServic
             return false;
         }
 
-        var policies = new Dictionary<BackupStore, BackupPolicy>();
-
-        foreach (var policy in BackupPolicies)
+        if (!TryBuildBackupPolicies(out var policies, out validationMessage))
         {
-            if (!policy.TryBuild(out var built, out var policyMessage))
-            {
-                validationMessage = policyMessage;
-                return false;
-            }
-
-            policies[built!.Store] = built;
+            return false;
         }
 
         configuration = configuration with
@@ -922,11 +910,9 @@ public sealed partial class ServiceSettingsViewModel : ObservableObject, IServic
                 Server = MySqlServer.Trim(),
                 Port = mySqlPort,
                 UserId = MySqlUserId.Trim(),
-                PasswordFilePath = string.IsNullOrWhiteSpace(MySqlPasswordFilePath)
-                    ? null
-                    : MySqlPasswordFilePath.Trim()
+                PasswordFilePath = TrimmedOrNull(MySqlPasswordFilePath)
             },
-            MysqldumpPath = string.IsNullOrWhiteSpace(MySqlDumpPath) ? null : MySqlDumpPath.Trim(),
+            MysqldumpPath = TrimmedOrNull(MySqlDumpPath),
             BackupPolicies = policies
         };
 
@@ -936,6 +922,37 @@ public sealed partial class ServiceSettingsViewModel : ObservableObject, IServic
 
         return true;
     }
+
+    /// <summary>
+    /// Builds the edited backup policies, naming the first one whose values were rejected.
+    /// </summary>
+    /// <param name="policies">The built policies, keyed by store.</param>
+    /// <param name="validationMessage">The reason a policy was rejected.</param>
+    /// <returns><see langword="true"/> when every policy parsed.</returns>
+    private bool TryBuildBackupPolicies(
+        out Dictionary<BackupStore, BackupPolicy> policies,
+        out string validationMessage)
+    {
+        policies = new Dictionary<BackupStore, BackupPolicy>();
+        validationMessage = string.Empty;
+
+        foreach (var policy in BackupPolicies)
+        {
+            if (!policy.TryBuild(out var built, out var policyMessage))
+            {
+                validationMessage = policyMessage;
+                return false;
+            }
+
+            policies[built!.Store] = built;
+        }
+
+        return true;
+    }
+
+    /// <summary>The trimmed text, or <see langword="null"/> when the box is empty.</summary>
+    private static string? TrimmedOrNull(string value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     private string BuildArtifactDisplayText(BackupArtifact artifact)
     {

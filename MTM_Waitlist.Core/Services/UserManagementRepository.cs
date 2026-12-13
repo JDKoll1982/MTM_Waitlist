@@ -47,7 +47,7 @@ public sealed class UserManagementRepository : IUserManagementRepository
     private const string SelfDeactivateDeniedToken = "mtm_self_deactivate_denied";
     private const string SelfRenameDeniedToken = "mtm_self_rename_denied";
     private const string TargetOutranksActorToken = "mtm_target_outranks_actor";
-    private const string RoleUnknownToken = "mtm_role_unknown";
+    private const string RoleUnknownToken = "mtm_role_unknown"; // NOSONAR: the SIGNAL message token a stored procedure raises, not a credential.
 
     private readonly WaitlistDatabaseOptions _waitlistDatabaseOptions;
     private readonly IMySqlHelperServer _mySqlHelperServer;

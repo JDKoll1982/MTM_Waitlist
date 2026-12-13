@@ -106,24 +106,10 @@ public sealed class VisualQueryExecutor : IVisualQueryExecutor
                 CommandTimeout = DefaultCommandTimeoutSeconds,
             };
 
-            foreach (var parameter in parameters)
-            {
-                var parameterName = parameter.Key.StartsWith('@') ? parameter.Key : $"@{parameter.Key}";
-                _ = command.Parameters.AddWithValue(parameterName, parameter.Value ?? DBNull.Value);
-            }
+            AddParameters(command, parameters);
 
-            var rows = new List<IReadOnlyDictionary<string, object?>>();
             await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
-            while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
-            {
-                var row = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
-                for (var index = 0; index < reader.FieldCount; index++)
-                {
-                    row[reader.GetName(index)] = reader.IsDBNull(index) ? null : reader.GetValue(index);
-                }
-
-                rows.Add(row);
-            }
+            var rows = await ReadRowsAsync(reader, cancellationToken).ConfigureAwait(false);
 
             AppLog.Info("VisualQuery", $"Read script '{sourceScriptRelativePath}' returned {rows.Count} row(s).");
             return VisualQueryOutcome.Ok(rows);
@@ -208,5 +194,43 @@ public sealed class VisualQueryExecutor : IVisualQueryExecutor
             exception,
             $"Read script '{sourceScriptRelativePath}' could not reach Infor Visual.");
         return VisualQueryOutcome.Unreachable(exception.Message);
+    }
+
+    /// <summary>Adds the read script's parameters, naming each one with the at sign the script expects.</summary>
+    private static void AddParameters(SqlCommand command, IReadOnlyDictionary<string, object?> parameters)
+    {
+        foreach (var parameter in parameters)
+        {
+            var parameterName = parameter.Key.StartsWith('@') ? parameter.Key : $"@{parameter.Key}";
+            _ = command.Parameters.AddWithValue(parameterName, parameter.Value ?? DBNull.Value);
+        }
+    }
+
+    /// <summary>Reads every row the command returned, in the order the reader yields them.</summary>
+    private static async Task<List<IReadOnlyDictionary<string, object?>>> ReadRowsAsync(
+        SqlDataReader reader,
+        CancellationToken cancellationToken)
+    {
+        var rows = new List<IReadOnlyDictionary<string, object?>>();
+
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            rows.Add(ReadRow(reader));
+        }
+
+        return rows;
+    }
+
+    /// <summary>Reads the row the reader is on, keyed by column name with a null for a database null.</summary>
+    private static Dictionary<string, object?> ReadRow(SqlDataReader reader)
+    {
+        var row = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+
+        for (var index = 0; index < reader.FieldCount; index++)
+        {
+            row[reader.GetName(index)] = reader.IsDBNull(index) ? null : reader.GetValue(index);
+        }
+
+        return row;
     }
 }

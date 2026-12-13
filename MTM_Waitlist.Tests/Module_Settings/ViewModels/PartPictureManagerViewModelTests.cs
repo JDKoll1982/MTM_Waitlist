@@ -49,7 +49,6 @@ public sealed class PartPictureManagerViewModelTests
             _readService,
             _writer,
             storageService,
-            configurationResolver,
             new FakeMySqlHelperServer(),
             NullLogger<PartPictureWriteService>.Instance);
 
@@ -177,7 +176,6 @@ public sealed class PartPictureManagerViewModelTests
             _readService,
             _writer,
             new ImageStorageService(configurationResolver, NullLogger<ImageStorageService>.Instance),
-            configurationResolver,
             helper,
             NullLogger<PartPictureWriteService>.Instance);
 

@@ -38,7 +38,7 @@ namespace MTM_Waitlist.GenericRequest.ViewModels;
 /// its own generation number, so an answer for a replaced term cannot paint over the current one.
 /// </para>
 /// </remarks>
-public sealed partial class GenericRequestPartViewModel : GenericRequestStepViewModel
+public sealed partial class GenericRequestPartViewModel : GenericRequestStepViewModel, IDisposable
 {
     private readonly IGenericRequestPartData _data;
     private readonly IPartClassificationProvider _classifications;
@@ -823,6 +823,17 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
 
         Draft.PartNumber = part.PartNumber;
 
+        RecordAcceptedPartDetails(part);
+        ChooseDefaultProductState();
+
+        await LoadAcceptedPartQuantityAsync();
+    }
+
+    /// <summary>
+    /// Record the part's description, and the sequence when this step states one.
+    /// </summary>
+    private void RecordAcceptedPartDetails(GenericRequestPartOption part)
+    {
         // The part's own description travels with it, so the queue row says what the part is. A floor card's own
         // description is the operation's name — "Press Room 330 Ton Stamtec" is where the part stands, not what it is
         // — so the part master's word for the number is recorded and an absent one is left blank rather than putting
@@ -838,22 +849,32 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
             Draft.Sequence = part.HasOperation ? part.Operation : string.Empty;
             Draft.SequenceSource = part.HasOperation ? SequenceSource.WipFloor.ToString() : string.Empty;
         }
+    }
 
+    /// <summary>
+    /// Answer a product's state from the first choice when the requester has not stated one.
+    /// </summary>
+    private void ChooseDefaultProductState()
+    {
         // A product is the one kind of part whose state the number cannot carry: the same number is a finished good,
         // work in process, or work at a vendor. The step asks, and the card the requester clicked no longer does.
         if (IsProductPart && ProductStateChoice.Length == 0)
         {
             ProductStateChoice = ProductStateChoices.Count > 0 ? ProductStateChoices[0] : string.Empty;
         }
+    }
 
+    /// <summary>
+    /// Read the accepted part's on-hand quantity, clearing the sequence a delivery does not state first.
+    /// </summary>
+    private async Task LoadAcceptedPartQuantityAsync()
+    {
         // A delivery does not wait on a quantity — it names where the part goes, not where it stands — but the read
         // still happens, because the card draws how much of the part is in house and that figure is the same fact a
         // pickup's card shows (owner direction, 2026-12-11).
         if (!ReadsQuantity)
         {
             ClearSequenceAndReading();
-            await LoadQuantityAsync();
-            return;
         }
 
         // Everything that does read one reads it the same way: at the operation a floor card named, or across the
@@ -1284,4 +1305,11 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
 
     private static string FormatAttempt(DateTimeOffset? attemptedAtUtc) =>
         attemptedAtUtc is { } at ? at.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) : string.Empty;
+
+    /// <summary>The step leaves the screen; the read it last asked for is cancelled and released.</summary>
+    public void Dispose()
+    {
+        _searchCancellation?.Dispose();
+        _searchCancellation = null;
+    }
 }

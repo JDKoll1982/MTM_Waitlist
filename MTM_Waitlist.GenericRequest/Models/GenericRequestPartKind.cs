@@ -101,46 +101,62 @@ public static class GenericRequestPartKind
         bool isWrongMaterial = false)
     {
         var name = (category ?? string.Empty).Trim();
-        var isCoilOrFlatstock = partType is RequestPartType.Coil or RequestPartType.Flatstock;
 
         if (string.Equals(name, RequestCategory.Pickup.ToString(), StringComparison.OrdinalIgnoreCase))
         {
-            if (isNonConforming)
-            {
-                return "pickup-ncm";
-            }
-
-            if (IsProductPart(partType))
-            {
-                return productState switch
-                {
-                    GenericRequestProductState.InProcess => "pickup-wip",
-                    GenericRequestProductState.OutsideService => "pickup-outside-service",
-                    _ => "pickup-fg",
-                };
-            }
-
-            // Pickup's one material item covers both materials, which is exactly what a request raised from the part
-            // card is about.
-            return isCoilOrFlatstock ? "pickup-coil" : "pickup-component";
+            return PickupItemCodeFor(partType, productState, isNonConforming);
         }
 
         if (string.Equals(name, RequestCategory.Deliver.ToString(), StringComparison.OrdinalIgnoreCase))
         {
-            if (isWrongMaterial && isCoilOrFlatstock)
-            {
-                return partType == RequestPartType.Flatstock ? "deliver-wrong-flatstock" : "deliver-wrong-coil";
-            }
-
-            return partType switch
-            {
-                RequestPartType.Coil => "deliver-coil",
-                RequestPartType.Flatstock => "deliver-flatstock",
-                _ => "deliver-component",
-            };
+            return DeliverItemCodeFor(partType, isWrongMaterial);
         }
 
         return null;
+    }
+
+    /// <summary>The Pickup item a part of <paramref name="partType"/> becomes.</summary>
+    private static string PickupItemCodeFor(
+        RequestPartType partType,
+        GenericRequestProductState productState,
+        bool isNonConforming)
+    {
+        if (isNonConforming)
+        {
+            return "pickup-ncm";
+        }
+
+        if (IsProductPart(partType))
+        {
+            return productState switch
+            {
+                GenericRequestProductState.InProcess => "pickup-wip",
+                GenericRequestProductState.OutsideService => "pickup-outside-service",
+                _ => "pickup-fg",
+            };
+        }
+
+        // Pickup's one material item covers both materials, which is exactly what a request raised from the part
+        // card is about.
+        return partType is RequestPartType.Coil or RequestPartType.Flatstock ? "pickup-coil" : "pickup-component";
+    }
+
+    /// <summary>The Deliver item a part of <paramref name="partType"/> becomes.</summary>
+    private static string DeliverItemCodeFor(RequestPartType partType, bool isWrongMaterial)
+    {
+        var isCoilOrFlatstock = partType is RequestPartType.Coil or RequestPartType.Flatstock;
+
+        if (isWrongMaterial && isCoilOrFlatstock)
+        {
+            return partType == RequestPartType.Flatstock ? "deliver-wrong-flatstock" : "deliver-wrong-coil";
+        }
+
+        return partType switch
+        {
+            RequestPartType.Coil => "deliver-coil",
+            RequestPartType.Flatstock => "deliver-flatstock",
+            _ => "deliver-component",
+        };
     }
 
     /// <summary>

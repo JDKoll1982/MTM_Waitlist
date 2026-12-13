@@ -824,22 +824,50 @@ public partial class App : Application, IApplicationHost
     private static void CurrentDomain_FirstChanceException(object? sender, FirstChanceExceptionEventArgs e)
     {
 #if DEBUG
-        if (e.Exception is COMException comException)
+        ReportFirstChanceComException(e.Exception);
+        ReportFirstChanceNullReferenceException(e.Exception);
+        ReportFirstChanceInvalidOperationException(e.Exception);
+        ReportFirstChanceFileNotFoundException(e.Exception);
+#endif
+    }
+
+#if DEBUG
+    /// <summary>Records a first-chance COM failure whose stack passes through this application.</summary>
+    private static void ReportFirstChanceComException(Exception exception)
+    {
+        if (exception is not COMException comException)
         {
-            var stack = comException.StackTrace ?? string.Empty;
-            if (stack.Contains("MTM_Waitlist", StringComparison.OrdinalIgnoreCase))
-            {
-                AppLog.Error("FirstChance", comException, $"First-chance COMException in MTM_Waitlist stack. HResult=0x{comException.HResult:X8}.");
-            }
+            return;
         }
 
-        if (e.Exception is NullReferenceException nullReferenceException)
+        var stack = comException.StackTrace ?? string.Empty;
+        if (stack.Contains("MTM_Waitlist", StringComparison.OrdinalIgnoreCase))
         {
-            var stack = nullReferenceException.StackTrace ?? string.Empty;
-            if (stack.Contains("MTM_Waitlist", StringComparison.OrdinalIgnoreCase))
-            {
-                AppLog.Error("FirstChance", nullReferenceException, "First-chance NullReferenceException in MTM_Waitlist stack.");
-            }
+            AppLog.Error("FirstChance", comException, $"First-chance COMException in MTM_Waitlist stack. HResult=0x{comException.HResult:X8}.");
+        }
+    }
+
+    /// <summary>Records a first-chance null dereference whose stack passes through this application.</summary>
+    private static void ReportFirstChanceNullReferenceException(Exception exception)
+    {
+        if (exception is not NullReferenceException nullReferenceException)
+        {
+            return;
+        }
+
+        var stack = nullReferenceException.StackTrace ?? string.Empty;
+        if (stack.Contains("MTM_Waitlist", StringComparison.OrdinalIgnoreCase))
+        {
+            AppLog.Error("FirstChance", nullReferenceException, "First-chance NullReferenceException in MTM_Waitlist stack.");
+        }
+    }
+
+    /// <summary>Records a first-chance invalid operation together with the stack the throw was standing on.</summary>
+    private static void ReportFirstChanceInvalidOperationException(Exception exception)
+    {
+        if (exception is not InvalidOperationException invalidOperationException)
+        {
+            return;
         }
 
         // An InvalidOperationException out of the dispatcher reaches the fault record as a stowed fault with no
@@ -848,54 +876,57 @@ public partial class App : Application, IApplicationHost
         //
         // <b>The exception's own StackTrace is empty here, so the live stack is the one that names the throw
         // site.</b> The runtime raises this event as the exception leaves the throw, before the exception has
-        // captured a stack trace, so <c>e.Exception.StackTrace</c> and <c>ToString()</c> carry the type and the
+        // captured a stack trace, so <c>exception.StackTrace</c> and <c>ToString()</c> carry the type and the
         // message and nothing else — which is why the crashes of 2026-09-28 and 2026-10-01 left no usable record
         // even though this hook was installed. <see cref="Environment.StackTrace"/> is read here instead: it is
         // the stack the throw is standing on, so the record names the method and the line that threw.
-        if (e.Exception is InvalidOperationException invalidOperationException)
+        var liveStack = Environment.StackTrace;
+
+        if (liveStack.Contains("MTM_Waitlist", StringComparison.OrdinalIgnoreCase)
+            || (invalidOperationException.StackTrace ?? string.Empty).Contains("MTM_Waitlist", StringComparison.OrdinalIgnoreCase))
         {
-            var liveStack = Environment.StackTrace;
+            // The live stack travels in the message rather than in a file of its own: the seam truncates a
+            // message that is too long and drops anything that must never be written, and the store is the
+            // only place a record is kept (FR-021, FR-025). This is the hook's whole purpose — naming the
+            // throw site — so it has to reach the store, not the machine's disk.
+            AppLog.Error(
+                "FirstChance",
+                invalidOperationException,
+                $"First-chance InvalidOperationException in MTM_Waitlist stack.{Environment.NewLine}"
+                + $"--- the stack the throw was standing on ---{Environment.NewLine}{liveStack}");
 
-            if (liveStack.Contains("MTM_Waitlist", StringComparison.OrdinalIgnoreCase)
-                || (invalidOperationException.StackTrace ?? string.Empty).Contains("MTM_Waitlist", StringComparison.OrdinalIgnoreCase))
-            {
-                // The live stack travels in the message rather than in a file of its own: the seam truncates a
-                // message that is too long and drops anything that must never be written, and the store is the
-                // only place a record is kept (FR-021, FR-025). This is the hook's whole purpose — naming the
-                // throw site — so it has to reach the store, not the machine's disk.
-                AppLog.Error(
-                    "FirstChance",
-                    invalidOperationException,
-                    $"First-chance InvalidOperationException in MTM_Waitlist stack.{Environment.NewLine}"
-                    + $"--- the stack the throw was standing on ---{Environment.NewLine}{liveStack}");
-
-                // Nothing here is ending the process, so the flush is started and left to finish on the pool
-                // thread: this hook fires on the throw's own thread, which is often the interface thread, and
-                // freezing that thread for two seconds on every first-chance exception is the wait FR-021 forbids.
-                // The flush reports nothing, so there is no unobserved failure to carry.
-                _ = TryFlushLogStoreAsync();
-            }
+            // Nothing here is ending the process, so the flush is started and left to finish on the pool
+            // thread: this hook fires on the throw's own thread, which is often the interface thread, and
+            // freezing that thread for two seconds on every first-chance exception is the wait FR-021 forbids.
+            // The flush reports nothing, so there is no unobserved failure to carry.
+            _ = TryFlushLogStoreAsync();
         }
-
-        if (e.Exception is FileNotFoundException fileNotFoundException)
-        {
-            var stack = fileNotFoundException.StackTrace ?? string.Empty;
-            if (stack.Contains("MTM_Waitlist", StringComparison.OrdinalIgnoreCase)
-                || stack.Contains("Tooltip", StringComparison.OrdinalIgnoreCase)
-                || stack.Contains("ResourceLoader", StringComparison.OrdinalIgnoreCase)
-                || stack.Contains("ResourceManager", StringComparison.OrdinalIgnoreCase))
-            {
-                var fileName = string.IsNullOrWhiteSpace(fileNotFoundException.FileName)
-                    ? "<unknown>"
-                    : fileNotFoundException.FileName;
-                AppLog.Error(
-                    "FirstChance",
-                    fileNotFoundException,
-                    $"First-chance FileNotFoundException. FileName='{fileName}'.");
-            }
-        }
-#endif
     }
+
+    /// <summary>Records a first-chance missing file that this application or its tooltip stack looked for.</summary>
+    private static void ReportFirstChanceFileNotFoundException(Exception exception)
+    {
+        if (exception is not FileNotFoundException fileNotFoundException)
+        {
+            return;
+        }
+
+        var stack = fileNotFoundException.StackTrace ?? string.Empty;
+        if (stack.Contains("MTM_Waitlist", StringComparison.OrdinalIgnoreCase)
+            || stack.Contains("Tooltip", StringComparison.OrdinalIgnoreCase)
+            || stack.Contains("ResourceLoader", StringComparison.OrdinalIgnoreCase)
+            || stack.Contains("ResourceManager", StringComparison.OrdinalIgnoreCase))
+        {
+            var fileName = string.IsNullOrWhiteSpace(fileNotFoundException.FileName)
+                ? "<unknown>"
+                : fileNotFoundException.FileName;
+            AppLog.Error(
+                "FirstChance",
+                fileNotFoundException,
+                $"First-chance FileNotFoundException. FileName='{fileName}'.");
+        }
+    }
+#endif
 
     protected async override void OnLaunched(LaunchActivatedEventArgs args)
     {

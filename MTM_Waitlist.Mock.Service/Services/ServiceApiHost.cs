@@ -34,7 +34,6 @@ public sealed class ServiceApiHost : IAsyncDisposable
     private readonly ServiceConfigurationStore _configurationStore;
     private readonly IServiceOperatorRoleResolver _roleResolver;
     private readonly ILogger<ServiceApiHost> _logger;
-    private readonly TimeProvider _timeProvider;
 
     private WebApplication? _application;
 
@@ -47,13 +46,11 @@ public sealed class ServiceApiHost : IAsyncDisposable
     /// share one resolver, and so a test can start the host without a live application store.
     /// </param>
     /// <param name="logger">Logger.</param>
-    /// <param name="timeProvider">Time source.</param>
     public ServiceApiHost(
         ServiceApiOperations operations,
         ServiceConfigurationStore configurationStore,
         IServiceOperatorRoleResolver roleResolver,
-        ILogger<ServiceApiHost> logger,
-        TimeProvider? timeProvider = null)
+        ILogger<ServiceApiHost> logger)
     {
         ArgumentNullException.ThrowIfNull(operations);
         ArgumentNullException.ThrowIfNull(configurationStore);
@@ -64,7 +61,6 @@ public sealed class ServiceApiHost : IAsyncDisposable
         _configurationStore = configurationStore;
         _roleResolver = roleResolver;
         _logger = logger;
-        _timeProvider = timeProvider ?? TimeProvider.System;
     }
 
     /// <summary>Whether the API is currently listening.</summary>

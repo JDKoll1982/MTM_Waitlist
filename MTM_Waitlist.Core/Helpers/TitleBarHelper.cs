@@ -28,71 +28,67 @@ internal class TitleBarHelper
 
     public static void UpdateTitleBar(WindowEx window, ElementTheme theme)
     {
-        if (window.ExtendsContentIntoTitleBar)
+        // Title-bar colour customisation is a Windows 11 capability. Windows 10 is still a supported target
+        // (app.manifest), and there the TitleBar properties are unavailable, so touching them throws. The
+        // custom title bar itself keeps working; only its colours are left to the system.
+        if (!window.ExtendsContentIntoTitleBar || !AppWindowTitleBar.IsCustomizationSupported())
         {
-            // Title-bar colour customisation is a Windows 11 capability. Windows 10 is still a supported target
-            // (app.manifest), and there the TitleBar properties are unavailable, so touching them throws. The
-            // custom title bar itself keeps working; only its colours are left to the system.
-            if (!AppWindowTitleBar.IsCustomizationSupported())
-            {
-                return;
-            }
-
-            if (theme == ElementTheme.Default)
-            {
-                var uiSettings = new UISettings();
-                var background = uiSettings.GetColorValue(UIColorType.Background);
-
-                theme = background == Colors.White ? ElementTheme.Light : ElementTheme.Dark;
-            }
-
-            if (theme == ElementTheme.Default)
-            {
-                theme = Application.Current.RequestedTheme == ApplicationTheme.Light ? ElementTheme.Light : ElementTheme.Dark;
-            }
-
-            window.AppWindow.TitleBar.ButtonForegroundColor = theme switch
-            {
-                ElementTheme.Dark => Colors.White,
-                ElementTheme.Light => Colors.Black,
-                _ => Colors.Transparent
-            };
-
-            window.AppWindow.TitleBar.ButtonHoverForegroundColor = theme switch
-            {
-                ElementTheme.Dark => Colors.White,
-                ElementTheme.Light => Colors.Black,
-                _ => Colors.Transparent
-            };
-
-            window.AppWindow.TitleBar.ButtonHoverBackgroundColor = theme switch
-            {
-                ElementTheme.Dark => Color.FromArgb(0x33, 0xFF, 0xFF, 0xFF),
-                ElementTheme.Light => Color.FromArgb(0x33, 0x00, 0x00, 0x00),
-                _ => Colors.Transparent
-            };
-
-            window.AppWindow.TitleBar.ButtonPressedBackgroundColor = theme switch
-            {
-                ElementTheme.Dark => Color.FromArgb(0x66, 0xFF, 0xFF, 0xFF),
-                ElementTheme.Light => Color.FromArgb(0x66, 0x00, 0x00, 0x00),
-                _ => Colors.Transparent
-            };
-
-            window.AppWindow.TitleBar.BackgroundColor = Colors.Transparent;
-
-            var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(window);
-            if (hwnd == GetActiveWindow())
-            {
-                SendMessage(hwnd, WMACTIVATE, WAINACTIVE, IntPtr.Zero);
-                SendMessage(hwnd, WMACTIVATE, WAACTIVE, IntPtr.Zero);
-            }
-            else
-            {
-                SendMessage(hwnd, WMACTIVATE, WAACTIVE, IntPtr.Zero);
-                SendMessage(hwnd, WMACTIVATE, WAINACTIVE, IntPtr.Zero);
-            }
+            return;
         }
+
+        var resolvedTheme = ResolveTheme(theme);
+        ApplyButtonColors(window.AppWindow.TitleBar, resolvedTheme);
+        RefreshActivationState(window);
+    }
+
+    private static ElementTheme ResolveTheme(ElementTheme theme)
+    {
+        if (theme == ElementTheme.Default)
+        {
+            var uiSettings = new UISettings();
+            var background = uiSettings.GetColorValue(UIColorType.Background);
+
+            theme = background == Colors.White ? ElementTheme.Light : ElementTheme.Dark;
+        }
+
+        if (theme == ElementTheme.Default)
+        {
+            theme = Application.Current.RequestedTheme == ApplicationTheme.Light ? ElementTheme.Light : ElementTheme.Dark;
+        }
+
+        return theme;
+    }
+
+    private static void ApplyButtonColors(AppWindowTitleBar titleBar, ElementTheme theme)
+    {
+        var foreground = theme switch
+        {
+            ElementTheme.Dark => Colors.White,
+            ElementTheme.Light => Colors.Black,
+            _ => Colors.Transparent
+        };
+
+        titleBar.ButtonForegroundColor = foreground;
+        titleBar.ButtonHoverForegroundColor = foreground;
+        titleBar.ButtonHoverBackgroundColor = Translucent(theme, 0x33);
+        titleBar.ButtonPressedBackgroundColor = Translucent(theme, 0x66);
+        titleBar.BackgroundColor = Colors.Transparent;
+    }
+
+    private static Color Translucent(ElementTheme theme, byte alpha) => theme switch
+    {
+        ElementTheme.Dark => Color.FromArgb(alpha, 0xFF, 0xFF, 0xFF),
+        ElementTheme.Light => Color.FromArgb(alpha, 0x00, 0x00, 0x00),
+        _ => Colors.Transparent
+    };
+
+    private static void RefreshActivationState(WindowEx window)
+    {
+        var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(window);
+        var active = hwnd == GetActiveWindow();
+
+        SendMessage(hwnd, WMACTIVATE, active ? WAINACTIVE : WAACTIVE, IntPtr.Zero);
+        SendMessage(hwnd, WMACTIVATE, active ? WAACTIVE : WAINACTIVE, IntPtr.Zero);
     }
 
     public static void ApplySystemThemeToCaptionButtons(WindowEx window, UIElement? appTitleBar)

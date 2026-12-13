@@ -589,7 +589,18 @@ public sealed class SetupActiveJobSnapshot
     public string SequenceNumber { get; set; } = string.Empty;
 
     /// <summary>Subordinate parts with canonical category already applied by the resolver.</summary>
-    public IReadOnlyList<SetupSubordinatePart> SubordinateParts { get; set; } = Array.Empty<SetupSubordinatePart>();
+    public IReadOnlyList<SetupSubordinatePart> SubordinateParts
+    {
+        get => _subordinateParts;
+        set
+        {
+            _subordinateParts = value;
+            _realDies = null;
+        }
+    }
+
+    private IReadOnlyList<SetupSubordinatePart> _subordinateParts = Array.Empty<SetupSubordinatePart>();
+    private IReadOnlyList<SetupSubordinatePart>? _realDies;
 
     public IReadOnlyList<SetupDunnagePart> DunnageParts { get; set; } = Array.Empty<SetupDunnagePart>();
 
@@ -610,7 +621,7 @@ public sealed class SetupActiveJobSnapshot
     /// is never offered the Die Items.
     /// </para>
     /// </summary>
-    public IReadOnlyList<SetupSubordinatePart> RealDies => Dies
+    public IReadOnlyList<SetupSubordinatePart> RealDies => _realDies ??= Dies
         .Where(die => DieDecisionRules.HasRealDie(die.PartNumber, die.Description))
         .ToArray();
 

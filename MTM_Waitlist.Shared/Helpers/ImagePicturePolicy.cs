@@ -388,6 +388,34 @@ public static class ImagePicturePolicy
         }
 
         var index = 2;
+        while (TryReadJpegMarker(header, ref index, out var marker))
+        {
+            // The end of the image, reached without ever meeting a frame header.
+            if (marker == 0xD9)
+            {
+                return false;
+            }
+
+            if (!TryReadJpegSegment(header, ref index, marker, out width, out height, out var isFrameHeader))
+            {
+                return false;
+            }
+
+            if (isFrameHeader)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Walks to the next marker, stepping over the padding and the markers that carry no payload.
+    /// </summary>
+    /// <returns><see langword="false"/> when the header runs out before another marker is met.</returns>
+    private static bool TryReadJpegMarker(ReadOnlySpan<byte> header, ref int index, out byte marker)
+    {
         while (index + 1 < header.Length)
         {
             if (header[index] != 0xFF)
@@ -397,7 +425,7 @@ public static class ImagePicturePolicy
                 continue;
             }
 
-            var marker = header[index + 1];
+            marker = header[index + 1];
             if (marker == 0xFF)
             {
                 // A fill byte, which a segment may be preceded by any number of.
@@ -412,41 +440,56 @@ public static class ImagePicturePolicy
                 continue;
             }
 
-            // The end of the image, reached without ever meeting a frame header.
-            if (marker == 0xD9)
-            {
-                return false;
-            }
-
-            if (index + 4 > header.Length)
-            {
-                return false;
-            }
-
-            var segmentLength = BinaryPrimitives.ReadUInt16BigEndian(header.Slice(index + 2, 2));
-            if (segmentLength < 2)
-            {
-                return false;
-            }
-
-            // Everything from C0 to CF is a frame header except the Huffman and arithmetic tables and the
-            // reserved CC, and every frame header carries height then width after its precision byte.
-            var isFrameHeader = marker >= 0xC0 && marker <= 0xCF && marker != 0xC4 && marker != 0xC8 && marker != 0xCC;
-            if (isFrameHeader)
-            {
-                if (index + 9 > header.Length)
-                {
-                    return false;
-                }
-
-                height = BinaryPrimitives.ReadUInt16BigEndian(header.Slice(index + 5, 2));
-                width = BinaryPrimitives.ReadUInt16BigEndian(header.Slice(index + 7, 2));
-                return true;
-            }
-
-            index += 2 + segmentLength;
+            return true;
         }
 
+        marker = 0;
         return false;
+    }
+
+    /// <summary>
+    /// Reads the segment at the marker, stepping past it unless it is the frame header that carries the size.
+    /// </summary>
+    /// <returns><see langword="false"/> when the header ends part way through the segment.</returns>
+    private static bool TryReadJpegSegment(
+        ReadOnlySpan<byte> header,
+        ref int index,
+        byte marker,
+        out int width,
+        out int height,
+        out bool isFrameHeader)
+    {
+        width = 0;
+        height = 0;
+        isFrameHeader = false;
+
+        if (index + 4 > header.Length)
+        {
+            return false;
+        }
+
+        var segmentLength = BinaryPrimitives.ReadUInt16BigEndian(header.Slice(index + 2, 2));
+        if (segmentLength < 2)
+        {
+            return false;
+        }
+
+        // Everything from C0 to CF is a frame header except the Huffman and arithmetic tables and the
+        // reserved CC, and every frame header carries height then width after its precision byte.
+        isFrameHeader = marker >= 0xC0 && marker <= 0xCF && marker != 0xC4 && marker != 0xC8 && marker != 0xCC;
+        if (isFrameHeader)
+        {
+            if (index + 9 > header.Length)
+            {
+                return false;
+            }
+
+            height = BinaryPrimitives.ReadUInt16BigEndian(header.Slice(index + 5, 2));
+            width = BinaryPrimitives.ReadUInt16BigEndian(header.Slice(index + 7, 2));
+            return true;
+        }
+
+        index += 2 + segmentLength;
+        return true;
     }
 }

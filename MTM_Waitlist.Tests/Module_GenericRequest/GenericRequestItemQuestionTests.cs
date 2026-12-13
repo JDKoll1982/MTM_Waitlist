@@ -182,7 +182,6 @@ public sealed class GenericRequestItemQuestionTests
             new RecordingGenericRequestSubmitter(),
             new StubPersonIdentity(),
             new StubEmployeeDirectoryService(),
-            new StubGenericRequestPartData(),
             new StubGenericRequestDieData(),
             new FakeDunnageCatalogueReader(),
             new FakeLuggerArrangementService());

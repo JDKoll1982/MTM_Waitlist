@@ -342,24 +342,7 @@ public sealed class ControlInspectorService : IControlInspectorService
         var repoRoot = TryFindRepositoryRoot();
         var candidates = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        void AddCandidate(string? relativePath)
-        {
-            if (string.IsNullOrWhiteSpace(relativePath))
-            {
-                return;
-            }
-
-            var normalized = NormalizeRelativePath(relativePath);
-            if (string.IsNullOrWhiteSpace(normalized))
-            {
-                return;
-            }
-
-            if (repoRoot is null || File.Exists(Path.Combine(repoRoot, normalized.Replace('/', Path.DirectorySeparatorChar))))
-            {
-                candidates.Add(normalized);
-            }
-        }
+        void AddCandidate(string? relativePath) => AddCandidateFile(candidates, repoRoot, relativePath);
 
         foreach (var seed in seedFiles)
         {
@@ -405,6 +388,26 @@ public sealed class ControlInspectorService : IControlInspectorService
             .OrderBy(GetAssociatedFileSortKey)
             .ThenBy(static path => path, StringComparer.OrdinalIgnoreCase)
             .ToArray();
+    }
+
+    /// <summary>Adds one path to the set, normalised and only when the file exists under the repository root.</summary>
+    private static void AddCandidateFile(HashSet<string> candidates, string? repoRoot, string? relativePath)
+    {
+        if (string.IsNullOrWhiteSpace(relativePath))
+        {
+            return;
+        }
+
+        var normalized = NormalizeRelativePath(relativePath);
+        if (string.IsNullOrWhiteSpace(normalized))
+        {
+            return;
+        }
+
+        if (repoRoot is null || File.Exists(Path.Combine(repoRoot, normalized.Replace('/', Path.DirectorySeparatorChar))))
+        {
+            candidates.Add(normalized);
+        }
     }
 
     private static IEnumerable<string> GetTooltipInfrastructureFiles()
@@ -554,52 +557,58 @@ public sealed class ControlInspectorService : IControlInspectorService
     {
         foreach (var relativePath in seedRelativePaths)
         {
-            if (!relativePath.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)
-                && !relativePath.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase))
+            ExpandFromSourceFile(repoRoot, relativePath, addCandidate);
+        }
+    }
+
+    /// <summary>Adds the support types one seed file refers to, when that file can be read.</summary>
+    private static void ExpandFromSourceFile(string repoRoot, string relativePath, Action<string?> addCandidate)
+    {
+        if (!relativePath.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)
+            && !relativePath.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        var absolutePath = Path.Combine(repoRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
+        if (!File.Exists(absolutePath))
+        {
+            return;
+        }
+
+        string content;
+        try
+        {
+            content = File.ReadAllText(absolutePath);
+        }
+        catch (Exception)
+        {
+            return;
+        }
+
+        var typeMatches = System.Text.RegularExpressions.Regex.Matches(
+            content,
+            @"\bMTM_Waitlist\.(Module_(?:Core|Shared|Waitlist|Settings|Setup|Startup|Reporting)(?:\.[A-Za-z0-9_]+)+)",
+            System.Text.RegularExpressions.RegexOptions.CultureInvariant,
+            TimeSpan.FromSeconds(1));
+
+        for (var i = 0; i < typeMatches.Count; i++)
+        {
+            var match = typeMatches[i];
+            var typeName = "MTM_Waitlist." + match.Groups[1].Value;
+            var mapped = TryMapNamespaceTypeNameToPath(typeName);
+            if (mapped is null)
             {
                 continue;
             }
 
-            var absolutePath = Path.Combine(repoRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
-            if (!File.Exists(absolutePath))
+            // Keep this expansion focused on models/converters/shared/core support files.
+            if (!IsSupportAssociatedFile(mapped))
             {
                 continue;
             }
 
-            string content;
-            try
-            {
-                content = File.ReadAllText(absolutePath);
-            }
-            catch (Exception)
-            {
-                continue;
-            }
-
-            var typeMatches = System.Text.RegularExpressions.Regex.Matches(
-                content,
-                @"\bMTM_Waitlist\.(Module_(?:Core|Shared|Waitlist|Settings|Setup|Startup|Reporting)(?:\.[A-Za-z0-9_]+)+)",
-                System.Text.RegularExpressions.RegexOptions.CultureInvariant,
-                TimeSpan.FromSeconds(1));
-
-            for (var i = 0; i < typeMatches.Count; i++)
-            {
-                var match = typeMatches[i];
-                var typeName = "MTM_Waitlist." + match.Groups[1].Value;
-                var mapped = TryMapNamespaceTypeNameToPath(typeName);
-                if (mapped is null)
-                {
-                    continue;
-                }
-
-                // Keep this expansion focused on models/converters/shared/core support files.
-                if (!IsSupportAssociatedFile(mapped))
-                {
-                    continue;
-                }
-
-                addCandidate(mapped);
-            }
+            addCandidate(mapped);
         }
     }
 
@@ -886,29 +895,7 @@ public sealed class ControlInspectorService : IControlInspectorService
 
         if (element is ButtonBase button)
         {
-            if (button.Command is { } command)
-            {
-                var commandType = command.GetType().Name;
-                var methodName = InferCommandMethodName(button);
-                var parameterType = button.CommandParameter?.GetType().Name;
-
-                var commandCaption = methodName is null
-                    ? $"{commandType} bound to ViewModel"
-                    : parameterType is null
-                        ? $"{commandType} \u2192 {methodName}"
-                        : $"{commandType} \u2192 {methodName}({parameterType})";
-                steps.Add(("Command executes", commandCaption));
-
-                if (!string.IsNullOrWhiteSpace(dataContextType))
-                {
-                    steps.Add(("ViewModel reacts", methodName is null ? dataContextType : $"{methodName} on {dataContextType}"));
-                }
-            }
-            else
-            {
-                var viewHint = string.IsNullOrWhiteSpace(declaringViewHint) ? "declaring view" : declaringViewHint;
-                steps.Add(("Code-behind handler", $"Click handler in {viewHint}"));
-            }
+            AddButtonWorkflowSteps(steps, button, dataContextType, declaringViewHint);
         }
         else if (!string.IsNullOrWhiteSpace(dataContextType))
         {
@@ -927,6 +914,37 @@ public sealed class ControlInspectorService : IControlInspectorService
                 ShowChevron = index > 0,
             })
             .ToArray();
+    }
+
+    /// <summary>Describes what a button does, from the command it carries or the handler it falls back to.</summary>
+    private static void AddButtonWorkflowSteps(
+        List<(string Title, string Caption)> steps,
+        ButtonBase button,
+        string dataContextType,
+        string declaringViewHint)
+    {
+        if (button.Command is not { } command)
+        {
+            var viewHint = string.IsNullOrWhiteSpace(declaringViewHint) ? "declaring view" : declaringViewHint;
+            steps.Add(("Code-behind handler", $"Click handler in {viewHint}"));
+            return;
+        }
+
+        var commandType = command.GetType().Name;
+        var methodName = InferCommandMethodName(button);
+        var parameterType = button.CommandParameter?.GetType().Name;
+
+        var commandCaption = methodName is null
+            ? $"{commandType} bound to ViewModel"
+            : parameterType is null
+                ? $"{commandType} \u2192 {methodName}"
+                : $"{commandType} \u2192 {methodName}({parameterType})";
+        steps.Add(("Command executes", commandCaption));
+
+        if (!string.IsNullOrWhiteSpace(dataContextType))
+        {
+            steps.Add(("ViewModel reacts", methodName is null ? dataContextType : $"{methodName} on {dataContextType}"));
+        }
     }
 
     private static (string Title, string Caption) DescribeInteraction(FrameworkElement element)

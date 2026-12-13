@@ -42,7 +42,6 @@ public sealed class GenericRequestLiveStepData : IGenericRequestStepData
     private readonly IGenericRequestSubmitter _submitter;
     private readonly IPersonIdentity _personIdentity;
     private readonly IEmployeeDirectoryService _employeeDirectoryService;
-    private readonly IGenericRequestPartData _partData;
     private readonly IGenericRequestDieData _dieData;
     private readonly IDunnageCatalogueReader _catalogueReader;
     private readonly ILuggerArrangementService _luggerArrangement;
@@ -54,7 +53,6 @@ public sealed class GenericRequestLiveStepData : IGenericRequestStepData
         IGenericRequestSubmitter submitter,
         IPersonIdentity personIdentity,
         IEmployeeDirectoryService employeeDirectoryService,
-        IGenericRequestPartData partData,
         IGenericRequestDieData dieData,
         IDunnageCatalogueReader catalogueReader,
         ILuggerArrangementService luggerArrangement)
@@ -65,7 +63,6 @@ public sealed class GenericRequestLiveStepData : IGenericRequestStepData
         _submitter = submitter ?? throw new ArgumentNullException(nameof(submitter));
         _personIdentity = personIdentity ?? throw new ArgumentNullException(nameof(personIdentity));
         _employeeDirectoryService = employeeDirectoryService ?? throw new ArgumentNullException(nameof(employeeDirectoryService));
-        _partData = partData ?? throw new ArgumentNullException(nameof(partData));
         _dieData = dieData ?? throw new ArgumentNullException(nameof(dieData));
         _catalogueReader = catalogueReader ?? throw new ArgumentNullException(nameof(catalogueReader));
         _luggerArrangement = luggerArrangement ?? throw new ArgumentNullException(nameof(luggerArrangement));
@@ -271,107 +268,14 @@ public sealed class GenericRequestLiveStepData : IGenericRequestStepData
 
         try
         {
-            // The requester is the signed-in person and nobody else: the identity comes from the session and the
-            // account records, never from anything the draft carries (FR-020).
-            var employeeNumber = _personIdentity.EmployeeNumber ?? string.Empty;
-            var storedEmployee = await _employeeDirectoryService
-                .FindByEmployeeIdentifierAsync(employeeNumber, cancellationToken)
-                .ConfigureAwait(false);
-            var verification = EmployeeIdentityVerification.Verify(employeeNumber, storedEmployee);
+            var verification = await VerifyRequesterAsync(cancellationToken).ConfigureAwait(false);
 
             if (!verification.IsValid)
             {
                 return GenericRequestSubmission.Failed(verification.Message, attemptedAtUtc);
             }
 
-            // A die request may be for several dies, and each chosen die is its own request: the request's one value
-            // column holds one die, so folding them together would collapse them on the queue (020 FR-011). Every
-            // other answer raises exactly one request, as it always has.
-            var dies = CapturedDies(draft);
-            var raisedIds = new List<string>();
-            var duplicateMessage = string.Empty;
-
-            foreach (var die in dies)
-            {
-                // The answers a generic request records on itself: the part answer when the request states a proved
-                // part, the dunnage answer when it asked for one, the scrap type when the requester stated it, and
-                // the die when one was chosen. All of them ride the existing answers column.
-                var answers = await AnswersForAsync(draft, die, cancellationToken).ConfigureAwait(false);
-
-                var result = await _submitter
-                    .SubmitAsync(
-                        new GenericRequestSubmitRequest
-                        {
-                            Building = draft.Building,
-                            WorkCenter = draft.WorkCenter,
-                            Category = draft.Category,
-                            Item = draft.ItemCode,
-                            InputValue = die?.DieNumber ?? CapturedValue(draft),
-                            Description = draft.Description,
-                            Answers = answers,
-                            // The job a filled request took its values from is provenance, not identity: the request
-                            // stays generic, keeps no work order as its own, and every row a die request raises
-                            // records the same job because all of them were filled from it (021 FR-011, FR-013).
-                            ProvenanceWorkOrder = draft.JobFill?.WorkOrder,
-                            AcceptedWarnings = draft.AcceptedWarnings.Count == 0 ? null : draft.AcceptedWarnings.ToArray(),
-                            WorkCenterName = _workCenterCatalogService.GetCurrentComputerName(),
-                            RequesterEmployeeNumber = verification.EmployeeNumber,
-                            RequesterEmployeeName = verification.EmployeeName,
-                            RequestedUtc = attemptedAtUtc,
-                            // The due time is deliberately left unset. The store derives it from this request's own
-                            // creation time and the allotment its request type configures, through the same
-                            // UrgencyDeadlineService the work-order flow uses, so one item waits the same length of
-                            // time however the request was raised.
-                            IsOverdue = false,
-                        },
-                        cancellationToken)
-                    .ConfigureAwait(false);
-
-                if (result.Status == GenericRequestSubmitStatus.Raised && result.RequestId is { } raisedId)
-                {
-                    AppLog.Info(
-                        LogCategory,
-                        $"Raised generic request '{raisedId}' for work center '{draft.WorkCenter}', item '{draft.ItemCode}'"
-                        + (die is null ? "." : $", die '{die.DieNumber}'."));
-
-                    raisedIds.Add(raisedId.ToString());
-                    continue;
-                }
-
-                AppLog.Info(LogCategory, $"The generic request was not raised: {result.Status} - {result.Message}");
-
-                // A duplicate is the queue saying the need is already covered, which is an answer rather than a
-                // fault: the other chosen dies are still raised, and the result step shows the queue's own words
-                // when none of them could be (FR-019).
-                if (result.Status == GenericRequestSubmitStatus.DuplicateWarningRequired)
-                {
-                    if (duplicateMessage.Length == 0)
-                    {
-                        duplicateMessage = result.Message;
-                    }
-
-                    continue;
-                }
-
-                // A write that failed proves nothing about the remaining dies, so the walk stops here and says how
-                // much of it landed rather than reporting a whole batch that partly did.
-                var raisedNote = raisedIds.Count == 0
-                    ? string.Empty
-                    : $" {raisedIds.Count} of {dies.Count} requests were raised before it failed.";
-
-                return GenericRequestSubmission.Failed(result.Message + raisedNote, attemptedAtUtc);
-            }
-
-            if (raisedIds.Count > 0)
-            {
-                return GenericRequestSubmission.Raised(raisedIds, attemptedAtUtc);
-            }
-
-            return duplicateMessage.Length > 0
-                ? GenericRequestSubmission.Duplicate(duplicateMessage, attemptedAtUtc)
-                : GenericRequestSubmission.Failed(
-                    "The request could not be raised because the queue did not accept it. Try again.",
-                    attemptedAtUtc);
+            return await RaiseRequestsAsync(draft, verification, attemptedAtUtc, cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -384,6 +288,170 @@ public sealed class GenericRequestLiveStepData : IGenericRequestStepData
                 "The request could not be raised because the queue could not be reached. Try again.",
                 attemptedAtUtc);
         }
+    }
+
+    /// <summary>
+    /// Reads the signed-in person's employee record and checks that they may raise a request.
+    /// </summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    private async Task<EmployeeVerificationResult> VerifyRequesterAsync(CancellationToken cancellationToken)
+    {
+        // The requester is the signed-in person and nobody else: the identity comes from the session and the
+        // account records, never from anything the draft carries (FR-020).
+        var employeeNumber = _personIdentity.EmployeeNumber ?? string.Empty;
+        var storedEmployee = await _employeeDirectoryService
+            .FindByEmployeeIdentifierAsync(employeeNumber, cancellationToken)
+            .ConfigureAwait(false);
+        return EmployeeIdentityVerification.Verify(employeeNumber, storedEmployee);
+    }
+
+    /// <summary>
+    /// Raises every request the draft makes, accumulating what the queue answered, and reports the batch.
+    /// </summary>
+    private async Task<GenericRequestSubmission> RaiseRequestsAsync(
+        GenericRequestDraft draft,
+        EmployeeVerificationResult verification,
+        DateTimeOffset attemptedAtUtc,
+        CancellationToken cancellationToken)
+    {
+        // A die request may be for several dies, and each chosen die is its own request: the request's one value
+        // column holds one die, so folding them together would collapse them on the queue (020 FR-011). Every
+        // other answer raises exactly one request, as it always has.
+        var dies = CapturedDies(draft);
+        var raisedIds = new List<string>();
+        var duplicateMessage = string.Empty;
+
+        foreach (var die in dies)
+        {
+            var outcome = await RaiseRequestForDieAsync(draft, die, verification, attemptedAtUtc, cancellationToken)
+                .ConfigureAwait(false);
+
+            var raisedId = outcome.RaisedId;
+            if (raisedId is not null)
+            {
+                raisedIds.Add(raisedId);
+                continue;
+            }
+
+            // A duplicate is the queue saying the need is already covered, which is an answer rather than a
+            // fault: the other chosen dies are still raised, and the result step shows the queue's own words
+            // when none of them could be (FR-019).
+            var duplicate = outcome.DuplicateMessage;
+            if (duplicate is not null)
+            {
+                if (duplicateMessage.Length == 0)
+                {
+                    duplicateMessage = duplicate;
+                }
+
+                continue;
+            }
+
+            // A write that failed proves nothing about the remaining dies, so the walk stops here and says how
+            // much of it landed rather than reporting a whole batch that partly did.
+            var raisedNote = raisedIds.Count == 0
+                ? string.Empty
+                : $" {raisedIds.Count} of {dies.Count} requests were raised before it failed.";
+
+            return GenericRequestSubmission.Failed(outcome.FailureMessage + raisedNote, attemptedAtUtc);
+        }
+
+        return ConcludeBatch(raisedIds, duplicateMessage, attemptedAtUtc);
+    }
+
+    /// <summary>
+    /// Reports a batch in which nothing failed: what was raised, else the queue's duplicate, else its refusal.
+    /// </summary>
+    private static GenericRequestSubmission ConcludeBatch(
+        List<string> raisedIds,
+        string duplicateMessage,
+        DateTimeOffset attemptedAtUtc)
+    {
+        if (raisedIds.Count > 0)
+        {
+            return GenericRequestSubmission.Raised(raisedIds, attemptedAtUtc);
+        }
+
+        if (duplicateMessage.Length > 0)
+        {
+            return GenericRequestSubmission.Duplicate(duplicateMessage, attemptedAtUtc);
+        }
+
+        return GenericRequestSubmission.Failed(
+            "The request could not be raised because the queue did not accept it. Try again.",
+            attemptedAtUtc);
+    }
+
+    /// <summary>
+    /// Raises the one request a chosen die makes — the single request a non-die request makes — and reports what
+    /// the queue answered.
+    /// </summary>
+    private async Task<DieRaiseOutcome> RaiseRequestForDieAsync(
+        GenericRequestDraft draft,
+        GenericRequestDieOption? die,
+        EmployeeVerificationResult verification,
+        DateTimeOffset attemptedAtUtc,
+        CancellationToken cancellationToken)
+    {
+        // The answers a generic request records on itself: the part answer when the request states a proved
+        // part, the dunnage answer when it asked for one, the scrap type when the requester stated it, and
+        // the die when one was chosen. All of them ride the existing answers column.
+        var answers = await AnswersForAsync(draft, die, cancellationToken).ConfigureAwait(false);
+
+        var result = await _submitter
+            .SubmitAsync(
+                new GenericRequestSubmitRequest
+                {
+                    Building = draft.Building,
+                    WorkCenter = draft.WorkCenter,
+                    Category = draft.Category,
+                    Item = draft.ItemCode,
+                    InputValue = die?.DieNumber ?? CapturedValue(draft),
+                    Description = draft.Description,
+                    Answers = answers,
+                    // The job a filled request took its values from is provenance, not identity: the request
+                    // stays generic, keeps no work order as its own, and every row a die request raises
+                    // records the same job because all of them were filled from it (021 FR-011, FR-013).
+                    ProvenanceWorkOrder = draft.JobFill?.WorkOrder,
+                    AcceptedWarnings = draft.AcceptedWarnings.Count == 0 ? null : draft.AcceptedWarnings.ToArray(),
+                    WorkCenterName = _workCenterCatalogService.GetCurrentComputerName(),
+                    RequesterEmployeeNumber = verification.EmployeeNumber,
+                    RequesterEmployeeName = verification.EmployeeName,
+                    RequestedUtc = attemptedAtUtc,
+                    // The due time is deliberately left unset. The store derives it from this request's own
+                    // creation time and the allotment its request type configures, through the same
+                    // UrgencyDeadlineService the work-order flow uses, so one item waits the same length of
+                    // time however the request was raised.
+                    IsOverdue = false,
+                },
+                cancellationToken)
+            .ConfigureAwait(false);
+
+        if (result.Status == GenericRequestSubmitStatus.Raised && result.RequestId is { } raisedId)
+        {
+            AppLog.Info(
+                LogCategory,
+                $"Raised generic request '{raisedId}' for work center '{draft.WorkCenter}', item '{draft.ItemCode}'"
+                + (die is null ? "." : $", die '{die.DieNumber}'."));
+
+            return DieRaiseOutcome.Raised(raisedId.ToString());
+        }
+
+        AppLog.Info(LogCategory, $"The generic request was not raised: {result.Status} - {result.Message}");
+
+        return result.Status == GenericRequestSubmitStatus.DuplicateWarningRequired
+            ? DieRaiseOutcome.Duplicate(result.Message)
+            : DieRaiseOutcome.Failed(result.Message);
+    }
+
+    /// <summary>What raising the request for one chosen die produced.</summary>
+    private readonly record struct DieRaiseOutcome(string? RaisedId, string? DuplicateMessage, string? FailureMessage)
+    {
+        public static DieRaiseOutcome Raised(string raisedId) => new(raisedId, null, null);
+
+        public static DieRaiseOutcome Duplicate(string message) => new(null, message, null);
+
+        public static DieRaiseOutcome Failed(string message) => new(null, null, message);
     }
 
     /// <summary>

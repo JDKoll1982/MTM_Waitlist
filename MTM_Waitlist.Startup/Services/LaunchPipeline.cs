@@ -273,106 +273,12 @@ internal sealed class LaunchPipeline : ILaunchPipeline
                     continue;
                 }
 
-                var descriptor = descriptors[index];
+                var outcome = await RunEntryAsync(descriptors, index, budget, handled, cancellationToken)
+                    .ConfigureAwait(false);
 
-                // A person is needed from the point identity is resolved. Read before the step rather than after
-                // it, so the launch stops for the sign-in form rather than trying to resolve somebody who has not
-                // arrived. A sign-in held already — the remembered path — passes straight through (FR-014).
-                if (string.Equals(descriptor.Id, ResolvePersonStepId, StringComparison.Ordinal)
-                    && !_person.IsSignedIn
-                    && !_pendingSignIn.HasSignInToPresent)
+                if (outcome is { } stop)
                 {
-                    StartupTrace.Stage(LogModule, "Nobody is signed in and no sign-in is held, so the launch is handed to the sign-in surface.");
-                    return HandOver(LaunchOutcome.SignIn);
-                }
-
-                // The shell is only ever opened for a signed-in person (S4): there is no continue-anyway path past
-                // this, and a launch that reached here without a person is handed to the sign-in surface instead.
-                if (string.Equals(descriptor.Id, ShellStepId, StringComparison.Ordinal) && !_person.IsSignedIn)
-                {
-                    StartupTrace.Stage(LogModule, "The shell was reached with nobody signed in, so the launch is handed to the sign-in surface.");
-                    return HandOver(LaunchOutcome.SignIn);
-                }
-
-                if (LaunchStepGroups.GroupStartingAt(descriptors, index) is { } group)
-                {
-                    var stopped = await RunGroupAsync(group, descriptors, budget, handled, cancellationToken)
-                        .ConfigureAwait(false);
-
-                    if (stopped is { } outcome)
-                    {
-                        return outcome;
-                    }
-
-                    continue;
-                }
-
-                if (!_steps.TryGetValue(descriptor.Id, out var step))
-                {
-                    // Not built yet. The entry stays in the count so the surface shows the sequence honestly.
-                    StartupTrace.Detail(LogModule, $"'{descriptor.Id}' has no implementation, so it is passed over.");
-                    continue;
-                }
-
-                var stepOutcome = await _runner.RunAsync(step, BuildContext(), budget.Token).ConfigureAwait(false);
-
-                if (stepOutcome.Status is LaunchStepStatus.Failed)
-                {
-                    // Nothing supplies a connection, so there is no store to read and nobody to check a sign-in
-                    // against. That is the state a computer is in the first time it runs, not a fault to report and
-                    // stop on, so the person is handed to the surface that asks for the details — and the step is
-                    // then retried from the same place, which is what carries the launch on to machine setup or
-                    // sign-in once the details are in (FR-001, FR-019).
-                    if (string.Equals(descriptor.Id, LocalSettingsStepId, StringComparison.Ordinal))
-                    {
-                        StartupTrace.Stage(LogModule, "'read-local-settings' failed, which is the first-run state, so the launch is handed to the connection surface.");
-                        return HandOver(LaunchOutcome.ConnectionSetup);
-                    }
-
-                    StartupTrace.Stage(LogModule, $"'{descriptor.Id}' failed, so the launch is stopping at a stated stop.");
-                    return HandOver(LaunchOutcome.Blocked);
-                }
-
-                // A new PIN replaces the credential this process signed in with, and the identity this process holds
-                // was accepted on the credential that has just been replaced. So this launch does not carry on over
-                // it: the application is started again and the person signs in with the PIN they chose (FR-013). The
-                // reason goes through the ending route, which is what states it before the process goes (FR-008).
-                if (string.Equals(descriptor.Id, SetNewPasswordStepId, StringComparison.Ordinal)
-                    && stepOutcome.Status is LaunchStepStatus.Succeeded
-                    && StartAgainAfterTheNewPin())
-                {
-                    StartupTrace.Stage(LogModule, "The new PIN is in the store and a replacement instance is starting, so this launch ends.");
-                    return End("The new PIN has been set, so the application is starting again on it.");
-                }
-
-                if (string.Equals(descriptor.Id, MachineReadinessStepId, StringComparison.Ordinal))
-                {
-                    var state = await ReadConfigurationStateAsync(descriptor, budget.Token).ConfigureAwait(false);
-
-                    if (state is null)
-                    {
-                        // The verdict could not be read within the step's own bound, so the machine cannot be shown
-                        // to be configured and the launch may not carry on as though it were (FR-006, FR-009).
-                        StartupTrace.Gap(LogModule, "This computer's configuration could not be confirmed, so the launch cannot carry on.");
-                        return budget.IsReached ? StopForBudget(budget) : HandOver(LaunchOutcome.Blocked);
-                    }
-
-                    StartupTrace.Detail(LogModule, $"This computer reports IsConfigured={state.IsConfigured}.");
-
-                    if (!state.IsConfigured)
-                    {
-                        // The pipeline, not a screen, is what refuses to continue here (FR-006, S10.1).
-                        StartupTrace.Stage(LogModule, "This computer is not configured, so the launch is handed to machine setup.");
-                        return HandOver(LaunchOutcome.MachineSetup);
-                    }
-                }
-
-                if (string.Equals(descriptor.Id, ShellStepId, StringComparison.Ordinal))
-                {
-                    budget.MarkCompleted();
-
-                    StartupTrace.Stage(LogModule, "Every step before the shell is done, so the launch is handed to the main screens.");
-                    return HandOver(LaunchOutcome.MainScreens);
+                    return stop;
                 }
             }
         }
@@ -392,6 +298,120 @@ internal sealed class LaunchPipeline : ILaunchPipeline
         return HandOver(_person.IsSignedIn ? LaunchOutcome.MainScreens : LaunchOutcome.SignIn);
     }
 
+    /// <summary>Runs one position in the catalogue, answering the stop it caused or <c>null</c> to carry on.</summary>
+    private async Task<LaunchOutcome?> RunEntryAsync(
+        IReadOnlyList<LaunchStep> descriptors,
+        int index,
+        LaunchBudget budget,
+        HashSet<int> handled,
+        CancellationToken cancellationToken)
+    {
+        var descriptor = descriptors[index];
+
+        // A person is needed from the point identity is resolved. Read before the step rather than after
+        // it, so the launch stops for the sign-in form rather than trying to resolve somebody who has not
+        // arrived. A sign-in held already — the remembered path — passes straight through (FR-014).
+        if (string.Equals(descriptor.Id, ResolvePersonStepId, StringComparison.Ordinal)
+            && !_person.IsSignedIn
+            && !_pendingSignIn.HasSignInToPresent)
+        {
+            StartupTrace.Stage(LogModule, "Nobody is signed in and no sign-in is held, so the launch is handed to the sign-in surface.");
+            return HandOver(LaunchOutcome.SignIn);
+        }
+
+        // The shell is only ever opened for a signed-in person (S4): there is no continue-anyway path past
+        // this, and a launch that reached here without a person is handed to the sign-in surface instead.
+        if (string.Equals(descriptor.Id, ShellStepId, StringComparison.Ordinal) && !_person.IsSignedIn)
+        {
+            StartupTrace.Stage(LogModule, "The shell was reached with nobody signed in, so the launch is handed to the sign-in surface.");
+            return HandOver(LaunchOutcome.SignIn);
+        }
+
+        if (LaunchStepGroups.GroupStartingAt(descriptors, index) is { } group)
+        {
+            return await RunGroupAsync(group, descriptors, budget, handled, cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        if (!_steps.TryGetValue(descriptor.Id, out var step))
+        {
+            // Not built yet. The entry stays in the count so the surface shows the sequence honestly.
+            StartupTrace.Detail(LogModule, $"'{descriptor.Id}' has no implementation, so it is passed over.");
+            return null;
+        }
+
+        var stepOutcome = await _runner.RunAsync(step, BuildContext(), budget.Token).ConfigureAwait(false);
+
+        return await InspectStepOutcomeAsync(descriptor, stepOutcome, budget).ConfigureAwait(false);
+    }
+
+    /// <summary>Reads what one step's answer means for the launch, and answers the stop it causes if any.</summary>
+    private async Task<LaunchOutcome?> InspectStepOutcomeAsync(
+        LaunchStep descriptor,
+        LaunchStepOutcome stepOutcome,
+        LaunchBudget budget)
+    {
+        if (stepOutcome.Status is LaunchStepStatus.Failed)
+        {
+            // Nothing supplies a connection, so there is no store to read and nobody to check a sign-in
+            // against. That is the state a computer is in the first time it runs, not a fault to report and
+            // stop on, so the person is handed to the surface that asks for the details — and the step is
+            // then retried from the same place, which is what carries the launch on to machine setup or
+            // sign-in once the details are in (FR-001, FR-019).
+            if (string.Equals(descriptor.Id, LocalSettingsStepId, StringComparison.Ordinal))
+            {
+                StartupTrace.Stage(LogModule, "'read-local-settings' failed, which is the first-run state, so the launch is handed to the connection surface.");
+                return HandOver(LaunchOutcome.ConnectionSetup);
+            }
+
+            StartupTrace.Stage(LogModule, $"'{descriptor.Id}' failed, so the launch is stopping at a stated stop.");
+            return HandOver(LaunchOutcome.Blocked);
+        }
+
+        // A new PIN replaces the credential this process signed in with, and the identity this process holds
+        // was accepted on the credential that has just been replaced. So this launch does not carry on over
+        // it: the application is started again and the person signs in with the PIN they chose (FR-013). The
+        // reason goes through the ending route, which is what states it before the process goes (FR-008).
+        if (string.Equals(descriptor.Id, SetNewPasswordStepId, StringComparison.Ordinal)
+            && stepOutcome.Status is LaunchStepStatus.Succeeded
+            && StartAgainAfterTheNewPin())
+        {
+            StartupTrace.Stage(LogModule, "The new PIN is in the store and a replacement instance is starting, so this launch ends.");
+            return End("The new PIN has been set, so the application is starting again on it.");
+        }
+
+        if (string.Equals(descriptor.Id, MachineReadinessStepId, StringComparison.Ordinal))
+        {
+            var state = await ReadConfigurationStateAsync(descriptor, budget.Token).ConfigureAwait(false);
+
+            if (state is null)
+            {
+                // The verdict could not be read within the step's own bound, so the machine cannot be shown
+                // to be configured and the launch may not carry on as though it were (FR-006, FR-009).
+                StartupTrace.Gap(LogModule, "This computer's configuration could not be confirmed, so the launch cannot carry on.");
+                return budget.IsReached ? StopForBudget(budget) : HandOver(LaunchOutcome.Blocked);
+            }
+
+            StartupTrace.Detail(LogModule, $"This computer reports IsConfigured={state.IsConfigured}.");
+
+            if (!state.IsConfigured)
+            {
+                // The pipeline, not a screen, is what refuses to continue here (FR-006, S10.1).
+                StartupTrace.Stage(LogModule, "This computer is not configured, so the launch is handed to machine setup.");
+                return HandOver(LaunchOutcome.MachineSetup);
+            }
+        }
+
+        if (string.Equals(descriptor.Id, ShellStepId, StringComparison.Ordinal))
+        {
+            budget.MarkCompleted();
+
+            StartupTrace.Stage(LogModule, "Every step before the shell is done, so the launch is handed to the main screens.");
+            return HandOver(LaunchOutcome.MainScreens);
+        }
+
+        return null;
+    }
     /// <summary>
     /// Runs one group's members at the same time, each still under its own stated maximum, and answers the stop
     /// the group caused or <c>null</c> when the walk carries on (FR-026, FR-027, FR-036).

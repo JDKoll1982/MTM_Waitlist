@@ -481,57 +481,14 @@ public sealed class WaitlistRequestService : IWaitlistRequestService
             return false;
         }
 
-        var nextStatus = normalizedStatus switch
-        {
-            "Pending" => "Pending",
-            "Accepted" => "Accepted",
-            "Completed" => "Completed",
-            "Canceled" => "Canceled",
-            _ => throw new ArgumentOutOfRangeException(nameof(status), $"Unsupported request status '{status}'.")
-        };
+        var nextStatus = NormalizeStatus(normalizedStatus, status);
 
         if (!IsValidStatusTransition(existing.Status, nextStatus))
         {
             return false;
         }
 
-        var updated = new WaitlistRequest
-        {
-            Id = existing.Id,
-            Building = existing.Building,
-            WorkCenter = existing.WorkCenter,
-            Category = existing.Category,
-            Item = existing.Item,
-            InputValue = existing.InputValue,
-            HandlerStatus = existing.HandlerStatus,
-            Answers = existing.Answers,
-            ActiveSetupJobId = existing.ActiveSetupJobId,
-            WorkCenterName = existing.WorkCenterName,
-            RequesterEmployeeNumber = existing.RequesterEmployeeNumber,
-            RequesterEmployeeName = existing.RequesterEmployeeName,
-            Status = nextStatus,
-            RequestedUtc = existing.RequestedUtc,
-            TargetTimeUtc = existing.TargetTimeUtc,
-            IsOverdue = existing.IsOverdue,
-            AssignedMaterialHandler = existing.AssignedMaterialHandler,
-            AssignedMaterialHandlerName = existing.AssignedMaterialHandlerName,
-            CancellationReason = string.Equals(nextStatus, "Canceled", StringComparison.OrdinalIgnoreCase)
-                ? (string.IsNullOrWhiteSpace(cancellationReason) ? existing.CancellationReason : cancellationReason.Trim())
-                : null,
-            CanceledUtc = string.Equals(nextStatus, "Canceled", StringComparison.OrdinalIgnoreCase) ? DateTimeOffset.UtcNow : null,
-            CanceledByEmployeeNumber = string.Equals(nextStatus, "Canceled", StringComparison.OrdinalIgnoreCase)
-                ? (string.IsNullOrWhiteSpace(canceledByEmployeeNumber) ? existing.CanceledByEmployeeNumber : canceledByEmployeeNumber.Trim())
-                : null,
-            AcceptedUtc = string.Equals(nextStatus, "Accepted", StringComparison.OrdinalIgnoreCase)
-                ? (existing.AcceptedUtc ?? DateTimeOffset.UtcNow)
-                : existing.AcceptedUtc,
-            CompletedUtc = string.Equals(nextStatus, "Completed", StringComparison.OrdinalIgnoreCase)
-                ? (existing.CompletedUtc ?? DateTimeOffset.UtcNow)
-                : existing.CompletedUtc,
-            ReleasedUtc = existing.ReleasedUtc,
-            Note = existing.Note,
-            LastMessageUtc = existing.LastMessageUtc,
-        };
+        var updated = WithNextStatus(existing, nextStatus, cancellationReason, canceledByEmployeeNumber);
 
         _requests[requestId] = updated;
         AppLog.Info(
@@ -553,8 +510,8 @@ public sealed class WaitlistRequestService : IWaitlistRequestService
                     ["p_public_id"] = requestId.ToString(),
                     ["p_status"] = nextStatus,
                     ["p_assigned_material_handler"] = updated.AssignedMaterialHandler,
-                    ["p_cancellation_reason"] = string.Equals(nextStatus, "Canceled", StringComparison.OrdinalIgnoreCase) ? cancellationReason : null,
-                    ["p_canceled_by_employee_number"] = string.Equals(nextStatus, "Canceled", StringComparison.OrdinalIgnoreCase) ? canceledByEmployeeNumber : null,
+                    ["p_cancellation_reason"] = string.Equals(nextStatus, CanceledStatus, StringComparison.OrdinalIgnoreCase) ? cancellationReason : null,
+                    ["p_canceled_by_employee_number"] = string.Equals(nextStatus, CanceledStatus, StringComparison.OrdinalIgnoreCase) ? canceledByEmployeeNumber : null,
                     ["p_note"] = updated.Note,
                     ["p_expected_status"] = existing.Status,
                 },
@@ -566,6 +523,67 @@ public sealed class WaitlistRequestService : IWaitlistRequestService
         RequestsChanged?.Invoke(this, EventArgs.Empty);
         await Task.CompletedTask.ConfigureAwait(false);
         return true;
+    }
+
+    /// <summary>The one status this service cancels a request into.</summary>
+    private const string CanceledStatus = "Canceled";
+
+    /// <summary>The status the caller named, refusing a word the request model does not carry.</summary>
+    private static string NormalizeStatus(string normalizedStatus, string? status) => normalizedStatus switch
+    {
+        "Pending" => "Pending",
+        "Accepted" => "Accepted",
+        "Completed" => "Completed",
+        CanceledStatus => CanceledStatus,
+        _ => throw new ArgumentOutOfRangeException(nameof(status), $"Unsupported request status '{status}'.")
+    };
+
+    /// <summary>Copies a request onto its next status, stamping only the times that status gives.</summary>
+    private static WaitlistRequest WithNextStatus(
+        WaitlistRequest existing,
+        string nextStatus,
+        string? cancellationReason,
+        string? canceledByEmployeeNumber)
+    {
+        var isCanceled = string.Equals(nextStatus, CanceledStatus, StringComparison.OrdinalIgnoreCase);
+
+        return new WaitlistRequest
+        {
+            Id = existing.Id,
+            Building = existing.Building,
+            WorkCenter = existing.WorkCenter,
+            Category = existing.Category,
+            Item = existing.Item,
+            InputValue = existing.InputValue,
+            HandlerStatus = existing.HandlerStatus,
+            Answers = existing.Answers,
+            ActiveSetupJobId = existing.ActiveSetupJobId,
+            WorkCenterName = existing.WorkCenterName,
+            RequesterEmployeeNumber = existing.RequesterEmployeeNumber,
+            RequesterEmployeeName = existing.RequesterEmployeeName,
+            Status = nextStatus,
+            RequestedUtc = existing.RequestedUtc,
+            TargetTimeUtc = existing.TargetTimeUtc,
+            IsOverdue = existing.IsOverdue,
+            AssignedMaterialHandler = existing.AssignedMaterialHandler,
+            AssignedMaterialHandlerName = existing.AssignedMaterialHandlerName,
+            CancellationReason = isCanceled
+                ? (string.IsNullOrWhiteSpace(cancellationReason) ? existing.CancellationReason : cancellationReason.Trim())
+                : null,
+            CanceledUtc = isCanceled ? DateTimeOffset.UtcNow : null,
+            CanceledByEmployeeNumber = isCanceled
+                ? (string.IsNullOrWhiteSpace(canceledByEmployeeNumber) ? existing.CanceledByEmployeeNumber : canceledByEmployeeNumber.Trim())
+                : null,
+            AcceptedUtc = string.Equals(nextStatus, "Accepted", StringComparison.OrdinalIgnoreCase)
+                ? (existing.AcceptedUtc ?? DateTimeOffset.UtcNow)
+                : existing.AcceptedUtc,
+            CompletedUtc = string.Equals(nextStatus, "Completed", StringComparison.OrdinalIgnoreCase)
+                ? (existing.CompletedUtc ?? DateTimeOffset.UtcNow)
+                : existing.CompletedUtc,
+            ReleasedUtc = existing.ReleasedUtc,
+            Note = existing.Note,
+            LastMessageUtc = existing.LastMessageUtc,
+        };
     }
 
     public async Task<WaitlistRequestCancelResult> CancelOwnRequestAsync(
@@ -599,7 +617,7 @@ public sealed class WaitlistRequestService : IWaitlistRequestService
             return WaitlistRequestCancelResult.NotInCancelableState();
         }
 
-        var transitioned = await TransitionStatusAsync(requestId, "Canceled", reason, normalizedRequester, cancellationToken).ConfigureAwait(false);
+        var transitioned = await TransitionStatusAsync(requestId, CanceledStatus, reason, normalizedRequester, cancellationToken).ConfigureAwait(false);
         if (!transitioned)
         {
             return WaitlistRequestCancelResult.Failed();
@@ -1168,10 +1186,10 @@ public sealed class WaitlistRequestService : IWaitlistRequestService
 
         return current switch
         {
-            "Pending" => next is "Accepted" or "Canceled" or "Completed",
-            "Accepted" => next is "Completed" or "Canceled",
+            "Pending" => next is "Accepted" or CanceledStatus or "Completed",
+            "Accepted" => next is "Completed" or CanceledStatus,
             "Completed" => false,
-            "Canceled" => false,
+            CanceledStatus => false,
             _ => false,
         };
     }
@@ -1186,24 +1204,10 @@ public sealed class WaitlistRequestService : IWaitlistRequestService
         }
 
         var resolvedItem = ResolveItemCode(draft);
-        if (string.IsNullOrWhiteSpace(draft.Building) || string.IsNullOrWhiteSpace(draft.WorkCenter) || string.IsNullOrWhiteSpace(resolvedItem))
+        var validation = ValidateDraft(draft, resolvedItem);
+        if (validation is not null)
         {
-            return WaitlistRequestSubmitResult.ValidationFailure("Building, Work Center, and item are required.");
-        }
-
-        if (string.IsNullOrWhiteSpace(draft.ActiveSetupJobId) && !draft.IsGeneric)
-        {
-            return WaitlistRequestSubmitResult.ValidationFailure("A valid active setup job is required before submitting a waitlist request.");
-        }
-
-        if (string.IsNullOrWhiteSpace(draft.WorkCenterName))
-        {
-            return WaitlistRequestSubmitResult.ValidationFailure("The current workstation name is required before submitting a waitlist request.");
-        }
-
-        if (string.IsNullOrWhiteSpace(draft.RequesterEmployeeNumber) || string.IsNullOrWhiteSpace(draft.RequesterEmployeeName))
-        {
-            return WaitlistRequestSubmitResult.ValidationFailure("The verified requester employee identity is required before submitting a waitlist request.");
+            return validation;
         }
 
         var normalizedDraftInput = draft.InputValue?.Trim();
@@ -1234,24 +1238,86 @@ public sealed class WaitlistRequestService : IWaitlistRequestService
 
         // Workflow 08: if the flow did not already set a due time, derive one from the request's created time and
         // its sub-type's max-allotted time (UrgencyDeadlineService) so every submitted request carries a deadline.
-        var resolvedTargetUtc = draft.TargetTimeUtc;
-        if (resolvedTargetUtc is null && _urgencyDeadlineService is not null)
-        {
-            try
-            {
-                var urgency = await _urgencyDeadlineService
-                    .ComputeAsync(draft.RequestedUtc, resolvedItem, DateTimeOffset.UtcNow, cancellationToken)
-                    .ConfigureAwait(false);
-                resolvedTargetUtc = urgency.DueUtc;
-            }
-            catch (Exception ex)
-            {
-                AppLog.Error("WaitlistRequest", ex, "Failed to derive the urgency deadline for a new request.");
-            }
-        }
+        var resolvedTargetUtc = await ResolveTargetTimeAsync(draft, resolvedItem, cancellationToken).ConfigureAwait(false);
 
         var capturedAnswers = NormalizeAnswers(draft.Answers);
-        var request = new WaitlistRequest
+        var request = BuildRequestFromDraft(draft, resolvedItem, capturedAnswers, resolvedTargetUtc);
+
+        // Waitlist requests are REAL mtm_waitlist data and are always persisted (FR-001, SC-002).
+        // Persist whenever a helper server is configured.
+        var persistenceFailure = await PersistRequestAsync(request, capturedAnswers, cancellationToken)
+            .ConfigureAwait(false);
+        if (persistenceFailure is not null)
+        {
+            return persistenceFailure;
+        }
+
+        _requests[request.Id] = request;
+        await RecordAuditAsync(request.Id, null, null, "Created", request.RequesterEmployeeNumber, request.RequesterEmployeeName, request.InputValue, cancellationToken);
+        RequestsChanged?.Invoke(this, EventArgs.Empty);
+        AppLog.Info("WaitlistRequest", $"Request stored in session and production route acknowledged. Id='{request.Id}', Building='{request.Building}', WorkCenter='{request.WorkCenter}', Category='{request.Category}', Item='{request.Item}', ActiveJobId='{request.ActiveSetupJobId}', Requester='{request.RequesterEmployeeNumber}'.");
+        await NotifyRequestCreatedAsync(request).ConfigureAwait(false);
+        return WaitlistRequestSubmitResult.Success(request);
+    }
+
+    /// <summary>Refuses a draft that cannot become a request, stating which detail is missing.</summary>
+    private static WaitlistRequestSubmitResult? ValidateDraft(WaitlistRequestDraft draft, string resolvedItem)
+    {
+        if (string.IsNullOrWhiteSpace(draft.Building) || string.IsNullOrWhiteSpace(draft.WorkCenter) || string.IsNullOrWhiteSpace(resolvedItem))
+        {
+            return WaitlistRequestSubmitResult.ValidationFailure("Building, Work Center, and item are required.");
+        }
+
+        if (string.IsNullOrWhiteSpace(draft.ActiveSetupJobId) && !draft.IsGeneric)
+        {
+            return WaitlistRequestSubmitResult.ValidationFailure("A valid active setup job is required before submitting a waitlist request.");
+        }
+
+        if (string.IsNullOrWhiteSpace(draft.WorkCenterName))
+        {
+            return WaitlistRequestSubmitResult.ValidationFailure("The current workstation name is required before submitting a waitlist request.");
+        }
+
+        if (string.IsNullOrWhiteSpace(draft.RequesterEmployeeNumber) || string.IsNullOrWhiteSpace(draft.RequesterEmployeeName))
+        {
+            return WaitlistRequestSubmitResult.ValidationFailure("The verified requester employee identity is required before submitting a waitlist request.");
+        }
+
+        return null;
+    }
+
+    /// <summary>Derives the request's due time when the flow did not already set one.</summary>
+    private async Task<DateTimeOffset?> ResolveTargetTimeAsync(
+        WaitlistRequestDraft draft,
+        string resolvedItem,
+        CancellationToken cancellationToken)
+    {
+        if (draft.TargetTimeUtc is not null || _urgencyDeadlineService is null)
+        {
+            return draft.TargetTimeUtc;
+        }
+
+        try
+        {
+            var urgency = await _urgencyDeadlineService
+                .ComputeAsync(draft.RequestedUtc, resolvedItem, DateTimeOffset.UtcNow, cancellationToken)
+                .ConfigureAwait(false);
+            return urgency.DueUtc;
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("WaitlistRequest", ex, "Failed to derive the urgency deadline for a new request.");
+            return null;
+        }
+    }
+
+    /// <summary>Builds the stored request from a draft that has passed every check.</summary>
+    private static WaitlistRequest BuildRequestFromDraft(
+        WaitlistRequestDraft draft,
+        string resolvedItem,
+        Dictionary<string, string>? capturedAnswers,
+        DateTimeOffset? resolvedTargetUtc) =>
+        new()
         {
             Building = draft.Building.Trim(),
             WorkCenter = draft.WorkCenter.Trim(),
@@ -1275,56 +1341,60 @@ public sealed class WaitlistRequestService : IWaitlistRequestService
             Note = string.IsNullOrWhiteSpace(draft.Note) ? null : draft.Note.Trim(),
         };
 
-        // Waitlist requests are REAL mtm_waitlist data and are always persisted (FR-001, SC-002).
-        // Persist whenever a helper server is configured.
-        if (_mySqlHelperServer is not null)
+    /// <summary>
+    /// Inserts the request through the store when one is configured, answering the failure to report or
+    /// <see langword="null"/> when the request landed.
+    /// </summary>
+    private async Task<WaitlistRequestSubmitResult?> PersistRequestAsync(
+        WaitlistRequest request,
+        Dictionary<string, string>? capturedAnswers,
+        CancellationToken cancellationToken)
+    {
+        if (_mySqlHelperServer is null)
         {
-            var affectedRows = await _mySqlHelperServer.ExecuteStoredProcedureNonQueryAsync(
-                "sp_waitlist_request_insert",
-                new Dictionary<string, object?>
-                {
-                    ["p_public_id"] = request.Id.ToString(),
-                    ["p_building"] = request.Building,
-                    ["p_work_center"] = request.WorkCenter,
-                    ["p_category"] = request.Category,
-                    ["p_item"] = request.Item,
-                    ["p_input_value"] = request.InputValue,
-                    ["p_active_setup_job_id"] = request.ActiveSetupJobId,
-                    ["p_work_center_name"] = request.WorkCenterName,
-                    ["p_requester_employee_number"] = request.RequesterEmployeeNumber,
-                    ["p_requester_employee_name"] = request.RequesterEmployeeName,
-                    ["p_status"] = request.Status,
-                    ["p_requested_utc"] = request.RequestedUtc.UtcDateTime,
-                    ["p_target_time_utc"] = request.TargetTimeUtc?.UtcDateTime,
-                    ["p_is_overdue"] = request.IsOverdue,
-                    ["p_assigned_material_handler"] = request.AssignedMaterialHandler,
-                    ["p_cancellation_reason"] = request.CancellationReason,
-                    ["p_note"] = request.Note,
-                    ["p_answers_json"] = SerializeAnswers(capturedAnswers),
-                    ["p_is_generic"] = request.IsGeneric ? 1 : 0,
-                    ["p_description"] = request.Description,
-                    ["p_accepted_warnings_json"] = SerializeWarnings(request.AcceptedWarnings),
-                    ["p_provenance_work_order"] = request.ProvenanceWorkOrder,
-                },
-                MySqlDatabaseTarget.MtmWaitlist,
-                cancellationToken).ConfigureAwait(false);
-
-            if (affectedRows <= 0)
-            {
-                AppLog.Error(
-                    "WaitlistRequest",
-                    new InvalidOperationException("Production waitlist persistence failed. No rows were affected by stored procedure 'sp_waitlist_request_insert'."),
-                    $"Production waitlist persistence failed for request '{request.Id}'. No rows were affected by stored procedure 'sp_waitlist_request_insert'.");
-                return WaitlistRequestSubmitResult.PersistenceFailure("Production waitlist persistence is not configured or failed. Re-check the helper-server route and database contract.");
-            }
+            return null;
         }
 
-        _requests[request.Id] = request;
-        await RecordAuditAsync(request.Id, null, null, "Created", request.RequesterEmployeeNumber, request.RequesterEmployeeName, request.InputValue, cancellationToken);
-        RequestsChanged?.Invoke(this, EventArgs.Empty);
-        AppLog.Info("WaitlistRequest", $"Request stored in session and production route acknowledged. Id='{request.Id}', Building='{request.Building}', WorkCenter='{request.WorkCenter}', Category='{request.Category}', Item='{request.Item}', ActiveJobId='{request.ActiveSetupJobId}', Requester='{request.RequesterEmployeeNumber}'.");
-        await NotifyRequestCreatedAsync(request).ConfigureAwait(false);
-        return WaitlistRequestSubmitResult.Success(request);
+        var affectedRows = await _mySqlHelperServer.ExecuteStoredProcedureNonQueryAsync(
+            "sp_waitlist_request_insert",
+            new Dictionary<string, object?>
+            {
+                ["p_public_id"] = request.Id.ToString(),
+                ["p_building"] = request.Building,
+                ["p_work_center"] = request.WorkCenter,
+                ["p_category"] = request.Category,
+                ["p_item"] = request.Item,
+                ["p_input_value"] = request.InputValue,
+                ["p_active_setup_job_id"] = request.ActiveSetupJobId,
+                ["p_work_center_name"] = request.WorkCenterName,
+                ["p_requester_employee_number"] = request.RequesterEmployeeNumber,
+                ["p_requester_employee_name"] = request.RequesterEmployeeName,
+                ["p_status"] = request.Status,
+                ["p_requested_utc"] = request.RequestedUtc.UtcDateTime,
+                ["p_target_time_utc"] = request.TargetTimeUtc?.UtcDateTime,
+                ["p_is_overdue"] = request.IsOverdue,
+                ["p_assigned_material_handler"] = request.AssignedMaterialHandler,
+                ["p_cancellation_reason"] = request.CancellationReason,
+                ["p_note"] = request.Note,
+                ["p_answers_json"] = SerializeAnswers(capturedAnswers),
+                ["p_is_generic"] = request.IsGeneric ? 1 : 0,
+                ["p_description"] = request.Description,
+                ["p_accepted_warnings_json"] = SerializeWarnings(request.AcceptedWarnings),
+                ["p_provenance_work_order"] = request.ProvenanceWorkOrder,
+            },
+            MySqlDatabaseTarget.MtmWaitlist,
+            cancellationToken).ConfigureAwait(false);
+
+        if (affectedRows > 0)
+        {
+            return null;
+        }
+
+        AppLog.Error(
+            "WaitlistRequest",
+            new InvalidOperationException("Production waitlist persistence failed. No rows were affected by stored procedure 'sp_waitlist_request_insert'."),
+            $"Production waitlist persistence failed for request '{request.Id}'. No rows were affected by stored procedure 'sp_waitlist_request_insert'.");
+        return WaitlistRequestSubmitResult.PersistenceFailure("Production waitlist persistence is not configured or failed. Re-check the helper-server route and database contract.");
     }
 
     /// <summary>

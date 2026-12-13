@@ -150,13 +150,13 @@ public sealed class PermissionRegistryTests
         {
             var suffix = entry.Key["permission.".Length..].Replace('.', '_');
 
-            Assert.AreEqual($"Permission_{suffix}.Label", entry.LabelResourceKey, entry.Key);
-            Assert.AreEqual($"Permission_{suffix}.Gates", entry.GatesResourceKey, entry.Key);
+            Assert.AreEqual($"Permission_{suffix}.Label", entry.LabelKey, entry.Key);
+            Assert.AreEqual($"Permission_{suffix}.Gates", entry.GatesKey, entry.Key);
         }
 
         // No two labels share a resource key, and neither do the sentences.
-        Assert.AreEqual(PinnedKeys.Length, PermissionRegistry.All.Select(entry => entry.LabelResourceKey).Distinct(StringComparer.Ordinal).Count());
-        Assert.AreEqual(PinnedKeys.Length, PermissionRegistry.All.Select(entry => entry.GatesResourceKey).Distinct(StringComparer.Ordinal).Count());
+        Assert.AreEqual(PinnedKeys.Length, PermissionRegistry.All.Select(entry => entry.LabelKey).Distinct(StringComparer.Ordinal).Count());
+        Assert.AreEqual(PinnedKeys.Length, PermissionRegistry.All.Select(entry => entry.GatesKey).Distinct(StringComparer.Ordinal).Count());
     }
 
     [TestMethod]
@@ -166,8 +166,8 @@ public sealed class PermissionRegistryTests
 
         foreach (var entry in PermissionRegistry.All)
         {
-            Assert.IsTrue(resourceKeys.Contains(entry.LabelResourceKey), $"'{entry.LabelResourceKey}' is missing from the resource file.");
-            Assert.IsTrue(resourceKeys.Contains(entry.GatesResourceKey), $"'{entry.GatesResourceKey}' is missing from the resource file.");
+            Assert.IsTrue(resourceKeys.Contains(entry.LabelKey), $"'{entry.LabelKey}' is missing from the resource file.");
+            Assert.IsTrue(resourceKeys.Contains(entry.GatesKey), $"'{entry.GatesKey}' is missing from the resource file.");
         }
     }
 
@@ -224,14 +224,14 @@ public sealed class PermissionRegistryTests
         Assert.AreEqual("permission.settings.lugger_arrangement", entry.Key);
         Assert.AreEqual(PermissionRegistry.Area.Settings, entry.BelongsTo);
         Assert.IsFalse(entry.Fallback, "An outage must not hand anybody the arrangement (plan, permission fallback).");
-        Assert.AreEqual("Permission_settings_lugger_arrangement.Label", entry.LabelResourceKey);
-        Assert.AreEqual("Permission_settings_lugger_arrangement.Gates", entry.GatesResourceKey);
+        Assert.AreEqual("Permission_settings_lugger_arrangement.Label", entry.LabelKey);
+        Assert.AreEqual("Permission_settings_lugger_arrangement.Gates", entry.GatesKey);
         CollectionAssert.Contains(entry.GateSites.ToArray(), "SettingsViewModel");
         CollectionAssert.Contains(entry.GateSites.ToArray(), "LuggerArrangementViewModel");
 
         var resourceKeys = ReadResourceKeys();
-        Assert.IsTrue(resourceKeys.Contains(entry.LabelResourceKey), $"'{entry.LabelResourceKey}' is missing.");
-        Assert.IsTrue(resourceKeys.Contains(entry.GatesResourceKey), $"'{entry.GatesResourceKey}' is missing.");
+        Assert.IsTrue(resourceKeys.Contains(entry.LabelKey), $"'{entry.LabelKey}' is missing.");
+        Assert.IsTrue(resourceKeys.Contains(entry.GatesKey), $"'{entry.GatesKey}' is missing.");
     }
 
     private static List<string> ReadResourceKeys()

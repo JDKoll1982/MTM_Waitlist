@@ -321,41 +321,47 @@ public sealed class LaunchStepCatalog
 
         foreach (var step in steps)
         {
-            if (string.IsNullOrWhiteSpace(step.Id) || !seen.Add(step.Id))
-            {
-                throw new InvalidOperationException(
-                    $"'{step.Id}' is not a stable, unique step id, and an id is what a retry resumes at (FR-020).");
-            }
+            ValidateStep(step, seen);
+        }
+    }
 
-            if (string.IsNullOrWhiteSpace(step.Name) || string.IsNullOrWhiteSpace(step.Description))
-            {
-                throw new InvalidOperationException(
-                    $"'{step.Id}' must carry a name and a description: both are shown before its work runs (FR-002).");
-            }
+    /// <summary>Refuses one step that could leave the launch unbounded or unreadable, recording its id as seen.</summary>
+    private static void ValidateStep(LaunchStep step, HashSet<string> seen)
+    {
+        if (string.IsNullOrWhiteSpace(step.Id) || !seen.Add(step.Id))
+        {
+            throw new InvalidOperationException(
+                $"'{step.Id}' is not a stable, unique step id, and an id is what a retry resumes at (FR-020).");
+        }
 
-            if (step.MaximumWait <= TimeSpan.Zero)
-            {
-                throw new InvalidOperationException(
-                    $"'{step.Id}' declares no maximum wait. Every wait on the launch path must have one, and none may be unbounded (FR-003).");
-            }
+        if (string.IsNullOrWhiteSpace(step.Name) || string.IsNullOrWhiteSpace(step.Description))
+        {
+            throw new InvalidOperationException(
+                $"'{step.Id}' must carry a name and a description: both are shown before its work runs (FR-002).");
+        }
 
-            if (step.MaximumWait > Ceiling)
-            {
-                throw new InvalidOperationException(
-                    $"'{step.Id}' waits {step.MaximumWait.TotalSeconds:0.#} seconds, past the {Ceiling.TotalSeconds:0}-second ceiling for any single wait (FR-003, SC-002).");
-            }
+        if (step.MaximumWait <= TimeSpan.Zero)
+        {
+            throw new InvalidOperationException(
+                $"'{step.Id}' declares no maximum wait. Every wait on the launch path must have one, and none may be unbounded (FR-003).");
+        }
 
-            if (step.Target is not null && string.IsNullOrWhiteSpace(step.Target))
-            {
-                throw new InvalidOperationException(
-                    $"'{step.Id}' declares a blank target, so its lines would name nothing where the whole point is that a line names what it is about (FR-002).");
-            }
+        if (step.MaximumWait > Ceiling)
+        {
+            throw new InvalidOperationException(
+                $"'{step.Id}' waits {step.MaximumWait.TotalSeconds:0.#} seconds, past the {Ceiling.TotalSeconds:0}-second ceiling for any single wait (FR-003, SC-002).");
+        }
 
-            if (step.IsBestEffort && step.MaximumWait >= Ceiling)
-            {
-                throw new InvalidOperationException(
-                    $"'{step.Id}' is best effort, so it must be bounded more tightly than the {Ceiling.TotalSeconds:0}-second ceiling: it may not hold the launch at all (FR-026, FR-027).");
-            }
+        if (step.Target is not null && string.IsNullOrWhiteSpace(step.Target))
+        {
+            throw new InvalidOperationException(
+                $"'{step.Id}' declares a blank target, so its lines would name nothing where the whole point is that a line names what it is about (FR-002).");
+        }
+
+        if (step.IsBestEffort && step.MaximumWait >= Ceiling)
+        {
+            throw new InvalidOperationException(
+                $"'{step.Id}' is best effort, so it must be bounded more tightly than the {Ceiling.TotalSeconds:0}-second ceiling: it may not hold the launch at all (FR-026, FR-027).");
         }
     }
 }

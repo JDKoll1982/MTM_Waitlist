@@ -40,6 +40,9 @@ public sealed class RefreshShapeCatalogProvider
     private readonly string _contentRoot;
 
     private IReadOnlyList<RefreshShapeCatalogEntry> _entries = [];
+    private IReadOnlyList<VisualReadShape> _refreshableShapes = [];
+    private IReadOnlyList<RefreshShapeCatalogEntry> _invalidShapes = [];
+    private IReadOnlyList<VisualReadShape> _disabledShapes = [];
     private IReadOnlyList<string> _unregisteredShapeKeys = [];
 
     /// <summary>
@@ -67,16 +70,13 @@ public sealed class RefreshShapeCatalogProvider
     public IReadOnlyList<RefreshShapeCatalogEntry> Entries => _entries;
 
     /// <summary>Shapes that validated successfully and are enabled — the refresh engine's work list.</summary>
-    public IReadOnlyList<VisualReadShape> RefreshableShapes =>
-        _entries.Where(entry => entry.IsValid && entry.Shape.IsEnabled).Select(entry => entry.Shape).ToList();
+    public IReadOnlyList<VisualReadShape> RefreshableShapes => _refreshableShapes;
 
     /// <summary>Shapes excluded from refresh because validation failed.</summary>
-    public IReadOnlyList<RefreshShapeCatalogEntry> InvalidShapes =>
-        _entries.Where(entry => !entry.IsValid).ToList();
+    public IReadOnlyList<RefreshShapeCatalogEntry> InvalidShapes => _invalidShapes;
 
     /// <summary>Shapes that are valid but deliberately parked by the operator.</summary>
-    public IReadOnlyList<VisualReadShape> DisabledShapes =>
-        _entries.Where(entry => entry.IsValid && !entry.Shape.IsEnabled).Select(entry => entry.Shape).ToList();
+    public IReadOnlyList<VisualReadShape> DisabledShapes => _disabledShapes;
 
     /// <summary>
     /// Shapes whose artifacts exist in <c>mtm_mock</c> but which have <b>no catalog entry</b>, so nothing ever
@@ -108,6 +108,9 @@ public sealed class RefreshShapeCatalogProvider
         }
 
         _entries = entries;
+        _refreshableShapes = entries.Where(entry => entry.IsValid && entry.Shape.IsEnabled).Select(entry => entry.Shape).ToArray();
+        _invalidShapes = entries.Where(entry => !entry.IsValid).ToArray();
+        _disabledShapes = entries.Where(entry => entry.IsValid && !entry.Shape.IsEnabled).Select(entry => entry.Shape).ToArray();
         _unregisteredShapeKeys = await FindUnregisteredShapeKeysAsync(cancellationToken).ConfigureAwait(false);
 
         return _entries;
