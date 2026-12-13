@@ -302,7 +302,7 @@ check.
   `todo-tree.ripgrep.ripgrep: C:\Users\johnk\AppData\Local\Microsoft\WinGet\Links\rg.exe` — a **home-machine
   path**, already correct for the destination and wrong on this one. Leave it, or generalise it, but do not
   copy this machine's value over it.
-- `.vscode/tasks.json` — 20 build, test, bisect and diagnostic tasks. The default build is
+- `.vscode/tasks.json` — 21 build, test, bisect and diagnostic tasks. The default build is
   `dotnet build MTM_Waitlist.sln -p:Configuration=Debug -p:Platform=x64 /m:1 /nodeReuse:false`.
 - `.vscode/launch.json` — unpacks and launches
   `bin/x64/Debug/net10.0-windows10.0.19041.0/win-x64/MTM_Waitlist.exe`.

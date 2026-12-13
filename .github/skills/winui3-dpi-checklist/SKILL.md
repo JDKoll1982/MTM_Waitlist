@@ -40,6 +40,12 @@ If the user needs to test across multiple DPI plateaus:
   3. Re-run `scripts/dpi-report.ps1` after each switch to confirm the active DPI before inspecting the UI.
   4. Have the user restore all monitors to their original scale percentages when testing finishes, then run `scripts/dpi-report.ps1` one final time to verify restoration.
 
+### Changing the scale on this workstation
+
+The verified recipe — the three routes that fail, the inconsistent-DPI trap, how to capture without stealing
+focus, and the restore steps — is `.github/memories/repo/display-scale-testing.md`. Read it before asking the
+user to change any display setting.
+
 ## Common WinUI 3 DPI failure modes to flag during review
 
 If inspecting XAML or C# layout code alongside this checklist, flag:

@@ -1,8 +1,10 @@
 # WinUI 3 skills audit — checklist
 
-One pass of each WinUI 3 skill over this repository: what each one found, what was fixed, and what was
-verified. Scope: every `*.xaml` and `*.cs` file in the working tree (998 source files; `bin`, `obj`,
-`artifacts`, `.git`, `node_modules` excluded).
+One pass of five of the WinUI 3 skills over this repository: what each one found, what was fixed, and what was
+verified. In scope: `winui3-scaling-audit`, `winui3-scaling-policy`, `winui3-dpi-checklist`, `winui3-windowing`
+and `winui3-ui-automation`. Not run in this pass: `winui3-adaptive-table`, `winui3-text-fit` and
+`devwinui-modernization`. Code scope: every `*.xaml` and `*.cs` file in the working tree (998 source files;
+`bin`, `obj`, `artifacts`, `.git`, `node_modules` excluded).
 
 ## Environment (recorded 2026-12-11)
 
@@ -249,3 +251,35 @@ than inventing it.
 | `SPI_SETLOGICALDPIOVERRIDE` | default | index 2 | **index 0**, re-applied |
 | `HKCU\Software\Microsoft\Accessibility\TextScaleFactor` | absent | 225 | **absent** |
 | App processes | none | launched by this pass | **none running** |
+
+---
+
+## Workstation replication skill review (2026-12-13)
+
+Not a WinUI 3 skill; recorded here because it was reviewed against this repository's skill conventions in the
+same pass over `.github/skills/`.
+
+`.github/skills/workstation-environment-replication/` arrived as a ZIP authored outside this repository, so it
+was checked for correctness and for repository conventions before use.
+
+| # | Finding | Action |
+| --- | --- | --- |
+| R1 | Every file carried mark-of-the-web, so the execution policy refused each `.ps1` ("not digitally signed") and no script could run | `Unblock-File` applied to the folder; the one-time step is now documented in `SKILL.md` and the skill `README.md` |
+| R2 | `Export-PortableConfiguration.ps1` read `$LOCALAPPDATA`, which does not exist under `Set-StrictMode -Version Latest`, so the configuration export aborted before writing anything | Changed to `$env:LOCALAPPDATA`; a real run now exports 8 templates plus the map |
+| R3 | Same script: one unparsable JSON file aborted the whole export | Per-file isolation; the excluded file becomes an `ExcludeUnsanitized` map row whose notes carry the reason |
+| R4 | Same script: `__USERPROFILE__` substitution ran before `__APPDATA__`/`__LOCALAPPDATA__`, so the placeholders the reference documents promise never appeared | Longest path first; the exported Windows Terminal template now carries `__LOCALAPPDATA__` and `__APPDATA__` |
+| R5 | `Get-WorkstationInventory.ps1` and `Install-RequiredPackages.ps1` read `DisplayName` from uninstall keys that lack it; strict mode turns that into a terminating error, so the inventory and the install helper both failed on any real machine | Strict-safe accessor in both; the inventory completes (195 products, 21 extensions, 31 command captures in 8 s) and the install helper dry-runs |
+| R6 | `Export-ReplicationManifests.ps1` produced no `DOWNLOAD-MANIFEST.json` while the manifest had no rows, because an empty pipeline writes no file | An empty manifest now writes `[]`; a populated manifest still writes a JSON array |
+| R7 | `Install-RequiredPackages.ps1` reused the automatic `$args` variable | Renamed; an empty package id is refused before `winget` runs |
+| R8 | Root `SHA256SUMS.txt` was a stale import artifact that nothing referenced and every edit would invalidate | Deleted; the package's own `SHA256SUMS.txt` is produced by `Export-ReplicationManifests.ps1` |
+| R9 | Frontmatter carried no `disable-model-invocation`, and the README described unzipping an archive that no longer exists | Both corrected to repository conventions; the source inventory is now sourced from the tracked `docs/guides/` copy, with the bundled copy as a fallback |
+| R10 | The tracked inventory said `.vscode/tasks.json` holds 20 tasks; it holds 21 | Corrected in both copies, which are byte-identical |
+
+Verification after the fixes: `Test-SkillScripts.ps1` parses all 11 scripts; the initializer builds the package
+and picks up the tracked inventory; inventory, configuration export, configuration apply (against a throwaway
+destination, with backup), manifest export, download-integrity, comparison, prerequisite and install dry-run
+helpers all exit 0; the download helper rejects a non-HTTPS URL and an unapproved host. No installer was
+executed.
+
+Recorded for the owner, not done: `Sonicqube_Setup/` is not in `.gitignore`, so a completed package — installer
+binaries included — appears as untracked in `git status`.
