@@ -94,7 +94,7 @@ public sealed class LaunchSurfaceMarkupTests
     {
         (string File, string Strip, string StripRow)[] surfaces =
         [
-            ("SplashPage.xaml", "ErrorStrip", "3"),
+            ("SplashPage.xaml", "ErrorStrip", "1"),
             ("MachineSetupPage.xaml", "MessageStrip", "2"),
             ("BlockedStatePage.xaml", "MessageStrip", "2"),
             ("SignInPage.xaml", "MessageStrip", "2"),

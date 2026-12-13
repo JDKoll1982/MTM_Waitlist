@@ -116,15 +116,14 @@ public partial class NewRequestJobTypeViewModel : ObservableRecipient, INavigati
                 _state.Availability = availability;
             }
 
-            // Up-front coil readout: show the coil on the job (or a clear 'none') before the
-            // worker chooses a category. Hide the banner when we have no meaningful state.
+            // Up-front coil readout: show the coil on the job before the worker chooses a category. A job with
+            // no coil gets no banner at all, so the step never announces an absence.
             var coil = await _coilAvailabilityService.GetCoilForJobAsync(workCenter).ConfigureAwait(true);
             var showCoil = coil.HasCoil && !string.IsNullOrWhiteSpace(coil.CoilNumber);
-            var showNoCoil = !coil.HasCoil;
-            IsCoilBannerVisible = showCoil || showNoCoil;
+            IsCoilBannerVisible = showCoil;
             CoilBannerText = showCoil
                 ? $"Current coil {coil.CoilNumber} - {coil.Description} - {coil.QuantityOnHand} on hand - {coil.AverageWeight}"
-                : showNoCoil ? $"No coil is loaded on this job." : string.Empty;
+                : string.Empty;
 
             Options.Clear();
             foreach (var category in _flowService.GetVisibleCategories(availability))

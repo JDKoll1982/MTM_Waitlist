@@ -7,58 +7,73 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <Grid Style="{StaticResource SetupPageGridStyle}" RowSpacing="16">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
+    <!--
+        The page scrolls as a whole: at a short window its header, its content and its action bar are taller than
+        the frame, and without this the lower part is simply cut off. MinHeight keeps the content at least as tall
+        as the frame while it fits, so the action bar still sits at the foot of the window on a tall one.
+    -->
+    <ScrollViewer
+        x:Name="PageScroller"
+        HorizontalScrollBarVisibility="Disabled"
+        HorizontalScrollMode="Disabled"
+        VerticalScrollBarVisibility="Auto"
+        VerticalScrollMode="Auto">
+        <Grid
+            MinHeight="{Binding ViewportHeight, ElementName=PageScroller}"
+            Style="{StaticResource SetupPageGridStyle}"
+            RowSpacing="16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Style="{StaticResource SetupPageHeaderStyle}">
-            <TextBlock
-                x:Uid="NewRequest_CoilTurn_Title"
-                Style="{StaticResource SetupPageTitleStyle}"
-                Text="New Request - Turn the Coil" />
-            <TextBlock Style="{StaticResource SetupPageSubtitleStyle}" Text="{x:Bind ViewModel.WorkCenterText, Mode=OneWay}" />
-            <TextBlock Style="{StaticResource SetupPageSubtitleStyle}" Text="{x:Bind ViewModel.PromptText, Mode=OneWay}" />
-        </StackPanel>
-
-        <Grid Grid.Row="1">
-            <StackPanel Spacing="8">
-                <!-- The weight is the required answer this step exists for, and it is deliberately not the job's
-                     average coil weight: only the operator knows the weight of the coil being turned (FR-054,
-                     FR-086). -->
-                <TextBox
-                    x:Name="WeightInput"
-                    AutomationProperties.AutomationId="NewRequestCoilTurnPage_WeightInput"
-                    x:Uid="NewRequest_CoilTurn_WeightInput"
-                    Header="Weight of Coil"
-                    MinWidth="240"
-                    MaxWidth="320"
-                    HorizontalAlignment="Left"
-                    Text="{x:Bind ViewModel.WeightText, Mode=TwoWay}" />
+            <StackPanel Grid.Row="0" Style="{StaticResource SetupPageHeaderStyle}">
                 <TextBlock
-                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
-                    Text="{x:Bind ViewModel.ValidationMessage, Mode=OneWay}"
-                    TextWrapping="WrapWholeWords"
-                    Visibility="{x:Bind ViewModel.IsValidationVisible, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                    x:Uid="NewRequest_CoilTurn_Title"
+                    Style="{StaticResource SetupPageTitleStyle}"
+                    Text="New Request - Turn the Coil" />
+                <TextBlock Style="{StaticResource SetupPageSubtitleStyle}" Text="{x:Bind ViewModel.WorkCenterText, Mode=OneWay}" />
+                <TextBlock Style="{StaticResource SetupPageSubtitleStyle}" Text="{x:Bind ViewModel.PromptText, Mode=OneWay}" />
+            </StackPanel>
+
+            <Grid Grid.Row="1">
+                <StackPanel Spacing="8">
+                    <!-- The weight is the required answer this step exists for, and it is deliberately not the job's
+                         average coil weight: only the operator knows the weight of the coil being turned (FR-054,
+                         FR-086). -->
+                    <TextBox
+                        x:Name="WeightInput"
+                        AutomationProperties.AutomationId="NewRequestCoilTurnPage_WeightInput"
+                        x:Uid="NewRequest_CoilTurn_WeightInput"
+                        Header="Weight of Coil"
+                        MinWidth="240"
+                        MaxWidth="320"
+                        HorizontalAlignment="Left"
+                        Text="{x:Bind ViewModel.WeightText, Mode=TwoWay}" />
+                    <TextBlock
+                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                        Text="{x:Bind ViewModel.ValidationMessage, Mode=OneWay}"
+                        TextWrapping="WrapWholeWords"
+                        Visibility="{x:Bind ViewModel.IsValidationVisible, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                </StackPanel>
+            </Grid>
+
+            <StackPanel Grid.Row="2" Style="{StaticResource SetupActionBarStyle}">
+                <Button
+                    AutomationProperties.AutomationId="NewRequestCoilTurnPage_BackButton"
+                    x:Uid="NewRequest_CoilTurn_BackButton"
+                    Content="Back"
+                    ContentTemplate="{StaticResource ActionBarBackTemplate}"
+                    Command="{x:Bind ViewModel.BackCommand}" />
+                <Button
+                    AutomationProperties.AutomationId="NewRequestCoilTurnPage_ContinueButton"
+                    x:Uid="NewRequest_CoilTurn_ContinueButton"
+                    Content="Continue"
+                    ContentTemplate="{StaticResource ActionBarContinueTemplate}"
+                    Command="{x:Bind ViewModel.ContinueCommand}"
+                    Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
         </Grid>
-
-        <StackPanel Grid.Row="2" Style="{StaticResource SetupActionBarStyle}">
-            <Button
-                AutomationProperties.AutomationId="NewRequestCoilTurnPage_BackButton"
-                x:Uid="NewRequest_CoilTurn_BackButton"
-                Content="Back"
-                ContentTemplate="{StaticResource ActionBarBackTemplate}"
-                Command="{x:Bind ViewModel.BackCommand}" />
-            <Button
-                AutomationProperties.AutomationId="NewRequestCoilTurnPage_ContinueButton"
-                x:Uid="NewRequest_CoilTurn_ContinueButton"
-                Content="Continue"
-                ContentTemplate="{StaticResource ActionBarContinueTemplate}"
-                Command="{x:Bind ViewModel.ContinueCommand}"
-                Style="{StaticResource AccentButtonStyle}" />
-        </StackPanel>
-    </Grid>
+    </ScrollViewer>
 </Page>

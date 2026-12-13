@@ -41,9 +41,23 @@
                     Style="{StaticResource BodyTextBlockStyle}" />
             </StackPanel>
 
-            <ContentPresenter
-                Content="{x:Bind Body}"
-                Visibility="{x:Bind BodyVisibility}" />
+            <!--
+                The step's body scrolls when the window is too short to hold it: the frame keeps its title and its
+                buttons where they are, and the middle of the step is what moves. MinHeight holds the body at least as
+                tall as the space it is given while it fits, so a step that fills the window still fills it.
+            -->
+            <ScrollViewer
+                x:Name="BodyScroller"
+                HorizontalScrollBarVisibility="Disabled"
+                HorizontalScrollMode="Disabled"
+                VerticalScrollBarVisibility="Auto"
+                VerticalScrollMode="Auto">
+                <Grid MinHeight="{Binding ViewportHeight, ElementName=BodyScroller}">
+                    <ContentPresenter
+                        Content="{x:Bind Body}"
+                        Visibility="{x:Bind BodyVisibility}" />
+                </Grid>
+            </ScrollViewer>
 
             <TextBlock
                 VerticalAlignment="Top"

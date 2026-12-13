@@ -21,192 +21,203 @@
         operation instead of an anonymous hang (FR-031). Owner decision 2026-11-04: the progress bar carries how
         far the launch has got, in place of the list of concurrent rows this surface used to draw.
 
-        The error strip is its own row beneath the progress block rather than something laid over it, so a stated
+        The error strip is its own row beneath the reading area rather than something laid over it, so a stated
         cause never covers what a person is reading (FR-005).
+
+        Owner report 2026-12-12: at the launch window's own size the progress bar was cut off by the bottom edge,
+        because the stack is taller than a short window. The reading block now scrolls when the window cannot hold
+        it, and the window's default size is set to the height the block actually reads at. The strip, the
+        copyright line and the button bar stay outside the scrolling area, so a fault shown in the strip is never
+        below a fold.
     -->
     <Grid
-        Padding="32"
+        Padding="24"
         Background="{ThemeResource LayerFillColorDefaultBrush}">
         <Grid.RowDefinitions>
-            <!--  The centred block, which takes whatever the button bar leaves  -->
+            <!--  The reading block, which takes whatever the rows beneath it leave  -->
             <RowDefinition Height="*" />
+            <!--  The error strip, in a row of its own  -->
+            <RowDefinition Height="Auto" />
+            <!--  The footer  -->
+            <RowDefinition Height="Auto" />
             <!--  The button bar, which keeps its height however tall the block is  -->
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
-
-            <StackPanel
-                Grid.Row="1"
-                HorizontalAlignment="Center"
-                Spacing="12">
-                <Image
-                    x:Name="Logo"
-                    Height="120"
-                    MaxWidth="360"
-                    HorizontalAlignment="Center"
-                    AutomationProperties.AutomationId="SplashPage_Logo"
-                    AutomationProperties.Name="{x:Bind ViewModel.TitleText}"
-                    Source="ms-appx:///Assets/Brand/mtm-logo-transparent.png"
-                    Stretch="Uniform" />
-
-                <TextBlock
-                    x:Name="TitleTextBlock"
-                    AutomationProperties.AutomationId="SplashPage_Title"
-                    HorizontalAlignment="Center"
-                    FontWeight="SemiBold"
-                    Style="{StaticResource TitleTextBlockStyle}"
-                    Text="{x:Bind ViewModel.TitleText}" />
-
-                <TextBlock
-                    x:Name="VersionTextBlock"
-                    AutomationProperties.AutomationId="SplashPage_Version"
-                    HorizontalAlignment="Center"
-                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                    Style="{StaticResource CaptionTextBlockStyle}"
-                    Text="{x:Bind ViewModel.VersionText}" />
-
-                <TextBlock
-                    x:Name="CompanyTextBlock"
-                    AutomationProperties.AutomationId="SplashPage_Company"
-                    HorizontalAlignment="Center"
-                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                    Style="{StaticResource BodyTextBlockStyle}"
-                    Text="{x:Bind ViewModel.CompanyText}" />
-            </StackPanel>
-
-            <StackPanel
-                Grid.Row="2"
-                Margin="0,40,0,0"
-                Spacing="12">
-                <!--
-                    The step under way, held to a floor so the bar under it sits in the same place whether or not the
-                    line is long. A floor rather than a height: at a raised Windows text scale two wrapped lines are
-                    taller than the normal two, and a fixed height would clip them instead of letting the block grow.
-                -->
-                <TextBlock
-                    x:Name="StatusTextBlock"
-                    AutomationProperties.AutomationId="SplashPage_Status"
-                    MinHeight="44"
-                    HorizontalAlignment="Center"
-                    MaxLines="2"
-                    Text="{x:Bind ViewModel.CurrentStep, Mode=OneWay}"
-                    TextAlignment="Center"
-                    TextTrimming="CharacterEllipsis"
-                    TextWrapping="Wrap"
-                    Style="{StaticResource BodyTextBlockStyle}" />
-
-                <ProgressBar
-                    x:Name="ProgressBar"
-                    AutomationProperties.AutomationId="SplashPage_ProgressBar"
-                    Height="4"
-                    HorizontalAlignment="Stretch"
-                    IsIndeterminate="{x:Bind ViewModel.IsWaitingOnSomethingRemote, Mode=OneWay}"
-                    Maximum="{x:Bind ViewModel.ProgressMaximum, Mode=OneWay}"
-                    Minimum="0"
-                    Value="{x:Bind ViewModel.ProgressValue, Mode=OneWay}" />
-
-                <TextBlock
-                    x:Name="ProgressPercentTextBlock"
-                    AutomationProperties.AutomationId="SplashPage_Percent"
-                    HorizontalAlignment="Center"
-                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                    Style="{StaticResource CaptionTextBlockStyle}"
-                    Text="{x:Bind ViewModel.ProgressPercentText, Mode=OneWay}" />
-
-                <!--
-                    The step's own bar, on the block the plant's other application uses: the container keeps at
-                    least its height whether or not a step is running, so the bar above never moves; only the
-                    contents appear and disappear. It is a floor rather than a height so a raised text scale grows
-                    the two-line detail instead of clipping it.
-                -->
-                <Grid MinHeight="48" Margin="0,4,0,0">
+        <ScrollViewer
+            x:Name="ContentScroller"
+            Grid.Row="0"
+            HorizontalScrollBarVisibility="Disabled"
+            HorizontalScrollMode="Disabled"
+            VerticalScrollBarVisibility="Auto"
+            VerticalScrollMode="Auto">
+            <Grid MinHeight="{Binding ViewportHeight, ElementName=ContentScroller}">
+                <StackPanel VerticalAlignment="Center">
                     <StackPanel
-                        Spacing="4"
-                        VerticalAlignment="Top"
-                        Visibility="{x:Bind ViewModel.IsStepVisible, Mode=OneWay}">
+                        HorizontalAlignment="Center"
+                        Spacing="8">
+                        <Image
+                            x:Name="Logo"
+                            Height="96"
+                            MaxWidth="360"
+                            HorizontalAlignment="Center"
+                            AutomationProperties.AutomationId="SplashPage_Logo"
+                            AutomationProperties.Name="{x:Bind ViewModel.TitleText}"
+                            Source="ms-appx:///Assets/Brand/mtm-logo-transparent.png"
+                            Stretch="Uniform" />
+
                         <TextBlock
-                            x:Name="ProgressDetailTextBlock"
-                            AutomationProperties.AutomationId="SplashPage_ProgressDetail"
-                            MinHeight="36"
+                            x:Name="TitleTextBlock"
+                            AutomationProperties.AutomationId="SplashPage_Title"
+                            HorizontalAlignment="Center"
+                            FontWeight="SemiBold"
+                            Style="{StaticResource TitleTextBlockStyle}"
+                            Text="{x:Bind ViewModel.TitleText}" />
+
+                        <TextBlock
+                            x:Name="VersionTextBlock"
+                            AutomationProperties.AutomationId="SplashPage_Version"
                             HorizontalAlignment="Center"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Text="{x:Bind ViewModel.VersionText}" />
+
+                        <TextBlock
+                            x:Name="CompanyTextBlock"
+                            AutomationProperties.AutomationId="SplashPage_Company"
+                            HorizontalAlignment="Center"
+                            Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                            Style="{StaticResource BodyTextBlockStyle}"
+                            Text="{x:Bind ViewModel.CompanyText}" />
+                    </StackPanel>
+
+                    <StackPanel
+                        Margin="0,24,0,0"
+                        Spacing="8">
+                        <!--
+                            The step under way, held to a floor so the bar under it sits in the same place whether or not
+                            the line is long. A floor rather than a height: at a raised Windows text scale two wrapped
+                            lines are taller than the normal two, and a fixed height would clip them instead of letting
+                            the block grow.
+                        -->
+                        <TextBlock
+                            x:Name="StatusTextBlock"
+                            AutomationProperties.AutomationId="SplashPage_Status"
+                            MinHeight="44"
+                            HorizontalAlignment="Center"
                             MaxLines="2"
-                            Text="{x:Bind ViewModel.StepStatusMessage, Mode=OneWay}"
+                            Text="{x:Bind ViewModel.CurrentStep, Mode=OneWay}"
                             TextAlignment="Center"
                             TextTrimming="CharacterEllipsis"
                             TextWrapping="Wrap"
-                            Style="{StaticResource CaptionTextBlockStyle}" />
+                            Style="{StaticResource BodyTextBlockStyle}" />
 
                         <ProgressBar
-                            x:Name="StepProgressBar"
-                            AutomationProperties.AutomationId="SplashPage_StepProgressBar"
+                            x:Name="ProgressBar"
+                            AutomationProperties.AutomationId="SplashPage_ProgressBar"
                             Height="4"
                             HorizontalAlignment="Stretch"
-                            Foreground="{ThemeResource AccentFillColorSecondaryBrush}"
-                            IsIndeterminate="{x:Bind ViewModel.StepProgressIsIndeterminate, Mode=OneWay}"
-                            Maximum="100"
+                            IsIndeterminate="{x:Bind ViewModel.IsWaitingOnSomethingRemote, Mode=OneWay}"
+                            Maximum="{x:Bind ViewModel.ProgressMaximum, Mode=OneWay}"
                             Minimum="0"
-                            Value="0" />
-                    </StackPanel>
-                </Grid>
+                            Value="{x:Bind ViewModel.ProgressValue, Mode=OneWay}" />
 
+                        <TextBlock
+                            x:Name="ProgressPercentTextBlock"
+                            AutomationProperties.AutomationId="SplashPage_Percent"
+                            HorizontalAlignment="Center"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Text="{x:Bind ViewModel.ProgressPercentText, Mode=OneWay}" />
+
+                        <!--
+                            The step's own bar, on the block the plant's other application uses: the container keeps at
+                            least its height whether or not a step is running, so the bar above never moves; only the
+                            contents appear and disappear. It is a floor rather than a height so a raised text scale grows
+                            the two-line detail instead of clipping it.
+                        -->
+                        <Grid MinHeight="48" Margin="0,4,0,0">
+                            <StackPanel
+                                Spacing="4"
+                                VerticalAlignment="Top"
+                                Visibility="{x:Bind ViewModel.IsStepVisible, Mode=OneWay}">
+                                <TextBlock
+                                    x:Name="ProgressDetailTextBlock"
+                                    AutomationProperties.AutomationId="SplashPage_ProgressDetail"
+                                    MinHeight="36"
+                                    HorizontalAlignment="Center"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    MaxLines="2"
+                                    Text="{x:Bind ViewModel.StepStatusMessage, Mode=OneWay}"
+                                    TextAlignment="Center"
+                                    TextTrimming="CharacterEllipsis"
+                                    TextWrapping="Wrap"
+                                    Style="{StaticResource CaptionTextBlockStyle}" />
+
+                                <ProgressBar
+                                    x:Name="StepProgressBar"
+                                    AutomationProperties.AutomationId="SplashPage_StepProgressBar"
+                                    Height="4"
+                                    HorizontalAlignment="Stretch"
+                                    Foreground="{ThemeResource AccentFillColorSecondaryBrush}"
+                                    IsIndeterminate="{x:Bind ViewModel.StepProgressIsIndeterminate, Mode=OneWay}"
+                                    Maximum="100"
+                                    Minimum="0"
+                                    Value="0" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock
+                            x:Name="ProgressTextBlock"
+                            AutomationProperties.AutomationId="SplashPage_Progress"
+                            HorizontalAlignment="Center"
+                            Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Text="{x:Bind ViewModel.ProgressText, Mode=OneWay}"
+                            TextAlignment="Center"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <Border
+            x:Name="ErrorStrip"
+            AutomationProperties.AutomationId="SplashPage_ErrorStrip"
+            Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
+            CornerRadius="4"
+            Grid.Row="1"
+            Padding="12,8"
+            Visibility="Collapsed">
+            <StackPanel Spacing="4">
                 <TextBlock
-                    x:Name="ProgressTextBlock"
-                    AutomationProperties.AutomationId="SplashPage_Progress"
-                    HorizontalAlignment="Center"
-                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                    Style="{StaticResource CaptionTextBlockStyle}"
-                    Text="{x:Bind ViewModel.ProgressText, Mode=OneWay}"
-                    TextAlignment="Center"
+                    x:Name="ErrorTextBlock"
+                    AutomationProperties.AutomationId="SplashPage_ErrorText"
                     TextWrapping="Wrap" />
             </StackPanel>
+        </Border>
 
-            <Border
-                x:Name="ErrorStrip"
-                AutomationProperties.AutomationId="SplashPage_ErrorStrip"
-                Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
-                CornerRadius="4"
-                Grid.Row="3"
-                Padding="12,8"
-                Visibility="Collapsed">
-                <StackPanel Spacing="4">
-                    <TextBlock
-                        x:Name="ErrorTextBlock"
-                        AutomationProperties.AutomationId="SplashPage_ErrorText"
-                        TextWrapping="Wrap" />
-                </StackPanel>
-            </Border>
-
-            <!--
-                The footer. The plant's other application carries its own here, and this surface says the same thing in
-                the same place so the two windows read as one product family.
-            -->
-            <TextBlock
-                x:Name="CopyrightTextBlock"
-                AutomationProperties.AutomationId="SplashPage_Copyright"
-                Grid.Row="4"
-                Margin="0,24,0,0"
-                HorizontalAlignment="Center"
-                Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                Style="{StaticResource CaptionTextBlockStyle}"
-                Text="{x:Bind ViewModel.CopyrightText}" />
-        </Grid>
+        <!--
+            The footer. The plant's other application carries its own here, and this surface says the same thing in
+            the same place so the two windows read as one product family.
+        -->
+        <TextBlock
+            x:Name="CopyrightTextBlock"
+            AutomationProperties.AutomationId="SplashPage_Copyright"
+            Grid.Row="2"
+            Margin="0,12,0,0"
+            HorizontalAlignment="Center"
+            Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+            Style="{StaticResource CaptionTextBlockStyle}"
+            Text="{x:Bind ViewModel.CopyrightText}" />
 
         <!--
             The button bar. The one window is the only window, so this is a second way out beside the window's own
             close box, and it ends the process exactly as closing the window does.
         -->
         <StackPanel
-            Grid.Row="1"
+            Grid.Row="3"
+            Margin="0,8,0,0"
             HorizontalAlignment="Right"
             Orientation="Horizontal"
             Spacing="8">

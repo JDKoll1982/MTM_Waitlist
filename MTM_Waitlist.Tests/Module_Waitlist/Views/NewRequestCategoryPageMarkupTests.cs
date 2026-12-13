@@ -72,11 +72,11 @@ public sealed class NewRequestCategoryPageMarkupTests
 
         StringAssert.Contains(
             markup,
-            @"shared:CardGridSizing.MaximumColumns=""3""",
-            "the grid caps at the same three columns the generic step uses");
+            @"shared:CardGridSizing.MaximumColumns=""4""",
+            "the four categories are drawn across one row, as the generic flow's category step spans its row");
         StringAssert.Contains(
             markup,
-            @"shared:CardGridSizing.MinimumCardWidth=""280""",
+            @"shared:CardGridSizing.MinimumCardWidth=""220""",
             "the cards wrap to the width they are given, through the same sizing behaviour");
         StringAssert.Contains(markup, "<ItemsWrapGrid", "the cards wrap rather than forming one column");
     }

@@ -15,7 +15,9 @@ namespace MTM_Waitlist.Tests.Module_Mock;
 /// <c>WeekendProject/</c> legitimately record the retirement and are therefore excluded here; the
 /// documentation sweep is tracked by its own tasks (T102, T122, T125). The CodeGraphy graph cache under
 /// <c>.codegraphy/</c> is generated build output, like <c>bin/</c> and <c>obj/</c>: it holds a snapshot of
-/// symbol names taken at index time and is rebuilt from the source, not written by hand.
+/// symbol names taken at index time and is rebuilt from the source, not written by hand. The SonarScanner's
+/// <c>.sonarqube/</c> state is the same kind of output, one step further removed: its
+/// <c>out/ScannerEngineInput.json</c> quotes every analysed string, retired names included.
 /// </para>
 /// <para>
 /// <b>Two deliberate SQL exemptions.</b> A retired object's <c>rollback.sql</c> is the drop artifact the
@@ -206,6 +208,7 @@ public sealed class RetiredSymbolAuditTests
         $"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}",
         $"{Path.DirectorySeparatorChar}.git{Path.DirectorySeparatorChar}",
         $"{Path.DirectorySeparatorChar}.codegraphy{Path.DirectorySeparatorChar}",
+        $"{Path.DirectorySeparatorChar}.sonarqube{Path.DirectorySeparatorChar}",
         $"{Path.DirectorySeparatorChar}specs{Path.DirectorySeparatorChar}",
         $"{Path.DirectorySeparatorChar}WeekendProject{Path.DirectorySeparatorChar}",
         $"{Path.DirectorySeparatorChar}.github{Path.DirectorySeparatorChar}",
@@ -920,7 +923,7 @@ internal static class RepositoryPatternScan
     internal static readonly string[] DefaultScannedExtensions = [".cs", ".xaml", ".resw", ".sql", ".csproj", ".json"];
 
     /// <summary>Directories that are build output, VCS metadata, test output, or design record.</summary>
-    internal static readonly string[] DefaultExcludedDirectories = ["bin", "obj", ".git", "TestResults", "specs", "defects"];
+    internal static readonly string[] DefaultExcludedDirectories = ["bin", "obj", ".git", ".sonarqube", "TestResults", "specs", "defects"];
 
     /// <summary>The files that declare the patterns and so necessarily contain them.</summary>
     internal static readonly string[] DefaultExcludedFileNames = ["RetiredSymbolAuditTests.cs", "FabricatedValueGuard.cs"];

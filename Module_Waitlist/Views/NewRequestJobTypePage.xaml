@@ -5,169 +5,182 @@
     xmlns:dev="using:DevWinUI"
     xmlns:shared="using:MTM_Waitlist.Module_Shared.Services">
 
-    <Grid
-        Style="{StaticResource SetupPageGridStyle}"
-        Padding="24"
-        RowSpacing="16">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
 
-        <StackPanel
-            Grid.Row="0"
-            Spacing="8"
-            Style="{StaticResource SetupPageHeaderStyle}">
-            <!--
-                The title takes the ramp's title style directly rather than through SetupPageTitleStyle: the shared
-                step-title style aliases it in a Setter, which does not reach the text, so a step wearing it drew its
-                title at body size while the generic flow's header drew at title size.
-            -->
-            <TextBlock
-                x:Uid="NewRequest_Category_Title"
-                Style="{StaticResource TitleTextBlockStyle}"
-                Text="New Request - Choose Category"
-                TextWrapping="WrapWholeWords" />
-            <TextBlock Style="{StaticResource SetupPageSubtitleStyle}" Text="{x:Bind ViewModel.WorkCenterText, Mode=OneWay}" />
-            <TextBlock Style="{StaticResource SetupPageSubtitleStyle}" Text="{x:Bind ViewModel.PromptText, Mode=OneWay}" />
-        </StackPanel>
-
-        <!--
-            The step's content sits in the same centred column the generic flow's steps use, so this screen reads at the
-            same width as the one it is drawn to match.
-        -->
+    <!--
+        The page scrolls as a whole: at a short window its header, its content and its action bar are taller than
+        the frame, and without this the lower part is simply cut off. MinHeight keeps the content at least as tall
+        as the frame while it fits, so the action bar still sits at the foot of the window on a tall one.
+    -->
+    <ScrollViewer
+        x:Name="PageScroller"
+        HorizontalScrollBarVisibility="Disabled"
+        HorizontalScrollMode="Disabled"
+        VerticalScrollBarVisibility="Auto"
+        VerticalScrollMode="Auto">
         <Grid
-            Grid.Row="1"
-            MaxWidth="1000"
-            HorizontalAlignment="Stretch"
-            RowSpacing="12">
+            MinHeight="{Binding ViewportHeight, ElementName=PageScroller}"
+            Style="{StaticResource SetupPageGridStyle}"
+            Padding="24"
+            RowSpacing="16">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!--
-                The coil readout sits in a card panel above the grid, which is the place and the surface the generic
-                flow puts its job-fill offer on, so the two category steps read the same way.
-            -->
             <StackPanel
                 Grid.Row="0"
-                Padding="16"
                 Spacing="8"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="12"
-                Visibility="{x:Bind ViewModel.IsCoilBannerVisible, Mode=OneWay}">
+                Style="{StaticResource SetupPageHeaderStyle}">
+                <!--
+                    The title takes the ramp's title style directly rather than through SetupPageTitleStyle: the shared
+                    step-title style aliases it in a Setter, which does not reach the text, so a step wearing it drew its
+                    title at body size while the generic flow's header drew at title size.
+                -->
                 <TextBlock
-                    Text="{x:Bind ViewModel.CoilBannerText, Mode=OneWay}"
-                    TextWrapping="Wrap"
-                    Style="{StaticResource BodyTextBlockStyle}" />
+                    x:Uid="NewRequest_Category_Title"
+                    Style="{StaticResource TitleTextBlockStyle}"
+                    Text="New Request - Choose Category"
+                    TextWrapping="WrapWholeWords" />
+                <TextBlock Style="{StaticResource SetupPageSubtitleStyle}" Text="{x:Bind ViewModel.WorkCenterText, Mode=OneWay}" />
+                <TextBlock Style="{StaticResource SetupPageSubtitleStyle}" Text="{x:Bind ViewModel.PromptText, Mode=OneWay}" />
             </StackPanel>
 
-            <Grid Grid.Row="1">
-                <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
+            <!--
+                The step's content spans the page the way the generic flow's steps do, so the four category cards share one
+                row across the width rather than wrapping onto a second row.
+            -->
+            <Grid
+                Grid.Row="1"
+                HorizontalAlignment="Stretch"
+                RowSpacing="12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
 
                 <!--
-                    One card per category, drawn the way the generic flow's choice cards are: the shared card surface
-                    carries a glyph, the name and the option count. The click is the choice, so the grid keeps no
-                    selection of its own and the chosen card's outline follows the card's own flag.
+                    The coil readout sits in a card panel above the grid, which is the place and the surface the generic
+                    flow puts its job-fill offer on, so the two category steps read the same way.
                 -->
-                <GridView
-                    AutomationProperties.AutomationId="NewRequestJobTypePage_CategoryTiles"
-                    x:Name="JobTypeGridView"
-                    HorizontalContentAlignment="Stretch"
-                    IsItemClickEnabled="True"
-                    ItemClick="JobTypeGridView_ItemClick"
-                    ItemContainerStyle="{StaticResource GenericRequestCardItemStyle}"
-                    ItemsSource="{x:Bind ViewModel.Options, Mode=OneWay}"
-                    SelectionMode="None"
-                    shared:CardGridSizing.MaximumColumns="3"
-                    shared:CardGridSizing.MinimumCardWidth="280">
-                    <GridView.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <ItemsWrapGrid HorizontalAlignment="Stretch" Orientation="Horizontal" />
-                        </ItemsPanelTemplate>
-                    </GridView.ItemsPanel>
-                    <GridView.ItemTemplate>
-                        <DataTemplate>
-                            <Grid AutomationProperties.Name="{Binding Name}">
-                                <Grid
-                                    ColumnSpacing="16"
-                                    RowSpacing="4"
-                                    VerticalAlignment="Center">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
+                <StackPanel
+                    Grid.Row="0"
+                    Padding="16"
+                    Spacing="8"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Visibility="{x:Bind ViewModel.IsCoilBannerVisible, Mode=OneWay}">
+                    <TextBlock
+                        Text="{x:Bind ViewModel.CoilBannerText, Mode=OneWay}"
+                        TextWrapping="Wrap"
+                        Style="{StaticResource BodyTextBlockStyle}" />
+                </StackPanel>
 
-                                    <Border
-                                        Grid.Row="0"
-                                        Grid.Column="0"
-                                        Padding="8"
-                                        VerticalAlignment="Center"
-                                        Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                                        CornerRadius="8">
-                                        <FontIcon
-                                            FontSize="{StaticResource MediumFontSize}"
-                                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                            Glyph="{Binding IconGlyph}" />
-                                    </Border>
+                <Grid Grid.Row="1">
+                    <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
 
-                                    <!--  The name is drawn by the one-line scrolling control (009 B1/B2), so a long
-                                          category scrolls instead of wrapping and pushing the card out of shape.  -->
-                                    <dev:AutoScrollView
-                                        Grid.Row="0"
-                                        Grid.Column="1"
-                                        HorizontalAlignment="Stretch"
-                                        VerticalAlignment="Center"
-                                        IsPlaying="True">
+                    <!--
+                        One card per category, drawn the way the generic flow's choice cards are: the shared card surface
+                        carries a glyph, the name and the option count. The click is the choice, so the grid keeps no
+                        selection of its own and the chosen card's outline follows the card's own flag.
+                    -->
+                    <GridView
+                        AutomationProperties.AutomationId="NewRequestJobTypePage_CategoryTiles"
+                        x:Name="JobTypeGridView"
+                        HorizontalContentAlignment="Stretch"
+                        IsItemClickEnabled="True"
+                        ItemClick="JobTypeGridView_ItemClick"
+                        ItemContainerStyle="{StaticResource GenericRequestCardItemStyle}"
+                        ItemsSource="{x:Bind ViewModel.Options, Mode=OneWay}"
+                        SelectionMode="None"
+                        shared:CardGridSizing.MaximumColumns="4"
+                        shared:CardGridSizing.MinimumCardWidth="220">
+                        <GridView.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <ItemsWrapGrid HorizontalAlignment="Stretch" Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </GridView.ItemsPanel>
+                        <GridView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid AutomationProperties.Name="{Binding Name}">
+                                    <Grid
+                                        ColumnSpacing="16"
+                                        RowSpacing="4"
+                                        VerticalAlignment="Center">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <Border
+                                            Grid.Row="0"
+                                            Grid.Column="0"
+                                            Padding="8"
+                                            VerticalAlignment="Center"
+                                            Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                                            CornerRadius="8">
+                                            <FontIcon
+                                                FontSize="{StaticResource MediumFontSize}"
+                                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                Glyph="{Binding IconGlyph}" />
+                                        </Border>
+
+                                        <!--  The name is drawn by the one-line scrolling control (009 B1/B2), so a long
+                                              category scrolls instead of wrapping and pushing the card out of shape.  -->
+                                        <dev:AutoScrollView
+                                            Grid.Row="0"
+                                            Grid.Column="1"
+                                            HorizontalAlignment="Stretch"
+                                            VerticalAlignment="Center"
+                                            IsPlaying="True">
+                                            <TextBlock
+                                                Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                                Text="{Binding Name}"
+                                                TextTrimming="CharacterEllipsis" />
+                                        </dev:AutoScrollView>
+
                                         <TextBlock
-                                            Style="{ThemeResource BodyStrongTextBlockStyle}"
-                                            Text="{Binding Name}"
-                                            TextTrimming="CharacterEllipsis" />
-                                    </dev:AutoScrollView>
+                                            Grid.Row="1"
+                                            Grid.Column="1"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            Text="{Binding Summary}"
+                                            TextWrapping="Wrap" />
+                                    </Grid>
 
-                                    <TextBlock
-                                        Grid.Row="1"
-                                        Grid.Column="1"
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        Style="{StaticResource CaptionTextBlockStyle}"
-                                        Text="{Binding Summary}"
-                                        TextWrapping="Wrap" />
+                                    <!--  The chosen card's outline, drawn on the card surface the shared container owns:
+                                          the negative margin cancels that surface's 16-pixel content padding.  -->
+                                    <Border
+                                        Margin="-16"
+                                        BorderBrush="{ThemeResource SystemControlHighlightAccentBrush}"
+                                        BorderThickness="2"
+                                        CornerRadius="8"
+                                        IsHitTestVisible="False"
+                                        Visibility="{Binding IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                                 </Grid>
-
-                                <!--  The chosen card's outline, drawn on the card surface the shared container owns:
-                                      the negative margin cancels that surface's 16-pixel content padding.  -->
-                                <Border
-                                    Margin="-16"
-                                    BorderBrush="{ThemeResource SystemControlHighlightAccentBrush}"
-                                    BorderThickness="2"
-                                    CornerRadius="8"
-                                    IsHitTestVisible="False"
-                                    Visibility="{Binding IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                            </Grid>
-                        </DataTemplate>
-                    </GridView.ItemTemplate>
-                </GridView>
+                            </DataTemplate>
+                        </GridView.ItemTemplate>
+                    </GridView>
+                </Grid>
             </Grid>
-        </Grid>
 
-        <StackPanel
-            Grid.Row="2"
-            HorizontalAlignment="Left"
-            Style="{StaticResource SetupActionBarStyle}">
-            <Button
-                AutomationProperties.AutomationId="NewRequestJobTypePage_BackButton"
-                x:Uid="NewRequest_Category_BackButton"
-                Content="Back"
-                ContentTemplate="{StaticResource ActionBarBackTemplate}"
-                Command="{x:Bind ViewModel.BackCommand}" />
-        </StackPanel>
-    </Grid>
+            <StackPanel
+                Grid.Row="2"
+                HorizontalAlignment="Left"
+                Style="{StaticResource SetupActionBarStyle}">
+                <Button
+                    AutomationProperties.AutomationId="NewRequestJobTypePage_BackButton"
+                    x:Uid="NewRequest_Category_BackButton"
+                    Content="Back"
+                    ContentTemplate="{StaticResource ActionBarBackTemplate}"
+                    Command="{x:Bind ViewModel.BackCommand}" />
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
 </Page>

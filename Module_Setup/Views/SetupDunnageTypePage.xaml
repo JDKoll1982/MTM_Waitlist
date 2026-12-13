@@ -1,4 +1,4 @@
-﻿<Page
+<Page
     x:Class="MTM_Waitlist.Module_Setup.Views.SetupDunnageTypePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -8,156 +8,171 @@
     x:Name="RootPage"
     mc:Ignorable="d">
 
-    <Grid Style="{StaticResource SetupPageGridStyle}" RowSpacing="8">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
+    <!--
+        The page scrolls as a whole: at a short window its header, its content and its action bar are taller than
+        the frame, and without this the lower part is simply cut off. MinHeight keeps the content at least as tall
+        as the frame while it fits, so the action bar still sits at the foot of the window on a tall one.
+    -->
+    <ScrollViewer
+        x:Name="PageScroller"
+        HorizontalScrollBarVisibility="Disabled"
+        HorizontalScrollMode="Disabled"
+        VerticalScrollBarVisibility="Auto"
+        VerticalScrollMode="Auto">
+        <Grid
+            MinHeight="{Binding ViewportHeight, ElementName=PageScroller}"
+            Style="{StaticResource SetupPageGridStyle}"
+            RowSpacing="8">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Style="{StaticResource SetupPageHeaderStyle}" Spacing="8">
-            <TextBlock x:Uid="Setup_DunnagePair_PageLabel" Style="{StaticResource SetupPageTitleStyle}" Text="Dunnage &amp; Scrap" />
-            <Grid ColumnSpacing="12" RowSpacing="12">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
+            <StackPanel Grid.Row="0" Style="{StaticResource SetupPageHeaderStyle}" Spacing="8">
+                <TextBlock x:Uid="Setup_DunnagePair_PageLabel" Style="{StaticResource SetupPageTitleStyle}" Text="Dunnage &amp; Scrap" />
+                <Grid ColumnSpacing="12" RowSpacing="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
 
-                <Border Style="{StaticResource SetupSectionCardStyle}">
-                    <StackPanel Spacing="4">
-                        <TextBlock x:Uid="Setup_DunnagePair_Header_WorkStation" Style="{StaticResource SetupFieldLabelStyle}" Text="WORK CENTER" />
-                        <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{x:Bind ViewModel.State.SelectedWorkCenter, Mode=OneWay}" />
-                    </StackPanel>
-                </Border>
+                    <Border Style="{StaticResource SetupSectionCardStyle}">
+                        <StackPanel Spacing="4">
+                            <TextBlock x:Uid="Setup_DunnagePair_Header_WorkStation" Style="{StaticResource SetupFieldLabelStyle}" Text="WORK CENTER" />
+                            <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{x:Bind ViewModel.State.SelectedWorkCenter, Mode=OneWay}" />
+                        </StackPanel>
+                    </Border>
 
-                <Border Grid.Column="1" Style="{StaticResource SetupSectionCardStyle}">
-                    <StackPanel Spacing="4">
-                        <TextBlock x:Uid="Setup_DunnagePair_Header_WorkOrder" Style="{StaticResource SetupFieldLabelStyle}" Text="WORK ORDER" />
-                        <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{x:Bind ViewModel.State.NormalizedWorkOrder, Mode=OneWay}" />
-                    </StackPanel>
-                </Border>
+                    <Border Grid.Column="1" Style="{StaticResource SetupSectionCardStyle}">
+                        <StackPanel Spacing="4">
+                            <TextBlock x:Uid="Setup_DunnagePair_Header_WorkOrder" Style="{StaticResource SetupFieldLabelStyle}" Text="WORK ORDER" />
+                            <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{x:Bind ViewModel.State.NormalizedWorkOrder, Mode=OneWay}" />
+                        </StackPanel>
+                    </Border>
 
-                <Border Grid.Row="1" Style="{StaticResource SetupSectionCardStyle}">
-                    <StackPanel Spacing="4">
-                        <TextBlock x:Uid="Setup_DunnagePair_Header_PartNumber" Style="{StaticResource SetupFieldLabelStyle}" Text="PART NUMBER" />
-                        <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{x:Bind ViewModel.State.SelectedPartNumber, Mode=OneWay}" />
-                    </StackPanel>
-                </Border>
+                    <Border Grid.Row="1" Style="{StaticResource SetupSectionCardStyle}">
+                        <StackPanel Spacing="4">
+                            <TextBlock x:Uid="Setup_DunnagePair_Header_PartNumber" Style="{StaticResource SetupFieldLabelStyle}" Text="PART NUMBER" />
+                            <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{x:Bind ViewModel.State.SelectedPartNumber, Mode=OneWay}" />
+                        </StackPanel>
+                    </Border>
 
-                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource SetupSectionCardStyle}">
-                    <StackPanel Spacing="4">
-                        <TextBlock x:Uid="Setup_DunnagePair_Header_Sequence" Style="{StaticResource SetupFieldLabelStyle}" Text="SEQUENCE" />
-                        <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{x:Bind ViewModel.State.SelectedSequence, Mode=OneWay}" />
-                    </StackPanel>
-                </Border>
+                    <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource SetupSectionCardStyle}">
+                        <StackPanel Spacing="4">
+                            <TextBlock x:Uid="Setup_DunnagePair_Header_Sequence" Style="{StaticResource SetupFieldLabelStyle}" Text="SEQUENCE" />
+                            <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{x:Bind ViewModel.State.SelectedSequence, Mode=OneWay}" />
+                        </StackPanel>
+                    </Border>
 
-                <Border Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource SetupSectionCardStyle}">
+                    <Border Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource SetupSectionCardStyle}">
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Uid="Setup_DunnagePair_ScrapType_Header" Style="{StaticResource SetupFieldLabelStyle}" Text="SCRAP TYPE" />
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <ComboBox
+                                    AutomationProperties.AutomationId="SetupDunnageTypePage_ScrapTypeCombo"
+                                    Grid.Column="0"
+                                    x:Uid="Setup_DunnagePair_ScrapType_ComboBox"
+                                    PlaceholderText="Select scrap type"
+                                    ItemsSource="{x:Bind ViewModel.DisplayScrapTypes, Mode=OneWay}"
+                                    SelectedItem="{x:Bind ViewModel.SelectedScrapType, Mode=TwoWay}" />
+
+                                <TextBlock
+                                    Grid.Column="2"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Center"
+                                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                    Text="{x:Bind ViewModel.ScrapSelectionMessage, Mode=OneWay}"
+                                    TextWrapping="NoWrap"
+                                    Visibility="{x:Bind ViewModel.ScrapSelectionNotificationVisibility, Mode=OneWay}" />
+
+                                <Button
+                                    AutomationProperties.AutomationId="SetupDunnageTypePage_AddScrapTypeButton"
+                                    AutomationProperties.Name="Add scrap type"
+                                    Grid.Column="1"
+                                    Width="32"
+                                    Height="32"
+                                    FontSize="{StaticResource MediumFontSize}"
+                                    Padding="0"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    HorizontalContentAlignment="Center"
+                                    VerticalContentAlignment="Center"
+                                    Click="OnAddScrapTypeClick">
+                                    <FontIcon Glyph="&#xE710;" FontSize="{StaticResource MediumFontSize}" />
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+                <TextBlock Foreground="{ThemeResource SystemFillColorCriticalBrush}" Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" TextWrapping="WrapWholeWords" />
+            </StackPanel>
+
+            <Grid Grid.Row="1">
+                <Border Style="{StaticResource SetupItemCardStyle}">
                     <StackPanel Spacing="8">
-                        <TextBlock x:Uid="Setup_DunnagePair_ScrapType_Header" Style="{StaticResource SetupFieldLabelStyle}" Text="SCRAP TYPE" />
-                        <Grid ColumnSpacing="8">
+                        <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-
-                            <ComboBox
-                                AutomationProperties.AutomationId="SetupDunnageTypePage_ScrapTypeCombo"
-                                Grid.Column="0"
-                                x:Uid="Setup_DunnagePair_ScrapType_ComboBox"
-                                PlaceholderText="Select scrap type"
-                                ItemsSource="{x:Bind ViewModel.DisplayScrapTypes, Mode=OneWay}"
-                                SelectedItem="{x:Bind ViewModel.SelectedScrapType, Mode=TwoWay}" />
-
                             <TextBlock
-                                Grid.Column="2"
-                                HorizontalAlignment="Left"
+                                Grid.Column="0"
                                 VerticalAlignment="Center"
-                                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
-                                Text="{x:Bind ViewModel.ScrapSelectionMessage, Mode=OneWay}"
-                                TextWrapping="NoWrap"
-                                Visibility="{x:Bind ViewModel.ScrapSelectionNotificationVisibility, Mode=OneWay}" />
-
+                                x:Uid="Setup_DunnagePair_CurrentAssignments"
+                                Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                Text="Current Dunnage" />
                             <Button
-                                AutomationProperties.AutomationId="SetupDunnageTypePage_AddScrapTypeButton"
-                                AutomationProperties.Name="Add scrap type"
+                                AutomationProperties.AutomationId="SetupDunnageTypePage_AddDunnageButton"
                                 Grid.Column="1"
-                                Width="32"
-                                Height="32"
-                                FontSize="{StaticResource MediumFontSize}"
-                                Padding="0"
-                                VerticalAlignment="Center"
-                                HorizontalAlignment="Center"
-                                HorizontalContentAlignment="Center"
-                                VerticalContentAlignment="Center"
-                                Click="OnAddScrapTypeClick">
-                                <FontIcon Glyph="&#xE710;" FontSize="{StaticResource MediumFontSize}" />
-                            </Button>
+                                x:Uid="Setup_Action_AddDunnage"
+                                Content="Add Dunnage"
+                                Command="{x:Bind ViewModel.AddDunnageCommand}" />
                         </Grid>
+                        <ItemsControl AutomationProperties.AutomationId="SetupDunnageTypePage_AssignmentList" ItemsSource="{x:Bind ViewModel.PairAssignments, Mode=OneWay}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:SetupDunnagePart">
+                                    <Grid AutomationProperties.Name="{x:Bind DisplayName}" Margin="0,0,0,8" ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{x:Bind DisplayName}" />
+                                            <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind PartNumber}" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Content="Remove" Command="{Binding ElementName=RootPage, Path=ViewModel.RemoveAssignedCommand}" CommandParameter="{x:Bind}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </StackPanel>
                 </Border>
             </Grid>
-            <TextBlock Foreground="{ThemeResource SystemFillColorCriticalBrush}" Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" TextWrapping="WrapWholeWords" />
-        </StackPanel>
 
-        <Grid Grid.Row="1">
-            <Border Style="{StaticResource SetupItemCardStyle}">
-                <StackPanel Spacing="8">
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock
-                            Grid.Column="0"
-                            VerticalAlignment="Center"
-                            x:Uid="Setup_DunnagePair_CurrentAssignments"
-                            Style="{ThemeResource BodyStrongTextBlockStyle}"
-                            Text="Current Dunnage" />
-                        <Button
-                            AutomationProperties.AutomationId="SetupDunnageTypePage_AddDunnageButton"
-                            Grid.Column="1"
-                            x:Uid="Setup_Action_AddDunnage"
-                            Content="Add Dunnage"
-                            Command="{x:Bind ViewModel.AddDunnageCommand}" />
-                    </Grid>
-                    <ItemsControl AutomationProperties.AutomationId="SetupDunnageTypePage_AssignmentList" ItemsSource="{x:Bind ViewModel.PairAssignments, Mode=OneWay}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="models:SetupDunnagePart">
-                                <Grid AutomationProperties.Name="{x:Bind DisplayName}" Margin="0,0,0,8" ColumnSpacing="8">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel>
-                                        <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{x:Bind DisplayName}" />
-                                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind PartNumber}" />
-                                    </StackPanel>
-                                    <Button Grid.Column="1" Content="Remove" Command="{Binding ElementName=RootPage, Path=ViewModel.RemoveAssignedCommand}" CommandParameter="{x:Bind}" />
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </Border>
+            <Grid Grid.Row="2" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Button AutomationProperties.AutomationId="SetupDunnageTypePage_ClearAllButton" Grid.Column="1" x:Uid="Setup_Action_ClearAllForPair" Content="Clear All" Click="OnClearAllForPairClick" />
+                <Button AutomationProperties.AutomationId="SetupDunnageTypePage_BackButton" Grid.Column="2" x:Uid="Setup_Action_Back" Content="Back" Command="{x:Bind ViewModel.BackCommand}" />
+                <Button AutomationProperties.AutomationId="SetupDunnageTypePage_ContinueButton" Grid.Column="3" x:Uid="Setup_Action_Continue" Content="Continue" Command="{x:Bind ViewModel.ContinueToReviewCommand}" IsEnabled="{x:Bind ViewModel.CanContinue, Mode=OneWay}" />
+            </Grid>
         </Grid>
-
-        <Grid Grid.Row="2" ColumnSpacing="12">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-
-            <Button AutomationProperties.AutomationId="SetupDunnageTypePage_ClearAllButton" Grid.Column="1" x:Uid="Setup_Action_ClearAllForPair" Content="Clear All" Click="OnClearAllForPairClick" />
-            <Button AutomationProperties.AutomationId="SetupDunnageTypePage_BackButton" Grid.Column="2" x:Uid="Setup_Action_Back" Content="Back" Command="{x:Bind ViewModel.BackCommand}" />
-            <Button AutomationProperties.AutomationId="SetupDunnageTypePage_ContinueButton" Grid.Column="3" x:Uid="Setup_Action_Continue" Content="Continue" Command="{x:Bind ViewModel.ContinueToReviewCommand}" IsEnabled="{x:Bind ViewModel.CanContinue, Mode=OneWay}" />
-        </Grid>
-    </Grid>
+    </ScrollViewer>
 </Page>

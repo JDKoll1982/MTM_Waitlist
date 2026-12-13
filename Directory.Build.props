@@ -16,6 +16,17 @@
     <Version>1.1.1</Version>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <!--
+      A bare `dotnet build <project>` otherwise resolves to AnyCPU, and Win2D's own targets then refuse the
+      reference with WIN2D0001 because an AnyCPU assembly has no architecture for the native canvas. Every project
+      here is x64-only (each one states Platforms and PlatformTarget), and the solution states x64 for each of its
+      configurations, so a project built on its own is held to the same architecture instead of drifting to AnyCPU.
+      An explicit `-p:Platform=...` still wins, because a command-line property is global.
+    -->
+    <Platform Condition="'$(Platform)' == ''">x64</Platform>
+  </PropertyGroup>
+
   <PropertyGroup Condition="'$(AppxPackage)'=='false'">
     <WindowsAppSDKDeploymentManagerInitialize>false</WindowsAppSDKDeploymentManagerInitialize>
   </PropertyGroup>

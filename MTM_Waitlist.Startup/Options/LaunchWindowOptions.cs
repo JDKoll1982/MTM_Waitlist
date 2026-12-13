@@ -38,8 +38,11 @@ public sealed class LaunchWindowOptions
     /// <summary>The width in device-independent pixels. The default is the smallest the surface reads at.</summary>
     public int Width { get; set; } = 460;
 
-    /// <summary>The height in device-independent pixels. The default is the smallest the surface reads at.</summary>
-    public int Height { get; set; } = 420;
+    /// <summary>
+    /// The height in device-independent pixels. The default is the smallest the surface reads at, which is the mark,
+    /// the progress block with its percentage and step count, the copyright line and the button bar stacked.
+    /// </summary>
+    public int Height { get; set; } = 560;
 
     /// <summary>
     /// Whether both stated dimensions are large enough to draw the feed around.

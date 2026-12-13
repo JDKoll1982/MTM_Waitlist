@@ -6,7 +6,7 @@ using MTM_Waitlist.Module_Core.Helpers;
 using MTM_Waitlist.Mock.Contracts;
 using MTM_Waitlist.Mock.Models;
 
-namespace MTM_Waitlist.Module_Mock.ViewModels;
+namespace MTM_Waitlist.Mock.ViewModels;
 
 /// <summary>
 /// What the read-status indicator says: whether cached data is in use, and the statement naming the unreachable source,
@@ -14,9 +14,10 @@ namespace MTM_Waitlist.Module_Mock.ViewModels;
 /// </summary>
 /// <remarks>
 /// <para>
-/// There is no control here: the indicator cannot change a mode, switch a source, or dismiss itself (FR-003). It
-/// becomes visible on entering <see cref="VisualReadStatus.Cached"/> and disappears on returning to
-/// <see cref="VisualReadStatus.Live"/>, driven entirely by <see cref="IReadStatusProvider"/>.
+/// There is no control that changes a mode or a source (FR-003). The notice opens on entering
+/// <see cref="VisualReadStatus.Cached"/> and closes when the provider returns to <see cref="VisualReadStatus.Live"/>,
+/// and the person may also close it or let it close itself ten seconds after it opened (owner decision 2026-12-12):
+/// a dismissed notice stays closed for that cached episode and opens again the next time the source drops.
 /// </para>
 /// <para>
 /// Age is stated, never enforced: data is never refused because it is old (FR-022). Before the first successful
@@ -25,19 +26,37 @@ namespace MTM_Waitlist.Module_Mock.ViewModels;
 /// </remarks>
 internal sealed partial class ReadStatusIndicatorViewModel : ObservableObject
 {
+    /// <summary>How long the notice stands before it closes itself.</summary>
+    internal static readonly TimeSpan DefaultAutoCloseAfter = TimeSpan.FromSeconds(10);
+
     private readonly IReadStatusProvider _statusProvider;
     private readonly Action<Action> _onUiThread;
+    private readonly TimeSpan _autoCloseAfter;
+
+    private bool _isDismissedForEpisode;
+    private CancellationTokenSource? _autoClose;
 
     /// <summary>Creates the indicator's state over the provider it follows.</summary>
     /// <param name="statusProvider">The one provider that publishes the read status.</param>
     /// <param name="onUiThread">Runs a change on the thread that owns the surface.</param>
-    public ReadStatusIndicatorViewModel(IReadStatusProvider statusProvider, Action<Action> onUiThread)
+    /// <param name="autoCloseAfter">
+    /// How long an opened notice stands before it closes itself; <see cref="DefaultAutoCloseAfter"/> when omitted.
+    /// </param>
+    public ReadStatusIndicatorViewModel(
+        IReadStatusProvider statusProvider,
+        Action<Action> onUiThread,
+        TimeSpan? autoCloseAfter = null)
     {
         _statusProvider = statusProvider ?? throw new ArgumentNullException(nameof(statusProvider));
         _onUiThread = onUiThread ?? throw new ArgumentNullException(nameof(onUiThread));
+        _autoCloseAfter = autoCloseAfter ?? DefaultAutoCloseAfter;
     }
 
-    /// <summary>Whether cached data is in use; exactly the condition that makes the indicator visible.</summary>
+    /// <summary>Whether the notice is on screen: cached data is in use and the person has not closed it.</summary>
+    [ObservableProperty]
+    public partial bool IsNoticeOpen { get; private set; }
+
+    /// <summary>Whether cached data is in use, whether or not the notice has been closed.</summary>
     [ObservableProperty]
     public partial bool IsCachedDataInUse { get; private set; }
 
@@ -55,22 +74,85 @@ internal sealed partial class ReadStatusIndicatorViewModel : ObservableObject
         Apply(_statusProvider.Current);
     }
 
-    /// <summary>Stops following the provider, so nothing tries to draw into a surface that has left.</summary>
-    public void Detach() => _statusProvider.Changed -= OnStatusChanged;
+    /// <summary>Stops following the provider and its own timer, so nothing draws into a surface that has left.</summary>
+    public void Detach()
+    {
+        _statusProvider.Changed -= OnStatusChanged;
+        CancelAutoClose();
+    }
+
+    /// <summary>
+    /// Closes the notice for the cached episode it belongs to. The next time the source drops the notice opens
+    /// again, so closing it never states that the data is live.
+    /// </summary>
+    public void Dismiss()
+    {
+        _isDismissedForEpisode = true;
+        CancelAutoClose();
+        IsNoticeOpen = false;
+    }
 
     private void OnStatusChanged(object? sender, ReadStatusSnapshot snapshot) => _onUiThread(() => Apply(snapshot));
 
     private void Apply(ReadStatusSnapshot snapshot)
     {
+        var wasCached = IsCachedDataInUse;
         IsCachedDataInUse = snapshot.IsCachedDataInUse;
 
         if (!snapshot.IsCachedDataInUse)
         {
             Message = string.Empty;
+            _isDismissedForEpisode = false;
+            CancelAutoClose();
+            IsNoticeOpen = false;
             return;
         }
 
+        // A new cached episode opens the notice again, even if the previous one was closed.
+        if (!wasCached)
+        {
+            _isDismissedForEpisode = false;
+        }
+
         Message = BuildMessage(snapshot);
+
+        if (!_isDismissedForEpisode)
+        {
+            IsNoticeOpen = true;
+            StartAutoClose();
+        }
+    }
+
+    private void StartAutoClose()
+    {
+        CancelAutoClose();
+
+        if (_autoCloseAfter <= TimeSpan.Zero)
+        {
+            return;
+        }
+
+        var cancellation = new CancellationTokenSource();
+        _autoClose = cancellation;
+
+        _ = Task.Delay(_autoCloseAfter, cancellation.Token).ContinueWith(
+            delay =>
+            {
+                if (!delay.IsCanceled)
+                {
+                    _onUiThread(() => Dismiss());
+                }
+            },
+            CancellationToken.None,
+            TaskContinuationOptions.ExecuteSynchronously,
+            TaskScheduler.Default);
+    }
+
+    private void CancelAutoClose()
+    {
+        _autoClose?.Cancel();
+        _autoClose?.Dispose();
+        _autoClose = null;
     }
 
     private static string BuildMessage(ReadStatusSnapshot snapshot)

@@ -89,7 +89,7 @@ public sealed class NewRequestJobTypeViewModelTests
     }
 
     [TestMethod]
-    public async Task ViewModel_NewRequestJobTypeViewModelTests_OnNavigatedTo_JobHasNoCoilShowsNoCoilBanner()
+    public async Task ViewModel_NewRequestJobTypeViewModelTests_OnNavigatedTo_JobHasNoCoilShowsNoBanner()
     {
         var viewModel = CreateViewModel(coil: new WaitlistCoilInfo { HasCoil = false });
 
@@ -97,8 +97,8 @@ public sealed class NewRequestJobTypeViewModelTests
 
         await WaitUntilAsync(() => !viewModel.IsLoading);
 
-        Assert.IsTrue(viewModel.IsCoilBannerVisible);
-        Assert.IsTrue(viewModel.CoilBannerText.Contains("No coil", StringComparison.OrdinalIgnoreCase));
+        Assert.IsFalse(viewModel.IsCoilBannerVisible, "a job with no coil must not be told so");
+        Assert.IsTrue(string.IsNullOrEmpty(viewModel.CoilBannerText));
     }
 
     [TestMethod]

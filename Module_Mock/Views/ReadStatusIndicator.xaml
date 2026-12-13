@@ -8,19 +8,19 @@
     mc:Ignorable="d">
 
     <!--
-      Read-only status indicator (FR-003/FR-005, research.md R12).
+      Read status indicator (FR-003/FR-005, research.md R12; owner decision 2026-12-12).
 
-      It is deliberately non-interactive: no buttons, no command binding, no click handler, and
-      IsClosable="False" so it cannot be dismissed into a state where cached data is in use but unstated.
-      There is nothing here that could change the read mode, because there is no read mode to change —
-      cached reads are automatic and clear themselves when the source recovers.
+      It changes nothing: there is no mode to switch and no source to choose. The close button, and the ten-second
+      auto-close behind it, only take the notice off the screen — the statement never claims the data is live, and
+      the notice opens again the next time Infor Visual drops.
 
       All text is resource-backed and supplied by the view model through GetLocalized() (constitution V).
     -->
     <InfoBar
         x:Name="StatusInfoBar"
-        IsClosable="False"
-        IsOpen="{x:Bind ViewModel.IsCachedDataInUse, Mode=OneWay}"
+        Closed="OnStatusInfoBarClosed"
+        IsClosable="True"
+        IsOpen="{x:Bind ViewModel.IsNoticeOpen, Mode=OneWay}"
         IsTabStop="False"
         Message="{x:Bind ViewModel.Message, Mode=OneWay}"
         Severity="Warning"

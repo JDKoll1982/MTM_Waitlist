@@ -12,247 +12,262 @@
         <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
     </Page.Resources>
 
-    <Grid Style="{StaticResource SetupPageGridStyle}" RowSpacing="16">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
+    <!--
+        The page scrolls as a whole: at a short window its header, its content and its action bar are taller than
+        the frame, and without this the lower part is simply cut off. MinHeight keeps the content at least as tall
+        as the frame while it fits, so the action bar still sits at the foot of the window on a tall one.
+    -->
+    <ScrollViewer
+        x:Name="PageScroller"
+        HorizontalScrollBarVisibility="Disabled"
+        HorizontalScrollMode="Disabled"
+        VerticalScrollBarVisibility="Auto"
+        VerticalScrollMode="Auto">
+        <Grid
+            MinHeight="{Binding ViewportHeight, ElementName=PageScroller}"
+            Style="{StaticResource SetupPageGridStyle}"
+            RowSpacing="16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Style="{StaticResource SetupPageHeaderStyle}">
-            <TextBlock Style="{StaticResource SetupPageTitleStyle}" x:Uid="NewRequest_Summary_Title" />
-            <TextBlock Style="{StaticResource SetupPageSubtitleStyle}" x:Uid="NewRequest_Summary_Subtitle" />
-        </StackPanel>
+            <StackPanel Grid.Row="0" Style="{StaticResource SetupPageHeaderStyle}">
+                <TextBlock Style="{StaticResource SetupPageTitleStyle}" x:Uid="NewRequest_Summary_Title" />
+                <TextBlock Style="{StaticResource SetupPageSubtitleStyle}" x:Uid="NewRequest_Summary_Subtitle" />
+            </StackPanel>
 
-        <StackPanel Grid.Row="1" Spacing="16">
-            <Border Style="{StaticResource SetupSectionCardStyle}">
-                <StackPanel Spacing="8">
-                    <TextBlock Style="{StaticResource RequestDialogTitleStyle}" x:Uid="NewRequest_Summary_RequestSummaryTitle" />
-                    <Grid ColumnSpacing="16" RowSpacing="8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
+            <StackPanel Grid.Row="1" Spacing="16">
+                <Border Style="{StaticResource SetupSectionCardStyle}">
+                    <StackPanel Spacing="8">
+                        <TextBlock Style="{StaticResource RequestDialogTitleStyle}" x:Uid="NewRequest_Summary_RequestSummaryTitle" />
+                        <Grid ColumnSpacing="16" RowSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
 
-                        <TextBlock
-                            Grid.Row="0"
-                            Grid.Column="0"
-                            Style="{StaticResource RequestDialogFieldLabelStyle}"
-                            x:Uid="NewRequest_Summary_WorkCenterLabel" />
-                        <TextBlock
-                            Grid.Row="0"
-                            Grid.Column="1"
-                            Style="{StaticResource RequestDialogFieldValueStyle}"
-                            Text="{x:Bind ViewModel.WorkCenter, Mode=OneWay}" />
+                            <TextBlock
+                                Grid.Row="0"
+                                Grid.Column="0"
+                                Style="{StaticResource RequestDialogFieldLabelStyle}"
+                                x:Uid="NewRequest_Summary_WorkCenterLabel" />
+                            <TextBlock
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                Style="{StaticResource RequestDialogFieldValueStyle}"
+                                Text="{x:Bind ViewModel.WorkCenter, Mode=OneWay}" />
 
-                        <TextBlock
-                            Grid.Row="1"
-                            Grid.Column="0"
-                            Style="{StaticResource RequestDialogFieldLabelStyle}"
-                            x:Uid="NewRequest_Summary_CategoryLabel" />
-                        <TextBlock
-                            Grid.Row="1"
-                            Grid.Column="1"
-                            Style="{StaticResource RequestDialogFieldValueStyle}"
-                            Text="{x:Bind ViewModel.CategoryText, Mode=OneWay}" />
+                            <TextBlock
+                                Grid.Row="1"
+                                Grid.Column="0"
+                                Style="{StaticResource RequestDialogFieldLabelStyle}"
+                                x:Uid="NewRequest_Summary_CategoryLabel" />
+                            <TextBlock
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                Style="{StaticResource RequestDialogFieldValueStyle}"
+                                Text="{x:Bind ViewModel.CategoryText, Mode=OneWay}" />
 
-                        <TextBlock
-                            Grid.Row="2"
-                            Grid.Column="0"
-                            Style="{StaticResource RequestDialogFieldLabelStyle}"
-                            x:Uid="NewRequest_Summary_ItemLabel"
-                            Visibility="{x:Bind ViewModel.HasItem, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                        <TextBlock
-                            Grid.Row="2"
-                            Grid.Column="1"
-                            Style="{StaticResource RequestDialogFieldValueStyle}"
-                            Text="{x:Bind ViewModel.ItemText, Mode=OneWay}"
-                            TextWrapping="WrapWholeWords"
-                            Visibility="{x:Bind ViewModel.HasItem, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                            <TextBlock
+                                Grid.Row="2"
+                                Grid.Column="0"
+                                Style="{StaticResource RequestDialogFieldLabelStyle}"
+                                x:Uid="NewRequest_Summary_ItemLabel"
+                                Visibility="{x:Bind ViewModel.HasItem, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                            <TextBlock
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                Style="{StaticResource RequestDialogFieldValueStyle}"
+                                Text="{x:Bind ViewModel.ItemText, Mode=OneWay}"
+                                TextWrapping="WrapWholeWords"
+                                Visibility="{x:Bind ViewModel.HasItem, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
-                        <TextBlock
-                            Grid.Row="3"
-                            Grid.Column="0"
-                            Style="{StaticResource RequestDialogFieldLabelStyle}"
-                            x:Uid="NewRequest_Summary_DetailsLabel"
-                            Visibility="{x:Bind ViewModel.HasDetail, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                            <TextBlock
+                                Grid.Row="3"
+                                Grid.Column="0"
+                                Style="{StaticResource RequestDialogFieldLabelStyle}"
+                                x:Uid="NewRequest_Summary_DetailsLabel"
+                                Visibility="{x:Bind ViewModel.HasDetail, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                            <!--
+                                One row per entry this confirmation will raise, not one row for the request: two dies
+                                chosen is two requests, and the operator sees both before committing.
+                            -->
+                            <ItemsControl
+                                AutomationProperties.AutomationId="NewRequestSummaryPage_DetailLines"
+                                Grid.Row="3"
+                                Grid.Column="1"
+                                ItemsSource="{x:Bind ViewModel.DetailLines, Mode=OneWay}"
+                                Visibility="{x:Bind ViewModel.HasDetail, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock
+                                            Style="{StaticResource RequestDialogFieldValueStyle}"
+                                            Text="{Binding}"
+                                            TextWrapping="WrapWholeWords" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Grid>
+
                         <!--
-                            One row per entry this confirmation will raise, not one row for the request: two dies
-                            chosen is two requests, and the operator sees both before committing.
+                            The part this confirmation is asking for, drawn with its own picture, and with the one
+                            shared placeholder when the part cannot be pictured — never a blank space and never artwork
+                            chosen from the part's family (FR-014, FR-015, FR-018). A request that names no particular
+                            material draws no part block at all.
                         -->
-                        <ItemsControl
-                            AutomationProperties.AutomationId="NewRequestSummaryPage_DetailLines"
-                            Grid.Row="3"
-                            Grid.Column="1"
-                            ItemsSource="{x:Bind ViewModel.DetailLines, Mode=OneWay}"
-                            Visibility="{x:Bind ViewModel.HasDetail, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock
-                                        Style="{StaticResource RequestDialogFieldValueStyle}"
-                                        Text="{Binding}"
-                                        TextWrapping="WrapWholeWords" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </Grid>
-
-                    <!--
-                        The part this confirmation is asking for, drawn with its own picture, and with the one
-                        shared placeholder when the part cannot be pictured — never a blank space and never artwork
-                        chosen from the part's family (FR-014, FR-015, FR-018). A request that names no particular
-                        material draws no part block at all.
-                    -->
-                    <StackPanel
-                        Orientation="Horizontal"
-                        Spacing="12"
-                        Visibility="{x:Bind ViewModel.HasPart, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                        <!--
-                            The picture box is a fixed-size thumbnail. A frame bounded only by Min* measures the
-                            picture in a horizontal stack at the picture's own natural size, so a large picture is
-                            drawn full size instead of as a thumbnail.
-                        -->
-                        <Border
-                            Width="72"
-                            Height="72"
-                            Padding="4"
-                            Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
-                            CornerRadius="8">
-                            <sharedControls:ClickToEnlargeImageView
-                                AutomationProperties.AutomationId="NewRequestSummaryPage_PartPicture"
-                                AutomationProperties.Name="{x:Bind ViewModel.PartNumber, Mode=OneWay}"
-                                Source="{x:Bind ViewModel.PartPicturePath, Mode=OneWay, Converter={StaticResource ResolvedImagePathToSourceConverter}}"
-                                Stretch="Uniform" />
-                        </Border>
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Style="{StaticResource RequestDialogFieldLabelStyle}" x:Uid="NewRequest_Summary_PartLabel" />
-                            <TextBlock Style="{StaticResource RequestDialogFieldValueStyle}" Text="{x:Bind ViewModel.PartNumber, Mode=OneWay}" />
+                        <StackPanel
+                            Orientation="Horizontal"
+                            Spacing="12"
+                            Visibility="{x:Bind ViewModel.HasPart, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <!--
+                                The picture box is a fixed-size thumbnail. A frame bounded only by Min* measures the
+                                picture in a horizontal stack at the picture's own natural size, so a large picture is
+                                drawn full size instead of as a thumbnail.
+                            -->
+                            <Border
+                                Width="72"
+                                Height="72"
+                                Padding="4"
+                                Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
+                                CornerRadius="8">
+                                <sharedControls:ClickToEnlargeImageView
+                                    AutomationProperties.AutomationId="NewRequestSummaryPage_PartPicture"
+                                    AutomationProperties.Name="{x:Bind ViewModel.PartNumber, Mode=OneWay}"
+                                    Source="{x:Bind ViewModel.PartPicturePath, Mode=OneWay, Converter={StaticResource ResolvedImagePathToSourceConverter}}"
+                                    Stretch="Uniform" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource RequestDialogFieldLabelStyle}" x:Uid="NewRequest_Summary_PartLabel" />
+                                <TextBlock Style="{StaticResource RequestDialogFieldValueStyle}" Text="{x:Bind ViewModel.PartNumber, Mode=OneWay}" />
+                            </StackPanel>
                         </StackPanel>
                     </StackPanel>
-                </StackPanel>
-            </Border>
+                </Border>
 
-            <Border
-                Style="{StaticResource SetupSectionCardStyle}"
-                Visibility="{x:Bind ViewModel.IsCoilVisible, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                <StackPanel Spacing="8">
-                    <TextBlock Style="{StaticResource RequestDialogTitleStyle}" x:Uid="NewRequest_Summary_CoilDetailsTitle" />
-                    <Grid ColumnSpacing="16" RowSpacing="8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
+                <Border
+                    Style="{StaticResource SetupSectionCardStyle}"
+                    Visibility="{x:Bind ViewModel.IsCoilVisible, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <StackPanel Spacing="8">
+                        <TextBlock Style="{StaticResource RequestDialogTitleStyle}" x:Uid="NewRequest_Summary_CoilDetailsTitle" />
+                        <Grid ColumnSpacing="16" RowSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
 
-                        <TextBlock
-                            Grid.Row="0"
-                            Grid.Column="0"
-                            Style="{StaticResource RequestDialogFieldLabelStyle}"
-                            x:Uid="NewRequest_Summary_RequestedCoilLabel" />
-                        <TextBlock
-                            Grid.Row="0"
-                            Grid.Column="1"
-                            Style="{StaticResource RequestDialogFieldValueStyle}"
-                            Text="{x:Bind ViewModel.CoilNumber, Mode=OneWay}" />
+                            <TextBlock
+                                Grid.Row="0"
+                                Grid.Column="0"
+                                Style="{StaticResource RequestDialogFieldLabelStyle}"
+                                x:Uid="NewRequest_Summary_RequestedCoilLabel" />
+                            <TextBlock
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                Style="{StaticResource RequestDialogFieldValueStyle}"
+                                Text="{x:Bind ViewModel.CoilNumber, Mode=OneWay}" />
 
-                        <TextBlock
-                            Grid.Row="1"
-                            Grid.Column="0"
-                            Style="{StaticResource RequestDialogFieldLabelStyle}"
-                            x:Uid="NewRequest_Summary_QuantityInHouseLabel" />
-                        <TextBlock
-                            Grid.Row="1"
-                            Grid.Column="1"
-                            Style="{StaticResource RequestDialogFieldValueStyle}"
-                            Text="{x:Bind ViewModel.CoilQuantityOnHand, Mode=OneWay}" />
+                            <TextBlock
+                                Grid.Row="1"
+                                Grid.Column="0"
+                                Style="{StaticResource RequestDialogFieldLabelStyle}"
+                                x:Uid="NewRequest_Summary_QuantityInHouseLabel" />
+                            <TextBlock
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                Style="{StaticResource RequestDialogFieldValueStyle}"
+                                Text="{x:Bind ViewModel.CoilQuantityOnHand, Mode=OneWay}" />
 
-                        <TextBlock
-                            Grid.Row="2"
-                            Grid.Column="0"
-                            Style="{StaticResource RequestDialogFieldLabelStyle}"
-                            x:Uid="NewRequest_Summary_CoilDescriptionLabel" />
-                        <TextBlock
-                            Grid.Row="2"
-                            Grid.Column="1"
-                            Style="{StaticResource RequestDialogFieldValueStyle}"
-                            Text="{x:Bind ViewModel.CoilDescription, Mode=OneWay}"
-                            TextWrapping="WrapWholeWords" />
+                            <TextBlock
+                                Grid.Row="2"
+                                Grid.Column="0"
+                                Style="{StaticResource RequestDialogFieldLabelStyle}"
+                                x:Uid="NewRequest_Summary_CoilDescriptionLabel" />
+                            <TextBlock
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                Style="{StaticResource RequestDialogFieldValueStyle}"
+                                Text="{x:Bind ViewModel.CoilDescription, Mode=OneWay}"
+                                TextWrapping="WrapWholeWords" />
 
-                        <TextBlock
-                            Grid.Row="3"
-                            Grid.Column="0"
-                            Style="{StaticResource RequestDialogFieldLabelStyle}"
-                            x:Uid="NewRequest_Summary_AverageCoilWeightLabel"
-                            Visibility="{x:Bind ViewModel.HasCoilAverageWeight, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                        <TextBlock
-                            Grid.Row="3"
-                            Grid.Column="1"
-                            Style="{StaticResource RequestDialogFieldValueStyle}"
-                            Text="{x:Bind ViewModel.CoilAverageWeight, Mode=OneWay}"
-                            Visibility="{x:Bind ViewModel.HasCoilAverageWeight, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                    </Grid>
-                </StackPanel>
-            </Border>
-
-            <!-- The step resolves how many requests this will raise; showing it is what stops the operator
-                 discovering the second entry after they have committed to it. -->
-            <InfoBar
-                IsOpen="{x:Bind ViewModel.HasMultipleRequests, Mode=OneWay}"
-                IsClosable="False"
-                Severity="Informational"
-                Message="{x:Bind ViewModel.RequestCountText, Mode=OneWay}" />
-
-            <InfoBar
-                IsOpen="{x:Bind ViewModel.IsStatusVisible, Mode=OneWay}"
-                Severity="Error"
-                x:Uid="NewRequest_Summary_StatusBar"
-                Message="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" />
-        </StackPanel>
-
-        <Grid Grid.Row="2" />
-
-        <StackPanel Grid.Row="3" Style="{StaticResource SetupActionBarStyle}">
-            <Button
-                AutomationProperties.AutomationId="NewRequestSummaryPage_BackButton"
-                x:Uid="NewRequest_Summary_BackButton"
-                ContentTemplate="{StaticResource ActionBarBackTemplate}"
-                Command="{x:Bind ViewModel.BackCommand}"
-                IsEnabled="{x:Bind ViewModel.CanSubmit, Mode=OneWay}" />
-            <Button
-                AutomationProperties.AutomationId="NewRequestSummaryPage_SubmitButton"
-                AutomationProperties.Name="Submit request"
-                Command="{x:Bind ViewModel.SubmitCommand}"
-                Style="{StaticResource AccentButtonStyle}"
-                IsEnabled="{x:Bind ViewModel.CanSubmit, Mode=OneWay}">
-                <Button.Content>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <!--
-                            Collapsed rather than merely inactive. An inactive ProgressRing draws nothing but still
-                            holds its sixteen pixels, which left a gap the width of a spinner at the leading edge of
-                            the button whenever nothing was being submitted.
-                        -->
-                        <ProgressRing
-                            Width="16"
-                            Height="16"
-                            IsActive="{x:Bind ViewModel.IsSubmitting, Mode=OneWay}"
-                            Visibility="{x:Bind ViewModel.IsSubmitting, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                        <FontIcon FontSize="{StaticResource RampBodyFontSize}" Glyph="&#xE724;" />
-                        <TextBlock x:Uid="NewRequest_Summary_SubmitButton" VerticalAlignment="Center" />
+                            <TextBlock
+                                Grid.Row="3"
+                                Grid.Column="0"
+                                Style="{StaticResource RequestDialogFieldLabelStyle}"
+                                x:Uid="NewRequest_Summary_AverageCoilWeightLabel"
+                                Visibility="{x:Bind ViewModel.HasCoilAverageWeight, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                            <TextBlock
+                                Grid.Row="3"
+                                Grid.Column="1"
+                                Style="{StaticResource RequestDialogFieldValueStyle}"
+                                Text="{x:Bind ViewModel.CoilAverageWeight, Mode=OneWay}"
+                                Visibility="{x:Bind ViewModel.HasCoilAverageWeight, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                        </Grid>
                     </StackPanel>
-                </Button.Content>
-            </Button>
-        </StackPanel>
-    </Grid>
+                </Border>
+
+                <!-- The step resolves how many requests this will raise; showing it is what stops the operator
+                     discovering the second entry after they have committed to it. -->
+                <InfoBar
+                    IsOpen="{x:Bind ViewModel.HasMultipleRequests, Mode=OneWay}"
+                    IsClosable="False"
+                    Severity="Informational"
+                    Message="{x:Bind ViewModel.RequestCountText, Mode=OneWay}" />
+
+                <InfoBar
+                    IsOpen="{x:Bind ViewModel.IsStatusVisible, Mode=OneWay}"
+                    Severity="Error"
+                    x:Uid="NewRequest_Summary_StatusBar"
+                    Message="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" />
+            </StackPanel>
+
+            <Grid Grid.Row="2" />
+
+            <StackPanel Grid.Row="3" Style="{StaticResource SetupActionBarStyle}">
+                <Button
+                    AutomationProperties.AutomationId="NewRequestSummaryPage_BackButton"
+                    x:Uid="NewRequest_Summary_BackButton"
+                    ContentTemplate="{StaticResource ActionBarBackTemplate}"
+                    Command="{x:Bind ViewModel.BackCommand}"
+                    IsEnabled="{x:Bind ViewModel.CanSubmit, Mode=OneWay}" />
+                <Button
+                    AutomationProperties.AutomationId="NewRequestSummaryPage_SubmitButton"
+                    AutomationProperties.Name="Submit request"
+                    Command="{x:Bind ViewModel.SubmitCommand}"
+                    Style="{StaticResource AccentButtonStyle}"
+                    IsEnabled="{x:Bind ViewModel.CanSubmit, Mode=OneWay}">
+                    <Button.Content>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <!--
+                                Collapsed rather than merely inactive. An inactive ProgressRing draws nothing but still
+                                holds its sixteen pixels, which left a gap the width of a spinner at the leading edge of
+                                the button whenever nothing was being submitted.
+                            -->
+                            <ProgressRing
+                                Width="16"
+                                Height="16"
+                                IsActive="{x:Bind ViewModel.IsSubmitting, Mode=OneWay}"
+                                Visibility="{x:Bind ViewModel.IsSubmitting, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                            <FontIcon FontSize="{StaticResource RampBodyFontSize}" Glyph="&#xE724;" />
+                            <TextBlock x:Uid="NewRequest_Summary_SubmitButton" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button.Content>
+                </Button>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
 </Page>
