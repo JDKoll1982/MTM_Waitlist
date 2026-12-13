@@ -150,13 +150,23 @@ $excludedPaths = @(
     'specs/**/*'
 )
 
+# Coverage scope leaves out the application and window entry points. They are construction and lifecycle glue —
+# a WindowEx subclass, two App classes — and the suite's own convention is that UI-only behaviour is verified with
+# UI Automation rather than unit tests, so counting them as uncovered would only depress the measure. The same list
+# is stored on the server (Project Settings > General Settings > Analysis Scope > Coverage Exclusions).
+$coverageExcludedPaths = @(
+    '**/App.xaml.cs'
+    '**/MainWindow.xaml.cs'
+)
+
 $beginArgs = @(
     'begin',
     "/k:$ProjectKey",
     "/d:sonar.host.url=$ServerUrl",
     "/d:sonar.token=$token",
     "/d:sonar.cs.cobertura.reportsPaths=$reportRelative",
-    "/d:sonar.exclusions=$($excludedPaths -join ',')"
+    "/d:sonar.exclusions=$($excludedPaths -join ',')",
+    "/d:sonar.coverage.exclusions=$($coverageExcludedPaths -join ',')"
     # No sonar.tests: the scanner computes test files from the project types and rejects that
     # property with a warning of its own.
 )
