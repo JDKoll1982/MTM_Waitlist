@@ -8,14 +8,14 @@ namespace MTM_Database_Deployment.Services;
 ///  - UpdateInPlace: never drops data; adds missing tables/columns/indexes and refreshes code objects.
 ///  - FreshRebuild: drops and recreates the database, then deploys every object in order.
 /// </summary>
-public sealed class Service_DeploymentEngine
+public sealed class ServiceDeploymentEngine
 {
-    private readonly Service_MySqlGateway _gateway;
+    private readonly ServiceMySqlGateway _gateway;
     private readonly Service_ObjectCatalog _catalog;
     private readonly DatabaseBackup _backup;
 
-    public Service_DeploymentEngine(
-        Service_MySqlGateway gateway,
+    public ServiceDeploymentEngine(
+        ServiceMySqlGateway gateway,
         Service_ObjectCatalog catalog,
         DatabaseBackup backup)
     {
@@ -67,62 +67,11 @@ public sealed class Service_DeploymentEngine
 
         // 1. Create any missing tables first so later alterations can reference them.
         var schemaObjects = objects.Where(item => item.Kind == Enum_SqlObjectKind.Schema).ToList();
-        foreach (var schemaObject in schemaObjects)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            progress?.Report($"Ensuring table: {schemaObject.RelativePath}");
-
-            var script = await File.ReadAllTextAsync(schemaObject.FullPath, cancellationToken).ConfigureAwait(false);
-            try
-            {
-                await _gateway.ExecuteStatementsAsync(
-                    plan.Database,
-                    ScopeToDatabase(
-                        Service_SqlScriptParser.SplitStatements(script), plan.Database, ref scopedUse),
-                    continueOnError: false,
-                    onError: null,
-                    disableForeignKeyChecks: true,
-                    cancellationToken).ConfigureAwait(false);
-            }
-            catch (Exception exception)
-            {
-                result.MarkFailed($"{schemaObject.RelativePath}: {exception.Message}");
-                throw;
-            }
-        }
-
-        result.MarkApplied($"{schemaObjects.Count} table script(s) ensured.");
+        scopedUse |= await EnsureSchemaTablesAsync(plan.Database, schemaObjects, progress, result, cancellationToken)
+            .ConfigureAwait(false);
 
         // 2. Apply column, index, and foreign key changes computed by the comparer.
-        foreach (var change in plan.Changes.Where(item => item.Kind is Enum_ChangeKind.AddColumn
-                     or Enum_ChangeKind.AlterColumn or Enum_ChangeKind.AddIndex or Enum_ChangeKind.AddForeignKey))
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            progress?.Report($"{change.KindLabel}: {change.Target}");
-
-            var failed = false;
-            foreach (var statement in Service_SqlScriptParser.SplitStatements(change.Sql ?? string.Empty))
-            {
-                try
-                {
-                    await _gateway.ExecuteAsync(plan.Database, statement, cancellationToken).ConfigureAwait(false);
-                }
-                catch (Exception exception) when (IsBenign(exception))
-                {
-                    result.MarkBenignSkip($"{change.KindLabel} {change.Target}");
-                }
-                catch (Exception exception)
-                {
-                    failed = true;
-                    result.MarkFailed($"{change.KindLabel} {change.Target}: {exception.Message}");
-                }
-            }
-
-            if (!failed)
-            {
-                result.MarkApplied($"{change.KindLabel}: {change.Target}");
-            }
-        }
+        await ApplyColumnAndIndexChangesAsync(plan, progress, result, cancellationToken).ConfigureAwait(false);
 
         // 2b. Blocking removals run before anything writes. A database-only NOT NULL column with no
         // default fails every insert that omits it, so a confirmed cleanup must land in this run
@@ -153,7 +102,132 @@ public sealed class Service_DeploymentEngine
         //    has none until they are created. Only the objects the check found different are deployed here: the plan
         //    is the work, so a procedure whose stored text already matches its script is not re-created and reported
         //    as a change that never happened.
-        var plannedObjects = plan.Changes
+        scopedUse |= await DeployPlannedObjectsAsync(plan.Database, objects, plan.Changes, progress, result, cancellationToken)
+            .ConfigureAwait(false);
+
+        // 4. Seed data. A seed runs at most once per database: the ledger says what this store has already
+        //    received, so a safe update cannot put a shipped default back over an operator's own value.
+        if (seeds.Count > 0)
+        {
+            await AppliedSeedLedger.EnsureAsync(_gateway, plan.Database, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (needsSeedRecord)
+        {
+            // Nothing is run: this store was seeded before the tool kept a record, so every migrate seed it ships is
+            // taken as already in place and the record is written now. The store already holds tables, so it is not a
+            // clean install and its clean seeds are neither run nor recorded: they belong to a database that is
+            // created from nothing, which this one is not.
+            await RecordLegacySeedsAsync(plan.Database, seeds, result, cancellationToken).ConfigureAwait(false);
+        }
+
+        scopedUse |= await ApplySeedsAsync(plan.Database, seeds, alreadySeeded, cleanInstall, progress, result, cancellationToken)
+            .ConfigureAwait(false);
+
+        if (scopedUse)
+        {
+            result.AddMessage(
+                $"Scripts that name a database were pointed at '{plan.Database}', the database chosen on the first "
+                + "page, so nothing was written anywhere else.");
+        }
+
+        // 5. Remaining removals last, so a failed deploy never destroys anything early.
+        await ApplyRemovalsAsync(plan, dropConfirmedExtras, blocking: false, progress, result, cancellationToken)
+            .ConfigureAwait(false);
+
+        stopwatch.Stop();
+        result.Duration = stopwatch.Elapsed;
+        return result;
+    }
+
+    /// <summary>Runs the table scripts, so later alterations can reference the tables they create.</summary>
+    /// <returns>Whether any statement named a database and was re-pointed.</returns>
+    private async Task<bool> EnsureSchemaTablesAsync(
+        string database,
+        IReadOnlyList<Model_SqlObject> schemaObjects,
+        IProgress<string>? progress,
+        Model_DeploymentResult result,
+        CancellationToken cancellationToken)
+    {
+        var scopedUse = false;
+
+        foreach (var schemaObject in schemaObjects)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            progress?.Report($"Ensuring table: {schemaObject.RelativePath}");
+
+            var script = await File.ReadAllTextAsync(schemaObject.FullPath, cancellationToken).ConfigureAwait(false);
+            try
+            {
+                await _gateway.ExecuteStatementsAsync(
+                    database,
+                    ScopeToDatabase(
+                        ServiceSqlScriptParser.SplitStatements(script), database, ref scopedUse),
+                    continueOnError: false,
+                    onError: null,
+                    disableForeignKeyChecks: true,
+                    cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception exception)
+            {
+                result.MarkFailed($"{schemaObject.RelativePath}: {exception.Message}");
+                throw;
+            }
+        }
+
+        result.MarkApplied($"{schemaObjects.Count} table script(s) ensured.");
+        return scopedUse;
+    }
+
+    /// <summary>Applies the column, index and foreign-key changes the comparer found.</summary>
+    private async Task ApplyColumnAndIndexChangesAsync(
+        Model_DeploymentPlan plan,
+        IProgress<string>? progress,
+        Model_DeploymentResult result,
+        CancellationToken cancellationToken)
+    {
+        foreach (var change in plan.Changes.Where(item => item.Kind is Enum_ChangeKind.AddColumn
+                     or Enum_ChangeKind.AlterColumn or Enum_ChangeKind.AddIndex or Enum_ChangeKind.AddForeignKey))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            progress?.Report($"{change.KindLabel}: {change.Target}");
+
+            var failed = false;
+            foreach (var statement in ServiceSqlScriptParser.SplitStatements(change.Sql ?? string.Empty))
+            {
+                try
+                {
+                    await _gateway.ExecuteAsync(plan.Database, statement, cancellationToken).ConfigureAwait(false);
+                }
+                catch (Exception exception) when (IsBenign(exception))
+                {
+                    result.MarkBenignSkip($"{change.KindLabel} {change.Target}");
+                }
+                catch (Exception exception)
+                {
+                    failed = true;
+                    result.MarkFailed($"{change.KindLabel} {change.Target}: {exception.Message}");
+                }
+            }
+
+            if (!failed)
+            {
+                result.MarkApplied($"{change.KindLabel}: {change.Target}");
+            }
+        }
+    }
+
+    /// <summary>Deploys the planned functions, views, procedures and triggers, in that order.</summary>
+    /// <returns>Whether any statement named a database and was re-pointed.</returns>
+    private async Task<bool> DeployPlannedObjectsAsync(
+        string database,
+        IReadOnlyList<Model_SqlObject> objects,
+        IReadOnlyList<Model_SchemaChange> changes,
+        IProgress<string>? progress,
+        Model_DeploymentResult result,
+        CancellationToken cancellationToken)
+    {
+        var plannedObjects = changes
             .Where(change => change.Kind is Enum_ChangeKind.UpdateFunction
                 or Enum_ChangeKind.UpdateView
                 or Enum_ChangeKind.UpdateProcedure
@@ -161,6 +235,8 @@ public sealed class Service_DeploymentEngine
             .Select(change => change.SourcePath)
             .Where(path => !string.IsNullOrWhiteSpace(path))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var scopedUse = false;
 
         foreach (var kind in new[]
                  {
@@ -181,9 +257,9 @@ public sealed class Service_DeploymentEngine
                 var errors = new List<string>();
 
                 await _gateway.ExecuteStatementsAsync(
-                    plan.Database,
+                    database,
                     ScopeToDatabase(
-                        Service_SqlScriptParser.SplitStatements(script), plan.Database, ref scopedUse),
+                        ServiceSqlScriptParser.SplitStatements(script), database, ref scopedUse),
                     continueOnError: true,
                     onError: errors.Add,
                     disableForeignKeyChecks: false,
@@ -208,28 +284,40 @@ public sealed class Service_DeploymentEngine
             }
         }
 
-        // 4. Seed data. A seed runs at most once per database: the ledger says what this store has already
-        //    received, so a safe update cannot put a shipped default back over an operator's own value.
-        if (seeds.Count > 0)
+        return scopedUse;
+    }
+
+    /// <summary>Records the migrate seeds of a store that was set up before the ledger existed, without running them.</summary>
+    private async Task RecordLegacySeedsAsync(
+        string database,
+        IReadOnlyList<Model_SqlObject> seeds,
+        Model_DeploymentResult result,
+        CancellationToken cancellationToken)
+    {
+        var migrateSeeds = seeds.Where(item => item.SeedScope == Enum_SeedScope.Migrate).ToList();
+
+        foreach (var seed in migrateSeeds)
         {
-            await AppliedSeedLedger.EnsureAsync(_gateway, plan.Database, cancellationToken).ConfigureAwait(false);
+            await RecordSeedAsync(database, seed.RelativePath, result, cancellationToken).ConfigureAwait(false);
         }
 
-        if (needsSeedRecord)
-        {
-            // Nothing is run: this store was seeded before the tool kept a record, so every migrate seed it ships is
-            // taken as already in place and the record is written now. The store already holds tables, so it is not a
-            // clean install and its clean seeds are neither run nor recorded: they belong to a database that is
-            // created from nothing, which this one is not.
-            foreach (var seed in seeds.Where(item => item.SeedScope == Enum_SeedScope.Migrate))
-            {
-                await RecordSeedAsync(plan.Database, seed.RelativePath, result, cancellationToken).ConfigureAwait(false);
-            }
+        result.AddMessage(
+            $"{migrateSeeds.Count} seed script(s) were recorded as "
+            + "already applied. This database was set up before the tool kept a record, so nothing was run over it.");
+    }
 
-            result.AddMessage(
-                $"{seeds.Count(seed => seed.SeedScope == Enum_SeedScope.Migrate)} seed script(s) were recorded as "
-                + "already applied. This database was set up before the tool kept a record, so nothing was run over it.");
-        }
+    /// <summary>Runs the seeds this store still needs, recording each one that succeeds.</summary>
+    /// <returns>Whether any statement named a database and was re-pointed.</returns>
+    private async Task<bool> ApplySeedsAsync(
+        string database,
+        IReadOnlyList<Model_SqlObject> seeds,
+        HashSet<string> alreadySeeded,
+        bool cleanInstall,
+        IProgress<string>? progress,
+        Model_DeploymentResult result,
+        CancellationToken cancellationToken)
+    {
+        var scopedUse = false;
 
         foreach (var seed in seeds)
         {
@@ -257,8 +345,8 @@ public sealed class Service_DeploymentEngine
             var errors = new List<string>();
 
             await _gateway.ExecuteStatementsAsync(
-                plan.Database,
-                ScopeToDatabase(Service_SqlScriptParser.SplitStatements(script), plan.Database, ref scopedUse),
+                database,
+                ScopeToDatabase(ServiceSqlScriptParser.SplitStatements(script), database, ref scopedUse),
                 continueOnError: true,
                 onError: errors.Add,
                 disableForeignKeyChecks: false,
@@ -279,26 +367,12 @@ public sealed class Service_DeploymentEngine
             if (errors.Count == 0)
             {
                 result.MarkApplied(seed.RelativePath);
-                await RecordSeedAsync(plan.Database, seed.RelativePath, result, cancellationToken).ConfigureAwait(false);
+                await RecordSeedAsync(database, seed.RelativePath, result, cancellationToken).ConfigureAwait(false);
             }
         }
 
-        if (scopedUse)
-        {
-            result.AddMessage(
-                $"Scripts that name a database were pointed at '{plan.Database}', the database chosen on the first "
-                + "page, so nothing was written anywhere else.");
-        }
-
-        // 5. Remaining removals last, so a failed deploy never destroys anything early.
-        await ApplyRemovalsAsync(plan, dropConfirmedExtras, blocking: false, progress, result, cancellationToken)
-            .ConfigureAwait(false);
-
-        stopwatch.Stop();
-        result.Duration = stopwatch.Elapsed;
-        return result;
+        return scopedUse;
     }
-
     /// <summary>
     /// Points every <c>USE</c> statement in a script at the database the operator chose.
     /// </summary>
@@ -361,18 +435,14 @@ public sealed class Service_DeploymentEngine
                 continue;
             }
 
-            // MySQL only reads '--' as a comment when whitespace follows it; otherwise it is a minus sign.
-            if (statement[index] == '-'
-                && index + 1 < statement.Length
-                && statement[index + 1] == '-'
-                && (index + 2 >= statement.Length || char.IsWhiteSpace(statement[index + 2])))
+            if (IsLineCommentAt(statement, index))
             {
                 var lineEnd = statement.IndexOf('\n', index);
                 index = lineEnd < 0 ? statement.Length : lineEnd + 1;
                 continue;
             }
 
-            if (statement[index] == '/' && index + 1 < statement.Length && statement[index + 1] == '*')
+            if (IsBlockCommentAt(statement, index))
             {
                 var blockEnd = statement.IndexOf("*/", index + 2, StringComparison.Ordinal);
                 index = blockEnd < 0 ? statement.Length : blockEnd + 2;
@@ -384,6 +454,20 @@ public sealed class Service_DeploymentEngine
 
         return index == 0 ? statement : statement[index..];
     }
+
+    /// <summary>
+    /// Whether a <c>--</c> comment starts at <paramref name="index"/>. MySQL only reads '--' as a comment when
+    /// whitespace follows it; otherwise it is a minus sign.
+    /// </summary>
+    private static bool IsLineCommentAt(string statement, int index)
+        => statement[index] == '-'
+            && index + 1 < statement.Length
+            && statement[index + 1] == '-'
+            && (index + 2 >= statement.Length || char.IsWhiteSpace(statement[index + 2]));
+
+    /// <summary>Whether a <c>/*</c> comment starts at <paramref name="index"/>.</summary>
+    private static bool IsBlockCommentAt(string statement, int index)
+        => statement[index] == '/' && index + 1 < statement.Length && statement[index + 1] == '*';
 
     private async Task ApplyRemovalsAsync(
         Model_DeploymentPlan plan,
@@ -464,56 +548,9 @@ public sealed class Service_DeploymentEngine
         {
             foreach (var sqlObject in objects.Where(item => item.Kind == kind))
             {
-                cancellationToken.ThrowIfCancellationRequested();
-
-                // A rebuild that reuses an existing database name — the practice copy — keeps the ledger trimmed to
-                // what survives the drop, and a seed already recorded must not be applied a second time.
-                if (kind == Enum_SqlObjectKind.Seed && alreadySeeded.Contains(sqlObject.RelativePath))
-                {
-                    progress?.Report($"Already seeded: {sqlObject.RelativePath}");
-                    result.MarkSkipped($"{sqlObject.RelativePath} - seeded by an earlier run, so it was left alone");
-                    continue;
-                }
-
-                progress?.Report($"Deploying: {sqlObject.RelativePath}");
-
-                var script = await File.ReadAllTextAsync(sqlObject.FullPath, cancellationToken).ConfigureAwait(false);
-                var errors = new List<string>();
-
-                // A script's own USE line names the live store so it can be pasted into a client. Left alone here it
-                // would send this rebuild's procedures and seeds back to mtm_waitlist while the tables it just
-                // created sit in the database the operator chose.
-                await _gateway.ExecuteStatementsAsync(
-                    database,
-                    ScopeToDatabase(
-                        Service_SqlScriptParser.SplitStatements(script), database, ref scopedUse),
-                    continueOnError: true,
-                    onError: errors.Add,
-                    disableForeignKeyChecks: kind == Enum_SqlObjectKind.Schema,
-                    cancellationToken).ConfigureAwait(false);
-
-                foreach (var error in errors)
-                {
-                    if (IsBenignMessage(error))
-                    {
-                        result.MarkBenignSkip(sqlObject.RelativePath);
-                    }
-                    else
-                    {
-                        result.MarkFailed($"{sqlObject.RelativePath}: {error}");
-                    }
-                }
-
-                if (errors.Count == 0)
-                {
-                    result.MarkApplied(sqlObject.RelativePath);
-
-                    if (kind == Enum_SqlObjectKind.Seed)
-                    {
-                        await RecordSeedAsync(database, sqlObject.RelativePath, result, cancellationToken)
-                            .ConfigureAwait(false);
-                    }
-                }
+                scopedUse |= await DeployRebuildObjectAsync(
+                        database, kind, sqlObject, alreadySeeded, progress, result, cancellationToken)
+                    .ConfigureAwait(false);
             }
 
             // The description file carries the wording a column is documented with, plus the guarded column and
@@ -536,6 +573,74 @@ public sealed class Service_DeploymentEngine
         stopwatch.Stop();
         result.Duration = stopwatch.Elapsed;
         return result;
+    }
+
+    /// <summary>
+    /// Deploys one object during a rebuild, recording whether it named a database that had to be re-pointed.
+    /// </summary>
+    /// <returns>Whether the script named a database and was re-pointed.</returns>
+    private async Task<bool> DeployRebuildObjectAsync(
+        string database,
+        Enum_SqlObjectKind kind,
+        Model_SqlObject sqlObject,
+        HashSet<string> alreadySeeded,
+        IProgress<string>? progress,
+        Model_DeploymentResult result,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // A rebuild that reuses an existing database name — the practice copy — keeps the ledger trimmed to
+        // what survives the drop, and a seed already recorded must not be applied a second time.
+        if (kind == Enum_SqlObjectKind.Seed && alreadySeeded.Contains(sqlObject.RelativePath))
+        {
+            progress?.Report($"Already seeded: {sqlObject.RelativePath}");
+            result.MarkSkipped($"{sqlObject.RelativePath} - seeded by an earlier run, so it was left alone");
+            return false;
+        }
+
+        progress?.Report($"Deploying: {sqlObject.RelativePath}");
+
+        var script = await File.ReadAllTextAsync(sqlObject.FullPath, cancellationToken).ConfigureAwait(false);
+        var errors = new List<string>();
+        var scopedUse = false;
+
+        // A script's own USE line names the live store so it can be pasted into a client. Left alone here it
+        // would send this rebuild's procedures and seeds back to mtm_waitlist while the tables it just
+        // created sit in the database the operator chose.
+        await _gateway.ExecuteStatementsAsync(
+            database,
+            ScopeToDatabase(
+                ServiceSqlScriptParser.SplitStatements(script), database, ref scopedUse),
+            continueOnError: true,
+            onError: errors.Add,
+            disableForeignKeyChecks: kind == Enum_SqlObjectKind.Schema,
+            cancellationToken).ConfigureAwait(false);
+
+        foreach (var error in errors)
+        {
+            if (IsBenignMessage(error))
+            {
+                result.MarkBenignSkip(sqlObject.RelativePath);
+            }
+            else
+            {
+                result.MarkFailed($"{sqlObject.RelativePath}: {error}");
+            }
+        }
+
+        if (errors.Count == 0)
+        {
+            result.MarkApplied(sqlObject.RelativePath);
+
+            if (kind == Enum_SqlObjectKind.Seed)
+            {
+                await RecordSeedAsync(database, sqlObject.RelativePath, result, cancellationToken)
+                    .ConfigureAwait(false);
+            }
+        }
+
+        return scopedUse;
     }
 
     /// <summary>
@@ -568,7 +673,7 @@ public sealed class Service_DeploymentEngine
 
         await _gateway.ExecuteStatementsAsync(
             database,
-            ScopeToDatabase(Service_SqlScriptParser.SplitStatements(script), database, ref scopedUse),
+            ScopeToDatabase(ServiceSqlScriptParser.SplitStatements(script), database, ref scopedUse),
             continueOnError: true,
             onError: errors.Add,
             disableForeignKeyChecks: true,

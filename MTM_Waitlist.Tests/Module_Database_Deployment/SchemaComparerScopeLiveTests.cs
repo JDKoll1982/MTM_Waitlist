@@ -19,7 +19,7 @@ public sealed class SchemaComparerScopeLiveTests
     [TestMethod]
     public async Task Service_SchemaComparerScopeLiveTests_BuildPlanAsync_LeavesTheDatabaseTheScriptNamesUntouched()
     {
-        var gateway = new Service_MySqlGateway(DeploymentTestServer.Resolve());
+        var gateway = new ServiceMySqlGateway(DeploymentTestServer.Resolve());
         var named = DeploymentTestServer.ScratchDatabase;
         var target = DeploymentTestServer.ScratchCopyDatabase;
         var root = Path.Combine(Path.GetTempPath(), "deployment-scope-" + Guid.NewGuid().ToString("N")[..8]);
@@ -38,7 +38,7 @@ public sealed class SchemaComparerScopeLiveTests
                 $"-- Create table: zz_probe{Environment.NewLine}{Environment.NewLine}USE {named};{Environment.NewLine}{Environment.NewLine}"
                 + "CREATE TABLE IF NOT EXISTS zz_probe (id INT PRIMARY KEY) ENGINE=InnoDB;");
 
-            var comparer = new Service_SchemaComparer(gateway, new Service_ObjectCatalog(root));
+            var comparer = new ServiceSchemaComparer(gateway, new Service_ObjectCatalog(root));
             var plan = await comparer.BuildPlanAsync(target, null, CancellationToken.None).ConfigureAwait(false);
 
             Assert.IsTrue(plan.Changes.Count > 0, "the plan found nothing, so the probe script was not read at all");

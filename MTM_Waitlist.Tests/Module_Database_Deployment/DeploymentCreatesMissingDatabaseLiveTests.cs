@@ -20,10 +20,10 @@ public sealed class DeploymentCreatesMissingDatabaseLiveTests
     [TestMethod]
     public async Task Service_DeploymentEngineLiveTests_ApplyAsync_CreatesADatabaseThatDoesNotExistYet()
     {
-        var gateway = new Service_MySqlGateway(DeploymentTestServer.Resolve());
+        var gateway = new ServiceMySqlGateway(DeploymentTestServer.Resolve());
         var catalog = new Service_ObjectCatalog(new Service_DeploymentSettings().SqlRoot);
-        var engine = new Service_DeploymentEngine(gateway, catalog, new DatabaseBackup(gateway));
-        var comparer = new Service_SchemaComparer(gateway, catalog);
+        var engine = new ServiceDeploymentEngine(gateway, catalog, new DatabaseBackup(gateway));
+        var comparer = new ServiceSchemaComparer(gateway, catalog);
         var database = DeploymentTestServer.ScratchDatabase;
 
         try

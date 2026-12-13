@@ -19,8 +19,8 @@ public sealed class DeploymentDescriptionsLiveTests
     [TestMethod]
     public async Task Service_DeploymentDescriptionsLiveTests_RebuildAsync_DocumentsAColumnTheTableScriptLeavesBare()
     {
-        var gateway = new Service_MySqlGateway(DeploymentTestServer.Resolve());
-        var engine = new Service_DeploymentEngine(
+        var gateway = new ServiceMySqlGateway(DeploymentTestServer.Resolve());
+        var engine = new ServiceDeploymentEngine(
             gateway,
             new Service_ObjectCatalog(new Service_DeploymentSettings().SqlRoot),
             new DatabaseBackup(gateway));

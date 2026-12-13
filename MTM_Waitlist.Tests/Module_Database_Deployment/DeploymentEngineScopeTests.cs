@@ -20,7 +20,7 @@ public sealed class Service_DeploymentEngineScopeTests
     {
         var scoped = false;
 
-        var statements = Service_DeploymentEngine.ScopeToDatabase(
+        var statements = ServiceDeploymentEngine.ScopeToDatabase(
             (string[])["USE mtm_waitlist", "SELECT 1"], "mtm_waitlist_test", ref scoped);
 
         Assert.AreEqual("USE `mtm_waitlist_test`", statements[0]);
@@ -33,7 +33,7 @@ public sealed class Service_DeploymentEngineScopeTests
     {
         var scoped = false;
 
-        var statements = Service_DeploymentEngine.ScopeToDatabase(
+        var statements = ServiceDeploymentEngine.ScopeToDatabase(
             (string[])["-- Create table: config_images_locations\n-- Engine: MySQL 5.7\n\nUSE mtm_waitlist"],
             "mtm_waitlist_test",
             ref scoped);
@@ -47,7 +47,7 @@ public sealed class Service_DeploymentEngineScopeTests
     {
         var scoped = false;
 
-        var statements = Service_DeploymentEngine.ScopeToDatabase(
+        var statements = ServiceDeploymentEngine.ScopeToDatabase(
             (string[])["SELECT 1", "CALL sp_thing()"], "mtm_waitlist_test", ref scoped);
 
         CollectionAssert.AreEqual(new[] { "SELECT 1", "CALL sp_thing()" }, statements.ToArray());
@@ -59,7 +59,7 @@ public sealed class Service_DeploymentEngineScopeTests
     {
         var scoped = false;
 
-        var statements = Service_DeploymentEngine.ScopeToDatabase((string[])["USE `mtm_waitlist`"], "mtm_waitlist", ref scoped);
+        var statements = ServiceDeploymentEngine.ScopeToDatabase((string[])["USE `mtm_waitlist`"], "mtm_waitlist", ref scoped);
 
         Assert.AreEqual("USE `mtm_waitlist`", statements[0]);
         Assert.IsFalse(scoped);
@@ -70,7 +70,7 @@ public sealed class Service_DeploymentEngineScopeTests
     {
         var scoped = false;
 
-        var statements = Service_DeploymentEngine.ScopeToDatabase(
+        var statements = ServiceDeploymentEngine.ScopeToDatabase(
             (string[])["SELECT 'USE mtm_waitlist' AS note"], "mtm_waitlist_test", ref scoped);
 
         Assert.AreEqual("SELECT 'USE mtm_waitlist' AS note", statements[0]);

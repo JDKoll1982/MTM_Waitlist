@@ -10,12 +10,12 @@ namespace MTM_Database_Deployment.Services;
 /// table scripts that are deployed, so the comparison always uses real MySQL metadata
 /// instead of a hand written DDL parser.
 /// </summary>
-public sealed class Service_SchemaComparer
+public sealed class ServiceSchemaComparer
 {
-    private readonly Service_MySqlGateway _gateway;
+    private readonly ServiceMySqlGateway _gateway;
     private readonly Service_ObjectCatalog _catalog;
 
-    public Service_SchemaComparer(Service_MySqlGateway gateway, Service_ObjectCatalog catalog)
+    public ServiceSchemaComparer(ServiceMySqlGateway gateway, Service_ObjectCatalog catalog)
     {
         _gateway = gateway;
         _catalog = catalog;
@@ -58,8 +58,8 @@ public sealed class Service_SchemaComparer
                     // corrupts the comparison and writes to a database a check must never touch.
                     await _gateway.ExecuteStatementsAsync(
                         scratchDatabase,
-                        Service_DeploymentEngine.ScopeToDatabase(
-                            Service_SqlScriptParser.SplitStatements(script), scratchDatabase, ref scopedUse),
+                        ServiceDeploymentEngine.ScopeToDatabase(
+                            ServiceSqlScriptParser.SplitStatements(script), scratchDatabase, ref scopedUse),
                         continueOnError: false,
                         onError: null,
                         disableForeignKeyChecks: true,
@@ -112,9 +112,7 @@ public sealed class Service_SchemaComparer
                 database,
                 alreadySeeded,
                 cleanInstall,
-                expectedObjects,
-                liveObjects,
-                unbuildable,
+                new ObjectTexts(expectedObjects, liveObjects, unbuildable),
                 changes);
 
             return new Model_DeploymentPlan
@@ -159,104 +157,156 @@ public sealed class Service_SchemaComparer
                 continue;
             }
 
-            foreach (var column in expectedTable.Columns)
-            {
-                var liveColumn = liveTable.FindColumn(column.Name);
-                var definition = column.ToColumnDefinitionSql();
-
-                if (liveColumn is null)
-                {
-                    changes.Add(new Model_SchemaChange
-                    {
-                        Kind = Enum_ChangeKind.AddColumn,
-                        Target = $"{tableName}.{column.Name}",
-                        Detail = column.DataType,
-                        Sql = $"ALTER TABLE `{database}`.`{tableName}` ADD COLUMN `{column.Name}` {definition};"
-                    });
-                    continue;
-                }
-
-                if (!string.Equals(liveColumn.Signature, column.Signature, StringComparison.Ordinal))
-                {
-                    changes.Add(new Model_SchemaChange
-                    {
-                        Kind = Enum_ChangeKind.AlterColumn,
-                        Target = $"{tableName}.{column.Name}",
-                        Detail = $"live: {liveColumn.DataType} -> expected: {column.DataType}",
-                        Sql = $"ALTER TABLE `{database}`.`{tableName}` MODIFY COLUMN `{column.Name}` {definition};"
-                    });
-                }
-            }
-
-            foreach (var index in expectedTable.Indexes)
-            {
-                var liveIndex = liveTable.Indexes.FirstOrDefault(item => string.Equals(item.Name, index.Name, StringComparison.OrdinalIgnoreCase));
-                if (liveIndex is null)
-                {
-                    changes.Add(new Model_SchemaChange
-                    {
-                        Kind = Enum_ChangeKind.AddIndex,
-                        Target = $"{tableName}.{index.Name}",
-                        Detail = (index.IsUnique ? "unique " : string.Empty) + string.Join(", ", index.Columns),
-                        Sql = index.ToCreateSql(tableName, database)
-                    });
-                }
-                else if (!string.Equals(liveIndex.Signature, index.Signature, StringComparison.Ordinal))
-                {
-                    changes.Add(new Model_SchemaChange
-                    {
-                        Kind = Enum_ChangeKind.AddIndex,
-                        Target = $"{tableName}.{index.Name}",
-                        Detail = "definition differs",
-                        Sql = $"ALTER TABLE `{database}`.`{tableName}` DROP INDEX `{index.Name}`;" + Environment.NewLine + index.ToCreateSql(tableName, database)
-                    });
-                }
-            }
-
-            foreach (var foreignKey in expectedTable.ForeignKeys)
-            {
-                var liveForeignKey = liveTable.ForeignKeys.FirstOrDefault(item => string.Equals(item.Name, foreignKey.Name, StringComparison.OrdinalIgnoreCase));
-                if (liveForeignKey is null)
-                {
-                    changes.Add(new Model_SchemaChange
-                    {
-                        Kind = Enum_ChangeKind.AddForeignKey,
-                        Target = $"{tableName}.{foreignKey.Name}",
-                        Detail = $"references {foreignKey.ReferencedTable}",
-                        Sql = foreignKey.ToCreateSql(tableName, database)
-                    });
-                }
-                else if (!string.Equals(liveForeignKey.Signature, foreignKey.Signature, StringComparison.Ordinal))
-                {
-                    changes.Add(new Model_SchemaChange
-                    {
-                        Kind = Enum_ChangeKind.AddForeignKey,
-                        Target = $"{tableName}.{foreignKey.Name}",
-                        Detail = "definition differs",
-                        Sql = $"ALTER TABLE `{database}`.`{tableName}` DROP FOREIGN KEY `{foreignKey.Name}`;" + Environment.NewLine + foreignKey.ToCreateSql(tableName, database)
-                    });
-                }
-            }
-
-            foreach (var liveColumn in liveTable.Columns)
-            {
-                if (expectedTable.FindColumn(liveColumn.Name) is null)
-                {
-                    var blocksInserts = !liveColumn.IsNullable && string.IsNullOrWhiteSpace(liveColumn.DefaultValue);
-                    changes.Add(new Model_SchemaChange
-                    {
-                        Kind = Enum_ChangeKind.ExtraColumn,
-                        Target = $"{tableName}.{liveColumn.Name}",
-                        Detail = blocksInserts
-                            ? $"{liveColumn.DataType} exists in the database only; no default, so inserts that omit it fail"
-                            : $"{liveColumn.DataType} exists in the database only",
-                        Sql = $"ALTER TABLE `{database}`.`{tableName}` DROP COLUMN `{liveColumn.Name}`;",
-                        IsBlocking = blocksInserts
-                    });
-                }
-            }
+            AddColumnChanges(changes, tableName, expectedTable, liveTable, database);
+            AddIndexChanges(changes, tableName, expectedTable, liveTable, database);
+            AddForeignKeyChanges(changes, tableName, expectedTable, liveTable, database);
+            AddExtraColumnChanges(changes, tableName, expectedTable, liveTable, database);
         }
 
+        AddExtraTableChanges(changes, expected, live, database, seedWorkingTables);
+    }
+
+    /// <summary>Offers every column the tables differ on: missing, and live but changed.</summary>
+    private static void AddColumnChanges(
+        List<Model_SchemaChange> changes,
+        string tableName,
+        Model_TableSnapshot expectedTable,
+        Model_TableSnapshot liveTable,
+        string database)
+    {
+        foreach (var column in expectedTable.Columns)
+        {
+            var liveColumn = liveTable.FindColumn(column.Name);
+            var definition = column.ToColumnDefinitionSql();
+
+            if (liveColumn is null)
+            {
+                changes.Add(new Model_SchemaChange
+                {
+                    Kind = Enum_ChangeKind.AddColumn,
+                    Target = $"{tableName}.{column.Name}",
+                    Detail = column.DataType,
+                    Sql = $"ALTER TABLE `{database}`.`{tableName}` ADD COLUMN `{column.Name}` {definition};"
+                });
+                continue;
+            }
+
+            if (!string.Equals(liveColumn.Signature, column.Signature, StringComparison.Ordinal))
+            {
+                changes.Add(new Model_SchemaChange
+                {
+                    Kind = Enum_ChangeKind.AlterColumn,
+                    Target = $"{tableName}.{column.Name}",
+                    Detail = $"live: {liveColumn.DataType} -> expected: {column.DataType}",
+                    Sql = $"ALTER TABLE `{database}`.`{tableName}` MODIFY COLUMN `{column.Name}` {definition};"
+                });
+            }
+        }
+    }
+
+    /// <summary>Offers every index the tables differ on: missing, and live but changed.</summary>
+    private static void AddIndexChanges(
+        List<Model_SchemaChange> changes,
+        string tableName,
+        Model_TableSnapshot expectedTable,
+        Model_TableSnapshot liveTable,
+        string database)
+    {
+        foreach (var index in expectedTable.Indexes)
+        {
+            var liveIndex = liveTable.Indexes.FirstOrDefault(item => string.Equals(item.Name, index.Name, StringComparison.OrdinalIgnoreCase));
+            if (liveIndex is null)
+            {
+                changes.Add(new Model_SchemaChange
+                {
+                    Kind = Enum_ChangeKind.AddIndex,
+                    Target = $"{tableName}.{index.Name}",
+                    Detail = (index.IsUnique ? "unique " : string.Empty) + string.Join(", ", index.Columns),
+                    Sql = index.ToCreateSql(tableName, database)
+                });
+            }
+            else if (!string.Equals(liveIndex.Signature, index.Signature, StringComparison.Ordinal))
+            {
+                changes.Add(new Model_SchemaChange
+                {
+                    Kind = Enum_ChangeKind.AddIndex,
+                    Target = $"{tableName}.{index.Name}",
+                    Detail = "definition differs",
+                    Sql = $"ALTER TABLE `{database}`.`{tableName}` DROP INDEX `{index.Name}`;" + Environment.NewLine + index.ToCreateSql(tableName, database)
+                });
+            }
+        }
+    }
+
+    /// <summary>Offers every foreign key the tables differ on: missing, and live but changed.</summary>
+    private static void AddForeignKeyChanges(
+        List<Model_SchemaChange> changes,
+        string tableName,
+        Model_TableSnapshot expectedTable,
+        Model_TableSnapshot liveTable,
+        string database)
+    {
+        foreach (var foreignKey in expectedTable.ForeignKeys)
+        {
+            var liveForeignKey = liveTable.ForeignKeys.FirstOrDefault(item => string.Equals(item.Name, foreignKey.Name, StringComparison.OrdinalIgnoreCase));
+            if (liveForeignKey is null)
+            {
+                changes.Add(new Model_SchemaChange
+                {
+                    Kind = Enum_ChangeKind.AddForeignKey,
+                    Target = $"{tableName}.{foreignKey.Name}",
+                    Detail = $"references {foreignKey.ReferencedTable}",
+                    Sql = foreignKey.ToCreateSql(tableName, database)
+                });
+            }
+            else if (!string.Equals(liveForeignKey.Signature, foreignKey.Signature, StringComparison.Ordinal))
+            {
+                changes.Add(new Model_SchemaChange
+                {
+                    Kind = Enum_ChangeKind.AddForeignKey,
+                    Target = $"{tableName}.{foreignKey.Name}",
+                    Detail = "definition differs",
+                    Sql = $"ALTER TABLE `{database}`.`{tableName}` DROP FOREIGN KEY `{foreignKey.Name}`;" + Environment.NewLine + foreignKey.ToCreateSql(tableName, database)
+                });
+            }
+        }
+    }
+
+    /// <summary>Offers every live column the expected tables do not declare, stating when it blocks inserts.</summary>
+    private static void AddExtraColumnChanges(
+        List<Model_SchemaChange> changes,
+        string tableName,
+        Model_TableSnapshot expectedTable,
+        Model_TableSnapshot liveTable,
+        string database)
+    {
+        foreach (var liveColumn in liveTable.Columns)
+        {
+            if (expectedTable.FindColumn(liveColumn.Name) is null)
+            {
+                var blocksInserts = !liveColumn.IsNullable && string.IsNullOrWhiteSpace(liveColumn.DefaultValue);
+                changes.Add(new Model_SchemaChange
+                {
+                    Kind = Enum_ChangeKind.ExtraColumn,
+                    Target = $"{tableName}.{liveColumn.Name}",
+                    Detail = blocksInserts
+                        ? $"{liveColumn.DataType} exists in the database only; no default, so inserts that omit it fail"
+                        : $"{liveColumn.DataType} exists in the database only",
+                    Sql = $"ALTER TABLE `{database}`.`{tableName}` DROP COLUMN `{liveColumn.Name}`;",
+                    IsBlocking = blocksInserts
+                });
+            }
+        }
+    }
+
+    /// <summary>Offers every live table the expected tables do not declare, except the ledger and a seed's own records.</summary>
+    private static void AddExtraTableChanges(
+        List<Model_SchemaChange> changes,
+        Dictionary<string, Model_TableSnapshot> expected,
+        Dictionary<string, Model_TableSnapshot> live,
+        string database,
+        IReadOnlySet<string> seedWorkingTables)
+    {
         foreach (var tableName in live.Keys
                      .Where(name => !expected.ContainsKey(name))
                      // The tool's own seed ledger is bookkeeping, not a leftover: it is never offered for removal.
@@ -323,8 +373,8 @@ public sealed class Service_SchemaComparer
 
         await _gateway.ExecuteStatementsAsync(
             scratchDatabase,
-            Service_DeploymentEngine.ScopeToDatabase(
-                Service_SqlScriptParser.SplitStatements(script), scratchDatabase, ref scopedUse),
+            ServiceDeploymentEngine.ScopeToDatabase(
+                ServiceSqlScriptParser.SplitStatements(script), scratchDatabase, ref scopedUse),
             continueOnError: true,
             onError: null,
             disableForeignKeyChecks: true,
@@ -364,8 +414,8 @@ public sealed class Service_SchemaComparer
                 {
                     await _gateway.ExecuteStatementsAsync(
                         scratchDatabase,
-                        Service_DeploymentEngine.ScopeToDatabase(
-                            Service_SqlScriptParser.SplitStatements(script), scratchDatabase, ref scopedUse),
+                        ServiceDeploymentEngine.ScopeToDatabase(
+                            ServiceSqlScriptParser.SplitStatements(script), scratchDatabase, ref scopedUse),
                         continueOnError: false,
                         onError: null,
                         disableForeignKeyChecks: false,
@@ -393,18 +443,16 @@ public sealed class Service_SchemaComparer
     private static bool AlreadyMatches(
         Model_SqlObject script,
         string kindName,
-        IReadOnlyDictionary<string, string> expected,
-        IReadOnlyDictionary<string, string> live,
-        IReadOnlySet<string> unbuildable)
+        ObjectTexts texts)
     {
-        if (unbuildable.Contains(script.RelativePath))
+        if (texts.Unbuildable.Contains(script.RelativePath))
         {
             return false;
         }
 
         var key = $"{kindName}:{script.Name}";
-        return expected.TryGetValue(key, out var expectedText)
-            && live.TryGetValue(key, out var liveText)
+        return texts.Expected.TryGetValue(key, out var expectedText)
+            && texts.Live.TryGetValue(key, out var liveText)
             && string.Equals(expectedText, liveText, StringComparison.Ordinal);
     }
 
@@ -413,74 +461,17 @@ public sealed class Service_SchemaComparer
         string database,
         IReadOnlySet<string> alreadySeeded,
         bool cleanInstall,
-        IReadOnlyDictionary<string, string> expectedObjects,
-        IReadOnlyDictionary<string, string> liveObjects,
-        IReadOnlySet<string> unbuildable,
+        ObjectTexts texts,
         List<Model_SchemaChange> changes)
     {
-        foreach (var view in objects.Where(item => item.Kind == Enum_SqlObjectKind.View))
-        {
-            if (AlreadyMatches(view, "View", expectedObjects, liveObjects, unbuildable))
-            {
-                continue;
-            }
-
-            changes.Add(new Model_SchemaChange
-            {
-                Kind = Enum_ChangeKind.UpdateView,
-                Target = view.RelativePath,
-                Detail = "CREATE OR REPLACE VIEW",
-                SourcePath = view.FullPath
-            });
-        }
-
-        foreach (var procedure in objects.Where(item => item.Kind == Enum_SqlObjectKind.Procedure))
-        {
-            if (AlreadyMatches(procedure, "Procedure", expectedObjects, liveObjects, unbuildable))
-            {
-                continue;
-            }
-
-            changes.Add(new Model_SchemaChange
-            {
-                Kind = Enum_ChangeKind.UpdateProcedure,
-                Target = procedure.RelativePath,
-                Detail = "DROP + CREATE PROCEDURE",
-                SourcePath = procedure.FullPath
-            });
-        }
-
-        foreach (var function in objects.Where(item => item.Kind == Enum_SqlObjectKind.Function))
-        {
-            if (AlreadyMatches(function, "Function", expectedObjects, liveObjects, unbuildable))
-            {
-                continue;
-            }
-
-            changes.Add(new Model_SchemaChange
-            {
-                Kind = Enum_ChangeKind.UpdateFunction,
-                Target = function.RelativePath,
-                Detail = "DROP + CREATE FUNCTION",
-                SourcePath = function.FullPath
-            });
-        }
-
-        foreach (var trigger in objects.Where(item => item.Kind == Enum_SqlObjectKind.Trigger))
-        {
-            if (AlreadyMatches(trigger, "Trigger", expectedObjects, liveObjects, unbuildable))
-            {
-                continue;
-            }
-
-            changes.Add(new Model_SchemaChange
-            {
-                Kind = Enum_ChangeKind.UpdateTrigger,
-                Target = trigger.RelativePath,
-                Detail = "DROP + CREATE TRIGGER",
-                SourcePath = trigger.FullPath
-            });
-        }
+        AddObjectUpdates(changes, objects, Enum_SqlObjectKind.View, "View", Enum_ChangeKind.UpdateView,
+            "CREATE OR REPLACE VIEW", texts);
+        AddObjectUpdates(changes, objects, Enum_SqlObjectKind.Procedure, "Procedure", Enum_ChangeKind.UpdateProcedure,
+            "DROP + CREATE PROCEDURE", texts);
+        AddObjectUpdates(changes, objects, Enum_SqlObjectKind.Function, "Function", Enum_ChangeKind.UpdateFunction,
+            "DROP + CREATE FUNCTION", texts);
+        AddObjectUpdates(changes, objects, Enum_SqlObjectKind.Trigger, "Trigger", Enum_ChangeKind.UpdateTrigger,
+            "DROP + CREATE TRIGGER", texts);
 
         foreach (var seed in objects.Where(item => item.Kind == Enum_SqlObjectKind.Seed))
         {
@@ -510,4 +501,36 @@ public sealed class Service_SchemaComparer
             });
         }
     }
+
+    /// <summary>Offers every object of one kind whose stored text no longer matches its script.</summary>
+    private static void AddObjectUpdates(
+        List<Model_SchemaChange> changes,
+        IReadOnlyList<Model_SqlObject> objects,
+        Enum_SqlObjectKind kind,
+        string kindName,
+        Enum_ChangeKind changeKind,
+        string detail,
+        ObjectTexts texts)
+    {
+        foreach (var sqlObject in objects.Where(item => item.Kind == kind))
+        {
+            if (AlreadyMatches(sqlObject, kindName, texts))
+            {
+                continue;
+            }
+
+            changes.Add(new Model_SchemaChange
+            {
+                Kind = changeKind,
+                Target = sqlObject.RelativePath,
+                Detail = detail,
+                SourcePath = sqlObject.FullPath
+            });
+        }
+    }
+    /// <summary>The stored and expected object texts one comparison reads.</summary>
+    private sealed record ObjectTexts(
+        IReadOnlyDictionary<string, string> Expected,
+        IReadOnlyDictionary<string, string> Live,
+        IReadOnlySet<string> Unbuildable);
 }

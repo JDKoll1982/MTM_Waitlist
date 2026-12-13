@@ -21,7 +21,7 @@ public sealed class DatabaseDuplicateLiveTests
     [TestMethod]
     public async Task Service_DatabaseDuplicateLiveTests_DuplicateAsync_CarriesKeysRowsViewsInstructionsAndTriggers()
     {
-        var gateway = new Service_MySqlGateway(DeploymentTestServer.Resolve());
+        var gateway = new ServiceMySqlGateway(DeploymentTestServer.Resolve());
         var backup = new DatabaseBackup(gateway);
 
         try
@@ -95,7 +95,7 @@ public sealed class DatabaseDuplicateLiveTests
     [TestMethod]
     public async Task Service_DatabaseDuplicateLiveTests_DuplicateAsync_RefusesToOverwriteWithoutBeingToldTo()
     {
-        var gateway = new Service_MySqlGateway(DeploymentTestServer.Resolve());
+        var gateway = new ServiceMySqlGateway(DeploymentTestServer.Resolve());
         var backup = new DatabaseBackup(gateway);
 
         try
@@ -126,7 +126,7 @@ public sealed class DatabaseDuplicateLiveTests
     /// Two related tables, a third that a trigger fills, a view and a procedure — enough that a duplicate which
     /// skipped any one of them would fail a different assertion.
     /// </summary>
-    private static async Task BuildSourceAsync(Service_MySqlGateway gateway)
+    private static async Task BuildSourceAsync(ServiceMySqlGateway gateway)
     {
         await DeploymentTestServer.ExecuteAsync(gateway, null, $"CREATE DATABASE `{Source}`").ConfigureAwait(false);
         await DeploymentTestServer

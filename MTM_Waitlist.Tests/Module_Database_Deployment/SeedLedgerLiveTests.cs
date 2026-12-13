@@ -21,7 +21,7 @@ public sealed class SeedLedgerLiveTests
     [TestMethod]
     public async Task Service_SeedLedgerLiveTests_ApplyAsync_LeavesAnOperatorsValueAloneOnASecondRun()
     {
-        var gateway = new Service_MySqlGateway(DeploymentTestServer.Resolve());
+        var gateway = new ServiceMySqlGateway(DeploymentTestServer.Resolve());
         var root = CreateCatalog(seedCount: 1);
 
         try
@@ -65,7 +65,7 @@ public sealed class SeedLedgerLiveTests
     {
         var oneSeed = CreateCatalog(seedCount: 1);
         var twoSeeds = CreateCatalog(seedCount: 2);
-        var gateway = new Service_MySqlGateway(DeploymentTestServer.Resolve());
+        var gateway = new ServiceMySqlGateway(DeploymentTestServer.Resolve());
 
         try
         {
@@ -95,7 +95,7 @@ public sealed class SeedLedgerLiveTests
     [TestMethod]
     public async Task Service_SeedLedgerLiveTests_ApplyAsync_RecordsAStoreSetUpBeforeTheLedgerWithoutRunningItsSeeds()
     {
-        var gateway = new Service_MySqlGateway(DeploymentTestServer.Resolve());
+        var gateway = new ServiceMySqlGateway(DeploymentTestServer.Resolve());
         var root = CreateCatalog(seedCount: 1);
 
         try
@@ -139,7 +139,7 @@ public sealed class SeedLedgerLiveTests
     [TestMethod]
     public async Task Service_SeedLedgerLiveTests_ApplyAsync_RunsACleanSeedIntoADatabaseItIsCreating()
     {
-        var gateway = new Service_MySqlGateway(DeploymentTestServer.Resolve());
+        var gateway = new ServiceMySqlGateway(DeploymentTestServer.Resolve());
         var root = CreateCleanOnlyCatalog();
 
         try
@@ -169,7 +169,7 @@ public sealed class SeedLedgerLiveTests
     [TestMethod]
     public async Task Service_SeedLedgerLiveTests_ApplyAsync_LeavesACleanSeedAloneOnAStoreThatAlreadyHoldsTables()
     {
-        var gateway = new Service_MySqlGateway(DeploymentTestServer.Resolve());
+        var gateway = new ServiceMySqlGateway(DeploymentTestServer.Resolve());
         var root = CreateCleanOnlyCatalog();
 
         try
@@ -207,7 +207,7 @@ public sealed class SeedLedgerLiveTests
         }
     }
 
-    private static async Task PrepareDatabaseAsync(Service_MySqlGateway gateway)
+    private static async Task PrepareDatabaseAsync(ServiceMySqlGateway gateway)
     {
         await DeploymentTestServer.DropAsync(gateway).ConfigureAwait(false);
         await DeploymentTestServer
@@ -215,16 +215,16 @@ public sealed class SeedLedgerLiveTests
             .ConfigureAwait(false);
     }
 
-    private static async Task<Model_DeploymentPlan> BuildPlanAsync(Service_MySqlGateway gateway, string root)
+    private static async Task<Model_DeploymentPlan> BuildPlanAsync(ServiceMySqlGateway gateway, string root)
     {
-        var comparer = new Service_SchemaComparer(gateway, new Service_ObjectCatalog(root));
+        var comparer = new ServiceSchemaComparer(gateway, new Service_ObjectCatalog(root));
         return await comparer.BuildPlanAsync(Database, null, CancellationToken.None).ConfigureAwait(false);
     }
 
-    private static async Task<Model_DeploymentResult> DeployAsync(Service_MySqlGateway gateway, string root)
+    private static async Task<Model_DeploymentResult> DeployAsync(ServiceMySqlGateway gateway, string root)
     {
         var plan = await BuildPlanAsync(gateway, root).ConfigureAwait(false);
-        var engine = new Service_DeploymentEngine(
+        var engine = new ServiceDeploymentEngine(
             gateway,
             new Service_ObjectCatalog(root),
             new DatabaseBackup(gateway));
@@ -232,7 +232,7 @@ public sealed class SeedLedgerLiveTests
         return await engine.ApplyAsync(plan, dropConfirmedExtras: false, null, CancellationToken.None).ConfigureAwait(false);
     }
 
-    private static async Task<string> ReadValueAsync(Service_MySqlGateway gateway)
+    private static async Task<string> ReadValueAsync(ServiceMySqlGateway gateway)
     {
         var rows = await gateway
             .QueryAsync(Database, "SELECT setting_value FROM zz_setting WHERE setting_key = 'mode';", CancellationToken.None)

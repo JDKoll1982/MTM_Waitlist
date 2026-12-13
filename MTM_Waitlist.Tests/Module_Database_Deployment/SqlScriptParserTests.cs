@@ -18,7 +18,7 @@ public sealed class Service_SqlScriptParserTests
     [TestMethod]
     public void Service_SqlScriptParserTests_Split_OneStatementIsOneStatement()
     {
-        var statements = Service_SqlScriptParser.SplitStatements("SELECT 1;");
+        var statements = ServiceSqlScriptParser.SplitStatements("SELECT 1;");
 
         Assert.AreEqual(1, statements.Count);
         Assert.AreEqual("SELECT 1", statements[0]);
@@ -36,7 +36,7 @@ public sealed class Service_SqlScriptParserTests
             END;
             """;
 
-        var statements = Service_SqlScriptParser.SplitStatements(Script);
+        var statements = ServiceSqlScriptParser.SplitStatements(Script);
 
         Assert.AreEqual(2, statements.Count, "the drop and the whole body are two statements, never four");
         StringAssert.Contains(statements[1], "SELECT 2", "the body kept its second statement");
@@ -55,7 +55,7 @@ public sealed class Service_SqlScriptParserTests
             DELIMITER ;
             """;
 
-        var statements = Service_SqlScriptParser.SplitStatements(Script);
+        var statements = ServiceSqlScriptParser.SplitStatements(Script);
 
         Assert.AreEqual(2, statements.Count, "the DELIMITER lines are instructions, not statements");
         StringAssert.StartsWith(statements[0], "DROP PROCEDURE");
@@ -66,7 +66,7 @@ public sealed class Service_SqlScriptParserTests
     [TestMethod]
     public void Service_SqlScriptParserTests_Split_ASemicolonInsideALiteralNeverSplits()
     {
-        var statements = Service_SqlScriptParser.SplitStatements("INSERT INTO t (note) VALUES ('a;b');");
+        var statements = ServiceSqlScriptParser.SplitStatements("INSERT INTO t (note) VALUES ('a;b');");
 
         Assert.AreEqual(1, statements.Count);
         StringAssert.Contains(statements[0], "'a;b'");
@@ -75,7 +75,7 @@ public sealed class Service_SqlScriptParserTests
     [TestMethod]
     public void Service_SqlScriptParserTests_Split_AnEscapedQuoteKeepsTheLiteralOpen()
     {
-        var statements = Service_SqlScriptParser.SplitStatements(@"INSERT INTO t (note) VALUES ('it''s; fine');");
+        var statements = ServiceSqlScriptParser.SplitStatements(@"INSERT INTO t (note) VALUES ('it''s; fine');");
 
         Assert.AreEqual(1, statements.Count);
         StringAssert.Contains(statements[0], "it''s; fine");
@@ -91,7 +91,7 @@ public sealed class Service_SqlScriptParserTests
             SELECT 1;
             """;
 
-        var statements = Service_SqlScriptParser.SplitStatements(Script);
+        var statements = ServiceSqlScriptParser.SplitStatements(Script);
 
         Assert.AreEqual(1, statements.Count, "no comment may end the statement it introduces");
         StringAssert.Contains(statements[0], "SELECT 1");
@@ -100,7 +100,7 @@ public sealed class Service_SqlScriptParserTests
     [TestMethod]
     public void Service_SqlScriptParserTests_Split_AStatementWithNoFinalDelimiterIsStillAStatement()
     {
-        var statements = Service_SqlScriptParser.SplitStatements("SELECT 42");
+        var statements = ServiceSqlScriptParser.SplitStatements("SELECT 42");
 
         Assert.AreEqual(1, statements.Count);
         Assert.AreEqual("SELECT 42", statements[0]);
@@ -109,8 +109,8 @@ public sealed class Service_SqlScriptParserTests
     [TestMethod]
     public void Service_SqlScriptParserTests_Split_AnEmptyScriptYieldsNothing()
     {
-        Assert.AreEqual(0, Service_SqlScriptParser.SplitStatements(string.Empty).Count);
-        Assert.AreEqual(0, Service_SqlScriptParser.SplitStatements("   \r\n  ").Count);
+        Assert.AreEqual(0, ServiceSqlScriptParser.SplitStatements(string.Empty).Count);
+        Assert.AreEqual(0, ServiceSqlScriptParser.SplitStatements("   \r\n  ").Count);
     }
 
     [TestMethod]
@@ -118,7 +118,7 @@ public sealed class Service_SqlScriptParserTests
     {
         // The literal text of the old `USE` rule and an identifier that merely contains the word must not be read as
         // an instruction.
-        var statements = Service_SqlScriptParser.SplitStatements("SELECT delimiter_count FROM t;");
+        var statements = ServiceSqlScriptParser.SplitStatements("SELECT delimiter_count FROM t;");
 
         Assert.AreEqual(1, statements.Count);
         StringAssert.Contains(statements[0], "delimiter_count");

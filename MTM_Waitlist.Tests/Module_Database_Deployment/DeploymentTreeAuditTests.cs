@@ -81,7 +81,7 @@ public sealed class DeploymentTreeAuditTests
         foreach (var item in s_objects.Value)
         {
             var text = File.ReadAllText(item.FullPath);
-            var statements = Service_SqlScriptParser.SplitStatements(text);
+            var statements = ServiceSqlScriptParser.SplitStatements(text);
             if (statements.Count == 0)
             {
                 problems.Add($"{item.RelativePath} holds no statement at all");
@@ -121,7 +121,7 @@ public sealed class DeploymentTreeAuditTests
 
         foreach (var item in s_objects.Value)
         {
-            foreach (var statement in Service_SqlScriptParser.SplitStatements(File.ReadAllText(item.FullPath)))
+            foreach (var statement in ServiceSqlScriptParser.SplitStatements(File.ReadAllText(item.FullPath)))
             {
                 // The prose above a script talks about BEGIN and END too, so the body is judged without comments.
                 var code = string.Join(

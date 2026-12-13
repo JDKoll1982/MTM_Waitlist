@@ -59,14 +59,14 @@ internal static class DeploymentTestServer
         };
     }
 
-    internal static async Task ExecuteAsync(Service_MySqlGateway gateway, string? database, string statement)
+    internal static async Task ExecuteAsync(ServiceMySqlGateway gateway, string? database, string statement)
     {
         await using var connection = await gateway.OpenAsync(database, CancellationToken.None).ConfigureAwait(false);
         await using var command = new MySqlCommand(statement, connection);
         await command.ExecuteNonQueryAsync().ConfigureAwait(false);
     }
 
-    internal static async Task<long> CountRowsAsync(Service_MySqlGateway gateway, string database, string table)
+    internal static async Task<long> CountRowsAsync(ServiceMySqlGateway gateway, string database, string table)
     {
         var rows = await gateway
             .QueryAsync(database, $"SELECT COUNT(*) FROM `{table}`;", CancellationToken.None)
@@ -75,7 +75,7 @@ internal static class DeploymentTestServer
         return rows.Count > 0 && long.TryParse(rows[0][0], out var count) ? count : -1;
     }
 
-    internal static async Task<long> CountTablesAsync(Service_MySqlGateway gateway, string database, string table)
+    internal static async Task<long> CountTablesAsync(ServiceMySqlGateway gateway, string database, string table)
     {
         var rows = await gateway
             .QueryAsync(
@@ -88,7 +88,7 @@ internal static class DeploymentTestServer
     }
 
     internal static async Task<string> ReadColumnCommentAsync(
-        Service_MySqlGateway gateway,
+        ServiceMySqlGateway gateway,
         string database,
         string table,
         string column)
@@ -105,7 +105,7 @@ internal static class DeploymentTestServer
     }
 
     /// <summary>Drops the scratch database, the copy a deployment keeps of it, and the duplicate the suite makes.</summary>
-    internal static async Task DropAsync(Service_MySqlGateway gateway)
+    internal static async Task DropAsync(ServiceMySqlGateway gateway)
     {
         await using var connection = await gateway.OpenAsync(null, CancellationToken.None).ConfigureAwait(false);
 

@@ -20,7 +20,7 @@ public sealed class DatabaseBackupLiveTests
     [TestMethod]
     public async Task Service_DatabaseBackupLiveTests_CreateAsync_CopiesEveryTableAndItsRowsIntoTheBackupDatabase()
     {
-        var gateway = new Service_MySqlGateway(DeploymentTestServer.Resolve());
+        var gateway = new ServiceMySqlGateway(DeploymentTestServer.Resolve());
         var backupName = DatabaseBackup.BackupName(SourceDatabase);
 
         try
@@ -63,8 +63,8 @@ public sealed class DatabaseBackupLiveTests
     [TestMethod]
     public async Task Service_DatabaseBackupLiveTests_RebuildAsync_KeepsWhatItErasesInTheBackupDatabase()
     {
-        var gateway = new Service_MySqlGateway(DeploymentTestServer.Resolve());
-        var engine = new Service_DeploymentEngine(
+        var gateway = new ServiceMySqlGateway(DeploymentTestServer.Resolve());
+        var engine = new ServiceDeploymentEngine(
             gateway,
             new Service_ObjectCatalog(new Service_DeploymentSettings().SqlRoot),
             new DatabaseBackup(gateway));

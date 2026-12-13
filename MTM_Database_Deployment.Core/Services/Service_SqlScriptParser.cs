@@ -6,30 +6,267 @@ namespace MTM_Database_Deployment.Services;
 /// Splits a MySQL script file into individual statements, honouring the client-side
 /// DELIMITER directive so procedure/trigger bodies survive intact.
 /// </summary>
-public static class Service_SqlScriptParser
+public static class ServiceSqlScriptParser
 {
     public static IReadOnlyList<string> SplitStatements(string script)
     {
-        var statements = new List<string>();
         if (string.IsNullOrWhiteSpace(script))
         {
-            return statements;
+            return Array.Empty<string>();
         }
 
-        var current = new StringBuilder();
-        var delimiter = ";";
-        var index = 0;
-        var inSingleQuote = false;
-        var inDoubleQuote = false;
-        var inBacktick = false;
-        var inLineComment = false;
-        var inBlockComment = false;
-        var bodyDepth = 0;
+        return new Splitter(script).Run();
+    }
 
-        void Flush()
+    /// <summary>
+    /// The cursor, quote state, delimiter and buffer for one script, so each scanning rule is its own step.
+    /// </summary>
+    private sealed class Splitter
+    {
+        private readonly string _script;
+        private readonly List<string> _statements = new();
+        private readonly StringBuilder _current = new();
+        private string _delimiter = ";";
+        private int _index;
+        private bool _inSingleQuote;
+        private bool _inDoubleQuote;
+        private bool _inBacktick;
+        private bool _inLineComment;
+        private bool _inBlockComment;
+        private int _bodyDepth;
+
+        public Splitter(string script) => _script = script;
+
+        public IReadOnlyList<string> Run()
         {
-            var statement = current.ToString().Trim();
-            current.Clear();
+            while (_index < _script.Length)
+            {
+                if (_inLineComment)
+                {
+                    AppendLineCommentCharacter();
+                    continue;
+                }
+
+                if (_inBlockComment)
+                {
+                    AppendBlockCommentCharacter();
+                    continue;
+                }
+
+                if (!_inSingleQuote && !_inDoubleQuote && !_inBacktick && HandleUnquoted())
+                {
+                    continue;
+                }
+
+                if (HandleQuoteOrEscape())
+                {
+                    continue;
+                }
+
+                _current.Append(_script[_index]);
+                _index++;
+            }
+
+            Flush();
+            return _statements;
+        }
+
+        /// <summary>Handles one character outside every quote, answering whether it was consumed.</summary>
+        private bool HandleUnquoted()
+        {
+            var character = _script[_index];
+
+            if (character == '#' || StartsDashComment())
+            {
+                _inLineComment = true;
+                if (character == '#')
+                {
+                    _current.Append(character);
+                    _index++;
+                }
+                else
+                {
+                    _current.Append("--");
+                    _index += 2;
+                }
+
+                return true;
+            }
+
+            if (StartsBlockComment())
+            {
+                _inBlockComment = true;
+                _current.Append("/*");
+                _index += 2;
+                return true;
+            }
+
+            if (TryHandleDelimiterDirective())
+            {
+                return true;
+            }
+
+            if (char.IsLetter(character) || character == '_')
+            {
+                HandleWord();
+                return true;
+            }
+
+            if (_bodyDepth == 0 && MatchesDelimiter())
+            {
+                _index += _delimiter.Length;
+                Flush();
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>Handles a quote toggle or an escaped character, answering whether it was consumed.</summary>
+        private bool HandleQuoteOrEscape()
+        {
+            var character = _script[_index];
+
+            if (character == '\'' && !_inDoubleQuote && !_inBacktick)
+            {
+                _inSingleQuote = !_inSingleQuote;
+                AppendAndAdvance();
+                return true;
+            }
+
+            if (character == '"' && !_inSingleQuote && !_inBacktick)
+            {
+                _inDoubleQuote = !_inDoubleQuote;
+                AppendAndAdvance();
+                return true;
+            }
+
+            if (character == '`' && !_inSingleQuote && !_inDoubleQuote)
+            {
+                _inBacktick = !_inBacktick;
+                AppendAndAdvance();
+                return true;
+            }
+
+            if (character == '\\' && (_inSingleQuote || _inDoubleQuote))
+            {
+                AppendAndAdvance();
+                if (_index < _script.Length)
+                {
+                    _current.Append(_script[_index]);
+                    _index++;
+                }
+
+                return true;
+            }
+
+            return false;
+        }
+
+        private void AppendLineCommentCharacter()
+        {
+            var character = _script[_index];
+            _current.Append(character);
+            if (character == '\n')
+            {
+                _inLineComment = false;
+            }
+
+            _index++;
+        }
+
+        private void AppendBlockCommentCharacter()
+        {
+            var character = _script[_index];
+            _current.Append(character);
+
+            if (character == '*' && _index + 1 < _script.Length && _script[_index + 1] == '/')
+            {
+                _current.Append('/');
+                _index += 2;
+                _inBlockComment = false;
+                return;
+            }
+
+            _index++;
+        }
+
+        private bool StartsDashComment()
+            => _script[_index] == '-'
+                && _index + 1 < _script.Length
+                && _script[_index + 1] == '-'
+                && (_index + 2 >= _script.Length || char.IsWhiteSpace(_script[_index + 2]));
+
+        private bool StartsBlockComment()
+            => _script[_index] == '/' && _index + 1 < _script.Length && _script[_index + 1] == '*';
+
+        private bool MatchesDelimiter()
+            => string.CompareOrdinal(_script, _index, _delimiter, 0, _delimiter.Length) == 0;
+
+        private void AppendAndAdvance()
+        {
+            _current.Append(_script[_index]);
+            _index++;
+        }
+
+        /// <summary>Consumes a DELIMITER line at the start of a line, answering whether one was there.</summary>
+        private bool TryHandleDelimiterDirective()
+        {
+            if (!IsLineStart(_script, _index))
+            {
+                return false;
+            }
+
+            var lineEnd = _script.IndexOf('\n', _index);
+            var line = lineEnd < 0 ? _script[_index..] : _script[_index..lineEnd];
+            var trimmedLine = line.Trim();
+
+            if (!trimmedLine.StartsWith("DELIMITER", StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            var token = trimmedLine["DELIMITER".Length..].Trim();
+            Flush();
+            if (token.Length > 0)
+            {
+                _delimiter = token;
+            }
+
+            _index = lineEnd < 0 ? _script.Length : lineEnd + 1;
+            return true;
+        }
+
+        /// <summary>Consumes one word, counting BEGIN and END so an unwrapped compound body stays one statement.</summary>
+        private void HandleWord()
+        {
+            var wordEnd = _index;
+            while (wordEnd < _script.Length && (char.IsLetterOrDigit(_script[wordEnd]) || _script[wordEnd] == '_'))
+            {
+                wordEnd++;
+            }
+
+            var word = _script[_index..wordEnd];
+
+            if (string.Equals(word, "BEGIN", StringComparison.OrdinalIgnoreCase))
+            {
+                _bodyDepth++;
+            }
+            else if (string.Equals(word, "END", StringComparison.OrdinalIgnoreCase)
+                && !FollowsControlKeyword(_script, wordEnd))
+            {
+                // END IF / END LOOP / END WHILE / END CASE / END REPEAT close a control block, not the body.
+                _bodyDepth = Math.Max(0, _bodyDepth - 1);
+            }
+
+            _current.Append(word);
+            _index = wordEnd;
+        }
+
+        private void Flush()
+        {
+            var statement = _current.ToString().Trim();
+            _current.Clear();
             if (string.IsNullOrWhiteSpace(statement))
             {
                 return;
@@ -47,169 +284,9 @@ public static class Service_SqlScriptParser
                 return;
             }
 
-            statements.Add(statement);
+            _statements.Add(statement);
         }
-
-        while (index < script.Length)
-        {
-            var character = script[index];
-
-            if (inLineComment)
-            {
-                current.Append(character);
-                if (character == '\n')
-                {
-                    inLineComment = false;
-                }
-
-                index++;
-                continue;
-            }
-
-            if (inBlockComment)
-            {
-                current.Append(character);
-                if (character == '*' && index + 1 < script.Length && script[index + 1] == '/')
-                {
-                    current.Append('/');
-                    index += 2;
-                    inBlockComment = false;
-                    continue;
-                }
-
-                index++;
-                continue;
-            }
-
-            if (!inSingleQuote && !inDoubleQuote && !inBacktick)
-            {
-                if (character == '-' && index + 1 < script.Length && script[index + 1] == '-'
-                    && (index + 2 >= script.Length || char.IsWhiteSpace(script[index + 2])))
-                {
-                    inLineComment = true;
-                    current.Append("--");
-                    index += 2;
-                    continue;
-                }
-                if (character == '#')
-                {
-                    inLineComment = true;
-                    current.Append(character);
-                    index++;
-                    continue;
-                }
-
-                if (character == '/' && index + 1 < script.Length && script[index + 1] == '*')
-                {
-                    inBlockComment = true;
-                    current.Append("/*");
-                    index += 2;
-                    continue;
-                }
-
-                if (IsLineStart(script, index))
-                {
-                    var lineEnd = script.IndexOf('\n', index);
-                    var line = lineEnd < 0 ? script[index..] : script[index..lineEnd];
-                    var trimmedLine = line.Trim();
-
-                    if (trimmedLine.StartsWith("DELIMITER", StringComparison.OrdinalIgnoreCase))
-                    {
-                        var token = trimmedLine["DELIMITER".Length..].Trim();
-                        Flush();
-                        if (token.Length > 0)
-                        {
-                            delimiter = token;
-                        }
-
-                        index = lineEnd < 0 ? script.Length : lineEnd + 1;
-                        continue;
-                    }
-                }
-
-                // A compound body written without a DELIMITER block is still one command. The depth is tracked so a
-                // script that forgets the wrapper deploys correctly instead of arriving as fragments the server
-                // rejects one by one.
-                if (char.IsLetter(character) || character == '_')
-                {
-                    var wordEnd = index;
-                    while (wordEnd < script.Length && (char.IsLetterOrDigit(script[wordEnd]) || script[wordEnd] == '_'))
-                    {
-                        wordEnd++;
-                    }
-
-                    var word = script[index..wordEnd];
-
-                    if (string.Equals(word, "BEGIN", StringComparison.OrdinalIgnoreCase))
-                    {
-                        bodyDepth++;
-                    }
-                    else if (string.Equals(word, "END", StringComparison.OrdinalIgnoreCase)
-                        && !FollowsControlKeyword(script, wordEnd))
-                    {
-                        // END IF / END LOOP / END WHILE / END CASE / END REPEAT close a control block, not the body.
-                        bodyDepth = Math.Max(0, bodyDepth - 1);
-                    }
-
-                    current.Append(word);
-                    index = wordEnd;
-                    continue;
-                }
-
-                if (bodyDepth == 0
-                    && string.CompareOrdinal(script, index, delimiter, 0, delimiter.Length) == 0)
-                {
-                    index += delimiter.Length;
-                    Flush();
-                    continue;
-                }
-            }
-
-            if (character == '\'' && !inDoubleQuote && !inBacktick)
-            {
-                inSingleQuote = !inSingleQuote;
-                current.Append(character);
-                index++;
-                continue;
-            }
-
-            if (character == '"' && !inSingleQuote && !inBacktick)
-            {
-                inDoubleQuote = !inDoubleQuote;
-                current.Append(character);
-                index++;
-                continue;
-            }
-
-            if (character == '`' && !inSingleQuote && !inDoubleQuote)
-            {
-                inBacktick = !inBacktick;
-                current.Append(character);
-                index++;
-                continue;
-            }
-
-            if (character == '\\' && (inSingleQuote || inDoubleQuote))
-            {
-                current.Append(character);
-                index++;
-                if (index < script.Length)
-                {
-                    current.Append(script[index]);
-                    index++;
-                }
-
-                continue;
-            }
-
-            current.Append(character);
-            index++;
-        }
-
-        Flush();
-        return statements;
     }
-
     /// <summary>
     /// Whether a buffer holds nothing but comments, so it is a file header rather than a command.
     /// </summary>
@@ -232,18 +309,13 @@ public static class Service_SqlScriptParser
             if (character == '#'
                 || (character == '-' && index + 1 < statement.Length && statement[index + 1] == '-'))
             {
-                while (index < statement.Length && statement[index] != '\n')
-                {
-                    index++;
-                }
-
+                index = SkipToLineEnd(statement, index);
                 continue;
             }
 
             if (character == '/' && index + 1 < statement.Length && statement[index + 1] == '*')
             {
-                var close = statement.IndexOf("*/", index + 2, StringComparison.Ordinal);
-                index = close < 0 ? statement.Length : close + 2;
+                index = SkipBlockComment(statement, index);
                 continue;
             }
 
@@ -251,6 +323,24 @@ public static class Service_SqlScriptParser
         }
 
         return true;
+    }
+
+    /// <summary>Answers the index of the newline that ends the line starting at <paramref name="index"/>.</summary>
+    private static int SkipToLineEnd(string statement, int index)
+    {
+        while (index < statement.Length && statement[index] != '\n')
+        {
+            index++;
+        }
+
+        return index;
+    }
+
+    /// <summary>Answers the index just past the block comment opening at <paramref name="index"/>.</summary>
+    private static int SkipBlockComment(string statement, int index)
+    {
+        var close = statement.IndexOf("*/", index + 2, StringComparison.Ordinal);
+        return close < 0 ? statement.Length : close + 2;
     }
 
     /// <summary>

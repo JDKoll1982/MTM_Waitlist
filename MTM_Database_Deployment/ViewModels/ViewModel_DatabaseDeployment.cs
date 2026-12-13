@@ -30,13 +30,13 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
     private Model_DeploymentPlan? _plan;
 
     [ObservableProperty]
-    public partial string PreferredServer { get; set; } = string.Empty;
+    public partial string PreferredServer { get; set; }
 
     [ObservableProperty]
-    public partial string FallbackServer { get; set; } = string.Empty;
+    public partial string FallbackServer { get; set; }
 
     [ObservableProperty]
-    public partial double Port { get; set; } = 3306;
+    public partial double Port { get; set; }
 
     [ObservableProperty]
     public partial string Database { get; set; } = string.Empty;
@@ -45,10 +45,10 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
     public partial int DatabaseIndex { get; set; }
 
     [ObservableProperty]
-    public partial string UserName { get; set; } = string.Empty;
+    public partial string UserName { get; set; }
 
     [ObservableProperty]
-    public partial string Password { get; set; } = string.Empty;
+    public partial string Password { get; set; }
 
     [ObservableProperty]
     public partial int StepIndex { get; set; }
@@ -123,7 +123,7 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
     public partial string ReportPath { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string ServerDetail { get; set; } = string.Empty;
+    public partial string ServerDetail { get; set; }
 
     [ObservableProperty]
     public partial string SignInMessage { get; set; } = "Not checked yet.";
@@ -136,7 +136,7 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
 
     /// <summary>The name the operator types for the copy made on this page.</summary>
     [ObservableProperty]
-    public partial string CopyTargetName { get; set; } = string.Empty;
+    public partial string CopyTargetName { get; set; }
 
     /// <summary>Set only when the operator accepts replacing a database that already has the copy's name.</summary>
     [ObservableProperty]
@@ -155,7 +155,7 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
     /// that the settings file has not heard of, added once Connect has reached it.
     /// </summary>
     [ObservableProperty]
-    public partial ObservableCollection<Model_DatabaseOption> DatabaseOptions { get; set; } = new();
+    public partial ObservableCollection<Model_DatabaseOption> DatabaseOptions { get; set; }
 
     public string FolderDetail => _catalog.SqlRoot;
 
@@ -424,7 +424,7 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
     /// tell an operator they cannot connect.
     /// </para>
     /// </remarks>
-    private async Task RefreshDatabaseOptionsAsync(Service_MySqlGateway gateway, CancellationToken cancellationToken)
+    private async Task RefreshDatabaseOptionsAsync(ServiceMySqlGateway gateway, CancellationToken cancellationToken)
     {
         try
         {
@@ -645,7 +645,7 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
         try
         {
             var gateway = CreateGateway();
-            var engine = new Service_DeploymentEngine(gateway, _catalog, new DatabaseBackup(gateway));
+            var engine = new ServiceDeploymentEngine(gateway, _catalog, new DatabaseBackup(gateway));
             var progress = new Progress<string>(message =>
             {
                 ProgressMessage = message;
@@ -1181,9 +1181,9 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
         OnPropertyChanged(nameof(HasDoneItems));
     }
 
-    private async Task<Model_DeploymentPlan> BuildPlanAsync(Service_MySqlGateway gateway)
+    private async Task<Model_DeploymentPlan> BuildPlanAsync(ServiceMySqlGateway gateway)
     {
-        var comparer = new Service_SchemaComparer(gateway, _catalog);
+        var comparer = new ServiceSchemaComparer(gateway, _catalog);
         var progress = new Progress<string>(message =>
         {
             ProgressMessage = message;
@@ -1207,7 +1207,7 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
         return settings;
     }
 
-    private Service_MySqlGateway CreateGateway() => new(BuildSettings());
+    private ServiceMySqlGateway CreateGateway() => new(BuildSettings());
 
     private void SaveSettings() => _settingsService.Save(BuildSettings());
 
@@ -1219,7 +1219,7 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
         "MTM Database Tool",
         "reports");
 
-    private string SaveReport(Model_DeploymentResult result, Service_MySqlGateway gateway)
+    private string SaveReport(Model_DeploymentResult result, ServiceMySqlGateway gateway)
     {
         try
         {

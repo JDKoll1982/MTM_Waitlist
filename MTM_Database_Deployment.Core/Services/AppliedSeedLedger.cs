@@ -24,7 +24,7 @@ public static class AppliedSeedLedger
 
     /// <summary>Every seed this database has already received, by the seed script's relative path.</summary>
     public static async Task<HashSet<string>> ReadAsync(
-        Service_MySqlGateway gateway,
+        ServiceMySqlGateway gateway,
         string database,
         CancellationToken cancellationToken)
     {
@@ -67,7 +67,7 @@ public static class AppliedSeedLedger
     /// </para>
     /// </remarks>
     public static async Task<(HashSet<string> AlreadySeeded, bool NeedsRecord)> ResolveAsync(
-        Service_MySqlGateway gateway,
+        ServiceMySqlGateway gateway,
         string database,
         IReadOnlyCollection<string> seedPaths,
         CancellationToken cancellationToken)
@@ -91,7 +91,7 @@ public static class AppliedSeedLedger
     /// </summary>
     /// <remarks>A database with no tables is one this tool is creating, so its clean seeds are the ones that shape it.</remarks>
     public static async Task<bool> StoreHasTablesAsync(
-        Service_MySqlGateway gateway,
+        ServiceMySqlGateway gateway,
         string database,
         CancellationToken cancellationToken)
     {
@@ -114,7 +114,7 @@ public static class AppliedSeedLedger
         }
     }
 
-    public static Task EnsureAsync(Service_MySqlGateway gateway, string database, CancellationToken cancellationToken) =>
+    public static Task EnsureAsync(ServiceMySqlGateway gateway, string database, CancellationToken cancellationToken) =>
         gateway.ExecuteAsync(
             database,
             $"CREATE TABLE IF NOT EXISTS `{TableName}` ("
@@ -123,7 +123,7 @@ public static class AppliedSeedLedger
             cancellationToken);
 
     public static Task RecordAsync(
-        Service_MySqlGateway gateway,
+        ServiceMySqlGateway gateway,
         string database,
         string seedName,
         CancellationToken cancellationToken)

@@ -22,9 +22,9 @@ namespace MTM_Database_Deployment.Services;
 /// </remarks>
 public sealed class DatabaseBackup
 {
-    private readonly Service_MySqlGateway _gateway;
+    private readonly ServiceMySqlGateway _gateway;
 
-    public DatabaseBackup(Service_MySqlGateway gateway)
+    public DatabaseBackup(ServiceMySqlGateway gateway)
     {
         _gateway = gateway;
     }

@@ -7,11 +7,11 @@ namespace MTM_Database_Deployment.Services;
 /// <summary>
 /// Connection resolution (preferred server, then localhost) and all MySQL access used by the tool.
 /// </summary>
-public sealed class Service_MySqlGateway
+public sealed class ServiceMySqlGateway
 {
     private readonly Model_ConnectionSettings _settings;
 
-    public Service_MySqlGateway(Model_ConnectionSettings settings)
+    public ServiceMySqlGateway(Model_ConnectionSettings settings)
     {
         _settings = settings;
     }
@@ -217,6 +217,19 @@ public sealed class Service_MySqlGateway
             return snapshots;
         }
 
+        var columnsByTable = await ReadColumnsByTableAsync(database, cancellationToken).ConfigureAwait(false);
+        var (indexesByTable, indexUniqueByTable) = await ReadIndexesByTableAsync(database, cancellationToken)
+            .ConfigureAwait(false);
+        var foreignKeys = await ReadForeignKeysByTableAsync(database, cancellationToken).ConfigureAwait(false);
+
+        return BuildSnapshots(snapshots, columnsByTable, indexesByTable, indexUniqueByTable, foreignKeys);
+    }
+
+    /// <summary>Reads every table's columns, grouped by table.</summary>
+    private async Task<Dictionary<string, List<Model_ColumnDefinition>>> ReadColumnsByTableAsync(
+        string database,
+        CancellationToken cancellationToken)
+    {
         var columnRows = await QueryAsync(
             "information_schema",
             "SELECT TABLE_NAME, COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA, COLUMN_COMMENT, " +
@@ -248,6 +261,16 @@ public sealed class Service_MySqlGateway
             });
         }
 
+        return columnsByTable;
+    }
+
+    /// <summary>Reads every table's indexes, grouped by table, with each index's uniqueness.</summary>
+    private async Task<(
+        Dictionary<string, Dictionary<string, List<string>>> IndexesByTable,
+        Dictionary<string, Dictionary<string, bool>> IndexUniqueByTable)> ReadIndexesByTableAsync(
+        string database,
+        CancellationToken cancellationToken)
+    {
         var indexRows = await QueryAsync(
             "information_schema",
             "SELECT TABLE_NAME, INDEX_NAME, NON_UNIQUE, COLUMN_NAME FROM STATISTICS " +
@@ -261,32 +284,26 @@ public sealed class Service_MySqlGateway
         {
             var table = row[0];
             var indexName = row[1];
-            if (!indexesByTable.TryGetValue(table, out var indexMap))
-            {
-                indexMap = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
-                indexesByTable[table] = indexMap;
-            }
 
-            if (!indexMap.TryGetValue(indexName, out var columnList))
-            {
-                columnList = new List<string>();
-                indexMap[indexName] = columnList;
-            }
-
+            var indexMap = GetOrAdd(indexesByTable, table, () => new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase));
+            var columnList = GetOrAdd(indexMap, indexName, () => new List<string>());
             if (!string.IsNullOrWhiteSpace(row[3]))
             {
                 columnList.Add(row[3]);
             }
 
-            if (!indexUniqueByTable.TryGetValue(table, out var uniqueMap))
-            {
-                uniqueMap = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
-                indexUniqueByTable[table] = uniqueMap;
-            }
-
+            var uniqueMap = GetOrAdd(indexUniqueByTable, table, () => new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase));
             uniqueMap[indexName] = string.Equals(row[2], "0", StringComparison.Ordinal);
         }
 
+        return (indexesByTable, indexUniqueByTable);
+    }
+
+    /// <summary>Reads every table's foreign keys, grouped by table.</summary>
+    private async Task<Dictionary<string, List<Model_ForeignKeyDefinition>>> ReadForeignKeysByTableAsync(
+        string database,
+        CancellationToken cancellationToken)
+    {
         var keyRows = await QueryAsync(
             "information_schema",
             "SELECT k.TABLE_NAME, k.CONSTRAINT_NAME, k.COLUMN_NAME, k.REFERENCED_TABLE_NAME, k.REFERENCED_COLUMN_NAME, " +
@@ -317,33 +334,23 @@ public sealed class Service_MySqlGateway
             });
         }
 
+        return foreignKeys;
+    }
+
+    /// <summary>Joins the per-table rows into the snapshots the comparer reads.</summary>
+    private static Dictionary<string, Model_TableSnapshot> BuildSnapshots(
+        Dictionary<string, Model_TableSnapshot> snapshots,
+        Dictionary<string, List<Model_ColumnDefinition>> columnsByTable,
+        Dictionary<string, Dictionary<string, List<string>>> indexesByTable,
+        Dictionary<string, Dictionary<string, bool>> indexUniqueByTable,
+        Dictionary<string, List<Model_ForeignKeyDefinition>> foreignKeys)
+    {
         var result = new Dictionary<string, Model_TableSnapshot>(StringComparer.OrdinalIgnoreCase);
         foreach (var (tableName, snapshot) in snapshots)
         {
             var columns = columnsByTable.TryGetValue(tableName, out var columnList)
                 ? (IReadOnlyList<Model_ColumnDefinition>)columnList
                 : Array.Empty<Model_ColumnDefinition>();
-
-            var indexes = new List<Model_IndexDefinition>();
-            if (indexesByTable.TryGetValue(tableName, out var indexMap))
-            {
-                foreach (var (indexName, indexColumns) in indexMap)
-                {
-                    if (string.Equals(indexName, "PRIMARY", StringComparison.OrdinalIgnoreCase))
-                    {
-                        continue;
-                    }
-
-                    indexes.Add(new Model_IndexDefinition
-                    {
-                        Name = indexName,
-                        IsUnique = indexUniqueByTable.TryGetValue(tableName, out var uniqueMap)
-                            && uniqueMap.TryGetValue(indexName, out var unique)
-                            && unique,
-                        Columns = indexColumns
-                    });
-                }
-            }
 
             var tableForeignKeys = foreignKeys.TryGetValue(tableName, out var foreignKeyList)
                 ? (IReadOnlyList<Model_ForeignKeyDefinition>)MergeForeignKeyColumns(foreignKeyList)
@@ -353,7 +360,7 @@ public sealed class Service_MySqlGateway
             {
                 Name = tableName,
                 Columns = columns,
-                Indexes = indexes,
+                Indexes = BuildIndexes(tableName, indexesByTable, indexUniqueByTable),
                 ForeignKeys = tableForeignKeys
             };
         }
@@ -361,6 +368,49 @@ public sealed class Service_MySqlGateway
         return result;
     }
 
+    /// <summary>Answers one table's indexes, leaving out the primary key the table scripts declare themselves.</summary>
+    private static List<Model_IndexDefinition> BuildIndexes(
+        string tableName,
+        Dictionary<string, Dictionary<string, List<string>>> indexesByTable,
+        Dictionary<string, Dictionary<string, bool>> indexUniqueByTable)
+    {
+        var indexes = new List<Model_IndexDefinition>();
+        if (!indexesByTable.TryGetValue(tableName, out var indexMap))
+        {
+            return indexes;
+        }
+
+        foreach (var (indexName, indexColumns) in indexMap)
+        {
+            if (string.Equals(indexName, "PRIMARY", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            indexes.Add(new Model_IndexDefinition
+            {
+                Name = indexName,
+                IsUnique = indexUniqueByTable.TryGetValue(tableName, out var uniqueMap)
+                    && uniqueMap.TryGetValue(indexName, out var unique)
+                    && unique,
+                Columns = indexColumns
+            });
+        }
+
+        return indexes;
+    }
+
+    private static TValue GetOrAdd<TKey, TValue>(Dictionary<TKey, TValue> map, TKey key, Func<TValue> create)
+        where TKey : notnull
+    {
+        if (!map.TryGetValue(key, out var value))
+        {
+            value = create();
+            map[key] = value;
+        }
+
+        return value;
+    }
     /// <summary>
     /// Every view, procedure, function and trigger in one schema, keyed <c>Kind:name</c> and valued with the text
     /// MySQL itself stored for it.
