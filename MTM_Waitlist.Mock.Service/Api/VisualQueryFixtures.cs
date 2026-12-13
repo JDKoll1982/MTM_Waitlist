@@ -102,6 +102,25 @@ internal static class VisualQueryFixtures
                 Row("MOCK-TXN-0001", "2026-01-06", "2026-01-06", "I", "40.00000", "MOCK-WH-01",
                     "MOCK-LOC-A1", "MOCK-JDOE", "Mock receipt", "MOCK-1001", "MOCK-WO-0001", "1", "",
                     "MOCK-PO-0001")),
+
+            ["user-analytics"] = Table(
+                "user-analytics",
+                Columns(("Date", "DateTime"), ("Count", "Int32"), ("Type", "String"),
+                    ("PartNumber", "String"), ("ReceivedBy", "String")),
+                Row("2026-01-05", "1", "Part", "MOCK-1001", "MOCK-JDOE"),
+                Row("2026-01-06", "2", "Part", "MOCK-1002", "MOCK-BSMITH")),
+
+            ["user-shift"] = Table(
+                "user-shift",
+                Columns(("USER_ID", "String"), ("TRANSACTION_DATE", "DateTime")),
+                Row("MOCK-JDOE", "2026-01-06"),
+                Row("MOCK-BSMITH", "2026-01-06")),
+
+            ["user-full-names"] = Table(
+                "user-full-names",
+                Columns(("USER_ID", "String"), ("FIRST_NAME", "String"), ("LAST_NAME", "String")),
+                Row("MOCK-JDOE", "Mock", "Doe"),
+                Row("MOCK-BSMITH", "Mock", "Smith")),
         };
 
     /// <summary>The coil and flatstock detail the typed reader expects.</summary>
