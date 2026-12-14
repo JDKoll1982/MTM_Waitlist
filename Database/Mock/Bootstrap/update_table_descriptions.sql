@@ -392,7 +392,7 @@ MODIFY COLUMN part_number VARCHAR(64) NOT NULL COMMENT 'The part the typed term 
 MODIFY COLUMN description VARCHAR(255) NULL COMMENT 'Part description (empty string when Visual has none).',
 MODIFY COLUMN product_code VARCHAR(15) NULL COMMENT 'Infor Visual PART.PRODUCT_CODE: the plant part category (FG_PRESS, RM_PRESS, MFG_TOOLING, EXP_*).',
 MODIFY COLUMN commodity_code VARCHAR(15) NULL COMMENT 'Infor Visual PART.COMMODITY_CODE: the material or part kind (E Stamped Item, M Matl Coil, M Fast Fastener...).',
-MODIFY COLUMN warehouse_quantity DECIMAL(18,4) NOT NULL DEFAULT 0 COMMENT 'The part''s stock summed over every location, as the completion card states it.',
+MODIFY COLUMN warehouse_quantity DECIMAL(18,4) NOT NULL DEFAULT 0 COMMENT 'The part''s stock summed over every location, as the completion card states it.' AFTER commodity_code,
 MODIFY COLUMN refreshed_utc DATETIME NOT NULL COMMENT 'UTC time of the refresh that produced this row.',
 MODIFY COLUMN is_seed_content TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 for baseline seed rows; 0 for refreshed content.';
 
@@ -417,7 +417,7 @@ MODIFY COLUMN part_number VARCHAR(64) NOT NULL COMMENT 'The part the typed term 
 MODIFY COLUMN description VARCHAR(255) NULL COMMENT 'Part description (empty string when Visual has none).',
 MODIFY COLUMN product_code VARCHAR(15) NULL COMMENT 'Infor Visual PART.PRODUCT_CODE: the plant part category (FG_PRESS, RM_PRESS, MFG_TOOLING, EXP_*).',
 MODIFY COLUMN commodity_code VARCHAR(15) NULL COMMENT 'Infor Visual PART.COMMODITY_CODE: the material or part kind (E Stamped Item, M Matl Coil, M Fast Fastener...).',
-MODIFY COLUMN warehouse_quantity DECIMAL(18,4) NOT NULL DEFAULT 0 COMMENT 'The part''s stock summed over every location, as the completion card states it.',
+MODIFY COLUMN warehouse_quantity DECIMAL(18,4) NOT NULL DEFAULT 0 COMMENT 'The part''s stock summed over every location, as the completion card states it.' AFTER commodity_code,
 MODIFY COLUMN refreshed_utc DATETIME NOT NULL COMMENT 'UTC time of the refresh that produced this row.',
 MODIFY COLUMN is_seed_content TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 for baseline seed rows; 0 for refreshed content.';
 
@@ -496,6 +496,7 @@ MODIFY COLUMN die_number VARCHAR(64) NOT NULL COMMENT 'The die part the search a
 MODIFY COLUMN description VARCHAR(255) NULL COMMENT 'Die description (empty string when Visual has none).',
 MODIFY COLUMN association VARCHAR(16) NOT NULL COMMENT 'How the term named the die: Die, Explicit (PART_ALTERNATE) or History (the part''s work orders).',
 MODIFY COLUMN location VARCHAR(64) NULL COMMENT 'The part''s primary location on PART_SITE, falling back to its stock rows.',
+MODIFY COLUMN part_number VARCHAR(64) NOT NULL DEFAULT '' COMMENT 'The part this die is associated with.' AFTER location,
 MODIFY COLUMN refreshed_utc DATETIME NOT NULL COMMENT 'UTC time of the refresh that produced this row.',
 MODIFY COLUMN is_seed_content TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 for baseline seed rows; 0 for refreshed content.';
 
@@ -508,5 +509,6 @@ MODIFY COLUMN die_number VARCHAR(64) NOT NULL COMMENT 'The die part the search a
 MODIFY COLUMN description VARCHAR(255) NULL COMMENT 'Die description (empty string when Visual has none).',
 MODIFY COLUMN association VARCHAR(16) NOT NULL COMMENT 'How the term named the die: Die, Explicit (PART_ALTERNATE) or History (the part''s work orders).',
 MODIFY COLUMN location VARCHAR(64) NULL COMMENT 'The part''s primary location on PART_SITE, falling back to its stock rows.',
+MODIFY COLUMN part_number VARCHAR(64) NOT NULL DEFAULT '' COMMENT 'The part this die is associated with.' AFTER location,
 MODIFY COLUMN refreshed_utc DATETIME NOT NULL COMMENT 'UTC time of the refresh that produced this row.',
 MODIFY COLUMN is_seed_content TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 for baseline seed rows; 0 for refreshed content.';
