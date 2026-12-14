@@ -22,6 +22,8 @@ public interface IGenericRequestStepData
 
     Task<GenericRequestStepResult<GenericRequestDieOption>> ReadDiesAsync(string searchText, CancellationToken cancellationToken = default);
 
+    Task<GenericRequestStepResult<GenericRequestDiePartOption>> ReadDiePartsAsync(string searchText, CancellationToken cancellationToken = default);
+
     /// <summary>
     /// Whether a step that reads no rows can be shown. The details, summary and result steps ask this so every
     /// screen reports the same three presentations.

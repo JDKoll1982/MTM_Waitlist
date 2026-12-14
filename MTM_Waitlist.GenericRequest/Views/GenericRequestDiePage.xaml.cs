@@ -23,6 +23,9 @@ public sealed partial class GenericRequestDiePage : Page
     private void OnSearchTextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
         => ViewModel.SearchFromTyping(args.Reason == AutoSuggestionBoxTextChangeReason.UserInput, sender.Text);
 
+    /// <summary>State the exact part behind the card that was clicked, so its dies can be shown.</summary>
+    private void PartGridView_ItemClick(object sender, ItemClickEventArgs e) => ViewModel.SelectPartFromItem(e.ClickedItem);
+
     /// <summary>
     /// Mark or unmark the die whose card was clicked, the way the category step's cards choose a category.
     /// </summary>

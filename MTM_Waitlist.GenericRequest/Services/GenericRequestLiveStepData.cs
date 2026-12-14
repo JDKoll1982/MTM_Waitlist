@@ -241,6 +241,11 @@ public sealed class GenericRequestLiveStepData : IGenericRequestStepData
         CancellationToken cancellationToken = default) =>
         _dieData.ReadDiesAsync(searchText, cancellationToken);
 
+    public Task<GenericRequestStepResult<GenericRequestDiePartOption>> ReadDiePartsAsync(
+        string searchText,
+        CancellationToken cancellationToken = default) =>
+        _dieData.ReadPartsAsync(searchText, cancellationToken);
+
     /// <summary>
     /// Whether a step that reads no rows can be shown.
     /// </summary>

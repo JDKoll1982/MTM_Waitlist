@@ -133,13 +133,13 @@ public sealed class GenericRequestDieViewModelTests
         var (viewModel, data, _) = Create(
             GenericRequestStepResult<GenericRequestDieOption>.Unavailable(DateTimeOffset.UtcNow));
 
-        viewModel.SearchText = "PART-9003";
+        viewModel.SearchText = "FGT0602-01";
         await viewModel.LoadAsync();
 
         Assert.IsTrue(viewModel.IsUnavailable, "An unreachable source is reported, never substituted (FR-005).");
         Assert.IsNotNull(viewModel.AttemptedAtUtc, "The attempt time is what the requester is shown.");
         Assert.IsFalse(viewModel.ContinueCommand.CanExecute(null));
-        Assert.AreEqual("PART-9003", viewModel.SearchText, "The typed term is kept for the retry (FR-005).");
+        Assert.AreEqual("FGT0602-01", viewModel.SearchText, "The typed term is kept for the retry (FR-005).");
 
         data.Dies = GenericRequestStepResult<GenericRequestDieOption>.Populated(
             (MTM_Waitlist.GenericRequest.Models.GenericRequestDieOption[])[Die("FGT0602-01", "DIE", "U-B0-01")],
@@ -147,7 +147,7 @@ public sealed class GenericRequestDieViewModelTests
         await viewModel.RetryCommand.ExecuteAsync(null);
 
         CollectionAssert.AreEqual(
-            new[] { "PART-9003", "PART-9003" },
+            new[] { "FGT0602-01", "FGT0602-01" },
             data.DieSearches.ToArray(),
             "Retry asks the same question rather than a blank one (FR-005).");
         Assert.IsTrue(viewModel.IsPopulated);
@@ -177,6 +177,141 @@ public sealed class GenericRequestDieViewModelTests
             "Every chosen die is kept, in the order the requester chose them (FR-010), and a second click adds to the die already offered");
         Assert.AreEqual("FGT0602-01", draft.DieNumber, "The first chosen die is the one a single-die screen reads.");
         Assert.AreEqual(GenericRequestStep.Summary, navigator.CurrentStep);
+    }
+
+    [TestMethod]
+    public async Task ViewModel_GenericRequestDieViewModelTests_AFuzzyPartSearchAsksForTheExactPartBeforeShowingItsDies()
+    {
+        var data = new StubGenericRequestStepData
+        {
+            DieParts = GenericRequestStepResult<GenericRequestDiePartOption>.Populated(
+                new[]
+                {
+                    new GenericRequestDiePartOption("21-28841-006", "FORM DIE PART"),
+                    new GenericRequestDiePartOption("21-28841-007", "ANOTHER PART"),
+                },
+                DateTimeOffset.UtcNow),
+            Dies = GenericRequestStepResult<GenericRequestDieOption>.Populated(
+                new[]
+                {
+                    new GenericRequestDieOption("FGT0151-01", "Form Die", "R-A0-23")
+                    {
+                        PartNumber = "21-28841-006",
+                    },
+                },
+                DateTimeOffset.UtcNow),
+        };
+        var navigator = new StubGenericRequestNavigator();
+        navigator.Draft.RequiresDie = true;
+        var viewModel = new GenericRequestDieViewModel(data, navigator);
+
+        viewModel.SearchText = "21-28841";
+        await viewModel.LoadAsync();
+
+        Assert.IsTrue(viewModel.IsChoosingPart, "a fuzzy part term asks for the exact part first");
+        CollectionAssert.AreEqual(
+            new[] { "21-28841-006", "21-28841-007" },
+            viewModel.PartOptions.Select(part => part.PartNumber).ToArray());
+        Assert.AreEqual(0, viewModel.Options.Count, "no dies are shown until the exact part is chosen");
+        Assert.IsFalse(viewModel.ContinueCommand.CanExecute(null));
+        Assert.AreEqual(0, data.DieSearches.Count, "no die read runs for a fuzzy part term");
+
+        await viewModel.SelectPartAsync(viewModel.PartOptions[0]);
+
+        Assert.IsFalse(viewModel.IsChoosingPart);
+        Assert.AreEqual("21-28841-006", viewModel.SearchText, "the exact part number is what the dies were read for");
+        CollectionAssert.AreEqual(new[] { "21-28841-006" }, data.DieSearches.ToArray());
+        Assert.AreEqual("21-28841-006", viewModel.Options[0].PartNumber);
+        Assert.IsTrue(viewModel.ContinueCommand.CanExecute(null));
+
+        await viewModel.ContinueCommand.ExecuteAsync(null);
+
+        Assert.AreEqual("21-28841-006", navigator.Draft.SelectedDies.Single().PartNumber);
+    }
+
+    [TestMethod]
+    public async Task ViewModel_GenericRequestDieViewModelTests_ADraftCarryingTheDefaultDieIsNotASeededChoice()
+    {
+        var (viewModel, _, navigator) = Create(
+            GenericRequestStepResult<GenericRequestDieOption>.Empty(DateTimeOffset.UtcNow));
+        navigator.Draft.SelectedDies.Add(
+            new GenericRequestDieOption("FGT0001-01", "Die still needs location", "S-A1-10"));
+        navigator.Draft.DieNumber = "FGT0001-01";
+
+        await viewModel.LoadAsync();
+
+        Assert.IsFalse(
+            viewModel.ContinueCommand.CanExecute(null),
+            "FGT0001-01 is the default for an unentered die, so it cannot be carried forward as an answer.");
+    }
+
+    [TestMethod]
+    public async Task ViewModel_GenericRequestDieViewModelTests_AnIntermediateTermsDefaultIsDroppedWhenTheFinalSearchNoLongerReturnsIt()
+    {
+        var data = new StubGenericRequestStepData
+        {
+            Dies = GenericRequestStepResult<GenericRequestDieOption>.Populated(
+                new[] { Die("FGT0021-01", "DIE", "DD-F0-01") },
+                DateTimeOffset.UtcNow),
+        };
+        var navigator = new StubGenericRequestNavigator();
+        navigator.Draft.RequiresDie = true;
+        var viewModel = new GenericRequestDieViewModel(data, navigator);
+
+        viewModel.SearchText = "FGT0021";
+        await viewModel.LoadAsync();
+        Assert.IsTrue(viewModel.Options[0].IsSelected, "the first match of the intermediate term is offered by default");
+
+        data.Dies = GenericRequestStepResult<GenericRequestDieOption>.Populated(
+            new[]
+            {
+                Die("FGT0150-01", "DIE A", "R-A0-22"),
+                Die("FGT0151-01", "DIE B", "R-A0-23"),
+                Die("FGT0152-01", "DIE C", "R-A0-20"),
+            },
+            DateTimeOffset.UtcNow);
+        viewModel.SearchText = "FGT015";
+        await viewModel.SearchCommand.ExecuteAsync(null);
+
+        viewModel.ToggleDieCommand.Execute(viewModel.Options.Single(option => option.DieNumber == "FGT0151-01"));
+        await viewModel.ContinueCommand.ExecuteAsync(null);
+
+        CollectionAssert.AreEqual(
+            new[] { "FGT0151-01" },
+            navigator.Draft.SelectedDies.Select(die => die.DieNumber).ToArray(),
+            "only the die the requester clicked is carried into the request; an auto-offered die from an earlier "
+            + "term that the final search no longer returns is not a choice");
+    }
+
+    [TestMethod]
+    public async Task ViewModel_GenericRequestDieViewModelTests_ClickingSeveralDiesKeepsEveryOneChosenByTheRequester()
+    {
+        var (viewModel, _, navigator) = Create(
+            GenericRequestStepResult<GenericRequestDieOption>.Populated(
+                new[]
+                {
+                    Die("FGT0602-01", "DIE", "U-B0-01"),
+                    Die("FGT0602-02", "DIE TWO", "U-B0-02"),
+                    Die("FGT0603-01", "DIE THREE", "U-B1-01"),
+                },
+                DateTimeOffset.UtcNow));
+
+        viewModel.SearchText = "FGT0602";
+        await viewModel.LoadAsync();
+        viewModel.ToggleDieCommand.Execute(viewModel.Options[1]);
+
+        CollectionAssert.AreEqual(
+            new[] { "FGT0602-02" },
+            viewModel.Options.Where(option => option.IsSelected).Select(option => option.DieNumber).ToArray(),
+            "clicking a different die replaces the default the search offered");
+
+        viewModel.ToggleDieCommand.Execute(viewModel.Options[2]);
+        await viewModel.ContinueCommand.ExecuteAsync(null);
+
+        CollectionAssert.AreEqual(
+            new[] { "FGT0602-02", "FGT0603-01" },
+            navigator.Draft.SelectedDies.Select(die => die.DieNumber).ToArray(),
+            "a requester who clicks several dies still gets every one of them (FR-006, FR-010)");
     }
 
     [TestMethod]

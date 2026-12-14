@@ -24,10 +24,21 @@ public sealed class DieDecisionRulesTests
     [TestMethod]
     public void Service_DieDecisionRulesTests_HasRealDie_IsFalseForThePlaceholderWhateverPartNumberTheRowCarries()
     {
-        // The query gives the placeholder the default FGT number, so the number alone cannot decide this.
         Assert.IsFalse(
-            DieDecisionRules.HasRealDie("FGT0001-01", DieDecisionRules.NoDiePlaceholder),
+            DieDecisionRules.HasRealDie("FGT0002-01", DieDecisionRules.NoDiePlaceholder),
             "The marker means the job has no die, whatever FGT number the row carries.");
+    }
+
+    [TestMethod]
+    public void Service_DieDecisionRulesTests_HasRealDie_IsFalseForTheDefaultDieNumberWhicheverDescriptionItCarries()
+    {
+        Assert.IsFalse(
+            DieDecisionRules.HasRealDie("FGT0001-01", "Die still needs location"),
+            "The default die number stands for a die that has not been entered, not one to hand out.");
+        Assert.IsFalse(DieDecisionRules.HasRealDie("fgt0001-01", string.Empty));
+        Assert.IsFalse(DieDecisionRules.HasRealDie("  FGT0001-01  ", null));
+        Assert.IsTrue(DieDecisionRules.IsDefaultDiePlaceholder("FGT0001-01"));
+        Assert.IsFalse(DieDecisionRules.IsDefaultDiePlaceholder("FGT0002-01"));
     }
 
     [TestMethod]

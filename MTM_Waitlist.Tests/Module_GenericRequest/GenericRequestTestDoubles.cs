@@ -69,8 +69,15 @@ internal sealed class StubGenericRequestStepData : IGenericRequestStepData
     public GenericRequestStepResult<GenericRequestDieOption> Dies { get; set; } =
         GenericRequestStepResult<GenericRequestDieOption>.Unavailable(DateTimeOffset.UtcNow);
 
+    /// <summary>What the die step's fuzzy part read answers before an exact part is chosen.</summary>
+    public GenericRequestStepResult<GenericRequestDiePartOption> DieParts { get; set; } =
+        GenericRequestStepResult<GenericRequestDiePartOption>.Empty(DateTimeOffset.UtcNow);
+
     /// <summary>The terms the die step searched with, in the order it searched.</summary>
     public List<string> DieSearches { get; } = new();
+
+    /// <summary>The terms the die step's fuzzy part search read with, in the order it read.</summary>
+    public List<string> DiePartSearches { get; } = new();
 
     public GenericRequestStepAvailability Availability { get; set; } =
         GenericRequestStepAvailability.Ready(DateTimeOffset.UtcNow);
@@ -99,6 +106,14 @@ internal sealed class StubGenericRequestStepData : IGenericRequestStepData
     {
         DieSearches.Add(searchText);
         return Task.FromResult(Dies);
+    }
+
+    public Task<GenericRequestStepResult<GenericRequestDiePartOption>> ReadDiePartsAsync(
+        string searchText,
+        CancellationToken cancellationToken = default)
+    {
+        DiePartSearches.Add(searchText);
+        return Task.FromResult(DieParts);
     }
 
     public Task<GenericRequestStepAvailability> ReadStepAvailabilityAsync(GenericRequestStep step, CancellationToken cancellationToken = default) =>
@@ -305,10 +320,18 @@ internal sealed class StubGenericRequestDieData : IGenericRequestDieData
     public GenericRequestStepResult<GenericRequestDieOption> Dies { get; set; } =
         GenericRequestStepResult<GenericRequestDieOption>.Unavailable(DateTimeOffset.UtcNow);
 
+    public GenericRequestStepResult<GenericRequestDiePartOption> Parts { get; set; } =
+        GenericRequestStepResult<GenericRequestDiePartOption>.Empty(DateTimeOffset.UtcNow);
+
     public Task<GenericRequestStepResult<GenericRequestDieOption>> ReadDiesAsync(
         string searchText,
         CancellationToken cancellationToken = default) =>
         Task.FromResult(Dies);
+
+    public Task<GenericRequestStepResult<GenericRequestDiePartOption>> ReadPartsAsync(
+        string searchText,
+        CancellationToken cancellationToken = default) =>
+        Task.FromResult(Parts);
 }
 
 /// <summary>

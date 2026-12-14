@@ -36,6 +36,12 @@ internal static class GenericRequestReadShapes
             new VisualPartWarehouseQuantitiesFallback(executor, mirror, reachability),
             floor);
 
+    /// <summary>The live script paths the part match read can ask, as the fake executor reports them.</summary>
+    internal static readonly string[] PartScriptPaths =
+    [
+        VisualReadShapeCatalog.FindByKey("part_matches")!.SourceScriptRelativePath,
+    ];
+
     /// <summary>The die search over its shape (12).</summary>
     /// <param name="executor">Answers the live reads, which a test states.</param>
     /// <param name="reachability">The probe's settled verdict, or <see langword="null"/> for a host with no probe.</param>
@@ -44,5 +50,7 @@ internal static class GenericRequestReadShapes
         IVisualQueryExecutor executor,
         IVisualReachabilityDetector? reachability = null,
         IMySqlHelperServer? mirror = null) =>
-        new(new VisualDieSearchFallback(executor, mirror, reachability));
+        new(
+            new VisualDieSearchFallback(executor, mirror, reachability),
+            new VisualPartMatchesFallback(executor, mirror, reachability));
 }

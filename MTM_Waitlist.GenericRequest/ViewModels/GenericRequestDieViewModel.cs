@@ -10,6 +10,7 @@ using Microsoft.UI.Xaml;
 using MTM_Waitlist.GenericRequest.Contracts;
 using MTM_Waitlist.GenericRequest.Models;
 using MTM_Waitlist.Module_Core.Helpers;
+using MTM_Waitlist.Module_Core.Services;
 
 namespace MTM_Waitlist.GenericRequest.ViewModels;
 
@@ -27,6 +28,11 @@ namespace MTM_Waitlist.GenericRequest.ViewModels;
 /// (FR-010). A die already marked stays marked when a later search returns it, so narrowing a search never quietly
 /// drops a choice.
 /// </para>
+/// <para>
+/// One match is offered by default (FR-006), but it is not a choice the requester made: it is dropped when a later
+/// search no longer returns it, and clicking another die replaces it instead of adding to it. Without that, the
+/// first match of an intermediate term typed on the way to a search silently stayed in the request.
+/// </para>
 /// </remarks>
 public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewModel
 {
@@ -34,6 +40,13 @@ public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewM
 
     /// <summary>Every die the requester has marked, in the order they marked them.</summary>
     private readonly List<GenericRequestDieOption> _chosen = new();
+
+    /// <summary>
+    /// The die offered automatically as the current search's default, or empty when none is. It is a default and
+    /// not a requester's choice, so it yields to a click on another die and is dropped when a search stops
+    /// returning it.
+    /// </summary>
+    private string _defaultDieNumber = string.Empty;
 
     /// <summary>
     /// The die the running job carries, waiting to be proved by the search. It is a candidate, not a choice, so a die
@@ -46,6 +59,12 @@ public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewM
     /// describes a term the person has already typed past, so its answer is dropped rather than drawn.
     /// </summary>
     private int _searchGeneration;
+
+    /// <summary>Whether the fuzzy part list is on screen, waiting for the requester to state the exact part.</summary>
+    private bool _showingParts;
+
+    /// <summary>The exact part the requester chose, or empty while a fuzzy term is still being narrowed.</summary>
+    private string _selectedPartNumber = string.Empty;
 
     public GenericRequestDieViewModel(IGenericRequestStepData data, IGenericRequestNavigator navigator)
         : base(navigator)
@@ -92,6 +111,22 @@ public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewM
             return;
         }
 
+        // A click is the requester's own choice. When the only die held is the default the search offered and the
+        // click is on another card, the click replaces that default rather than adding to a die nobody chose.
+        if (!option.IsSelected
+            && _defaultDieNumber.Length > 0
+            && _chosen.Count == 1
+            && !SameDie(option.DieNumber, _defaultDieNumber))
+        {
+            var offered = _chosen[0];
+            _defaultDieNumber = string.Empty;
+            offered.IsSelected = false;
+        }
+        else
+        {
+            _defaultDieNumber = string.Empty;
+        }
+
         // Flipping the flag raises the option's own change notification, which is what records the choice; the same
         // path a checkbox used to take, kept so the choice is recorded in exactly one place.
         option.IsSelected = !option.IsSelected;
@@ -99,6 +134,54 @@ public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewM
 
     /// <summary>The dies this search matched, each one a choice.</summary>
     public ObservableCollection<GenericRequestDieOption> Options { get; } = new();
+
+    /// <summary>The parts a fuzzy term matched, each one the exact number the requester can select.</summary>
+    public ObservableCollection<GenericRequestDiePartOption> PartOptions { get; } = new();
+
+    /// <summary>Whether the step is asking which exact part is meant, before its dies are shown.</summary>
+    public bool IsChoosingPart => _showingParts;
+
+    public Visibility PartListVisibility => _showingParts ? Visibility.Visible : Visibility.Collapsed;
+
+    public Visibility DieListVisibility => _showingParts ? Visibility.Collapsed : Visibility.Visible;
+
+    /// <summary>The line asking for the exact part while the fuzzy part results are on screen.</summary>
+    public string StageInstructionText => _showingParts
+        ? "GenericRequest_Die_ChoosePart.Text".GetLocalized()
+        : string.Empty;
+
+    public bool HasStageInstruction => StageInstructionText.Length > 0;
+
+    /// <summary>The exact part whose dies are now on screen, or empty when no part was picked.</summary>
+    public string SelectedPartText => !_showingParts && _selectedPartNumber.Length > 0
+        ? string.Format(
+            CultureInfo.CurrentCulture,
+            "GenericRequest_Die_SelectedPart.Text".GetLocalized(),
+            _selectedPartNumber)
+        : string.Empty;
+
+    public bool HasSelectedPart => SelectedPartText.Length > 0;
+
+    /// <summary>
+    /// Select the exact part behind the card that was clicked, then show the dies associated with it.
+    /// </summary>
+    /// <param name="item">The part the grid reported as clicked.</param>
+    public void SelectPartFromItem(object? item) => _ = SelectPartAsync(item as GenericRequestDiePartOption);
+
+    /// <summary>State the exact part and load the dies associated with it.</summary>
+    public Task SelectPartAsync(GenericRequestDiePartOption? part)
+    {
+        if (part is null || part.PartNumber.Length == 0)
+        {
+            return Task.CompletedTask;
+        }
+
+        _selectedPartNumber = part.PartNumber;
+        _showingParts = false;
+        SearchText = part.PartNumber;
+        NotifyStageChanged();
+        return LoadAsync();
+    }
 
     /// <summary>
     /// Mark or unmark the die behind the card that was clicked, when the click landed on one.
@@ -151,7 +234,9 @@ public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewM
     /// What the step says when a search matched nothing, drawn beside the box that can ask again rather than in
     /// place of it: the frame's own empty state takes the body away, and the body is where the box is.
     /// </summary>
-    public string NoMatchText => "GenericRequest_Die_Empty.Text".GetLocalized();
+    public string NoMatchText => (_showingParts
+        ? "GenericRequest_Die_PartEmpty.Text"
+        : "GenericRequest_Die_Empty.Text").GetLocalized();
 
     /// <summary>What the box asks for, so the field says what to type before anything is typed in it.</summary>
     public string SearchPlaceholderText => "GenericRequest_Die_SearchPlaceholder.Text".GetLocalized();
@@ -171,13 +256,25 @@ public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewM
     }
 
     /// <summary>The match count as the step draws it, or empty when there is nothing to count.</summary>
-    public string CountText => MatchCount switch
+    public string CountText => _showingParts ? PartCountText : DieCountText;
+
+    private string DieCountText => MatchCount switch
     {
         0 => string.Empty,
         1 => "GenericRequest_Die_Count_One.Text".GetLocalized(),
         _ => string.Format(
             CultureInfo.CurrentCulture,
             "GenericRequest_Die_Count.Text".GetLocalized(),
+            MatchCount),
+    };
+
+    private string PartCountText => MatchCount switch
+    {
+        0 => string.Empty,
+        1 => "GenericRequest_Die_PartCount_One.Text".GetLocalized(),
+        _ => string.Format(
+            CultureInfo.CurrentCulture,
+            "GenericRequest_Die_PartCount.Text".GetLocalized(),
             MatchCount),
     };
 
@@ -193,14 +290,14 @@ public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewM
     /// that matched nothing there is still no list — telling somebody to choose a die from an empty list is the kind
     /// of instruction that reads as a broken screen.
     /// </remarks>
-    public string HintText => HasSearched && IsPopulated && !HasNoMatch && Options.Count > 0 && _chosen.Count == 0
+    public string HintText => !_showingParts && HasSearched && IsPopulated && !HasNoMatch && Options.Count > 0 && _chosen.Count == 0
         ? "GenericRequest_Die_NothingChosen.Text".GetLocalized()
         : string.Empty;
 
     /// <summary>Whether the step has a hint to draw.</summary>
     public bool HasHint => HintText.Length > 0;
 
-    protected override bool CanAnswer => _chosen.Count > 0;
+    protected override bool CanAnswer => _chosen.Count > 0 && !_showingParts;
 
     /// <summary>
     /// The qualifier that says these dies came from the running job, or empty when they did not or the requester has
@@ -230,6 +327,9 @@ public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewM
             // A blank box is not a question, so nothing is asked and nothing is claimed: the step stays settled
             // and populated with no dies and no line about them.
             ClearMatches();
+            ClearPartMatches();
+            _selectedPartNumber = string.Empty;
+            SetShowingParts(false);
             HasSearched = false;
             HasNoMatch = false;
             Presentation = GenericRequestPresentation.Populated;
@@ -237,6 +337,34 @@ public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewM
             return;
         }
 
+        // A chosen exact part whose dies are on screen — including a retry of a failed die read — asks for its
+        // dies again rather than sending the requester back to the part list.
+        if (!_showingParts && _selectedPartNumber.Length > 0 && SameDie(term, _selectedPartNumber))
+        {
+            await LoadDiesForTermAsync(term, generation);
+            return;
+        }
+
+        if (IsDieNumberTerm(term))
+        {
+            _selectedPartNumber = string.Empty;
+            SetShowingParts(false);
+            await LoadDiesForTermAsync(term, generation);
+            return;
+        }
+
+        // A part term is fuzzy until the requester states the exact part: the matching parts come first, and the
+        // dies are shown only once one of them is chosen.
+        _selectedPartNumber = string.Empty;
+        SetShowingParts(true);
+        await LoadPartsForTermAsync(term, generation);
+    }
+
+    /// <summary>
+    /// Show the dies a die number or an exact selected part matches.
+    /// </summary>
+    private async Task LoadDiesForTermAsync(string term, int generation)
+    {
         var result = await _data.ReadDiesAsync(term);
 
         // A read that lands after a later one describes a term the person has already typed past. Applying it would
@@ -246,12 +374,10 @@ public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewM
             return;
         }
 
-        foreach (var previous in Options)
-        {
-            previous.PropertyChanged -= OnOptionChanged;
-        }
+        ClearPartMatches();
+        ClearMatches();
 
-        Options.Clear();
+        DropStaleDefault(result);
 
         foreach (var option in result.Items)
         {
@@ -265,9 +391,6 @@ public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewM
         SelectFirstWhenNothingChosen();
 
         MatchCount = result.Count;
-        OnPropertyChanged(nameof(CountText));
-        OnPropertyChanged(nameof(HasCount));
-
         HasSearched = true;
 
         // A miss is drawn inside the step, beside the box that can ask again, and the step stays populated so that
@@ -279,7 +402,74 @@ public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewM
         Presentation = failed ? GenericRequestPresentation.Unavailable : GenericRequestPresentation.Populated;
         AttemptedAtUtc = failed ? result.AttemptedAtUtc : null;
 
+        NotifyStageChanged();
         NotifyChoiceChanged();
+    }
+
+    /// <summary>
+    /// Show the parts a fuzzy term matches, so the requester can choose the exact part before its dies are read.
+    /// </summary>
+    private async Task LoadPartsForTermAsync(string term, int generation)
+    {
+        var result = await _data.ReadDiePartsAsync(term);
+
+        if (generation != _searchGeneration)
+        {
+            return;
+        }
+
+        ClearMatches();
+        ClearPartMatches();
+
+        foreach (var part in result.Items)
+        {
+            PartOptions.Add(part);
+        }
+
+        MatchCount = result.Count;
+        HasSearched = true;
+
+        var failed = result.Presentation == GenericRequestPresentation.Unavailable;
+
+        HasNoMatch = result.Presentation == GenericRequestPresentation.Empty;
+        Presentation = failed ? GenericRequestPresentation.Unavailable : GenericRequestPresentation.Populated;
+        AttemptedAtUtc = failed ? result.AttemptedAtUtc : null;
+
+        NotifyStageChanged();
+        NotifyChoiceChanged();
+    }
+
+    // Only an explicit FGT number searches dies directly. Any other term is a fuzzy part search: it shows the
+    // matching parts first so the requester states the exact part before its dies are shown.
+    private static bool IsDieNumberTerm(string term) =>
+        term.StartsWith("FGT", StringComparison.OrdinalIgnoreCase);
+
+    private void SetShowingParts(bool showingParts)
+    {
+        if (_showingParts == showingParts)
+        {
+            return;
+        }
+
+        _showingParts = showingParts;
+        NotifyStageChanged();
+    }
+
+    private void NotifyStageChanged()
+    {
+        OnPropertyChanged(nameof(IsChoosingPart));
+        OnPropertyChanged(nameof(PartListVisibility));
+        OnPropertyChanged(nameof(DieListVisibility));
+        OnPropertyChanged(nameof(StageInstructionText));
+        OnPropertyChanged(nameof(HasStageInstruction));
+        OnPropertyChanged(nameof(SelectedPartText));
+        OnPropertyChanged(nameof(HasSelectedPart));
+        OnPropertyChanged(nameof(NoMatchText));
+        OnPropertyChanged(nameof(CountText));
+        OnPropertyChanged(nameof(HasCount));
+        OnPropertyChanged(nameof(HintText));
+        OnPropertyChanged(nameof(HasHint));
+        NotifyAnswerChanged();
     }
     /// <summary>
     /// Start this step with the dies the draft already holds, and put the running job's die in front of the requester
@@ -294,7 +484,8 @@ public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewM
     {
         if (_chosen.Count == 0)
         {
-            _chosen.AddRange(Draft.SelectedDies);
+            // The default die number stands for an unentered die, so a draft carrying it is not a valid answer.
+            _chosen.AddRange(Draft.SelectedDies.Where(option => DieDecisionRules.HasRealDie(option.DieNumber, option.Description)));
 
             if (_chosen.Count == 0
                 && Draft.JobFill is { IsDieFromJob: true } fill
@@ -338,6 +529,7 @@ public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewM
 
         if (match is not null)
         {
+            _defaultDieNumber = match.DieNumber;
             match.IsSelected = true;
         }
     }
@@ -355,6 +547,9 @@ public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewM
         OnPropertyChanged(nameof(CountText));
         OnPropertyChanged(nameof(HasCount));
     }
+
+    /// <summary>Drop the previous fuzzy part matches, without asking anything.</summary>
+    private void ClearPartMatches() => PartOptions.Clear();
 
     protected override void CommitToDraft()
     {
@@ -374,6 +569,13 @@ public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewM
             var fresh = Options.FirstOrDefault(option => SameDie(option.DieNumber, _chosen[index].DieNumber));
             if (fresh is not null)
             {
+                // A die number search names no part, so it must not erase the exact part an earlier search
+                // recorded for the chosen die.
+                if (fresh.PartNumber.Length == 0 && _chosen[index].PartNumber.Length > 0)
+                {
+                    continue;
+                }
+
                 _chosen[index] = fresh;
             }
         }
@@ -390,8 +592,33 @@ public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewM
     {
         if (_chosen.Count == 0 && Options.Count > 0 && !Options[0].IsSelected)
         {
+            _defaultDieNumber = Options[0].DieNumber;
             Options[0].IsSelected = true;
         }
+    }
+
+    /// <summary>
+    /// Drop the automatically offered die when a search that returned no error no longer returns it. A term typed
+    /// on the way to a longer one can match a die the final search leaves out; that die was never chosen, so it must
+    /// not stay in the request unseen.
+    /// </summary>
+    private void DropStaleDefault(GenericRequestStepResult<GenericRequestDieOption> result)
+    {
+        if (_defaultDieNumber.Length == 0
+            || result.Presentation == GenericRequestPresentation.Unavailable)
+        {
+            return;
+        }
+
+        if (result.Items.Any(option => SameDie(option.DieNumber, _defaultDieNumber)))
+        {
+            return;
+        }
+
+        var dropped = _defaultDieNumber;
+        _defaultDieNumber = string.Empty;
+        _chosen.RemoveAll(chosen => SameDie(chosen.DieNumber, dropped));
+        ClearJobQualifierWhenChosenChanged();
     }
 
     private void OnOptionChanged(object? sender, PropertyChangedEventArgs args)
@@ -408,9 +635,21 @@ public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewM
         {
             _chosen.Add(option);
         }
+        else if (SameDie(option.DieNumber, _defaultDieNumber))
+        {
+            _defaultDieNumber = string.Empty;
+        }
 
-        // A set of dies that no longer includes the job's is the requester's own choice, so the step stops saying the
-        // job supplied it (FR-007).
+        ClearJobQualifierWhenChosenChanged();
+        NotifyChoiceChanged();
+    }
+
+    /// <summary>
+    /// A set of dies that no longer includes the job's is the requester's own choice, so the step stops saying the
+    /// job supplied it (FR-007).
+    /// </summary>
+    private void ClearJobQualifierWhenChosenChanged()
+    {
         if (Draft.JobFill is { IsDieFromJob: true } fill
             && !_chosen.Any(chosen => SameDie(chosen.DieNumber, fill.DieNumber)))
         {
@@ -419,8 +658,6 @@ public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewM
             OnPropertyChanged(nameof(HasFromJob));
             OnPropertyChanged(nameof(FromJobVisibility));
         }
-
-        NotifyChoiceChanged();
     }
 
     private void NotifyChoiceChanged()

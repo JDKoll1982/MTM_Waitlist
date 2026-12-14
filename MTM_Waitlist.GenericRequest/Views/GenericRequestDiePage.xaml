@@ -28,6 +28,7 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
@@ -61,6 +62,62 @@
                     Style="{StaticResource BodyTextBlockStyle}"
                     Visibility="{x:Bind ViewModel.HasNoMatch, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
+                <!--  A fuzzy part search asks for the exact part before showing the dies associated with it.  -->
+                <TextBlock
+                    Grid.Row="2"
+                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                    Text="{x:Bind ViewModel.StageInstructionText, Mode=OneWay}"
+                    TextWrapping="Wrap"
+                    Visibility="{x:Bind ViewModel.HasStageInstruction, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                <TextBlock
+                    Grid.Row="2"
+                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                    Text="{x:Bind ViewModel.SelectedPartText, Mode=OneWay}"
+                    TextTrimming="CharacterEllipsis"
+                    Visibility="{x:Bind ViewModel.HasSelectedPart, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                <!--
+                    The matching parts are cards on the same shared glowing card used by the die list. A click states
+                    the exact part number and shows the dies associated with it.
+                -->
+                <GridView
+                    Grid.Row="3"
+                    AutomationProperties.Name="{x:Bind ViewModel.Title}"
+                    IsItemClickEnabled="True"
+                    ItemClick="PartGridView_ItemClick"
+                    ItemContainerStyle="{StaticResource GenericRequestCardClickItemStyle}"
+                    ItemsSource="{x:Bind ViewModel.PartOptions}"
+                    SelectionMode="None"
+                    Visibility="{x:Bind ViewModel.PartListVisibility, Mode=OneWay}"
+                    shared:CardGridSizing.MaximumColumns="3"
+                    shared:CardGridSizing.MinimumCardWidth="240">
+                    <GridView.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <ItemsWrapGrid HorizontalAlignment="Stretch" Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </GridView.ItemsPanel>
+                    <GridView.ItemTemplate>
+                        <DataTemplate x:DataType="models:GenericRequestDiePartOption">
+                            <Grid AutomationProperties.Name="{x:Bind CardName}">
+                                <StackPanel Spacing="8">
+                                    <TextBlock
+                                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                                        Text="{x:Bind PartNumber}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <Border Height="1" Background="{ThemeResource CardStrokeColorDefaultBrush}" />
+                                    <TextBlock
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        MaxLines="2"
+                                        Text="{x:Bind Description}"
+                                        TextTrimming="CharacterEllipsis"
+                                        TextWrapping="Wrap"
+                                        Style="{StaticResource CaptionTextBlockStyle}" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </GridView.ItemTemplate>
+                </GridView>
+
                 <!--
                     Every match is a card, drawn on the flow's shared glowing card: the container draws the glow and the
                     surface, and the card adds the die number, a divider and its details beneath, with a tick and an
@@ -68,13 +125,14 @@
                     own (FR-008, FR-010).
                 -->
                 <GridView
-                    Grid.Row="2"
+                    Grid.Row="3"
                     AutomationProperties.Name="{x:Bind ViewModel.Title}"
                     IsItemClickEnabled="True"
                     ItemClick="DieGridView_ItemClick"
                     ItemContainerStyle="{StaticResource GenericRequestCardClickItemStyle}"
                     ItemsSource="{x:Bind ViewModel.Options}"
                     SelectionMode="None"
+                    Visibility="{x:Bind ViewModel.DieListVisibility, Mode=OneWay}"
                     shared:CardGridSizing.MaximumColumns="3"
                     shared:CardGridSizing.MinimumCardWidth="240">
                     <GridView.ItemsPanel>
@@ -126,7 +184,8 @@
 
                                 <!-- The chosen card's outline, drawn on the card's edge like the other steps'. -->
                                 <Border
-                                    BorderBrush="{ThemeResource SystemControlHighlightAccentBrush}"
+                                    Margin="-16"
+                                    BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
                                     BorderThickness="2"
                                     CornerRadius="8"
                                     IsHitTestVisible="False"
@@ -137,14 +196,14 @@
                 </GridView>
 
                 <TextBlock
-                    Grid.Row="3"
+                    Grid.Row="4"
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                     Style="{StaticResource CaptionTextBlockStyle}"
                     Text="{x:Bind ViewModel.FromJobText, Mode=OneWay}"
                     Visibility="{x:Bind ViewModel.FromJobVisibility, Mode=OneWay}" />
 
                 <TextBlock
-                    Grid.Row="3"
+                    Grid.Row="4"
                     HorizontalAlignment="Right"
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                     Style="{StaticResource CaptionTextBlockStyle}"

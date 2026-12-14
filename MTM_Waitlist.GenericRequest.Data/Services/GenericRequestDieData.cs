@@ -3,6 +3,7 @@ using MTM_Waitlist.GenericRequest.Models;
 using MTM_Waitlist.Mock.Contracts;
 using MTM_Waitlist.Mock.Models;
 using MTM_Waitlist.Module_Core.Helpers;
+using MTM_Waitlist.Module_Core.Services;
 using MTM_Waitlist.Module_Shared.Helpers;
 
 namespace MTM_Waitlist.GenericRequest.Data.Services;
@@ -35,14 +36,20 @@ public sealed class GenericRequestDieData : IGenericRequestDieData
     public const string DiePrefix = "FGT";
 
     private readonly IVisualReadFallback<VisualDieSearchRequest, VisualDieSearchRow> _dies;
+    private readonly IVisualReadFallback<VisualPartMatchesRequest, VisualPartMatchesRow> _partMatches;
 
     /// <summary>Creates the search.</summary>
     /// <param name="dies">Shape 12: the dies a die number or a part number matches.</param>
-    public GenericRequestDieData(IVisualReadFallback<VisualDieSearchRequest, VisualDieSearchRow> dies)
+    /// <param name="partMatches">Shape 9: the parts a fuzzy term matches before one is chosen exactly.</param>
+    public GenericRequestDieData(
+        IVisualReadFallback<VisualDieSearchRequest, VisualDieSearchRow> dies,
+        IVisualReadFallback<VisualPartMatchesRequest, VisualPartMatchesRow> partMatches)
     {
         ArgumentNullException.ThrowIfNull(dies);
+        ArgumentNullException.ThrowIfNull(partMatches);
 
         _dies = dies;
+        _partMatches = partMatches;
     }
 
     /// <inheritdoc />
@@ -90,7 +97,9 @@ public sealed class GenericRequestDieData : IGenericRequestDieData
 
         foreach (var row in rows)
         {
-            if (row.DieNumber.Length > 0 && seen.Add(row.DieNumber))
+            // The default die number is what Visual records for a part whose die has not been entered yet. It is
+            // not a die the request can ask for, so it is never offered as an answer whichever source answered.
+            if (DieDecisionRules.HasRealDie(row.DieNumber, row.Description) && seen.Add(row.DieNumber))
             {
                 options.Add(new GenericRequestDieOption(row.DieNumber, row.Description, row.Location)
                 {
@@ -104,6 +113,59 @@ public sealed class GenericRequestDieData : IGenericRequestDieData
         return options.Count == 0
             ? GenericRequestStepResult<GenericRequestDieOption>.Empty(attemptedAtUtc)
             : GenericRequestStepResult<GenericRequestDieOption>.Populated(options, attemptedAtUtc);
+    }
+
+    /// <inheritdoc />
+    public async Task<GenericRequestStepResult<GenericRequestDiePartOption>> ReadPartsAsync(
+        string searchText,
+        CancellationToken cancellationToken = default)
+    {
+        var attemptedAtUtc = DateTimeOffset.UtcNow;
+        var typed = (searchText ?? string.Empty).Trim();
+
+        if (typed.Length == 0)
+        {
+            return GenericRequestStepResult<GenericRequestDiePartOption>.Empty(attemptedAtUtc);
+        }
+
+        var term = typed.ToUpperInvariant();
+        IReadOnlyList<VisualPartMatchesRow>? rows;
+
+        try
+        {
+            rows = await _partMatches.ReadAsync(new VisualPartMatchesRequest(term), cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            AppLog.Error(LogCategory, exception, $"The die part search for '{term}' could not be answered.");
+            return GenericRequestStepResult<GenericRequestDiePartOption>.Unavailable(attemptedAtUtc);
+        }
+
+        var options = new List<GenericRequestDiePartOption>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var row in rows)
+        {
+            var partNumber = row.PartNumber.Trim();
+
+            // A die is an FGT part; the die step asks for the part a die makes, never for another die number.
+            if (partNumber.Length > 0
+                && !partNumber.StartsWith(DiePrefix, StringComparison.OrdinalIgnoreCase)
+                && seen.Add(partNumber))
+            {
+                options.Add(new GenericRequestDiePartOption(partNumber, row.Description.Trim()));
+            }
+        }
+
+        AppLog.Info(LogCategory, $"The die part search for '{term}' answered {options.Count} part(s).");
+
+        return options.Count == 0
+            ? GenericRequestStepResult<GenericRequestDiePartOption>.Empty(attemptedAtUtc)
+            : GenericRequestStepResult<GenericRequestDiePartOption>.Populated(options, attemptedAtUtc);
     }
 
     /// <summary>

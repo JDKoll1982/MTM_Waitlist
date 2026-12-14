@@ -24,16 +24,30 @@ public static class DieDecisionRules
     /// </summary>
     public const string NoDiePlaceholder = "No Die";
 
+    /// <summary>
+    /// The die number Infor Visual defaults to when a part has no die recorded yet. It is the absence of a real
+    /// die, not one the plant can hand out: the part's die still has to be entered, and the material handler may
+    /// have to find it.
+    /// </summary>
+    public const string DefaultDiePlaceholder = "FGT0001-01";
+
     /// <summary>Whether the description is the "this job has no die" marker.</summary>
     public static bool IsNoDiePlaceholder(string? description) =>
         string.Equals(description?.Trim(), NoDiePlaceholder, StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>Whether the die number is Infor Visual's default for a part whose die is not entered yet.</summary>
+    public static bool IsDefaultDiePlaceholder(string? partNumber) =>
+        string.Equals(partNumber?.Trim(), DefaultDiePlaceholder, StringComparison.OrdinalIgnoreCase);
+
     /// <summary>
     /// Whether the row is a <b>real die</b>: one an operator can actually ask for. A row carrying the placeholder
-    /// is not, and neither is a row with no part number to identify it by — the die's <c>FGT</c> number is what
-    /// every card and every stored request shows, so a row without one is not usable as a die. Only a job with at
-    /// least one real die should be offered the Die Items at all.
+    /// description or the default die number for an unentered die is not, and neither is a row with no part number
+    /// to identify it by — the die's <c>FGT</c> number is what every card and every stored request shows, so a row
+    /// without one is not usable as a die. Only a job with at least one real die should be offered the Die Items
+    /// at all, and a search must never offer the default die as an answer.
     /// </summary>
     public static bool HasRealDie(string? partNumber, string? description) =>
-        !string.IsNullOrWhiteSpace(partNumber) && !IsNoDiePlaceholder(description);
+        !string.IsNullOrWhiteSpace(partNumber)
+        && !IsNoDiePlaceholder(description)
+        && !IsDefaultDiePlaceholder(partNumber);
 }

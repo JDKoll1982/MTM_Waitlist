@@ -97,7 +97,16 @@ public sealed class GenericRequestDieSearchTests
         string term,
         params Dictionary<string, object?>[] rows)
     {
-        var executor = new FakeVisualQueryExecutor(VisualQueryOutcome.Ok(rows));
+        var partRow = GenericRequestPartDataTests.Row(
+            ("PartNumber", term),
+            ("Description", "PART"),
+            ("ProductCode", ""),
+            ("CommodityCode", ""),
+            ("WarehouseQuantity", 0m));
+        var executor = new FakeVisualQueryExecutor((script, _) =>
+            script.Contains("GetPartMatches", StringComparison.OrdinalIgnoreCase)
+                ? VisualQueryOutcome.Ok((Dictionary<string, object?>[])[partRow])
+                : VisualQueryOutcome.Ok(rows));
         var data = new StubDieStepData(GenericRequestReadShapes.DieData(executor));
         var navigator = new StubGenericRequestNavigator();
         navigator.Draft.RequiresDie = true;
@@ -108,6 +117,11 @@ public sealed class GenericRequestDieSearchTests
         };
 
         await viewModel.LoadAsync();
+
+        if (viewModel.IsChoosingPart && viewModel.PartOptions.Count > 0)
+        {
+            await viewModel.SelectPartAsync(viewModel.PartOptions[0]);
+        }
 
         return viewModel;
     }
@@ -129,6 +143,9 @@ public sealed class GenericRequestDieSearchTests
 
         public Task<GenericRequestStepResult<GenericRequestDieOption>> ReadDiesAsync(string searchText, CancellationToken cancellationToken = default) =>
             dieData.ReadDiesAsync(searchText, cancellationToken);
+
+        public Task<GenericRequestStepResult<GenericRequestDiePartOption>> ReadDiePartsAsync(string searchText, CancellationToken cancellationToken = default) =>
+            dieData.ReadPartsAsync(searchText, cancellationToken);
 
         public Task<GenericRequestStepAvailability> ReadStepAvailabilityAsync(GenericRequestStep step, CancellationToken cancellationToken = default) =>
             Task.FromResult(GenericRequestStepAvailability.Ready(DateTimeOffset.UtcNow));

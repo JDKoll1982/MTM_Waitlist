@@ -213,6 +213,75 @@ public sealed class GenericRequestDieDataTests
     }
 
     [TestMethod]
+    public async Task Audit_GenericRequestDieDataTests_TheDefaultDieNumberIsNeverOfferedAsAnAnswer()
+    {
+        var dies = GenericRequestReadShapes.DieData(Executor(_ => VisualQueryOutcome.Ok(
+        (System.Collections.Generic.IReadOnlyDictionary<string, object?>[])[
+            DieRow("FGT0001-01", "Die still needs location", "S-A1-10"),
+            DieRow("FGT0150-01", "FORM DIE", "R-A0-22"),
+        ])));
+
+        var result = await dies.ReadDiesAsync("21-28841-006");
+
+        Assert.AreEqual(GenericRequestPresentation.Populated, result.Presentation);
+        Assert.AreEqual(1, result.Count, "The default die for an unentered part is not an answer.");
+        Assert.AreEqual("FGT0150-01", result.Items[0].DieNumber);
+    }
+
+    [TestMethod]
+    public async Task Audit_GenericRequestDieDataTests_AFuzzyPartTermAnswersMatchingPartsWithoutDieNumbers()
+    {
+        var executor = new FakeVisualQueryExecutor((script, _) =>
+            script.Contains("GetPartMatches", StringComparison.OrdinalIgnoreCase)
+                ? VisualQueryOutcome.Ok((Dictionary<string, object?>[])[
+                    PartRow("21-28841-006", "FORM DIE PART"),
+                    PartRow("21-28841-007", "ANOTHER PART"),
+                    PartRow("FGT0151-01", "A DIE NUMBER IS NOT A PART TO CHOOSE"),
+                    PartRow("21-28841-006", "DUPLICATE"),
+                ])
+                : VisualQueryOutcome.Ok([]));
+
+        var result = await GenericRequestReadShapes.DieData(executor).ReadPartsAsync("21-28841");
+
+        Assert.AreEqual(GenericRequestPresentation.Populated, result.Presentation);
+        CollectionAssert.AreEqual(
+            new[] { "21-28841-006", "21-28841-007" },
+            result.Items.Select(part => part.PartNumber).ToArray(),
+            "the part list deduplicates its rows and never offers an FGT die number as a part");
+        Assert.AreEqual("FORM DIE PART", result.Items[0].Description);
+        CollectionAssert.Contains(
+            GenericRequestReadShapes.PartScriptPaths,
+            executor.LastScriptPath);
+    }
+
+    [TestMethod]
+    public async Task Audit_GenericRequestDieDataTests_AFailedFuzzyPartReadAnswersUnavailable()
+    {
+        var executor = new FakeVisualQueryExecutor((script, _) =>
+            script.Contains("GetPartMatches", StringComparison.OrdinalIgnoreCase)
+                ? VisualQueryOutcome.Failed("bad column")
+                : VisualQueryOutcome.Ok([]));
+
+        var result = await GenericRequestReadShapes.DieData(executor).ReadPartsAsync("21-28841");
+
+        Assert.AreEqual(GenericRequestPresentation.Unavailable, result.Presentation);
+    }
+
+    [TestMethod]
+    public async Task Audit_GenericRequestDieDataTests_ASearchMatchingOnlyTheDefaultDieAnswersEmpty()
+    {
+        var dies = GenericRequestReadShapes.DieData(Executor(_ => VisualQueryOutcome.Ok(
+        (System.Collections.Generic.IReadOnlyDictionary<string, object?>[])[
+            DieRow("FGT0001-01", "Die still needs location", "S-A1-10"),
+        ])));
+
+        var result = await dies.ReadDiesAsync("FGT0001-01");
+
+        Assert.AreEqual(GenericRequestPresentation.Empty, result.Presentation);
+        Assert.AreEqual(0, result.Count);
+    }
+
+    [TestMethod]
     public async Task Audit_GenericRequestDieDataTests_AnEmptyTermReadsNothingAtAll()
     {
         var executor = Executor(_ => VisualQueryOutcome.Ok((System.Collections.Generic.IReadOnlyDictionary<string, object?>[])[DieRow("FGT0602-01", "BASE DIE", "U-B0-01")]));
@@ -262,4 +331,12 @@ public sealed class GenericRequestDieDataTests
             ("Description", description),
             ("Location", location),
             ("Association", "Die"));
+
+    private static Dictionary<string, object?> PartRow(string partNumber, string? description) =>
+        GenericRequestPartDataTests.Row(
+            ("PartNumber", partNumber),
+            ("Description", description),
+            ("ProductCode", ""),
+            ("CommodityCode", ""),
+            ("WarehouseQuantity", 0m));
 }

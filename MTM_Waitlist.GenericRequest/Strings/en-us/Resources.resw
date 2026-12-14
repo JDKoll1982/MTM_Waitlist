@@ -116,6 +116,21 @@
   <data name="GenericRequest_Die_Empty.Text" xml:space="preserve">
     <value>No die in Infor Visual matches that search.</value>
   </data>
+  <data name="GenericRequest_Die_PartEmpty.Text" xml:space="preserve">
+    <value>No part in Infor Visual matches that search.</value>
+  </data>
+  <data name="GenericRequest_Die_ChoosePart.Text" xml:space="preserve">
+    <value>Choose the exact part you are looking for.</value>
+  </data>
+  <data name="GenericRequest_Die_SelectedPart.Text" xml:space="preserve">
+    <value>Part: {0}</value>
+  </data>
+  <data name="GenericRequest_Die_PartCount.Text" xml:space="preserve">
+    <value>{0} parts match</value>
+  </data>
+  <data name="GenericRequest_Die_PartCount_One.Text" xml:space="preserve">
+    <value>1 part matches</value>
+  </data>
   <data name="GenericRequest_Dunnage_Intro.Text" xml:space="preserve">
     <value>Choose a type, then the item that stands in for it.</value>
   </data>

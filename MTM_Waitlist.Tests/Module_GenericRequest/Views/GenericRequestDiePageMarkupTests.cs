@@ -105,6 +105,29 @@ public sealed class GenericRequestDiePageMarkupTests
             "a capped list would hide the dies beyond the cap");
     }
 
+    [TestMethod]
+    public void UI_GenericRequestDiePageMarkupTests_AFuzzyPartSearch_DrawsPartsBeforeTheDies()
+    {
+        var markup = ReadMarkup();
+
+        StringAssert.Contains(
+            markup,
+            @"ItemClick=""PartGridView_ItemClick""",
+            "the matching parts are selectable cards, so the requester states the exact part first");
+        StringAssert.Contains(
+            markup,
+            @"ItemsSource=""{x:Bind ViewModel.PartOptions}""",
+            "the fuzzy search draws the parts it matched");
+        StringAssert.Contains(
+            markup,
+            @"Visibility=""{x:Bind ViewModel.DieListVisibility, Mode=OneWay}""",
+            "the die list is hidden while the exact part is still being chosen");
+        StringAssert.Contains(
+            markup,
+            @"Text=""{x:Bind ViewModel.StageInstructionText, Mode=OneWay}""",
+            "the step tells the requester to choose the exact part before its dies are shown");
+    }
+
     private static string ReadMarkup() =>
         File.ReadAllText(Path.Combine(RepositoryPatternScan.FindRepositoryRoot(), GenericPagePath));
 }

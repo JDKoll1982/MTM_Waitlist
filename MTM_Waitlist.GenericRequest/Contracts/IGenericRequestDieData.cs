@@ -27,4 +27,18 @@ public interface IGenericRequestDieData
     Task<GenericRequestStepResult<GenericRequestDieOption>> ReadDiesAsync(
         string searchText,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The parts a fuzzy term matches, so the requester can state the exact part number before its dies are shown.
+    /// </summary>
+    /// <param name="searchText">What the requester typed, or empty.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>
+    /// <see cref="GenericRequestPresentation.Populated"/> with every matching part, <see cref="GenericRequestPresentation.Empty"/>
+    /// when the read found none, or <see cref="GenericRequestPresentation.Unavailable"/> when the source could not be
+    /// asked.
+    /// </returns>
+    Task<GenericRequestStepResult<GenericRequestDiePartOption>> ReadPartsAsync(
+        string searchText,
+        CancellationToken cancellationToken = default);
 }
