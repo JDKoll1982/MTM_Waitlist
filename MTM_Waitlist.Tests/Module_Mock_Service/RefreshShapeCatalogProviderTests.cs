@@ -52,7 +52,7 @@ public sealed class RefreshShapeCatalogProviderTests
         "part_sequence_state" =>
             "id,part_number,sequence,operation_status,is_last_operation,next_resource,refreshed_utc,is_seed_content",
         "die_search" =>
-            "id,term,die_number,description,association,location,refreshed_utc,is_seed_content",
+            "id,term,die_number,description,association,location,part_number,refreshed_utc,is_seed_content",
         _ => WorkOrderLookupColumns
     };
 

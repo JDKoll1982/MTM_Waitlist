@@ -41,4 +41,11 @@ public sealed record LaunchFeedEntry(
     LaunchFeedEntryKind Kind,
     string Text,
     string? Target,
-    bool? Succeeded);
+    bool? Succeeded)
+{
+    /// <summary>
+    /// How far the operation inside the step has got, as a percentage from 0 to 100, when the step can measure it.
+    /// Null for a line that reports no proportion, so a surface never invents one.
+    /// </summary>
+    public double? ProgressPercent { get; init; }
+}

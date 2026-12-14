@@ -51,5 +51,6 @@ public sealed class VisualDieSearchFallback
         Description = VisualRowReader.GetString(row, "Description"),
         Association = VisualRowReader.GetString(row, "Association"),
         Location = VisualRowReader.GetString(row, "Location"),
+        PartNumber = VisualRowReader.GetString(row, "PartNumber"),
     };
 }

@@ -20,7 +20,7 @@
 -- the die number, so either kind of search is answered from the same snapshot.
 --
 -- Projection contract (must match VisualReadShapeCatalog + sp_visual_die_search_refresh):
---   Term, DieNumber, Description, Association, Location.
+--   Term, DieNumber, Description, Association, Location, PartNumber.
 -- GetDieSearch.sql is the per-key live read this projection is copied verbatim from, including its
 -- association precedence (Die, Explicit, History) and its location rule.
 --
@@ -37,7 +37,8 @@ WITH Associations AS
         LTRIM(RTRIM(part.ID)) AS Term,
         LTRIM(RTRIM(part.ID)) AS DieNumber,
         LTRIM(RTRIM(COALESCE(part.DESCRIPTION, ''))) AS Description,
-        'Die' AS Association
+        'Die' AS Association,
+        '' AS PartNumber
     FROM PART AS part
     WHERE
         part.ID LIKE 'FGT%'
@@ -50,7 +51,8 @@ WITH Associations AS
         LTRIM(RTRIM(alternate.PART_ID)) AS Term,
         LTRIM(RTRIM(die.ID)) AS DieNumber,
         LTRIM(RTRIM(COALESCE(die.DESCRIPTION, ''))) AS Description,
-        'Explicit' AS Association
+        'Explicit' AS Association,
+        LTRIM(RTRIM(alternate.PART_ID)) AS PartNumber
     FROM PART_ALTERNATE AS alternate
     INNER JOIN PART AS die
         ON die.ID = alternate.ALTERNATE_PART_ID
@@ -65,7 +67,8 @@ WITH Associations AS
         LTRIM(RTRIM(wo.PART_ID)) AS Term,
         LTRIM(RTRIM(die.ID)) AS DieNumber,
         LTRIM(RTRIM(COALESCE(die.DESCRIPTION, ''))) AS Description,
-        'History' AS Association
+        'History' AS Association,
+        LTRIM(RTRIM(wo.PART_ID)) AS PartNumber
     FROM WORK_ORDER AS wo
     INNER JOIN REQUIREMENT AS req
         ON req.WORKORDER_TYPE = wo.TYPE
@@ -102,7 +105,8 @@ SELECT DISTINCT
              AND NULLIF(LTRIM(RTRIM(stock.LOCATION_ID)), '') IS NOT NULL
          ORDER BY stock.LOCATION_ID),
         ''
-    ) AS Location
+    ) AS Location,
+    matched.PartNumber AS PartNumber
 FROM Associations AS matched
 ORDER BY
     matched.Term,

@@ -125,6 +125,9 @@
   <data name="GenericRequest_Die_SelectedPart.Text" xml:space="preserve">
     <value>Part: {0}</value>
   </data>
+  <data name="GenericRequest_Die_Part_DieCount.Text" xml:space="preserve">
+    <value>{0} dies</value>
+  </data>
   <data name="GenericRequest_Die_PartCount.Text" xml:space="preserve">
     <value>{0} parts match</value>
   </data>

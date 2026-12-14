@@ -117,7 +117,7 @@
                             AutomationProperties.AutomationId="SplashPage_ProgressBar"
                             Height="4"
                             HorizontalAlignment="Stretch"
-                            IsIndeterminate="{x:Bind ViewModel.IsWaitingOnSomethingRemote, Mode=OneWay}"
+                            IsIndeterminate="False"
                             Maximum="{x:Bind ViewModel.ProgressMaximum, Mode=OneWay}"
                             Minimum="0"
                             Value="{x:Bind ViewModel.ProgressValue, Mode=OneWay}" />
@@ -160,10 +160,10 @@
                                     Height="4"
                                     HorizontalAlignment="Stretch"
                                     Foreground="{ThemeResource AccentFillColorSecondaryBrush}"
-                                    IsIndeterminate="{x:Bind ViewModel.StepProgressIsIndeterminate, Mode=OneWay}"
+                                    IsIndeterminate="False"
                                     Maximum="100"
                                     Minimum="0"
-                                    Value="0" />
+                                    Value="{x:Bind ViewModel.StepProgressValue, Mode=OneWay}" />
                             </StackPanel>
                         </Grid>
 

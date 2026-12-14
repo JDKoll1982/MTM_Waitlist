@@ -43,6 +43,15 @@ public static class WaitlistSessionOrderFactory
         var line1 = WaitlistRequestTitles.ResolveLine1(definition, context);
         var line2 = WaitlistRequestTitles.ResolveLine2(definition, context);
 
+        // A die card's heading already names the die in brackets, so drawing the identifier beside it said the
+        // same FGT number twice in the title row.
+        var subtitle = AppendPartSource(line2.Text, request);
+        if (subtitle.Length > 0
+            && line1.Contains(line2.Text.Trim(), StringComparison.OrdinalIgnoreCase))
+        {
+            subtitle = string.Empty;
+        }
+
         // The part this request is about — its material — captured on the row here because this is where the
         // requesting job is in hand. It is the same rule the card's own identifier resolves {part_number} from,
         // so the picture the card draws and the part the card names can never be two different parts (FR-019).
@@ -99,7 +108,7 @@ public static class WaitlistSessionOrderFactory
             AssignedMaterialHandlerName = request.AssignedMaterialHandlerName,
             Note = request.Note,
             Title = line1,
-            Subtitle = AppendPartSource(line2.Text, request),
+            Subtitle = subtitle,
             Line2Problem = line2.IsResolved ? null : line2.Problem,
             Status = request.Status,
             RequestedByName = string.IsNullOrWhiteSpace(request.RequesterEmployeeName) ? "Current user" : request.RequesterEmployeeName,

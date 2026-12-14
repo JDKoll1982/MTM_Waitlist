@@ -185,13 +185,20 @@ public sealed class PictureCacheStep : ILaunchStep
         {
             ArgumentNullException.ThrowIfNull(value);
 
+            var percent = value.Total > 0
+                ? Math.Clamp(value.Examined * 100d / value.Total, 0d, 100d)
+                : 100d;
+
             context.Feed.Append(new LaunchFeedEntry(
                 DateTimeOffset.UtcNow,
                 step.Id,
                 LaunchFeedEntryKind.SubOperation,
                 $"{value.SourceLabel}: {value.Copied} copied, {value.Examined} checked",
                 step.Target,
-                null));
+                null)
+            {
+                ProgressPercent = percent,
+            });
         }
     }
 }

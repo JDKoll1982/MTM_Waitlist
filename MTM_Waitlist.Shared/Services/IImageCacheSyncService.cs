@@ -50,7 +50,8 @@ public interface IImageCacheSyncService
 /// <param name="SourceLabel">The source's own name, as the result and the log carry it.</param>
 /// <param name="Examined">How many pictures of that source have been compared so far.</param>
 /// <param name="Copied">How many of them were copied because they were missing or had changed.</param>
-public sealed record ImageCacheSyncProgress(string SourceLabel, int Examined, int Copied);
+/// <param name="Total">How many pictures the source holds, so the walk is a proportion rather than a bare count.</param>
+public sealed record ImageCacheSyncProgress(string SourceLabel, int Examined, int Copied, int Total = 0);
 
 /// <summary>What one synchronisation did, so the startup step can say so rather than guess.</summary>
 /// <param name="Copied">How many pictures were copied because they were missing or had changed.</param>

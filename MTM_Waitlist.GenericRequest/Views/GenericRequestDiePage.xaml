@@ -77,46 +77,118 @@
                     Visibility="{x:Bind ViewModel.HasSelectedPart, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
                 <!--
-                    The matching parts are cards on the same shared glowing card used by the die list. A click states
-                    the exact part number and shows the dies associated with it.
+                    The matching parts drawn like the part picker's Infor Visual rows: one Visual panel, no WIP
+                    column and no quantities. Each row names the part and its dies — the count when it has several,
+                    or the single die number and its location when it has one. A click states the exact part.
                 -->
-                <GridView
+                <Border
                     Grid.Row="3"
-                    AutomationProperties.Name="{x:Bind ViewModel.Title}"
-                    IsItemClickEnabled="True"
-                    ItemClick="PartGridView_ItemClick"
-                    ItemContainerStyle="{StaticResource GenericRequestCardClickItemStyle}"
-                    ItemsSource="{x:Bind ViewModel.PartOptions}"
-                    SelectionMode="None"
-                    Visibility="{x:Bind ViewModel.PartListVisibility, Mode=OneWay}"
-                    shared:CardGridSizing.MaximumColumns="3"
-                    shared:CardGridSizing.MinimumCardWidth="240">
-                    <GridView.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <ItemsWrapGrid HorizontalAlignment="Stretch" Orientation="Horizontal" />
-                        </ItemsPanelTemplate>
-                    </GridView.ItemsPanel>
-                    <GridView.ItemTemplate>
-                        <DataTemplate x:DataType="models:GenericRequestDiePartOption">
-                            <Grid AutomationProperties.Name="{x:Bind CardName}">
-                                <StackPanel Spacing="8">
-                                    <TextBlock
-                                        Style="{StaticResource BodyStrongTextBlockStyle}"
-                                        Text="{x:Bind PartNumber}"
-                                        TextTrimming="CharacterEllipsis" />
-                                    <Border Height="1" Background="{ThemeResource CardStrokeColorDefaultBrush}" />
-                                    <TextBlock
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        MaxLines="2"
-                                        Text="{x:Bind Description}"
-                                        TextTrimming="CharacterEllipsis"
-                                        TextWrapping="Wrap"
-                                        Style="{StaticResource CaptionTextBlockStyle}" />
-                                </StackPanel>
-                            </Grid>
-                        </DataTemplate>
-                    </GridView.ItemTemplate>
-                </GridView>
+                    Padding="12"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Visibility="{x:Bind ViewModel.PartListVisibility, Mode=OneWay}">
+                    <Grid RowSpacing="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock
+                                x:Uid="GenericRequest_Part_Visual_Header"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <InfoBadge
+                                VerticalAlignment="Center"
+                                Style="{ThemeResource InformationalValueInfoBadgeStyle}"
+                                Value="{x:Bind ViewModel.MatchCount, Mode=OneWay}" />
+                        </StackPanel>
+
+                        <ScrollViewer
+                            Grid.Row="1"
+                            HorizontalScrollBarVisibility="Disabled"
+                            HorizontalScrollMode="Disabled"
+                            VerticalScrollBarVisibility="Auto"
+                            VerticalScrollMode="Auto">
+                            <ItemsControl ItemsSource="{x:Bind ViewModel.PartOptions}">
+                                <ItemsControl.ItemContainerStyle>
+                                    <Style TargetType="ContentPresenter">
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    </Style>
+                                </ItemsControl.ItemContainerStyle>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:GenericRequestDiePartOption">
+                                        <Button
+                                            AutomationProperties.Name="{x:Bind CardName}"
+                                            Click="OnDiePartClicked"
+                                            Style="{StaticResource GenericRequestPartRowStyle}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="3" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border
+                                                    Grid.Column="0"
+                                                    Background="{StaticResource GenericRequestVisualAccentBrush}"
+                                                    CornerRadius="5,0,0,5" />
+                                                <Grid
+                                                    Grid.Column="1"
+                                                    Padding="16,10"
+                                                    ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <FontIcon
+                                                        Grid.Column="0"
+                                                        VerticalAlignment="Center"
+                                                        FontSize="{StaticResource MediumFontSize}"
+                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                        Glyph="{x:Bind Glyph}" />
+                                                    <StackPanel
+                                                        Grid.Column="1"
+                                                        VerticalAlignment="Center"
+                                                        Spacing="2">
+                                                        <TextBlock
+                                                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                                                            Text="{x:Bind PartNumber}"
+                                                            TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock
+                                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                                            Text="{x:Bind DieCountText}"
+                                                            TextTrimming="CharacterEllipsis"
+                                                            Visibility="{x:Bind HasMultipleDies, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                                        <StackPanel
+                                                            Orientation="Horizontal"
+                                                            Spacing="6"
+                                                            Visibility="{x:Bind HasSingleDie, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                            <TextBlock
+                                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                                Style="{StaticResource CaptionTextBlockStyle}"
+                                                                Text="{x:Bind DieNumberText}"
+                                                                TextTrimming="CharacterEllipsis" />
+                                                            <SymbolIcon
+                                                                VerticalAlignment="Center"
+                                                                Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                                                Symbol="MapPin" />
+                                                            <TextBlock
+                                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                                Style="{StaticResource CaptionTextBlockStyle}"
+                                                                Text="{x:Bind DieLocationText}"
+                                                                TextTrimming="CharacterEllipsis" />
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
 
                 <!--
                     Every match is a card, drawn on the flow's shared glowing card: the container draws the glow and the

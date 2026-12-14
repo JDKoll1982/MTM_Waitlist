@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS visual_die_search_result_stage (
     description VARCHAR(255) NULL,
     association VARCHAR(16) NOT NULL,
     location VARCHAR(64) NULL,
+    part_number VARCHAR(64) NOT NULL DEFAULT '',
     refreshed_utc DATETIME NOT NULL,
     is_seed_content TINYINT(1) NOT NULL DEFAULT 0,
     PRIMARY KEY (id),

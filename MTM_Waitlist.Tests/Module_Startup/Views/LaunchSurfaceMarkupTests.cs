@@ -373,6 +373,32 @@ public sealed class LaunchSurfaceMarkupTests
         }
     }
 
+    [TestMethod]
+    public void UI_LaunchSurfaceMarkupTests_BothProgressBars_AreDeterminateAndShowTheirOwnProgress()
+    {
+        var (document, _) = Load("SplashPage.xaml");
+
+        var bars = document
+            .Descendants(s_presentation + "ProgressBar")
+            .ToDictionary(bar => (string?)bar.Attribute((s_xaml + "Name")) ?? string.Empty);
+
+        Assert.AreEqual(
+            "False",
+            (string?)bars["ProgressBar"].Attribute("IsIndeterminate"),
+            "the top bar shows the step count's progress rather than sweeping");
+        Assert.IsTrue(
+            ((string?)bars["ProgressBar"].Attribute("Value"))?.Contains("ProgressValue", StringComparison.Ordinal) == true,
+            "the top bar is filled by the completed step count");
+
+        Assert.AreEqual(
+            "False",
+            (string?)bars["StepProgressBar"].Attribute("IsIndeterminate"),
+            "the step bar shows the current step's measured progress rather than sweeping");
+        Assert.IsTrue(
+            ((string?)bars["StepProgressBar"].Attribute("Value"))?.Contains("StepProgressValue", StringComparison.Ordinal) == true,
+            "the step bar is filled by the proportion the current step reported");
+    }
+
     private static (XDocument Document, XElement Root) Load(string fileName)
     {
         var path = Path.Combine(RepositoryPatternScan.FindRepositoryRoot(), "Module_Startup", "Views", fileName);

@@ -87,6 +87,29 @@ public sealed class ImageCacheSyncServiceTests
         Assert.AreEqual("test pictures", last.SourceLabel);
         Assert.AreEqual(3, last.Examined, "the closing line counts every picture the source holds");
         Assert.AreEqual(3, last.Copied, "all three were copied, so the closing line says so");
+        Assert.AreEqual(3, last.Total, "the source's total is reported so the walk is a proportion");
+    }
+
+    [TestMethod]
+    public void Service_ImageCacheSyncServiceTests_TheWalkReportsTheSourcesTotalBeforeItFinishes()
+    {
+        for (var index = 0; index < 30; index++)
+        {
+            WriteSharedPicture($"folder/{index:00}.png");
+        }
+
+        var reports = new List<ImageCacheSyncProgress>();
+
+        ImageCacheSyncService.Synchronize(
+            (MTM_Waitlist.Module_Shared.Services.ImageCacheSource[])[Source(_shareRoot, _cacheRoot)],
+            new RecordingProgress(reports.Add),
+            CancellationToken.None);
+
+        var first = reports[0];
+        Assert.AreEqual(30, first.Total, "the source is listed before copying so the bar knows its whole length");
+        Assert.AreEqual(25, first.Examined, "the first throttled report arrives a quarter of the way through");
+        Assert.AreEqual(30, reports[^1].Total);
+        Assert.AreEqual(30, reports[^1].Examined);
     }
 
     /// <summary>Collects the reports a run makes, so a test can read the numbers a surface would draw.</summary>

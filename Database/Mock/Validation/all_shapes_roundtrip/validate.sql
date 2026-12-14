@@ -120,9 +120,9 @@ CALL sp_visual_part_sequence_state_get('VAL-P1', '020');
 -- Shape 12: die_search  (added by the generic die request, 2026-11-15)
 -- ------------------------------------------------------------
 CALL sp_visual_die_search_refresh(
-    '[{"Term":"FGT-VAL-1","DieNumber":"FGT-VAL-1","Description":"Validation die","Association":"Die","Location":"V-B0-02"},
-      {"Term":"VAL-P1","DieNumber":"FGT-VAL-1","Description":"Validation die","Association":"Explicit","Location":"V-B0-02"},
-      {"Term":"VAL-P1","DieNumber":"FGT-VAL-2","Description":"Validation die two","Association":"History","Location":""}]');
+      '[{"Term":"FGT-VAL-1","DieNumber":"FGT-VAL-1","Description":"Validation die","Association":"Die","Location":"V-B0-02","PartNumber":""},
+      {"Term":"VAL-P1","DieNumber":"FGT-VAL-1","Description":"Validation die","Association":"Explicit","Location":"V-B0-02","PartNumber":"VAL-P1"},
+      {"Term":"VAL-P1","DieNumber":"FGT-VAL-2","Description":"Validation die two","Association":"History","Location":"","PartNumber":"VAL-P1"}]');
 SELECT '12. die_search by die number' AS shape;
 CALL sp_visual_die_search_get('FGT-VAL-1');
 SELECT '12. die_search by part number, strongest association first' AS shape;

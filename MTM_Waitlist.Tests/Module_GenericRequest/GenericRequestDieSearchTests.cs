@@ -97,16 +97,25 @@ public sealed class GenericRequestDieSearchTests
         string term,
         params Dictionary<string, object?>[] rows)
     {
-        var partRow = GenericRequestPartDataTests.Row(
-            ("PartNumber", term),
-            ("Description", "PART"),
-            ("ProductCode", ""),
-            ("CommodityCode", ""),
-            ("WarehouseQuantity", 0m));
-        var executor = new FakeVisualQueryExecutor((script, _) =>
-            script.Contains("GetPartMatches", StringComparison.OrdinalIgnoreCase)
-                ? VisualQueryOutcome.Ok((Dictionary<string, object?>[])[partRow])
-                : VisualQueryOutcome.Ok(rows));
+        var executor = new FakeVisualQueryExecutor((_, parameters) =>
+        {
+            var requestedTerm = Convert.ToString(parameters["Term"]) ?? string.Empty;
+            var partNumber = requestedTerm.StartsWith("FGT", StringComparison.OrdinalIgnoreCase)
+                ? string.Empty
+                : requestedTerm;
+            var mapped = rows.Select(row =>
+            {
+                var copy = new Dictionary<string, object?>(row, StringComparer.OrdinalIgnoreCase);
+                if (string.IsNullOrEmpty(Convert.ToString(copy.GetValueOrDefault("PartNumber"))) && partNumber.Length > 0)
+                {
+                    copy["PartNumber"] = partNumber;
+                }
+
+                return copy;
+            }).ToArray();
+
+            return VisualQueryOutcome.Ok(mapped);
+        });
         var data = new StubDieStepData(GenericRequestReadShapes.DieData(executor));
         var navigator = new StubGenericRequestNavigator();
         navigator.Draft.RequiresDie = true;

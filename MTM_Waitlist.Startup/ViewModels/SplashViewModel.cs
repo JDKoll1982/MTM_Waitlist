@@ -107,15 +107,14 @@ public sealed partial class SplashViewModel : ObservableObject
 
     /// <summary>
     /// Whether a step still in flight is reaching for something this computer does not hold — the store, a share,
-    /// the external system — so the surface shows movement rather than a proportion.
+    /// the external system — so the wait is attributable to a named place.
     /// </summary>
     /// <remarks>
     /// <b>Derived from the target each step declares, never listed here.</b> A step that names a target is one that
     /// waits on something outside this machine and can therefore stall without any progress to report. A step that
     /// names nothing is reading this computer and finishes at once. Writing the waiting steps out as a list would be
     /// a second account of the catalogue that could drift from it, so the target the step already declares is what
-    /// decides this. It stays true while <b>any</b> such step is still running, so a bar stops sweeping only when
-    /// the last wait of a group has ended rather than when the first one does.
+    /// decides this. It stays true while <b>any</b> such step is still running rather than until the first one ends.
     /// </remarks>
     [ObservableProperty]
     public partial bool IsWaitingOnSomethingRemote { get; set; }
@@ -125,10 +124,9 @@ public sealed partial class SplashViewModel : ObservableObject
     /// that says nothing, so the surface never invents progress it was not told about.
     /// </summary>
     /// <remarks>
-    /// A step that waits on a share cannot know a proportion until its walk has finished, so the bar sweeps and
-    /// this line carries the movement instead. The picture refresh is the step that uses it today: "dunnage
-    /// pictures: 24 copied, 174 checked" is the difference between a launch that is working and one that looks
-    /// stuck (owner decision, 2026-11-23).
+    /// The line carries the movement a step reports as it goes. The picture refresh is the step that uses it today:
+    /// "dunnage pictures: 24 copied, 174 checked" is the difference between a launch that is working and one that
+    /// looks stuck (owner decision, 2026-11-23).
     /// </remarks>
     [ObservableProperty]
     public partial string ProgressDetail { get; set; } = string.Empty;
@@ -148,11 +146,11 @@ public sealed partial class SplashViewModel : ObservableObject
     public bool IsStepVisible => _inFlight.Count > 0;
 
     /// <summary>
-    /// Whether the step's own bar sweeps rather than filling. No step reports a proportion — a share walk knows its
-    /// total only once it has finished — so the honest bar is the moving one, as the plant's other application uses
-    /// for its indeterminate work.
+    /// How far the current step's measured work has got, as a percentage from 0 to 100. Zero until the step reports
+    /// a proportion, so the bar only fills for work that can actually state how much of it is done.
     /// </summary>
-    public bool StepProgressIsIndeterminate => IsStepVisible;
+    [ObservableProperty]
+    public partial double StepProgressValue { get; set; }
 
     /// <summary>How many steps have finished, which is the progress bar's position.</summary>
     [ObservableProperty]
@@ -251,9 +249,6 @@ public sealed partial class SplashViewModel : ObservableObject
 
     partial void OnCurrentStepChanged(string value) => OnPropertyChanged(nameof(StepStatusMessage));
 
-    partial void OnIsWaitingOnSomethingRemoteChanged(bool value) =>
-        OnPropertyChanged(nameof(StepProgressIsIndeterminate));
-
     /// <summary>Adds the row and refreshes everything the surface reads from it.</summary>
     /// <param name="entry">The line the launch wrote.</param>
     private void Apply(LaunchFeedEntry entry)
@@ -310,6 +305,7 @@ public sealed partial class SplashViewModel : ObservableObject
                 {
                     _detailStepId = entry.StepId;
                     ProgressDetail = entry.Text;
+                    StepProgressValue = entry.ProgressPercent ?? 0d;
                 }
 
                 break;
@@ -338,6 +334,7 @@ public sealed partial class SplashViewModel : ObservableObject
         {
             _detailStepId = null;
             ProgressDetail = string.Empty;
+            StepProgressValue = 0d;
         }
 
         ShowTheWorkUnderWay();
@@ -359,6 +356,7 @@ public sealed partial class SplashViewModel : ObservableObject
         {
             _detailStepId = null;
             ProgressDetail = string.Empty;
+            StepProgressValue = 0d;
         }
 
         ShowTheWorkUnderWay();
@@ -384,7 +382,6 @@ public sealed partial class SplashViewModel : ObservableObject
         IsWaitingOnSomethingRemote = _inFlight.Exists(step => step.Target is not null);
 
         OnPropertyChanged(nameof(IsStepVisible));
-        OnPropertyChanged(nameof(StepProgressIsIndeterminate));
         OnPropertyChanged(nameof(StepStatusMessage));
     }
 

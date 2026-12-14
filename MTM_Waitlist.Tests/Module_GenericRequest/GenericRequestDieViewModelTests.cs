@@ -187,8 +187,8 @@ public sealed class GenericRequestDieViewModelTests
             DieParts = GenericRequestStepResult<GenericRequestDiePartOption>.Populated(
                 new[]
                 {
-                    new GenericRequestDiePartOption("21-28841-006", "FORM DIE PART"),
-                    new GenericRequestDiePartOption("21-28841-007", "ANOTHER PART"),
+                    new GenericRequestDiePartOption("21-28841-006", 2, string.Empty, string.Empty),
+                    new GenericRequestDiePartOption("21-28841-007", 1, "FGT0150-01", "R-A0-22"),
                 },
                 DateTimeOffset.UtcNow),
             Dies = GenericRequestStepResult<GenericRequestDieOption>.Populated(

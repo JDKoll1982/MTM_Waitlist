@@ -144,7 +144,7 @@ public sealed class PictureCacheStepTests
         // that cannot move until the walk has finished.
         var cache = new RecordingPictureCache
         {
-            ProgressReports = (ImageCacheSyncProgress[])[new ImageCacheSyncProgress("dunnage pictures", 50, 2)],
+            ProgressReports = (ImageCacheSyncProgress[])[new ImageCacheSyncProgress("dunnage pictures", 50, 2, 100)],
         };
 
         var step = new PictureCacheStep(new LaunchStepCatalog(), cache);
@@ -159,6 +159,7 @@ public sealed class PictureCacheStepTests
         StringAssert.Contains(line.Text, "dunnage pictures");
         StringAssert.Contains(line.Text, "2 copied");
         StringAssert.Contains(line.Text, "50 checked");
+        Assert.AreEqual(50d, line.ProgressPercent, "the line carries the proportion its own counts give");
     }
 
     /// <summary>

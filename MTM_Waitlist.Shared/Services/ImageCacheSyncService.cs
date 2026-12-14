@@ -311,14 +311,15 @@ public sealed class ImageCacheSyncService : IImageCacheSyncService
         IProgress<ImageCacheSyncProgress>? progress,
         string label,
         int examined,
-        int copied)
+        int copied,
+        int total)
     {
         if (progress is null || examined % ProgressEveryFiles != 0)
         {
             return;
         }
 
-        progress.Report(new ImageCacheSyncProgress(label, examined, copied));
+        progress.Report(new ImageCacheSyncProgress(label, examined, copied, total));
     }
 
     /// <summary>Mirrors one source, returning what it did.</summary>
@@ -337,7 +338,7 @@ public sealed class ImageCacheSyncService : IImageCacheSyncService
         // copy whose original was genuinely looked for and not found.
         var onShare = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        var (copied, examined, notCopied, completed) = CopyFromShare(source, onShare, progress, cancellationToken);
+        var (copied, examined, notCopied, completed, total) = CopyFromShare(source, onShare, progress, cancellationToken);
         if (!completed)
         {
             return (copied, 0, 0, notCopied);
@@ -345,7 +346,7 @@ public sealed class ImageCacheSyncService : IImageCacheSyncService
 
         // The walk is over, so the last number is the whole of what this source held: reported even when the
         // throttle above has not come round, because a surface showing "174 checked" is the proof it finished.
-        progress?.Report(new ImageCacheSyncProgress(source.Label, examined, copied));
+        progress?.Report(new ImageCacheSyncProgress(source.Label, examined, copied, total));
 
         var (removed, removalCompleted) = RemoveStaleCopies(source, onShare, cancellationToken);
         if (!removalCompleted)
@@ -365,7 +366,7 @@ public sealed class ImageCacheSyncService : IImageCacheSyncService
 
     /// <summary>Copies the share's pictures into the cache, gathering what the share holds as it goes.</summary>
     /// <returns>The counts reached, and whether the walk ran to the end.</returns>
-    private static (int Copied, int Examined, int NotCopied, bool Completed) CopyFromShare(
+    private static (int Copied, int Examined, int NotCopied, bool Completed, int Total) CopyFromShare(
         ImageCacheSource source,
         HashSet<string> onShare,
         IProgress<ImageCacheSyncProgress>? progress,
@@ -380,6 +381,7 @@ public sealed class ImageCacheSyncService : IImageCacheSyncService
         // server per picture — and the cache exists to keep this machine off the share, not to hammer it at every
         // launch (FR-002, FR-026).
         var share = new DirectoryInfo(source.SourceRoot);
+        var candidates = new List<(FileInfo Shared, string RelativePath)>();
 
         foreach (var shared in share.EnumerateFiles("*", SearchOption.AllDirectories))
         {
@@ -394,7 +396,7 @@ public sealed class ImageCacheSyncService : IImageCacheSyncService
                     + $"had been copied and {notCopied} could not be. Nothing was removed, because the share was only "
                     + "half read.");
 
-                return (copied, examined, notCopied, false);
+                return (copied, examined, notCopied, false, candidates.Count);
             }
 
             var sharedPath = shared.FullName;
@@ -410,6 +412,26 @@ public sealed class ImageCacheSyncService : IImageCacheSyncService
                 continue;
             }
 
+            candidates.Add((shared, relativePath));
+        }
+
+        // Listing before copying is what gives the walk a total, so the splash bar shows how far through the
+        // source it is instead of an unknowable count.
+        var total = candidates.Count;
+
+        foreach (var (shared, relativePath) in candidates)
+        {
+            if (cancellationToken.IsCancellationRequested)
+            {
+                AppLog.Warn(
+                    LogModule,
+                    $"Source '{source.Label}' was stopped after reading part of '{source.SourceRoot}': {copied} picture(s) "
+                    + $"had been copied and {notCopied} could not be. Nothing was removed, because the share was only "
+                    + "half read.");
+
+                return (copied, examined, notCopied, false, total);
+            }
+
             onShare.Add(relativePath);
             examined++;
 
@@ -422,10 +444,10 @@ public sealed class ImageCacheSyncService : IImageCacheSyncService
                 notCopied++;
             }
 
-            ReportProgressIfDue(progress, source.Label, examined, copied);
+            ReportProgressIfDue(progress, source.Label, examined, copied, total);
         }
 
-        return (copied, examined, notCopied, true);
+        return (copied, examined, notCopied, true, total);
     }
 
     /// <summary>Mirrors one picture into the cache when the cached copy is missing or out of date.</summary>

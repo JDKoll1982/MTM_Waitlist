@@ -112,12 +112,24 @@ public sealed class GenericRequestDiePageMarkupTests
 
         StringAssert.Contains(
             markup,
-            @"ItemClick=""PartGridView_ItemClick""",
-            "the matching parts are selectable cards, so the requester states the exact part first");
+            @"Click=""OnDiePartClicked""",
+            "the matching parts are selectable rows, so the requester states the exact part first");
         StringAssert.Contains(
             markup,
             @"ItemsSource=""{x:Bind ViewModel.PartOptions}""",
             "the fuzzy search draws the parts it matched");
+        StringAssert.Contains(
+            markup,
+            @"Text=""{x:Bind DieCountText}""",
+            "a part with several dies says how many it has");
+        StringAssert.Contains(
+            markup,
+            @"Text=""{x:Bind DieNumberText}""",
+            "a part with one die names that die");
+        StringAssert.Contains(
+            markup,
+            @"Text=""{x:Bind DieLocationText}""",
+            "a part with one die names where that die lives");
         StringAssert.Contains(
             markup,
             @"Visibility=""{x:Bind ViewModel.DieListVisibility, Mode=OneWay}""",

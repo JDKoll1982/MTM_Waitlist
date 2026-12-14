@@ -42,6 +42,32 @@ public sealed class WaitlistRequestTitlesDieTests
     }
 
     [TestMethod]
+    public void Model_WaitlistRequestTitlesDieTests_TheCardTitle_DoesNotRepeatTheDieTheHeadingAlreadyNames()
+    {
+        var request = new WaitlistRequest
+        {
+            Category = "Pickup",
+            Item = "pickup-die",
+            IsGeneric = true,
+            InputValue = "FGT0152-01",
+            Answers = new GenericRequestDieAnswer
+            {
+                DieNumber = "FGT0152-01",
+                DieLocation = "R-A0-20",
+                DiePartNumber = "21-28841-006",
+            }.ToAnswers(),
+        };
+
+        var order = MTM_Waitlist.Module_Waitlist.Services.WaitlistSessionOrderFactory.CreateSessionOrder(request);
+
+        Assert.AreEqual("Pickup Die: 21-28841-006 - (FGT0152-01)", order.Title);
+        Assert.AreEqual(
+            string.Empty,
+            order.Subtitle,
+            "the heading already names the die, so the title row does not draw FGT0152-01 a second time");
+    }
+
+    [TestMethod]
     public void Model_WaitlistRequestTitlesDieTests_TheStoredDieOutranksTheRequestsOwnValue()
     {
         var request = new WaitlistRequest

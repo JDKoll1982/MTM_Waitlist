@@ -104,11 +104,11 @@ VALUES
 -- (Die, then Explicit, then History). `602` is answered by the bare-number retry, which pads the typed number
 -- to the plant's ten-character die-number form.
 INSERT IGNORE INTO `visual_die_search_result`
-    (`term`, `die_number`, `description`, `association`, `location`, `refreshed_utc`, `is_seed_content`)
+    (`term`, `die_number`, `description`, `association`, `part_number`, `location`, `refreshed_utc`, `is_seed_content`)
 VALUES
-    ('FGT0602-01', 'FGT0602-01', 'BASE DIE',   'Die',      'U-B0-01', '2026-12-05 00:00:00', 1),
-    ('PART-9003',  'FGT0602-01', 'BASE DIE',   'Explicit', 'U-B0-01', '2026-12-05 00:00:00', 1),
-    ('FGT0610-02', 'FGT0610-02', 'PIERCE DIE', 'Die',      'U-B0-02', '2026-12-05 00:00:00', 1),
-    ('PART-9003',  'FGT0610-02', 'PIERCE DIE', 'History',  'U-B0-02', '2026-12-05 00:00:00', 1),
-    ('13272-3994', 'FGT0602-01', 'BASE DIE',   'History',  'U-B0-01', '2026-12-05 00:00:00', 1),
-    ('FGT0000602', 'FGT0000602', 'TRIM DIE',   'Die',      'U-B0-03', '2026-12-05 00:00:00', 1);
+    ('FGT0602-01', 'FGT0602-01', 'BASE DIE',   'Die',      '',            'U-B0-01', '2026-12-05 00:00:00', 1),
+    ('PART-9003',  'FGT0602-01', 'BASE DIE',   'Explicit', 'PART-9003',   'U-B0-01', '2026-12-05 00:00:00', 1),
+    ('FGT0610-02', 'FGT0610-02', 'PIERCE DIE', 'Die',      '',            'U-B0-02', '2026-12-05 00:00:00', 1),
+    ('PART-9003',  'FGT0610-02', 'PIERCE DIE', 'History',  'PART-9003',   'U-B0-02', '2026-12-05 00:00:00', 1),
+    ('13272-3994', 'FGT0602-01', 'BASE DIE',   'History',  '13272-3994',  'U-B0-01', '2026-12-05 00:00:00', 1),
+    ('FGT0000602', 'FGT0000602', 'TRIM DIE',   'Die',      '',            'U-B0-03', '2026-12-05 00:00:00', 1);

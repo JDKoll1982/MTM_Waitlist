@@ -169,6 +169,31 @@ public sealed class SplashViewModelTests
     }
 
     [TestMethod]
+    public void ViewModel_SplashViewModelTests_StepProgress_FollowsTheCurrentStepsReportedProportionAndClearsWhenItEnds()
+    {
+        var feed = new LaunchActivityFeed();
+        var viewModel = new SplashViewModel(new LaunchStepCatalog(), feed);
+
+        feed.Append(Line("picture-cache", LaunchFeedEntryKind.StepStarted, "Refreshing the picture copies", "the picture share", null));
+        feed.Append(Line(
+            "picture-cache",
+            LaunchFeedEntryKind.SubOperation,
+            "dunnage pictures: 50 copied, 150 checked",
+            "the picture share",
+            null) with
+        {
+            ProgressPercent = 75d,
+        });
+
+        Assert.AreEqual(75d, viewModel.StepProgressValue, "the step's bar is filled by its own reported proportion");
+        Assert.IsTrue(viewModel.IsStepVisible);
+
+        feed.Append(Line("picture-cache", LaunchFeedEntryKind.StepCompleted, "The picture copies were refreshed.", "the picture share", true));
+
+        Assert.AreEqual(0d, viewModel.StepProgressValue, "the finished step's bar is cleared with its detail");
+    }
+
+    [TestMethod]
     public void ViewModel_SplashViewModelTests_Progress_IsDerivedSoItCannotDisagreeWithTheLinesBesideIt()
     {
         // Arrange

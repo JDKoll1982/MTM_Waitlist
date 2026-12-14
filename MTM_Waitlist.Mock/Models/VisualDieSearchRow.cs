@@ -20,4 +20,10 @@ public sealed record VisualDieSearchRow
 
     /// <summary>The die's home location, or empty when the plant records none.</summary>
     public string Location { get; init; } = string.Empty;
+
+    /// <summary>
+    /// The exact part the die was matched through, or empty for a die-number match. The fuzzy part list groups by
+    /// this so each part card states that part's own dies.
+    /// </summary>
+    public string PartNumber { get; init; } = string.Empty;
 }

@@ -229,17 +229,17 @@ public sealed class GenericRequestDieDataTests
     }
 
     [TestMethod]
-    public async Task Audit_GenericRequestDieDataTests_AFuzzyPartTermAnswersMatchingPartsWithoutDieNumbers()
+    public async Task Audit_GenericRequestDieDataTests_AFuzzyPartTermAnswersPartsWithTheirDieCountOrSingleDie()
     {
-        var executor = new FakeVisualQueryExecutor((script, _) =>
-            script.Contains("GetPartMatches", StringComparison.OrdinalIgnoreCase)
-                ? VisualQueryOutcome.Ok((Dictionary<string, object?>[])[
-                    PartRow("21-28841-006", "FORM DIE PART"),
-                    PartRow("21-28841-007", "ANOTHER PART"),
-                    PartRow("FGT0151-01", "A DIE NUMBER IS NOT A PART TO CHOOSE"),
-                    PartRow("21-28841-006", "DUPLICATE"),
-                ])
-                : VisualQueryOutcome.Ok([]));
+        var executor = Executor(_ => VisualQueryOutcome.Ok(
+        (System.Collections.Generic.IReadOnlyDictionary<string, object?>[])[
+            DieRow("FGT0602-01", "DIE ONE", "U-B0-01", "21-28841-006"),
+            DieRow("FGT0602-02", "DIE TWO", "U-B0-02", "21-28841-006"),
+            DieRow("FGT0602-01", "DIE ONE", "U-B0-01", "21-28841-006"),
+            DieRow("FGT0610-02", "PIERCE DIE", "U-B0-02", "21-28841-007"),
+            DieRow("FGT0001-01", "Die still needs location", "S-A1-10", "21-28841-008"),
+            DieRow("FGT0999-99", "A DIE", "U-B0-03", "FGT0001-01"),
+        ]));
 
         var result = await GenericRequestReadShapes.DieData(executor).ReadPartsAsync("21-28841");
 
@@ -247,24 +247,40 @@ public sealed class GenericRequestDieDataTests
         CollectionAssert.AreEqual(
             new[] { "21-28841-006", "21-28841-007" },
             result.Items.Select(part => part.PartNumber).ToArray(),
-            "the part list deduplicates its rows and never offers an FGT die number as a part");
-        Assert.AreEqual("FORM DIE PART", result.Items[0].Description);
-        CollectionAssert.Contains(
-            GenericRequestReadShapes.PartScriptPaths,
-            executor.LastScriptPath);
+            "a part with only the default placeholder die has no real die to offer");
+        Assert.AreEqual(2, result.Items[0].DieCount, "a part with several dies reports the count");
+        Assert.IsTrue(result.Items[0].HasMultipleDies);
+        Assert.AreEqual(string.Empty, result.Items[0].DieNumberText);
+        Assert.AreEqual(1, result.Items[1].DieCount, "a part with one die reports that die");
+        Assert.IsTrue(result.Items[1].HasSingleDie);
+        Assert.AreEqual("FGT0610-02", result.Items[1].DieNumberText);
+        Assert.AreEqual("U-B0-02", result.Items[1].DieLocationText);
     }
 
     [TestMethod]
     public async Task Audit_GenericRequestDieDataTests_AFailedFuzzyPartReadAnswersUnavailable()
     {
-        var executor = new FakeVisualQueryExecutor((script, _) =>
-            script.Contains("GetPartMatches", StringComparison.OrdinalIgnoreCase)
-                ? VisualQueryOutcome.Failed("bad column")
-                : VisualQueryOutcome.Ok([]));
+        var executor = Executor(_ => VisualQueryOutcome.Failed("bad column"));
 
         var result = await GenericRequestReadShapes.DieData(executor).ReadPartsAsync("21-28841");
 
         Assert.AreEqual(GenericRequestPresentation.Unavailable, result.Presentation);
+    }
+
+    [TestMethod]
+    public async Task Audit_GenericRequestDieDataTests_AnExactPartSelectedFromTheListReturnsOnlyThatPartsDies()
+    {
+        var dies = GenericRequestReadShapes.DieData(Executor(_ => VisualQueryOutcome.Ok(
+        (System.Collections.Generic.IReadOnlyDictionary<string, object?>[])[
+            DieRow("FGT0151-01", "FORM DIE", "R-A0-23", "21-28841-006"),
+            DieRow("FGT0999-01", "OTHER PARTS DIE", "R-A0-99", "21-28841-006-A"),
+        ])));
+
+        var result = await dies.ReadDiesAsync("21-28841-006");
+
+        Assert.AreEqual(1, result.Count, "a containing part number must not add another part's die");
+        Assert.AreEqual("FGT0151-01", result.Items[0].DieNumber);
+        Assert.AreEqual("21-28841-006", result.Items[0].PartNumber);
     }
 
     [TestMethod]
@@ -325,18 +341,15 @@ public sealed class GenericRequestDieDataTests
     private static FakeVisualQueryExecutor Executor(Func<string, VisualQueryOutcome> outcome) =>
         new((script, _) => outcome(script));
 
-    private static Dictionary<string, object?> DieRow(string dieNumber, string? description, string? location) =>
+    private static Dictionary<string, object?> DieRow(
+        string dieNumber,
+        string? description,
+        string? location,
+        string partNumber = "") =>
         GenericRequestPartDataTests.Row(
             ("DieNumber", dieNumber),
             ("Description", description),
             ("Location", location),
-            ("Association", "Die"));
-
-    private static Dictionary<string, object?> PartRow(string partNumber, string? description) =>
-        GenericRequestPartDataTests.Row(
-            ("PartNumber", partNumber),
-            ("Description", description),
-            ("ProductCode", ""),
-            ("CommodityCode", ""),
-            ("WarehouseQuantity", 0m));
+            ("Association", "Die"),
+            ("PartNumber", partNumber));
 }

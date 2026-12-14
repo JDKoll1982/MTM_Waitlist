@@ -281,7 +281,8 @@ public static class VisualReadShapeCatalog
                 new VisualShapeColumn("DieNumber", "nvarchar(60)"),
                 new VisualShapeColumn("Description", "nvarchar(255)"),
                 new VisualShapeColumn("Association", "nvarchar(16)"),
-                new VisualShapeColumn("Location", "nvarchar(64)")
+                new VisualShapeColumn("Location", "nvarchar(64)"),
+                new VisualShapeColumn("PartNumber", "nvarchar(64)")
             ]
         }
     ];

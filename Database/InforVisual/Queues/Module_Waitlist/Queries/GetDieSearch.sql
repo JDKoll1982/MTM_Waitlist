@@ -42,6 +42,10 @@ DECLARE @TermNormalized nvarchar(190) = LTRIM(RTRIM(@Term));
 DECLARE @ContainsPattern nvarchar(580) =
     '%' + REPLACE(REPLACE(REPLACE(@TermNormalized, '[', '[[]'), '%', '[%]'), '_', '[_]') + '%';
 
+-- Once the term is an exact part or die in the plant's master, it names that one item: containing matches must
+-- not add another part's dies beside the exact part the requester chose.
+DECLARE @HasExactPart bit = CASE WHEN EXISTS (SELECT 1 FROM PART WHERE ID = @TermNormalized) THEN 1 ELSE 0 END;
+
 IF @TermNormalized = ''
 BEGIN
     RETURN;
@@ -55,10 +59,14 @@ WITH DieMatches AS
         part.ID AS DieNumber,
         LTRIM(RTRIM(COALESCE(part.DESCRIPTION, ''))) AS Description,
         'Die' AS Association,
-        0 AS AssociationRank
+        0 AS AssociationRank,
+        '' AS PartNumber
     FROM PART AS part
     WHERE
-        (part.ID = @TermNormalized OR part.ID LIKE @ContainsPattern)
+        (
+            part.ID = @TermNormalized
+            OR (@HasExactPart = 0 AND part.ID LIKE @ContainsPattern)
+        )
         AND part.ID LIKE 'FGT%'
 
     UNION ALL
@@ -67,12 +75,16 @@ WITH DieMatches AS
         die.ID,
         LTRIM(RTRIM(COALESCE(die.DESCRIPTION, ''))),
         'Explicit',
-        1
+        1,
+        LTRIM(RTRIM(alternate.PART_ID))
     FROM PART_ALTERNATE AS alternate
     INNER JOIN PART AS die
         ON die.ID = alternate.ALTERNATE_PART_ID
     WHERE
-        (alternate.PART_ID = @TermNormalized OR alternate.PART_ID LIKE @ContainsPattern)
+        (
+            alternate.PART_ID = @TermNormalized
+            OR (@HasExactPart = 0 AND alternate.PART_ID LIKE @ContainsPattern)
+        )
         AND die.ID LIKE 'FGT%'
 
     UNION ALL
@@ -81,7 +93,8 @@ WITH DieMatches AS
         die.ID,
         LTRIM(RTRIM(COALESCE(die.DESCRIPTION, ''))),
         'History',
-        2
+        2,
+        LTRIM(RTRIM(wo.PART_ID))
     FROM WORK_ORDER AS wo
     INNER JOIN REQUIREMENT AS req
         ON req.WORKORDER_TYPE = wo.TYPE
@@ -92,7 +105,10 @@ WITH DieMatches AS
     INNER JOIN PART AS die
         ON die.ID = req.PART_ID
     WHERE
-        (wo.PART_ID = @TermNormalized OR wo.PART_ID LIKE @ContainsPattern)
+        (
+            wo.PART_ID = @TermNormalized
+            OR (@HasExactPart = 0 AND wo.PART_ID LIKE @ContainsPattern)
+        )
         AND req.PART_ID LIKE 'FGT%'
 ),
 OnePerDie AS
@@ -102,8 +118,9 @@ OnePerDie AS
         Description,
         Association,
         AssociationRank,
+        PartNumber,
         ROW_NUMBER() OVER (
-            PARTITION BY DieNumber
+            PARTITION BY PartNumber, DieNumber
             ORDER BY AssociationRank) AS die_rank
     FROM DieMatches
 )
@@ -124,9 +141,11 @@ SELECT TOP (200)
              stock.PART_ID = matched.DieNumber
              AND NULLIF(LTRIM(RTRIM(stock.LOCATION_ID)), '') IS NOT NULL
          ORDER BY stock.LOCATION_ID),
-        '') AS Location
+        '') AS Location,
+    matched.PartNumber
 FROM OnePerDie AS matched
 WHERE matched.die_rank = 1
 ORDER BY
     matched.AssociationRank,
+    matched.PartNumber,
     matched.DieNumber;

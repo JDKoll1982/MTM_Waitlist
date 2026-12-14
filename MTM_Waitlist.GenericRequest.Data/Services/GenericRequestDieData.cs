@@ -36,20 +36,14 @@ public sealed class GenericRequestDieData : IGenericRequestDieData
     public const string DiePrefix = "FGT";
 
     private readonly IVisualReadFallback<VisualDieSearchRequest, VisualDieSearchRow> _dies;
-    private readonly IVisualReadFallback<VisualPartMatchesRequest, VisualPartMatchesRow> _partMatches;
 
     /// <summary>Creates the search.</summary>
     /// <param name="dies">Shape 12: the dies a die number or a part number matches.</param>
-    /// <param name="partMatches">Shape 9: the parts a fuzzy term matches before one is chosen exactly.</param>
-    public GenericRequestDieData(
-        IVisualReadFallback<VisualDieSearchRequest, VisualDieSearchRow> dies,
-        IVisualReadFallback<VisualPartMatchesRequest, VisualPartMatchesRow> partMatches)
+    public GenericRequestDieData(IVisualReadFallback<VisualDieSearchRequest, VisualDieSearchRow> dies)
     {
         ArgumentNullException.ThrowIfNull(dies);
-        ArgumentNullException.ThrowIfNull(partMatches);
 
         _dies = dies;
-        _partMatches = partMatches;
     }
 
     /// <inheritdoc />
@@ -97,13 +91,24 @@ public sealed class GenericRequestDieData : IGenericRequestDieData
 
         foreach (var row in rows)
         {
+            var rowPartNumber = row.PartNumber.Trim();
+
+            // An exact part was chosen in the fuzzy part step; a row that belongs to another part the term only
+            // happens to contain is not that part's die.
+            if (partNumber.Length > 0
+                && rowPartNumber.Length > 0
+                && !string.Equals(rowPartNumber, partNumber, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
             // The default die number is what Visual records for a part whose die has not been entered yet. It is
             // not a die the request can ask for, so it is never offered as an answer whichever source answered.
             if (DieDecisionRules.HasRealDie(row.DieNumber, row.Description) && seen.Add(row.DieNumber))
             {
                 options.Add(new GenericRequestDieOption(row.DieNumber, row.Description, row.Location)
                 {
-                    PartNumber = partNumber,
+                    PartNumber = rowPartNumber.Length > 0 ? rowPartNumber : partNumber,
                 });
             }
         }
@@ -129,37 +134,45 @@ public sealed class GenericRequestDieData : IGenericRequestDieData
         }
 
         var term = typed.ToUpperInvariant();
-        IReadOnlyList<VisualPartMatchesRow>? rows;
-
-        try
+        var rows = await TryReadAsync(term, cancellationToken).ConfigureAwait(false);
+        if (rows is null)
         {
-            rows = await _partMatches.ReadAsync(new VisualPartMatchesRequest(term), cancellationToken).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception exception)
-        {
-            AppLog.Error(LogCategory, exception, $"The die part search for '{term}' could not be answered.");
             return GenericRequestStepResult<GenericRequestDiePartOption>.Unavailable(attemptedAtUtc);
         }
 
-        var options = new List<GenericRequestDiePartOption>();
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var byPart = new Dictionary<string, List<VisualDieSearchRow>>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var row in rows)
         {
             var partNumber = row.PartNumber.Trim();
 
             // A die is an FGT part; the die step asks for the part a die makes, never for another die number.
-            if (partNumber.Length > 0
-                && !partNumber.StartsWith(DiePrefix, StringComparison.OrdinalIgnoreCase)
-                && seen.Add(partNumber))
+            if (partNumber.Length == 0
+                || partNumber.StartsWith(DiePrefix, StringComparison.OrdinalIgnoreCase)
+                || !DieDecisionRules.HasRealDie(row.DieNumber, row.Description))
             {
-                options.Add(new GenericRequestDiePartOption(partNumber, row.Description.Trim()));
+                continue;
+            }
+
+            if (!byPart.TryGetValue(partNumber, out var dies))
+            {
+                dies = new List<VisualDieSearchRow>();
+                byPart[partNumber] = dies;
+            }
+
+            if (!dies.Any(die => string.Equals(die.DieNumber, row.DieNumber, StringComparison.OrdinalIgnoreCase)))
+            {
+                dies.Add(row);
             }
         }
+
+        var options = byPart
+            .OrderByDescending(pair => string.Equals(pair.Key, term, StringComparison.OrdinalIgnoreCase))
+            .ThenBy(pair => pair.Key, StringComparer.OrdinalIgnoreCase)
+            .Select(pair => pair.Value.Count == 1
+                ? new GenericRequestDiePartOption(pair.Key, 1, pair.Value[0].DieNumber, pair.Value[0].Location)
+                : new GenericRequestDiePartOption(pair.Key, pair.Value.Count, string.Empty, string.Empty))
+            .ToList();
 
         AppLog.Info(LogCategory, $"The die part search for '{term}' answered {options.Count} part(s).");
 
