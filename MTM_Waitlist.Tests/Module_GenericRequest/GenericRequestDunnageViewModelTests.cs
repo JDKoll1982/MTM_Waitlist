@@ -66,6 +66,20 @@ public sealed class GenericRequestDunnageViewModelTests
     }
 
     [TestMethod]
+    public async Task ViewModel_GenericRequestDunnageViewModelTests_ClickingAPartCardAdvancesWithThatPartChosen()
+    {
+        var viewModel = Create([Part("DNG-1", typeName: "Rack")], out var navigator);
+        await viewModel.LoadAsync();
+
+        viewModel.Catalogue.SelectPartFromItem(viewModel.Catalogue.DisplayedParts[0]);
+
+        Assert.AreEqual(1, navigator.Visited.Count, "Selecting a card is also the way forward from this step.");
+        Assert.AreNotEqual(GenericRequestStep.Dunnage, navigator.CurrentStep);
+        Assert.AreEqual("DNG-1", navigator.Draft.DunnagePart);
+        Assert.AreEqual("Rack", navigator.Draft.DunnageType);
+    }
+
+    [TestMethod]
     public async Task ViewModel_GenericRequestDunnageViewModelTests_ChoosingAPartWritesItsTypeAndNumberIntoTheDraft()
     {
         var viewModel = Create([Part("DNG-1", typeName: "Rack")], out var navigator);

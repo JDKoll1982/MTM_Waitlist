@@ -376,6 +376,85 @@ public sealed class GenericRequestDieViewModelTests
         Assert.AreEqual(string.Empty, viewModel.Options[0].Location);
     }
 
+    [TestMethod]
+    public async Task ViewModel_GenericRequestDieViewModelTests_TypingAloneAsksNothingUntilTheBoxLosesFocus()
+    {
+        var data = new StubGenericRequestStepData
+        {
+            DieParts = GenericRequestStepResult<GenericRequestDiePartOption>.Populated(
+                new[] { new GenericRequestDiePartOption("21-28841-006", 2, string.Empty, string.Empty) },
+                DateTimeOffset.UtcNow),
+        };
+        var navigator = new StubGenericRequestNavigator();
+        navigator.Draft.RequiresDie = true;
+        var viewModel = new GenericRequestDieViewModel(data, navigator);
+
+        const string Term = "21-28841";
+        for (var length = 1; length <= Term.Length; length++)
+        {
+            viewModel.NoteTypedTerm(Term[..length]);
+        }
+
+        Assert.AreEqual(0, data.DieSearches.Count, "typing asks nothing for a die term");
+        Assert.AreEqual(0, data.DiePartSearches.Count, "typing asks nothing for a part term");
+        Assert.AreEqual(Term, viewModel.SearchText);
+        Assert.AreEqual(0, viewModel.PartOptions.Count);
+        Assert.AreEqual(0, viewModel.Options.Count);
+
+        await viewModel.SearchOnFocusLostAsync();
+
+        CollectionAssert.AreEqual(new[] { Term }, data.DiePartSearches.ToArray());
+        Assert.AreEqual(1, viewModel.PartOptions.Count, "the part matches appear once the box loses focus");
+
+        await viewModel.SearchOnFocusLostAsync();
+
+        Assert.AreEqual(1, data.DiePartSearches.Count, "leaving the box again does not repeat the same read");
+    }
+
+    [TestMethod]
+    public async Task ViewModel_GenericRequestDieViewModelTests_FocusLeavingTheBoxReadsADieTermWithoutChoosingIt()
+    {
+        var data = new StubGenericRequestStepData
+        {
+            Dies = GenericRequestStepResult<GenericRequestDieOption>.Populated(
+                new[] { Die("FGT0602-01", "DIE", "U-B0-01") },
+                DateTimeOffset.UtcNow),
+        };
+        var navigator = new StubGenericRequestNavigator();
+        navigator.Draft.RequiresDie = true;
+        var viewModel = new GenericRequestDieViewModel(data, navigator);
+
+        viewModel.NoteTypedTerm("FGT0602");
+        await viewModel.SearchOnFocusLostAsync();
+
+        CollectionAssert.AreEqual(new[] { "FGT0602" }, data.DieSearches.ToArray());
+        Assert.AreEqual(1, viewModel.Options.Count);
+        Assert.AreEqual(0, navigator.Visited.Count, "losing focus searches; it does not leave the step");
+    }
+
+    [TestMethod]
+    public async Task ViewModel_GenericRequestDieViewModelTests_FocusLeavingABlankBoxClearsTheLastResults()
+    {
+        var data = new StubGenericRequestStepData
+        {
+            Dies = GenericRequestStepResult<GenericRequestDieOption>.Populated(
+                new[] { Die("FGT0602-01", "DIE", "U-B0-01") },
+                DateTimeOffset.UtcNow),
+        };
+        var navigator = new StubGenericRequestNavigator();
+        navigator.Draft.RequiresDie = true;
+        var viewModel = new GenericRequestDieViewModel(data, navigator);
+
+        viewModel.NoteTypedTerm("FGT0602");
+        await viewModel.SearchOnFocusLostAsync();
+        viewModel.NoteTypedTerm(string.Empty);
+        await viewModel.SearchOnFocusLostAsync();
+
+        Assert.AreEqual(0, viewModel.Options.Count);
+        Assert.IsFalse(viewModel.HasSearched);
+        Assert.IsFalse(viewModel.HasNoMatch);
+    }
+
     private static GenericRequestDieOption Die(string number, string description, string location) =>
         new(number, description, location);
 

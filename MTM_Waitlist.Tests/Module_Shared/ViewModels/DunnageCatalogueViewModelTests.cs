@@ -186,6 +186,24 @@ public sealed class DunnageCatalogueViewModelTests
             "A part that has left the catalogue cannot be chosen, and the caller keeps the draft value it had.");
     }
 
+    [TestMethod]
+    public async Task ViewModel_DunnageCatalogueViewModelTests_ClickingAPartCardSelectsItAndRaisesTheClickEvent()
+    {
+        var viewModel = Create(ReaderReturning(Part("DNG-1")));
+        await viewModel.LoadAsync();
+
+        var clicks = 0;
+        viewModel.PartCardClicked += (_, _) => clicks++;
+
+        viewModel.SelectPartNumber("DNG-1");
+        Assert.AreEqual(0, clicks, "Restoring a draft's part is not a card click.");
+
+        viewModel.SelectPartFromItem(viewModel.DisplayedParts[0]);
+
+        Assert.AreEqual(1, clicks);
+        Assert.AreEqual("DNG-1", viewModel.SelectedPart?.PartNumber);
+    }
+
     private static DunnageCatalogueViewModel Create(StubCatalogueReader reader) =>
         new(reader, new InMemoryScopedPreferenceStore());
 

@@ -29,6 +29,12 @@ Both scripts ship in the same change. The procedure sits beside `sp_waitlist_req
 
 Exact column types are taken from the queue table's `create.sql` at implementation time rather than restated here, because the artifact is the authority and a restated type drifts.
 
+## Duplicate detail
+
+`p_input_value` is the request's detail (`input_value`). For a generic part request, new rows record the part number
+there; an older row with an empty `input_value` is matched by its recorded part answer (`part.number` in
+`answers_json`). Two different parts at the same work center are therefore two requests, not a duplicate.
+
 ## Result
 
 A result set, not an out parameter, so the caller can reuse the row shape it already handles.

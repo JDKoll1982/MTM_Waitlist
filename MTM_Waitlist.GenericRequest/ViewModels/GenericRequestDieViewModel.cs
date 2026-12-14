@@ -55,10 +55,13 @@ public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewM
     private string _pendingJobDie = string.Empty;
 
     /// <summary>
-    /// Which search is the current one. Typing fires a read per keystroke, and a read that lands after a later one
-    /// describes a term the person has already typed past, so its answer is dropped rather than drawn.
+    /// Which search is the current one. A read that lands after a later one describes a term the person has already
+    /// typed past, so its answer is dropped rather than drawn.
     /// </summary>
     private int _searchGeneration;
+
+    /// <summary>The term the last search asked Infor Visual about, so leaving the box twice does not ask twice.</summary>
+    private string _lastReadTerm = string.Empty;
 
     /// <summary>Whether the fuzzy part list is on screen, waiting for the requester to state the exact part.</summary>
     private bool _showingParts;
@@ -190,31 +193,43 @@ public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewM
     public void ToggleFromItem(object? item) => ToggleDie(item as GenericRequestDieOption);
 
     /// <summary>
-    /// Start the search for a term the requester is typing, once enough of it has been typed to ask for.
+    /// Take the term the requester has typed so far without asking the plant. The reads happen on Enter and when the
+    /// box loses focus, which are the two moments the requester is done typing.
     /// </summary>
-    /// <remarks>
-    /// The length rule lives here because what it protects is a plant-system read; the page reports only what the box
-    /// said, which is whether the change was typed and what the box now holds. A read is not awaited by the control,
-    /// so its own generation number is what keeps a late answer from drawing (PERF-001).
-    /// </remarks>
-    /// <param name="isUserInput">Whether the requester typed the change, as opposed to the control rewriting the box.</param>
     /// <param name="text">What the box holds now.</param>
-    public void SearchFromTyping(bool isUserInput, string text)
+    public void NoteTypedTerm(string text) => SearchText = text;
+
+    /// <summary>
+    /// Ask the plant about the term when the box loses focus, so a requester who types and then clicks elsewhere
+    /// still gets the matches without a per-keystroke read.
+    /// </summary>
+    /// <returns>A task that completes when the read has landed.</returns>
+    /// <remarks>
+    /// Only a term the step has not already asked about is read, so moving focus out after a search does not repeat
+    /// the same question. A read still in flight is not short-circuited: a newer term is what the step waits for.
+    /// </remarks>
+    public Task SearchOnFocusLostAsync()
     {
-        if (!isUserInput || text.Trim().Length < MinimumSearchLength)
+        var term = SearchText.Trim();
+
+        if (term.Length == 0)
         {
-            return;
+            _lastReadTerm = string.Empty;
+            ClearBlankSearchState();
+            return Task.CompletedTask;
         }
 
-        _ = LoadAsync();
+        if (term.Length < MinimumSearchLength)
+        {
+            return Task.CompletedTask;
+        }
+
+        return !IsLoading && string.Equals(term, _lastReadTerm, StringComparison.Ordinal)
+            ? Task.CompletedTask
+            : LoadAsync();
     }
 
     /// <summary>What the requester typed, which a failed read keeps so the retry asks the same question.</summary>
-    /// <remarks>
-    /// The search runs as this changes, which is how the other search fields in this application answer: a person
-    /// typing a die or part number sees the dies appear as they narrow it, instead of having to type the whole
-    /// number and press a button.
-    /// </remarks>
     [ObservableProperty]
     public partial string SearchText { get; set; } = string.Empty;
 
@@ -321,19 +336,13 @@ public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewM
 
         var term = SearchText.Trim();
         var generation = ++_searchGeneration;
+        _lastReadTerm = term;
 
         if (term.Length == 0)
         {
             // A blank box is not a question, so nothing is asked and nothing is claimed: the step stays settled
             // and populated with no dies and no line about them.
-            ClearMatches();
-            ClearPartMatches();
-            _selectedPartNumber = string.Empty;
-            SetShowingParts(false);
-            HasSearched = false;
-            HasNoMatch = false;
-            Presentation = GenericRequestPresentation.Populated;
-            AttemptedAtUtc = null;
+            ClearBlankSearchState();
             return;
         }
 
@@ -532,6 +541,19 @@ public sealed partial class GenericRequestDieViewModel : GenericRequestStepViewM
             _defaultDieNumber = match.DieNumber;
             match.IsSelected = true;
         }
+    }
+
+    /// <summary>Reset the visible search state for an empty or erased term without asking anything.</summary>
+    private void ClearBlankSearchState()
+    {
+        ClearMatches();
+        ClearPartMatches();
+        _selectedPartNumber = string.Empty;
+        SetShowingParts(false);
+        HasSearched = false;
+        HasNoMatch = false;
+        Presentation = GenericRequestPresentation.Populated;
+        AttemptedAtUtc = null;
     }
 
     /// <summary>Drop everything the previous search matched, without asking anything.</summary>

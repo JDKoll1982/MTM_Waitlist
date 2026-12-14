@@ -140,6 +140,21 @@ public sealed class GenericRequestDiePageMarkupTests
             "the step tells the requester to choose the exact part before its dies are shown");
     }
 
+    [TestMethod]
+    public void UI_GenericRequestDiePageMarkupTests_Search_ReadsOnLostFocusAndSubmitNotOnTyping()
+    {
+        var markup = ReadMarkup();
+
+        StringAssert.Contains(
+            markup,
+            @"LostFocus=""OnSearchLostFocus""",
+            "the search runs when the box loses focus rather than on each keystroke");
+        StringAssert.Contains(
+            markup,
+            @"QuerySubmitted=""OnSearchQuerySubmitted""",
+            "Enter or the search icon submits the term");
+    }
+
     private static string ReadMarkup() =>
         File.ReadAllText(Path.Combine(RepositoryPatternScan.FindRepositoryRoot(), GenericPagePath));
 }

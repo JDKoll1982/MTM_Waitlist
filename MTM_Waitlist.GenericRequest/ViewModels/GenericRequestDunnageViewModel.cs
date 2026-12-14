@@ -36,6 +36,7 @@ public sealed partial class GenericRequestDunnageViewModel : GenericRequestStepV
     {
         Catalogue = catalogue ?? throw new ArgumentNullException(nameof(catalogue));
         Catalogue.PropertyChanged += OnCataloguePropertyChanged;
+        Catalogue.PartCardClicked += OnCataloguePartCardClicked;
     }
 
     public override GenericRequestStep Step => GenericRequestStep.Dunnage;
@@ -148,6 +149,14 @@ public sealed partial class GenericRequestDunnageViewModel : GenericRequestStepV
 
         Draft.DunnageType = part.DunnageTypeName;
         Draft.DunnagePart = part.PartNumber;
+    }
+
+    private void OnCataloguePartCardClicked(object? sender, EventArgs e)
+    {
+        if (ContinueCommand.CanExecute(null))
+        {
+            ContinueCommand.Execute(null);
+        }
     }
 
     private void OnCataloguePropertyChanged(object? sender, PropertyChangedEventArgs e)

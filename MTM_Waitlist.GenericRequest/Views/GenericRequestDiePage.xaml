@@ -40,9 +40,11 @@
                     <AutoSuggestBox
                         x:Uid="GenericRequest_Die_Search"
                         AutomationProperties.Name="{x:Bind ViewModel.SearchPlaceholderText}"
+                        LostFocus="OnSearchLostFocus"
                         PlaceholderText="{x:Bind ViewModel.SearchPlaceholderText}"
                         QueryIcon="Find"
-                        Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        QuerySubmitted="OnSearchQuerySubmitted"
+                        Text="{x:Bind ViewModel.SearchText, Mode=OneWay}"
                         TextChanged="OnSearchTextChanged" />
                 </Grid>
 

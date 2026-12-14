@@ -24,6 +24,10 @@
 -- No dynamic SQL and no new privilege: it reads the queue table the existing request reads already read (FR-006).
 -- `input_value` is nullable, so the comparison against it is NULL-safe (`<=>`); with plain `=`, a draft carrying
 -- no input value would compare as unknown and a duplicate would pass the check.
+--
+-- Duplicate detail for a generic part request: `input_value` holds the part number on new rows; an older
+-- generic part row may have no `input_value`, so its recorded part answer (`part.number` in `answers_json`)
+-- is the same detail. Two different parts at one work center are two requests, not a duplicate.
 
 USE mtm_waitlist;
 
@@ -80,7 +84,14 @@ FROM waitlist_requests_queue
 WHERE building = p_building
   AND work_center = p_work_center
   AND item = p_item
-  AND input_value <=> p_input_value
+  AND (
+      input_value <=> p_input_value
+      OR (
+          p_input_value IS NOT NULL
+          AND is_generic = 1
+          AND JSON_UNQUOTE(JSON_EXTRACT(answers_json, '$."part.number"')) = p_input_value
+      )
+  )
   AND status IN ('Pending', 'Accepted')
 ORDER BY requested_utc ASC
 LIMIT 1;

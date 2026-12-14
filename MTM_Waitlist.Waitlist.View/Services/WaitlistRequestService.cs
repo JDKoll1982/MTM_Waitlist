@@ -3,6 +3,7 @@ using System.Text.Json;
 
 using MTM_Waitlist.Module_Core.Contracts.Services;
 using MTM_Waitlist.Module_Core.Helpers;
+using MTM_Waitlist.Module_Core.Models;
 using MTM_Waitlist.Module_Core.Services;
 using MTM_Waitlist.Module_Settings.Models;
 using MTM_Waitlist.Module_Settings.Services;
@@ -1214,7 +1215,7 @@ public sealed class WaitlistRequestService : IWaitlistRequestService
         var duplicate = GetActiveRequests(draft.Building).FirstOrDefault(request =>
             string.Equals(request.WorkCenter, draft.WorkCenter.Trim(), StringComparison.OrdinalIgnoreCase)
             && string.Equals(request.Item, resolvedItem, StringComparison.OrdinalIgnoreCase)
-            && string.Equals(request.InputValue ?? string.Empty, normalizedDraftInput ?? string.Empty, StringComparison.OrdinalIgnoreCase));
+            && string.Equals(DuplicateDetailOf(request), normalizedDraftInput ?? string.Empty, StringComparison.OrdinalIgnoreCase));
 
         // A duplicate is refused outright: there is no override path, because two active requests for the same
         // work centre, item and answer are two jobs the floor would have to do twice for one need.
@@ -1258,6 +1259,28 @@ public sealed class WaitlistRequestService : IWaitlistRequestService
         AppLog.Info("WaitlistRequest", $"Request stored in session and production route acknowledged. Id='{request.Id}', Building='{request.Building}', WorkCenter='{request.WorkCenter}', Category='{request.Category}', Item='{request.Item}', ActiveJobId='{request.ActiveSetupJobId}', Requester='{request.RequesterEmployeeNumber}'.");
         await NotifyRequestCreatedAsync(request).ConfigureAwait(false);
         return WaitlistRequestSubmitResult.Success(request);
+    }
+
+    /// <summary>
+    /// The detail a request is told apart by: its own value column, or for a generic part request recorded before
+    /// that column carried the part, the part number in its answers.
+    /// </summary>
+    private static string DuplicateDetailOf(WaitlistRequest request)
+    {
+        if (!string.IsNullOrWhiteSpace(request.InputValue))
+        {
+            return request.InputValue.Trim();
+        }
+
+        if (request.IsGeneric
+            && request.Answers is not null
+            && request.Answers.TryGetValue(GenericRequestPartAnswer.PartNumberKey, out var partNumber)
+            && !string.IsNullOrWhiteSpace(partNumber))
+        {
+            return partNumber.Trim();
+        }
+
+        return string.Empty;
     }
 
     /// <summary>Refuses a draft that cannot become a request, stating which detail is missing.</summary>

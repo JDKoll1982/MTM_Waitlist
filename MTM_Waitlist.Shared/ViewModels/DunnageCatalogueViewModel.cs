@@ -158,12 +158,24 @@ public sealed partial class DunnageCatalogueViewModel : ObservableObject
         }
     }
 
+    /// <summary>Raised when a person clicks a part card, after the clicked part becomes the selection.</summary>
+    public event EventHandler? PartCardClicked;
+
     /// <summary>Record the chosen part, or clear the choice when nothing is passed.</summary>
     public void SelectPart(DunnageCataloguePart? part) => SelectedPart = part;
 
     /// <summary>Chooses the part behind the card that was clicked, when the click landed on one.</summary>
     /// <param name="item">The item the card list reported as clicked.</param>
-    public void SelectPartFromItem(object? item) => SelectPart(item as DunnageCataloguePart);
+    public void SelectPartFromItem(object? item)
+    {
+        if (item is not DunnageCataloguePart part)
+        {
+            return;
+        }
+
+        SelectPart(part);
+        PartCardClicked?.Invoke(this, EventArgs.Empty);
+    }
 
     /// <summary>
     /// Records the pictures-only switch's own state, and does nothing when the report carried no state at all.

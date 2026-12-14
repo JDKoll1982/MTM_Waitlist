@@ -16,13 +16,44 @@ public sealed partial class GenericRequestDiePage : Page
     public GenericRequestDieViewModel ViewModel { get; }
 
     /// <summary>
-    /// Search as the term is typed, which is how the other search fields in this application answer: the dies
-    /// narrow as the person types, instead of appearing only when they have typed a whole number and pressed a
-    /// button. The step drops a read that lands after a later one, so a fast typist never sees an earlier term's
-    /// dies.
+    /// Record the term as it is typed, without asking the plant. The reads happen on Enter and when the box loses
+    /// focus, which are the two moments the requester is done typing. A change the step itself made — restoring a
+    /// die, or writing the number of the part that was clicked — is already what the step holds, so it is not
+    /// recorded again.
     /// </summary>
     private void OnSearchTextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
-        => ViewModel.SearchFromTyping(args.Reason == AutoSuggestionBoxTextChangeReason.UserInput, sender.Text);
+    {
+        if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput
+            || string.Equals(sender.Text, ViewModel.SearchText, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        ViewModel.NoteTypedTerm(sender.Text);
+    }
+
+    /// <summary>Read the term when the box loses focus, without requiring Enter or a button click.</summary>
+    private void OnSearchLostFocus(object sender, RoutedEventArgs e)
+    {
+        if (sender is AutoSuggestBox box
+            && !string.Equals(box.Text, ViewModel.SearchText, StringComparison.Ordinal))
+        {
+            ViewModel.NoteTypedTerm(box.Text);
+        }
+
+        _ = ViewModel.SearchOnFocusLostAsync();
+    }
+
+    /// <summary>Take a term submitted with Enter, or by clicking the search icon.</summary>
+    private void OnSearchQuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+    {
+        ViewModel.NoteTypedTerm(sender.Text);
+
+        if (ViewModel.SearchCommand.CanExecute(null))
+        {
+            _ = ViewModel.SearchCommand.ExecuteAsync(null);
+        }
+    }
 
     /// <summary>State the exact part behind the row that was clicked, so its dies can be shown.</summary>
     private void OnDiePartClicked(object sender, RoutedEventArgs e)

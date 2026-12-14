@@ -504,6 +504,14 @@ public sealed class GenericRequestLiveStepData : IGenericRequestStepData
             return draft.DieNumber;
         }
 
+        // A part request is about the part the requester stated, and that number is the detail the queue tells two
+        // requests raised from one part item apart. Without it every pickup or deliver part at the same work center
+        // looked like the same request, so a second part was refused as a duplicate.
+        if (!draft.RequiresDunnage && !draft.RequiresScrap && !draft.RequiresDie && draft.PartNumber.Length > 0)
+        {
+            return draft.PartNumber;
+        }
+
         return string.IsNullOrWhiteSpace(draft.Answer) ? null : draft.Answer;
     }
 
