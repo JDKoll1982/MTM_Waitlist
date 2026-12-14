@@ -35,7 +35,7 @@ public sealed class MachineFactsService : IMachineFacts
 
     private readonly IMySqlHelperServer _mySqlHelperServer;
     private readonly string _hostname;
-    private readonly string? _macAddress;
+    private readonly IReadOnlyList<string> _macAddresses;
 
     private ComputerRecord? _registeredComputer;
 
@@ -43,14 +43,34 @@ public sealed class MachineFactsService : IMachineFacts
     {
         _mySqlHelperServer = mySqlHelperServer ?? throw new ArgumentNullException(nameof(mySqlHelperServer));
         _hostname = Environment.MachineName.Trim();
-        _macAddress = ReadHardwareAddress();
+        _macAddresses = ReadHardwareAddresses();
+    }
+
+    /// <summary>
+    /// Creates the service over explicit machine facts, so a test can present the adapters a real machine holds.
+    /// </summary>
+    internal MachineFactsService(
+        IMySqlHelperServer mySqlHelperServer,
+        IReadOnlyList<string> macAddresses,
+        string? hostname = null)
+    {
+        _mySqlHelperServer = mySqlHelperServer ?? throw new ArgumentNullException(nameof(mySqlHelperServer));
+        _hostname = (hostname ?? Environment.MachineName).Trim();
+        _macAddresses = macAddresses ?? [];
     }
 
     /// <inheritdoc />
     public string Hostname => _hostname;
 
     /// <inheritdoc />
-    public string? MacAddress => _macAddress;
+    public string? MacAddress => _macAddresses.Count > 0 ? _macAddresses[0] : null;
+
+    /// <summary>Every address this machine presents, in the order they are preferred for its identity.</summary>
+    /// <remarks>
+    /// A machine can present more than one address — a Hyper-V or WSL adapter is operational on the same machine
+    /// as its physical one — so the registry read accepts any of them rather than only the preferred one.
+    /// </remarks>
+    internal IReadOnlyList<string> MacAddresses => _macAddresses;
 
     /// <inheritdoc />
     public ComputerRecord? RegisteredComputer => _registeredComputer;
@@ -59,7 +79,7 @@ public sealed class MachineFactsService : IMachineFacts
     public bool IsRegistered => _registeredComputer?.IsRegistered == true;
 
     /// <inheritdoc />
-    public bool HardwareIdentityReadable => !string.IsNullOrWhiteSpace(_macAddress);
+    public bool HardwareIdentityReadable => _macAddresses.Count > 0;
 
     /// <summary>
     /// Reads this machine's registry row and keeps it. Called by the launch pipeline's machine check; nothing
@@ -91,9 +111,12 @@ public sealed class MachineFactsService : IMachineFacts
 
         var row = Map(rows.FirstOrDefault());
 
-        // The name resolves the candidate and the hardware address confirms it. A row holding a different
-        // address is another machine that happens to share a name, so it is not this machine's record.
-        _registeredComputer = string.Equals(row?.MacAddressNormalized, _macAddress, StringComparison.OrdinalIgnoreCase)
+        // The name resolves the candidate and one of this machine's own hardware addresses confirms it. A row
+        // holding an address this machine does not present is another machine that happens to share a name, so
+        // it is not this machine's record. Every address is considered because a machine with a virtual adapter
+        // reports that adapter first and its physical address still identifies it.
+        _registeredComputer = row is not null
+            && _macAddresses.Any(address => string.Equals(row.MacAddressNormalized, address, StringComparison.OrdinalIgnoreCase))
             ? row
             : null;
 
@@ -107,17 +130,19 @@ public sealed class MachineFactsService : IMachineFacts
     public void Apply(ComputerRecord? registeredComputer) => _registeredComputer = registeredComputer;
 
     /// <summary>
-    /// This machine's hardware address, normalised to the form the store holds it in: lower case, hyphen
-    /// separated, one two-character group per byte.
+    /// Every hardware address this machine presents, normalised to the form the store holds them in: lower case,
+    /// hyphen separated, one two-character group per byte, with a physical adapter preferred over a virtual one.
     /// </summary>
     /// <remarks>
-    /// The first operational, physical adapter that reports a six-byte address wins. A virtual, tunnel or
-    /// loopback adapter is skipped because its address is not this machine's hardware identity; an adapter with
-    /// no address at all is skipped because it presents nothing to match on.
+    /// A Hyper-V, WSL, Docker, VPN or other virtual adapter is operational on the same machine as its physical
+    /// adapter, and enumeration order puts it first on some builds. Skipping virtual adapters entirely would leave
+    /// a machine that has only one with no identity at all, so they are ordered after the physical ones instead of
+    /// dropped. A tunnel or loopback adapter is skipped because its address is not this machine's hardware
+    /// identity; an adapter with no address at all is skipped because it presents nothing to match on.
     /// </remarks>
-    private static string? ReadHardwareAddress()
+    private static IReadOnlyList<string> ReadHardwareAddresses()
     {
-        NetworkInterface? candidate = null;
+        var candidates = new List<(string Address, bool IsVirtual)>();
 
         try
         {
@@ -137,23 +162,66 @@ public sealed class MachineFactsService : IMachineFacts
                     continue;
                 }
 
-                candidate = networkInterface;
-                break;
+                candidates.Add((
+                    Normalize(address.GetAddressBytes()),
+                    IsVirtualAdapter(networkInterface.Name, networkInterface.Description)));
             }
-
-            if (candidate is null)
-            {
-                return null;
-            }
-
-            return Normalize(candidate.GetPhysicalAddress().GetAddressBytes());
         }
         catch (NetworkInformationException)
         {
             // No adapter could be enumerated at all, which is exactly the "could not be read" case rather than
             // an error worth stopping a launch for.
-            return null;
+            return [];
         }
+
+        return OrderAddresses(candidates);
+    }
+
+    /// <summary>
+    /// Puts physical adapters before virtual ones and keeps one entry per address.
+    /// </summary>
+    internal static IReadOnlyList<string> OrderAddresses(IEnumerable<(string Address, bool IsVirtual)> candidates)
+        => candidates
+            .OrderBy(candidate => candidate.IsVirtual ? 1 : 0)
+            .Select(candidate => candidate.Address)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+    /// <summary>
+    /// Whether an adapter's own name and description identify it as a virtual one.
+    /// </summary>
+    /// <remarks>
+    /// <see cref="NetworkInterfaceType"/> reports a Hyper-V virtual adapter as <c>Ethernet</c>, so the type alone
+    /// cannot tell the two apart. The description is the fact Windows exposes, and these are the adapters this
+    /// plant's machines are known to carry.
+    /// </remarks>
+    internal static bool IsVirtualAdapter(string name, string description)
+    {
+        var text = $"{name} {description}";
+
+        string[] markers =
+        [
+            "hyper-v",
+            "virtual",
+            "vmware",
+            "vmnet",
+            "virtualbox",
+            "docker",
+            "wsl",
+            "vpn",
+            "tap-windows",
+            "tap adapter",
+            "wireguard",
+            "tailscale",
+            "zerotier",
+            "bluetooth",
+            "wan miniport",
+            "npcap",
+            "loopback",
+            "pseudo-interface",
+        ];
+
+        return markers.Any(marker => text.Contains(marker, StringComparison.OrdinalIgnoreCase));
     }
 
     private static string Normalize(byte[] bytes) =>

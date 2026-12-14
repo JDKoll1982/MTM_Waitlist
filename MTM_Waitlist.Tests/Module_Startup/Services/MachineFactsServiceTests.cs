@@ -178,6 +178,55 @@ public sealed class MachineFactsServiceTests
         Assert.IsNull(service.RegisteredComputer);
     }
 
+    [TestMethod]
+    public async Task Service_MachineFactsServiceTests_RefreshAsync_AcceptsARowMatchingAnyAddressTheMachinePresents()
+    {
+        // A machine with a Hyper-V or WSL adapter presents that adapter first, and its physical address is still
+        // the one the store holds. The registry row matches the second address, so the row is this machine's.
+        const string virtualAddress = "00-15-5d-32-71-cd";
+        const string physicalAddress = "d8-43-ae-47-d0-d6";
+
+        var stub = new StubMySqlHelperServer((System.Collections.Generic.Dictionary<string, object?>[])[RegistryRow(isRegistered: 1L, macAddress: physicalAddress)]);
+        var service = new MachineFactsService(stub, [virtualAddress, physicalAddress], "JOHNSPC");
+
+        Assert.IsTrue(await service.RefreshAsync());
+        Assert.IsTrue(service.IsRegistered);
+        Assert.AreEqual(physicalAddress, service.RegisteredComputer!.MacAddressNormalized);
+    }
+
+    [TestMethod]
+    public async Task Service_MachineFactsServiceTests_RefreshAsync_ARejectsARowMatchingNoAddressTheMachinePresents()
+    {
+        var stub = new StubMySqlHelperServer((System.Collections.Generic.Dictionary<string, object?>[])[RegistryRow(isRegistered: 1L, macAddress: "aa-bb-cc-dd-ee-ff")]);
+        var service = new MachineFactsService(stub, ["00-15-5d-32-71-cd", "d8-43-ae-47-d0-d6"], "JOHNSPC");
+
+        Assert.IsFalse(await service.RefreshAsync());
+        Assert.IsFalse(service.IsRegistered);
+    }
+
+    [TestMethod]
+    public void Service_MachineFactsServiceTests_OrderAddresses_PutsAPhysicalAdapterBeforeAVirtualOne()
+    {
+        var ordered = MachineFactsService.OrderAddresses(
+        [
+            ("00-15-5d-32-71-cd", true),
+            ("d8-43-ae-47-d0-d6", false),
+            ("D8-43-AE-47-D0-D6", false),
+        ]);
+
+        CollectionAssert.AreEqual(
+            new[] { "d8-43-ae-47-d0-d6", "00-15-5d-32-71-cd" },
+            ordered.ToArray(),
+            "the physical adapter is preferred and a repeated address is kept once");
+    }
+
+    [TestMethod]
+    public void Service_MachineFactsServiceTests_IsVirtualAdapter_RecognisesAHyperVAdapterAndNotAPhysicalOne()
+    {
+        Assert.IsTrue(MachineFactsService.IsVirtualAdapter("vEthernet (WSL (Hyper-V firewall))", "Hyper-V Virtual Ethernet Adapter"));
+        Assert.IsFalse(MachineFactsService.IsVirtualAdapter("Ethernet", "Intel(R) Ethernet Controller (3) I225-V"));
+    }
+
     /// <summary>One registry row as the lookup returns it, in the column names the mapping reads.</summary>
     private static Dictionary<string, object?> RegistryRow(object isRegistered, string? macAddress = null) => new()
     {
