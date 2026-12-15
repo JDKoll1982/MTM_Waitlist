@@ -18,11 +18,12 @@
 -- live: the part has no operation at that sequence.
 --
 -- IsLastOperation carries the plant's own typing rule, given by IT on 2026-11-04: the last operation the work
--- order still has to run produces the finished good, and every other operation is work in progress. A WIP tag
--- prints the resource the part goes to next, and "Outside Service" is one of those next-resource names rather
--- than a type of its own, because subcontracted work is routed to the OUTSIDE_SERVICE shop resource. An
--- earlier version of this script treated that resource as a type, and the step told the requester that a part
--- the WIP floor holds 573 units of was not inventoried.
+-- order still has to run produces the finished good, and every other operation is work in progress. Revised: a
+-- sequence whose next resource is OUTSIDE_SERVICE is outside service even when it is the last operation, and it
+-- prints the WIP (in-process) label. A WIP tag prints the resource the part goes to next, and "Outside Service"
+-- is one of those next-resource names rather than a type of its own, because subcontracted work is routed to
+-- the OUTSIDE_SERVICE shop resource. An earlier version of this script treated that resource as a type, and the
+-- step told the requester that a part the WIP floor holds 573 units of was not inventoried.
 --
 -- WHO OWNS THE QUANTITY is still the operation's state, not its type: an operation still open has its material
 -- on the floor by part and sequence, and one already closed has it in Infor Visual by part number (FR-009).

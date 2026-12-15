@@ -8,9 +8,10 @@ namespace MTM_Waitlist.Mock.Models;
 /// row still says which relation named it.
 /// </para>
 /// <para>
-/// <see cref="IsLastOperation"/> and <see cref="NextResource"/> carry the plant's own typing rule — the last
-/// operation a work order still has to run produces the finished good, and every other operation is work in
-/// progress — and <see cref="CancelledOnly"/> marks a sequence none of whose operations is still live.
+/// <see cref="IsLastOperation"/> and <see cref="NextResourceId"/> carry the plant's own typing rule — a next
+/// resource of OUTSIDE_SERVICE is outside service even on the last operation; otherwise the last operation a
+/// work order still has to run produces the finished good and every other operation is work in progress — and
+/// <see cref="CancelledOnly"/> marks a sequence none of whose operations is still live.
 /// </para>
 /// </remarks>
 public sealed record VisualPartSequencesRow

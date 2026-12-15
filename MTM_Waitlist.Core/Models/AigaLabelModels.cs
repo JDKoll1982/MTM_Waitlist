@@ -5,10 +5,10 @@ public enum AigaLabelKind
 {
     None,
 
-    /// <summary>The last available sequence for the part: <c>MTAIGARPT1</c>.</summary>
+    /// <summary>The last available sequence for the part, unless its next resource is OUTSIDE_SERVICE: <c>MTAIGARPT1</c>.</summary>
     FinishedPart,
 
-    /// <summary>Work in process or outside service (an earlier sequence): <c>MTAIGARPT2</c> with any next step.</summary>
+    /// <summary>Work in process, or outside service even on the last sequence: <c>MTAIGARPT2</c> with any next step.</summary>
     InProcessPart,
 }
 

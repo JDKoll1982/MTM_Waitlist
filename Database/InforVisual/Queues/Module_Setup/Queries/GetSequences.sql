@@ -30,17 +30,5 @@ INNER JOIN OPERATION AS o
 WHERE
     wo.BASE_ID = @NormalizedWorkOrderTrimmed
     AND wo.PART_ID = @PartNumber
-    AND EXISTS
-    (
-        SELECT 1
-        FROM REQUIREMENT AS req
-        WHERE req.WORKORDER_TYPE = wo.TYPE
-            AND req.WORKORDER_BASE_ID = wo.BASE_ID
-            AND req.WORKORDER_LOT_ID = wo.LOT_ID
-            AND req.WORKORDER_SPLIT_ID = wo.SPLIT_ID
-            AND req.WORKORDER_SUB_ID = wo.SUB_ID
-            AND req.OPERATION_SEQ_NO = o.SEQUENCE_NO
-            AND req.PART_ID IS NOT NULL
-    )
 ORDER BY
     o.SEQUENCE_NO;

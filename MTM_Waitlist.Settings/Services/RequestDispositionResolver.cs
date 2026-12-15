@@ -10,8 +10,9 @@ namespace MTM_Waitlist.Module_Settings.Services;
 /// <summary>
 /// End-to-end FG / WIP / Outside Service resolution for a finished-product part on a work center's active setup
 /// job. Shape 10 (<c>part_sequences</c>) supplies the part's available sequences and the shared
-/// <see cref="PartProcessResolver"/> applies the plant rule: last sequence is finished goods; an earlier sequence
-/// with next resource <c>OUTSIDE_SERVICE</c> is outside service; every other sequence is work in process. Shape 5
+/// <see cref="PartProcessResolver"/> applies the plant rule: a next resource <c>OUTSIDE_SERVICE</c> is outside
+/// service even on the last sequence; otherwise the last sequence is finished goods; every other sequence is work
+/// in process. Shape 5
 /// supplies the part's type and the floor read supplies only whether non-conforming stock exists — NCM stock never
 /// changes the part number's process.
 /// </summary>
@@ -72,8 +73,9 @@ public sealed class RequestDispositionResolver
     }
 
     /// <summary>
-    /// Resolves the job's production disposition from the part's available sequences (last = finished goods,
-    /// next resource <c>OUTSIDE_SERVICE</c> = outside service, otherwise work in process), the part's own
+    /// Resolves the job's production disposition from the part's available sequences (next resource
+    /// <c>OUTSIDE_SERVICE</c> = outside service even on the last sequence, otherwise last = finished goods and
+    /// every other sequence = work in process), the part's own
     /// <b>type</b>, whether the job's next step is outside service, and the independent NCM floor signal.
     /// </summary>
     /// <param name="workOrder">The active job's work order.</param>

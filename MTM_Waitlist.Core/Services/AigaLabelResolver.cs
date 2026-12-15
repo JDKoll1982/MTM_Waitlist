@@ -70,9 +70,10 @@ public static class AigaLabelResolver
             employeeNumber = Normalize(signedInEmployeeNumber);
         }
 
-        // The same sequence rule the work-order flow uses: the last available sequence is finished goods; an
-        // earlier sequence whose next resource is OUTSIDE_SERVICE is outside service, and every other sequence is
-        // work in process. Both of those print the In Process label, with their next resource named on it.
+        // The same sequence rule the work-order flow uses: a sequence whose next resource is OUTSIDE_SERVICE is
+        // outside service even when it is the last one; otherwise the last available sequence is finished goods,
+        // and every other sequence is work in process. Work in process and outside service print the In Process
+        // label, with their next resource named on it.
         var kind = PartProcessResolver.Classify(chosen.IsLastOperation, chosen.NextResourceId)
             == PartProcessKind.FinishedGoods
             ? AigaLabelKind.FinishedPart

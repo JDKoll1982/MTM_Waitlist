@@ -6,8 +6,9 @@
 -- Parameters: none (the driver population is enumerated here)
 --
 -- Scope: for every ADDRESSABLE open work order (STATUS in 'R','U','F'; see the addressability guard
---        below) its own order part's operation sequences that carry at least one requirement row —
---        exactly the rows GetSequences.sql returns for that (work order, part) pair.
+--        below) its own order part's routing operation sequences — exactly the rows GetSequences.sql
+--        returns for that (work order, part) pair. Operations are not required to carry a REQUIREMENT
+--        row: later routing steps (for example an in-house operation or outside service) may have none.
 --
 -- Projection contract (must match VisualReadShapeCatalog + sp_visual_operation_sequences_refresh):
 --   NormalizedWorkOrder, PartNumber (input keys), SequenceNumber, Description (outputs).
@@ -37,18 +38,6 @@ WHERE
     AND LEN(LTRIM(RTRIM(wo.BASE_ID))) = 9
     AND LTRIM(RTRIM(wo.BASE_ID)) LIKE 'WO-%'
     AND SUBSTRING(LTRIM(RTRIM(wo.BASE_ID)), 4, 6) NOT LIKE '%[^0-9]%'
-    AND EXISTS
-    (
-        SELECT 1
-        FROM REQUIREMENT AS req
-        WHERE req.WORKORDER_TYPE = wo.TYPE
-            AND req.WORKORDER_BASE_ID = wo.BASE_ID
-            AND req.WORKORDER_LOT_ID = wo.LOT_ID
-            AND req.WORKORDER_SPLIT_ID = wo.SPLIT_ID
-            AND req.WORKORDER_SUB_ID = wo.SUB_ID
-            AND req.OPERATION_SEQ_NO = o.SEQUENCE_NO
-            AND req.PART_ID IS NOT NULL
-    )
 ORDER BY
     NormalizedWorkOrder,
     PartNumber,

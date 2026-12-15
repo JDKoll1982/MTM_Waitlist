@@ -59,7 +59,19 @@ public sealed class AigaLabelServiceTests
         Assert.AreEqual(PartProcessKind.OutsideService, PartProcessResolver.Classify(false, "OUTSIDE SERVICE"));
         Assert.AreEqual(PartProcessKind.OutsideService, PartProcessResolver.Classify(false, "OUTSIDE_SERVICE"));
         Assert.AreEqual(PartProcessKind.WorkInProcess, PartProcessResolver.Classify(false, "252-GRP"));
-        Assert.AreEqual(PartProcessKind.FinishedGoods, PartProcessResolver.Classify(true, "OUTSIDE_SERVICE"));
+        Assert.AreEqual(PartProcessKind.OutsideService, PartProcessResolver.Classify(true, "OUTSIDE_SERVICE"));
+    }
+
+    [TestMethod]
+    public void Resolve_LastOperationWithOutsideServiceNextResource_ChoosesInProcessLabel()
+    {
+        var resolution = AigaLabelResolver.Resolve(
+            new AigaLabelContext("S22919", WorkOrder: "WO-055298", Sequence: "20"),
+            [Row("20", lastOperation: true, operationStatus: "R", workOrderBase: "WO-055298", nextResourceId: "OUTSIDE_SERVICE")]);
+
+        Assert.AreEqual(AigaLabelKind.InProcessPart, resolution.Kind);
+        Assert.AreEqual("In Process Part Label", resolution.LabelTitle);
+        Assert.AreEqual("OUTSIDE_SERVICE", resolution.NextResourceId);
     }
 
     [TestMethod]

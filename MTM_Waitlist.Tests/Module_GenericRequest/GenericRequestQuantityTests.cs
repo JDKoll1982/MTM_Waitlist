@@ -82,6 +82,50 @@ public sealed class GenericRequestQuantityTests
     }
 
     [TestMethod]
+    public async Task Audit_GenericRequestQuantityTests_A_LastOperationWithOutsideServiceNextResourceIsOutsideService()
+    {
+        var floor = new RecordingFloor((System.Collections.Generic.Dictionary<string, object?>[])[Row(("OperationQuantity", 5), ("LocationCount", 1))]);
+        var executor = new FakeVisualQueryExecutor((script, _) =>
+        {
+            if (script.EndsWith("GetPartSequences.sql", StringComparison.OrdinalIgnoreCase))
+            {
+                return VisualQueryOutcome.Ok(
+                    (System.Collections.Generic.IReadOnlyDictionary<string, object?>[])
+                    [
+                        Row(
+                            ("Sequence", "20"),
+                            ("OperationStatus", "R"),
+                            ("IsLastOperation", 1),
+                            ("NextResourceId", "OUTSIDE_SERVICE"),
+                            ("NextResource", "Outside Service"),
+                            ("CancelledOnly", 0)),
+                    ]);
+            }
+
+            if (script.EndsWith(StateScript, StringComparison.OrdinalIgnoreCase))
+            {
+                return VisualQueryOutcome.Ok(
+                    (System.Collections.Generic.IReadOnlyDictionary<string, object?>[])
+                    [
+                        Row(("OperationStatus", "R"), ("IsLastOperation", 1), ("NextResource", "")),
+                    ]);
+            }
+
+            return VisualQueryOutcome.Ok(
+                (System.Collections.Generic.IReadOnlyDictionary<string, object?>[])
+                [
+                    Row(("WarehouseQuantity", 30m)),
+                ]);
+        });
+
+        var partData = GenericRequestReadShapes.PartData(executor, new WipFloorInventoryService(floor));
+        var reading = await partData.ReadQuantityAsync("100-AAA", "20");
+
+        Assert.AreEqual(GenericRequestPartStage.OutsideService, reading.Stage);
+        Assert.AreEqual("Outside Service", reading.NextResource);
+    }
+
+    [TestMethod]
     public async Task Audit_GenericRequestQuantityTests_ProcessStageComesFromThePartsAvailableSequences()
     {
         var cases = new (string Sequence, int IsLast, string NextResourceId, string NextResource, GenericRequestPartStage Expected)[]

@@ -67,6 +67,24 @@ public sealed class RequestDispositionResolverTests
         Assert.IsTrue(classification.IsOutsideServiceWork);
     }
 
+    [TestMethod]
+    public async Task Service_RequestDispositionResolverTests_GetClassificationAsync_LastSequenceWithOutsideServiceNextResourceIsOutsideServiceWorkInProcess()
+    {
+        var resolver = Create(
+            SequenceRow("19", isLast: false, nextResourceId: "252-GRP"),
+            SequenceRow("29", isLast: true, nextResourceId: "OUTSIDE_SERVICE", operationStatus: "R"));
+
+        var classification = await resolver.GetClassificationAsync(
+            "WO-074784",
+            "53.2116.30.FB",
+            "100-03",
+            sequence: "29");
+
+        Assert.AreEqual(RequestDisposition.WorkInProcess, classification.Disposition);
+        Assert.AreEqual(RequestDisposition.WorkInProcess, classification.ProductDisposition);
+        Assert.IsTrue(classification.IsOutsideServiceWork);
+    }
+
     private static RequestDispositionResolver Create(params VisualPartSequencesRow[] sequences)
     {
         var dispositionRow = new VisualDispositionInputRow

@@ -22,11 +22,13 @@
 --   "It reviews the ops. If it's the last op available of the work order it concludes that and points to a
 --    specific print format (FG tag). Otherwise it uses WIP tag file. The Outside Service label is still the
 --    WIP label ... every WIP tag puts 'Next resource' on the tag ... resource ID for O/S is 'Outside Service'."
--- So there are exactly two types: the last operation the order still has to run is the finished good, and
--- every other operation is work in progress. "Outside Service" is not a type at all — it is the name a WIP
--- tag prints on its Next resource line, because subcontracted work is routed to the OUTSIDE_SERVICE shop
--- resource. An earlier version of this script treated that resource as a type of its own, and the step then
--- told the requester that a part the floor holds 573 units of was not inventoried.
+-- So there are exactly two label types: the last operation the order still has to run is the finished good,
+-- and every other operation is work in progress. Revised: a sequence whose next resource is OUTSIDE_SERVICE
+-- is outside service even when it is the last operation, and outside service still prints the WIP (in-process)
+-- label; "Outside Service" is the name a WIP tag prints on its Next resource line, because subcontracted work
+-- is routed to the OUTSIDE_SERVICE shop resource. An earlier version of this script treated that resource as
+-- a type of its own, and the step then told the requester that a part the floor holds 573 units of was not
+-- inventoried.
 --
 -- IsLastOperation is 1 when nothing later in the same work order's routing is still to be run, counting a
 -- closed operation as already run. NextResource is the resource the part goes to after this operation, which

@@ -11,8 +11,9 @@ public enum PartProcessKind
 
 /// <summary>
 /// The single rule both the work-order request flow and the AIGA label flow use to classify a part's process:
-/// the last available sequence is finished goods; otherwise a next resource of OUTSIDE_SERVICE is outside service;
-/// every other sequence is work in process. Non-conforming stock never changes this rule.
+/// a next resource of OUTSIDE_SERVICE is outside service, even on the last sequence; otherwise the last available
+/// sequence is finished goods; every other sequence is work in process. Outside service prints the in-process label.
+/// Non-conforming stock never changes this rule.
 /// </summary>
 public static class PartProcessResolver
 {
@@ -20,13 +21,13 @@ public static class PartProcessResolver
 
     public static PartProcessKind Classify(bool isLastOperation, string? nextResourceId)
     {
-        if (isLastOperation)
+        if (IsOutsideService(nextResourceId))
         {
-            return PartProcessKind.FinishedGoods;
+            return PartProcessKind.OutsideService;
         }
 
-        return IsOutsideService(nextResourceId)
-            ? PartProcessKind.OutsideService
+        return isLastOperation
+            ? PartProcessKind.FinishedGoods
             : PartProcessKind.WorkInProcess;
     }
 

@@ -31,8 +31,9 @@
 --     any other resource               -> WIP
 --     no operation after the job's own -> HasCustomerDemand decides (see below)
 --   Outside service is deliberately not a disposition of its own (IT, 2026-11-04): the plant's tag application
+--   prints the WIP format when the next resource is OUTSIDE_SERVICE even on the last operation, and otherwise
 --   prints the FG format for the last operation a work order still has to run and the WIP format for every other
---   one, and the O/S label is still a WIP label carrying a "Next resource" line. This read is what offers the
+--   one; the O/S label is still a WIP label carrying a "Next resource" line. This read is what offers the
 --   pickup-outside-service Item, not what types the part.
 --   HasCustomerDemand is the FG/WIP discriminator once nothing follows in the routing: a part the plant sells (it
 --   has customer-order lines) is the end product, and a part nothing buys exists only to feed another work order,

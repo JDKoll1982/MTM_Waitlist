@@ -10,10 +10,10 @@ public enum GenericRequestPartStage
     /// <summary>An operation the order still has to run, and not its last: the part is work in process.</summary>
     Wip,
 
-    /// <summary>The last available sequence for the part, which produces the finished good.</summary>
+    /// <summary>The last available sequence for the part, unless its next resource is OUTSIDE_SERVICE: it produces the finished good.</summary>
     FinishedGood,
 
-    /// <summary>The sequence's next resource is OUTSIDE_SERVICE: the part is at outside service.</summary>
+    /// <summary>The sequence's next resource is OUTSIDE_SERVICE, even on the last sequence: the part is at outside service.</summary>
     OutsideService,
 
     /// <summary>Visual records no operation state for the sequence, so the floor is read first.</summary>
