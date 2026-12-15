@@ -12,20 +12,38 @@
     <UserControl.Resources>
     </UserControl.Resources>
 
-    <StackPanel Spacing="16">
+    <StackPanel Spacing="12">
 
-        <!-- The part, large, with the system that answered as a badge beside it. -->
+        <!-- The part, its stock icon, and the system that answered as a badge beside it. -->
         <Grid ColumnSpacing="12">
             <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
+            <Border
+                Grid.Column="0"
+                Width="40"
+                Height="40"
+                VerticalAlignment="Center"
+                Background="{ThemeResource AccentFillColorDefaultBrush}"
+                CornerRadius="10">
+                <FontIcon
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    FontSize="20"
+                    Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                    Glyph="&#xE7B8;" />
+            </Border>
+
             <TextBlock
                 x:Name="PartNumberText"
-                Grid.Column="0"
+                Grid.Column="1"
                 VerticalAlignment="Center"
                 AutomationProperties.AutomationId="PartStockDialog_PartNumber"
+                FontSize="24"
+                FontWeight="SemiBold"
                 IsTextSelectionEnabled="True"
                 Style="{ThemeResource TitleTextBlockStyle}"
                 Text="{x:Bind ViewModel.PartNumber, Mode=OneWay}"
@@ -33,124 +51,196 @@
 
             <Border
                 x:Name="SourceBadge"
-                Grid.Column="1"
-                Padding="12,4"
+                Grid.Column="2"
+                Padding="12,5"
                 VerticalAlignment="Center"
                 AutomationProperties.AutomationId="PartStockDialog_Source"
                 AutomationProperties.Name="{x:Bind ViewModel.SourceLabelText}"
                 Background="{ThemeResource AccentFillColorDefaultBrush}"
-                CornerRadius="12"
+                CornerRadius="999"
                 Visibility="{x:Bind ViewModel.HasAnswer, Mode=OneWay}">
                 <TextBlock
+                    FontWeight="SemiBold"
                     Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
                     Style="{ThemeResource CaptionTextBlockStyle}"
                     Text="{x:Bind ViewModel.SourceText, Mode=OneWay}" />
             </Border>
         </Grid>
 
-        <TextBlock
-            x:Name="SourceNoteTextBlock"
-            AutomationProperties.AutomationId="PartStockDialog_SourceNote"
-            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-            Style="{ThemeResource CaptionTextBlockStyle}"
-            Text="{x:Bind ViewModel.SourceNoteText, Mode=OneWay}"
-            TextWrapping="Wrap"
-            Visibility="{x:Bind ViewModel.HasSourceNote, Mode=OneWay}" />
-
-        <StackPanel
-            x:Name="LoadingPanel"
-            Orientation="Horizontal"
-            Spacing="12"
-            Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}">
-            <muxc:ProgressRing
-                Width="24"
-                Height="24"
-                AutomationProperties.AutomationId="PartStockDialog_Progress"
-                IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
-            <TextBlock VerticalAlignment="Center" Text="{x:Bind ViewModel.LoadingText}" />
-        </StackPanel>
-
-        <!-- Column headers, then one row per location. -->
-        <Grid x:Name="LocationHeaderRow" ColumnSpacing="12" Visibility="{x:Bind ViewModel.HasLocations, Mode=OneWay}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="140" />
-            </Grid.ColumnDefinitions>
-            <TextBlock
-                Grid.Column="0"
-                Style="{ThemeResource BodyStrongTextBlockStyle}"
-                Text="{x:Bind ViewModel.LocationHeaderText}" />
-            <TextBlock
-                Grid.Column="1"
-                HorizontalTextAlignment="Right"
-                Style="{ThemeResource BodyStrongTextBlockStyle}"
-                Text="{x:Bind ViewModel.QuantityHeaderText}" />
+        <!-- A saved-copy explanation sits in its own note strip so it is not mistaken for a caption. -->
+        <Grid Visibility="{x:Bind ViewModel.HasSourceNote, Mode=OneWay}">
+            <Border
+                Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8" />
+            <Border
+                Width="3"
+                HorizontalAlignment="Left"
+                Background="{ThemeResource AccentFillColorDefaultBrush}"
+                CornerRadius="8,0,0,8" />
+            <StackPanel
+                Padding="10,8"
+                Orientation="Horizontal"
+                Spacing="8">
+                <FontIcon
+                    VerticalAlignment="Top"
+                    FontSize="14"
+                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                    Glyph="&#xE946;" />
+                <TextBlock
+                    x:Name="SourceNoteTextBlock"
+                    AutomationProperties.AutomationId="PartStockDialog_SourceNote"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Style="{ThemeResource CaptionTextBlockStyle}"
+                    Text="{x:Bind ViewModel.SourceNoteText, Mode=OneWay}"
+                    TextWrapping="WrapWholeWords" />
+            </StackPanel>
         </Grid>
 
-        <ScrollViewer
-            MaxHeight="280"
-            VerticalScrollBarVisibility="Auto"
-            Visibility="{x:Bind ViewModel.ShowsStockRows, Mode=OneWay}">
-            <StackPanel>
-                <ItemsControl
-                    x:Name="LocationList"
-                    AutomationProperties.AutomationId="PartStockDialog_Locations"
-                    ItemsSource="{x:Bind ViewModel.Locations}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:PartStockLocationItem">
-                            <Grid Padding="0,4" ColumnSpacing="12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="140" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="{x:Bind Location}" TextTrimming="CharacterEllipsis" />
-                                <TextBlock
-                                    Grid.Column="1"
-                                    HorizontalTextAlignment="Right"
-                                    Text="{x:Bind QuantityText}" />
-                            </Grid>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-
-                <!--
-                    The part-wide total, drawn as the list's own last row rather than as a card above it: the same
-                    two columns, the same row height and the same type as the rows it follows, closed off by one
-                    hairline. It scrolls with the list it belongs to.
-                -->
-                <Border
-                    x:Name="TotalRow"
-                    Padding="0,4"
-                    BorderBrush="{ThemeResource SurfaceStrokeColorDefaultBrush}"
-                    BorderThickness="0,1,0,0"
-                    Visibility="{x:Bind ViewModel.HasTotal, Mode=OneWay}">
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="140" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock
-                            Grid.Column="0"
-                            Style="{ThemeResource BodyStrongTextBlockStyle}"
-                            Text="{x:Bind ViewModel.TotalLabelText}" />
-                        <TextBlock
-                            x:Name="TotalValue"
-                            Grid.Column="1"
-                            HorizontalTextAlignment="Right"
-                            AutomationProperties.AutomationId="PartStockDialog_Total"
-                            Style="{ThemeResource BodyStrongTextBlockStyle}"
-                            Text="{x:Bind ViewModel.TotalText, Mode=OneWay}" />
-                    </Grid>
-                </Border>
+        <!-- Loading is a centred section card so the dialog never reads as empty while it works. -->
+        <Border
+            x:Name="LoadingPanel"
+            Padding="20"
+            Style="{StaticResource RequestDialogSectionCardStyle}"
+            Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}">
+            <StackPanel
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Orientation="Horizontal"
+                Spacing="12">
+                <muxc:ProgressRing
+                    Width="24"
+                    Height="24"
+                    AutomationProperties.AutomationId="PartStockDialog_Progress"
+                    IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
+                <TextBlock VerticalAlignment="Center" Text="{x:Bind ViewModel.LoadingText}" />
             </StackPanel>
-        </ScrollViewer>
+        </Border>
 
-        <TextBlock
-            x:Name="EmptyTextBlock"
-            AutomationProperties.AutomationId="PartStockDialog_Empty"
-            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-            Text="{x:Bind ViewModel.EmptyText, Mode=OneWay}"
-            TextWrapping="Wrap"
-            Visibility="{x:Bind ViewModel.HasEmptyText, Mode=OneWay}" />
+        <!-- The part-wide total is the dialog's headline figure, above the location breakdown. -->
+        <Border
+            x:Name="TotalRow"
+            Padding="12,12,16,12"
+            Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+            Style="{StaticResource RequestDialogSectionCardStyle}"
+            Visibility="{x:Bind ViewModel.HasTotal, Mode=OneWay}">
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    Grid.Column="0"
+                    VerticalAlignment="Center"
+                    Style="{StaticResource RequestDialogFieldLabelStyle}"
+                    Text="{x:Bind ViewModel.TotalLabelText}" />
+                <TextBlock
+                    x:Name="TotalValue"
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    AutomationProperties.AutomationId="PartStockDialog_Total"
+                    FontSize="28"
+                    FontWeight="SemiBold"
+                    Style="{ThemeResource TitleTextBlockStyle}"
+                    Text="{x:Bind ViewModel.TotalText, Mode=OneWay}" />
+            </Grid>
+        </Border>
+
+        <!-- Column headers, then one row per location in a bordered card. -->
+        <Border
+            Padding="12,8,12,4"
+            Style="{StaticResource RequestDialogSectionCardStyle}"
+            Visibility="{x:Bind ViewModel.HasLocations, Mode=OneWay}">
+            <StackPanel Spacing="0">
+                <Grid
+                    x:Name="LocationHeaderRow"
+                    Padding="0,4,0,8"
+                    ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="140" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock
+                        Grid.Column="0"
+                        Style="{StaticResource RequestDialogFieldLabelStyle}"
+                        Text="{x:Bind ViewModel.LocationHeaderText}" />
+                    <TextBlock
+                        Grid.Column="1"
+                        HorizontalTextAlignment="Right"
+                        Style="{StaticResource RequestDialogFieldLabelStyle}"
+                        Text="{x:Bind ViewModel.QuantityHeaderText}" />
+                </Grid>
+
+                <ScrollViewer
+                    MaxHeight="280"
+                    VerticalScrollBarVisibility="Auto">
+                    <ItemsControl
+                        x:Name="LocationList"
+                        AutomationProperties.AutomationId="PartStockDialog_Locations"
+                        ItemsSource="{x:Bind ViewModel.Locations}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PartStockLocationItem">
+                                <Border
+                                    Padding="0,8"
+                                    BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                                    BorderThickness="0,1,0,0">
+                                    <Grid ColumnSpacing="10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="140" />
+                                        </Grid.ColumnDefinitions>
+                                        <FontIcon
+                                            Grid.Column="0"
+                                            VerticalAlignment="Center"
+                                            FontSize="13"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Glyph="&#xE707;" />
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Text="{x:Bind Location}"
+                                            TextTrimming="CharacterEllipsis" />
+                                        <TextBlock
+                                            Grid.Column="2"
+                                            HorizontalTextAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                            Text="{x:Bind QuantityText}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </StackPanel>
+        </Border>
+
+        <!-- Empty, total-only and unavailable answers use the same calm section-card treatment. -->
+        <Border
+            Padding="20"
+            Style="{StaticResource RequestDialogSectionCardStyle}"
+            Visibility="{x:Bind ViewModel.HasEmptyText, Mode=OneWay}">
+            <StackPanel
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Orientation="Horizontal"
+                Spacing="12">
+                <FontIcon
+                    VerticalAlignment="Center"
+                    FontSize="20"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Glyph="&#xE946;" />
+                <TextBlock
+                    x:Name="EmptyTextBlock"
+                    VerticalAlignment="Center"
+                    AutomationProperties.AutomationId="PartStockDialog_Empty"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Text="{x:Bind ViewModel.EmptyText, Mode=OneWay}"
+                    TextAlignment="Center"
+                    TextWrapping="WrapWholeWords" />
+            </StackPanel>
+        </Border>
     </StackPanel>
 </UserControl>

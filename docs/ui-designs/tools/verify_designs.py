@@ -121,6 +121,12 @@ def check_workflow(design, report, diagrams):
     except (render.RenderError, diagram_context.DiagramError) as error:
         check_unmapped_flow(design, report, str(error))
         return
+    if not document["spec_path"].is_file():
+        check_unmapped_flow(
+            design,
+            report,
+            f"workflow '{design.get('workflow')}' has no diagram spec in docs/diagrams/tools")
+        return
     spec = json.loads(document["spec_path"].read_text(encoding="utf-8"))
     sheets = spec.get("sheets") or []
     for reference in design.get("workflow_refs") or []:

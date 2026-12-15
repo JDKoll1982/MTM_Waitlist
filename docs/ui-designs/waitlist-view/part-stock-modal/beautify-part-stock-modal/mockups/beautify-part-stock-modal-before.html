@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>BEFORE — current part stock modal</title>
+  <link rel="stylesheet" href="../../../../tools/mockup/mockup.css">
+  <style>
+    body { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    .variant-banner, .titlebar { flex: 0 0 auto; }
+    .app-frame { position: relative; flex: 1 1 auto; min-height: 0; background: var(--layer); overflow: hidden; }
+    .app-shell { display: flex; height: 100%; opacity: .55; pointer-events: none; }
+    .app-shell .page { padding: 24px 32px; gap: 16px; }
+    .skeleton { height: 92px; border: 1px solid var(--card-stroke); border-radius: 12px; background: var(--card-bg); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .skeleton .line { height: 12px; border-radius: 6px; background: var(--divider); }
+    .skeleton .line.short { width: 35%; }
+    .skeleton .line.medium { width: 55%; }
+    .stock-backdrop { padding: 8px; }
+    .stock-dialog { width: 720px; max-width: 100%; max-height: calc(100vh - 80px); overflow: auto; padding: 18px 24px; gap: 12px; }
+    .window-header { display: flex; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 600; color: var(--text-primary); }
+    .current-stack { display: flex; flex-direction: column; gap: 16px; }
+    .current-header { display: flex; align-items: center; gap: 12px; }
+    .current-part { flex: 1 1 auto; min-width: 0; font-size: 28px; font-weight: 600; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .current-badge { flex: 0 0 auto; padding: 4px 12px; border-radius: 12px; background: var(--accent); color: var(--accent-text); font-size: 12px; font-weight: 400; line-height: 1.35; }
+    .current-header-row { display: grid; grid-template-columns: 1fr 140px; gap: 12px; font-size: 14px; font-weight: 600; }
+    .current-header-row .qty, .current-row .qty, .current-total .qty { text-align: right; }
+    .current-list { display: flex; flex-direction: column; }
+    .current-row { display: grid; grid-template-columns: 1fr 140px; gap: 12px; padding: 4px 0; font-size: 14px; }
+    .current-total { display: grid; grid-template-columns: 1fr 140px; gap: 12px; padding: 4px 0; border-top: 1px solid var(--divider); font-size: 14px; font-weight: 600; }
+    .dialog-footer { display: flex; justify-content: flex-end; }
+    .dialog-footer .button { min-height: 32px; }
+  </style>
+</head>
+<body class="mockup" data-variant="before">
+  <span class="state" id="state-default"></span>
+
+  <div class="variant-banner">
+    BEFORE — CURRENT IMPLEMENTATION
+    <span class="provenance">reconstruction from Module_Waitlist/Views/PartStockDialog.xaml</span>
+  </div>
+
+  <div class="titlebar">
+    <span class="caption">MTM Waitlist</span>
+    <span class="glyph">— □ ✕</span>
+  </div>
+
+  <div class="app-frame">
+    <div class="app-shell" aria-hidden="true">
+      <nav class="nav">
+        <div class="item selected"><span class="icon">▤</span> Waitlist</div>
+        <div class="item"><span class="icon">▦</span> Setup</div>
+        <div class="item"><span class="icon">⚙</span> Settings</div>
+      </nav>
+      <main class="page">
+        <div class="skeleton"><div class="line short"></div><div class="line medium"></div><div class="line"></div></div>
+        <div class="skeleton"><div class="line short"></div><div class="line medium"></div><div class="line"></div></div>
+        <div class="skeleton"><div class="line short"></div><div class="line medium"></div><div class="line"></div></div>
+      </main>
+    </div>
+
+    <div class="dialog-backdrop stock-backdrop">
+      <div class="dialog stock-dialog" role="dialog" aria-modal="true" aria-label="Part stock">
+        <div class="window-header">Part stock</div>
+
+        <div class="current-stack">
+          <div class="current-header">
+            <div class="current-part">FGT0002000</div>
+            <span class="current-badge">WIP App</span>
+          </div>
+
+          <div class="current-header-row">
+            <span>Location</span>
+            <span class="qty">Quantity</span>
+          </div>
+
+          <div class="current-list">
+            <div class="current-row"><span>A-1</span><span class="qty">7</span></div>
+            <div class="current-row"><span>B-2</span><span class="qty">5</span></div>
+          </div>
+
+          <div class="current-total">
+            <span>Total on hand</span>
+            <span class="qty">12</span>
+          </div>
+        </div>
+
+        <div class="dialog-footer">
+          <button class="button">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

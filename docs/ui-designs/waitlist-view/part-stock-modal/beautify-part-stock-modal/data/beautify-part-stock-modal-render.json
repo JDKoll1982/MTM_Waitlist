@@ -1,0 +1,186 @@
+{
+ "renderer": "headless Microsoft Edge",
+ "edge": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+ "rendered_at": "2026-12-15T13:39:15-06:00",
+ "viewports": [
+  {
+   "name": "wide",
+   "width": 1600,
+   "height": 1000,
+   "scale": 1.0
+  },
+  {
+   "name": "medium",
+   "width": 1280,
+   "height": 800,
+   "scale": 1.0
+  },
+  {
+   "name": "minimum",
+   "width": 900,
+   "height": 500,
+   "scale": 1.0
+  }
+ ],
+ "states": [
+  {
+   "name": "default",
+   "applies_to": [
+    "before",
+    "after"
+   ]
+  },
+  {
+   "name": "state-loading",
+   "applies_to": [
+    "after"
+   ]
+  },
+  {
+   "name": "state-empty",
+   "applies_to": [
+    "after"
+   ]
+  },
+  {
+   "name": "state-error",
+   "applies_to": [
+    "after"
+   ]
+  },
+  {
+   "name": "state-cached",
+   "applies_to": [
+    "after"
+   ]
+  }
+ ],
+ "sources": {
+  "docs/ui-designs/tools/mockup/mockup.css": "748fdf8c9837c2a101609e8ce5d44cd9b76f0d7d7378f04f17306a79c03d671c",
+  "docs/ui-designs/waitlist-view/part-stock-modal/beautify-part-stock-modal/mockups/beautify-part-stock-modal-after.html": "bdce23307f3f2e90c4d4e5aae303fa378d62541488d9bf7a96184d2cc86ef7f4",
+  "docs/ui-designs/waitlist-view/part-stock-modal/beautify-part-stock-modal/mockups/beautify-part-stock-modal-before.html": "78a1bc24a82eb32221641877e5d0160c532e4d188277624748b28ce2dc58503b"
+ },
+ "sources_sha256": "3c729d112522cbfb2801340cd3119725626ec68875df90786c1b5bfc3903ff12",
+ "design_system": {
+  "Styles/FontSizes.xaml": "fad6e914936f6627d6a4e4a5917de01adfa1deff9b08fb9e85212cdc35985b64",
+  "Styles/Thickness.xaml": "1e75af84dc062638acdfc99c2c4178487efc80347194b17ed1b4de2ebc5ba3c0",
+  "Styles/TextBlock.xaml": "6c012953d5f8a48e0382d178d091b3d38b03799981ce1c4797299650b17743ab",
+  "Styles/RequestDialogs.xaml": "a13c5482bb392bc85ad921d2c16fb4f9ae6a72ee03bde02321748bba53789127",
+  "Styles/Dialogs.xaml": "0d81d35f05aac5b649b081ac55270cbf544bffb0ff13966de0cfe42895600834"
+ },
+ "design_system_sha256": "446b88a056aa9b7d4e3843ed27fb1e0ea52dd405a882e47c0c384aedd83baf5c",
+ "images": {
+  "beautify-part-stock-modal-comparison.pdf": {
+   "width": 792,
+   "height": 612,
+   "sha256": "3442e5eb86b6639a2c0ce2b671650c77fffa577c1cadcfbfb2c69ff86c0c2d9d",
+   "pages": 1
+  },
+  "beautify-part-stock-modal-comparison.png": {
+   "width": 3296,
+   "height": 1358,
+   "sha256": "c2327c77f30a173f9d375a7c946e76f85a8fab19f419dbdf26e111557a29f9f1",
+   "rows": 1
+  },
+  "pngs/beautify-part-stock-modal-after-default-medium.png": {
+   "width": 1280,
+   "height": 800,
+   "sha256": "6553d483ddaa8dcdd2415ae923ee22f25d00505e479b4c1dfa7f66c88f2ffa76"
+  },
+  "pngs/beautify-part-stock-modal-after-default-minimum.png": {
+   "width": 900,
+   "height": 500,
+   "sha256": "ead2f24504d3a952ec7e11de57b9b19b4b728214a002a667b6bae05c7198cc08"
+  },
+  "pngs/beautify-part-stock-modal-after-default-wide.png": {
+   "width": 1600,
+   "height": 1000,
+   "sha256": "cdcde08dc15cfd41811ac93849e750eae5eec5c670c157bb9a249b3f17f1678a"
+  },
+  "pngs/beautify-part-stock-modal-after-state-cached-medium.png": {
+   "width": 1280,
+   "height": 800,
+   "sha256": "c1eafeb74f85cb01296f5e1196f2db1f53af30ff0e893ffd382253addfcf3d52"
+  },
+  "pngs/beautify-part-stock-modal-after-state-cached-minimum.png": {
+   "width": 900,
+   "height": 500,
+   "sha256": "4755e299151abbdd42ce14b4849e0702ca0ffe85a486d126cb8d92b2884e3e46"
+  },
+  "pngs/beautify-part-stock-modal-after-state-cached-wide.png": {
+   "width": 1600,
+   "height": 1000,
+   "sha256": "ffbefdf16c45f8a9a5ae8085750d62f146b255b9b37d90fc7b58a404ae34324d"
+  },
+  "pngs/beautify-part-stock-modal-after-state-empty-medium.png": {
+   "width": 1280,
+   "height": 800,
+   "sha256": "caa297abd1397390b34cffac0a87701ce3f62f591b9db30d848418b7daa228ec"
+  },
+  "pngs/beautify-part-stock-modal-after-state-empty-minimum.png": {
+   "width": 900,
+   "height": 500,
+   "sha256": "135569093df3dc864e452d98e7d5dead8475f521fec11dd8b2533bef1b100394"
+  },
+  "pngs/beautify-part-stock-modal-after-state-empty-wide.png": {
+   "width": 1600,
+   "height": 1000,
+   "sha256": "945f6fb5cdacde48c0f04cdaf63e329b4e63d533cb49b48d68346e0615cacb30"
+  },
+  "pngs/beautify-part-stock-modal-after-state-error-medium.png": {
+   "width": 1280,
+   "height": 800,
+   "sha256": "c5f58d16978701b7a564f7a572b2fd1df9e5cd5bf0f0008cbbe4d1f424e2f6ba"
+  },
+  "pngs/beautify-part-stock-modal-after-state-error-minimum.png": {
+   "width": 900,
+   "height": 500,
+   "sha256": "9212dd4d649184f94a7b91c42b3bf7d6e6faae4efe62d07b4bbda305d5eee536"
+  },
+  "pngs/beautify-part-stock-modal-after-state-error-wide.png": {
+   "width": 1600,
+   "height": 1000,
+   "sha256": "9c82608216dfb651a72899bbbe3a66c6ebf10f8d30db70b0562a56ab41689822"
+  },
+  "pngs/beautify-part-stock-modal-after-state-loading-medium.png": {
+   "width": 1280,
+   "height": 800,
+   "sha256": "5348059c1ae1b7522c3f0a123517b25793ee27fbee13c9ac758e87fb872b9d01"
+  },
+  "pngs/beautify-part-stock-modal-after-state-loading-minimum.png": {
+   "width": 900,
+   "height": 500,
+   "sha256": "687c358a409b6ddf22f2e33a4e1ec0285a615dd7d6076bdf1b28a10cf57585e6"
+  },
+  "pngs/beautify-part-stock-modal-after-state-loading-wide.png": {
+   "width": 1600,
+   "height": 1000,
+   "sha256": "f4346cadb6593b170654d7ff1be4203156c32425c2491cb0bdb1d7a816a420fe"
+  },
+  "pngs/beautify-part-stock-modal-after.png": {
+   "width": 1600,
+   "height": 1000,
+   "sha256": "cdcde08dc15cfd41811ac93849e750eae5eec5c670c157bb9a249b3f17f1678a"
+  },
+  "pngs/beautify-part-stock-modal-before-default-medium.png": {
+   "width": 1280,
+   "height": 800,
+   "sha256": "8f2453974ea67efd8ad70cf89d39ce7679cb43068f9a7fe912225bc5c3867884"
+  },
+  "pngs/beautify-part-stock-modal-before-default-minimum.png": {
+   "width": 900,
+   "height": 500,
+   "sha256": "f5fb5c3442a5ab11edfda01bd9ff4fca7ca1e30910ab0e6b0e4e618df6739d56"
+  },
+  "pngs/beautify-part-stock-modal-before-default-wide.png": {
+   "width": 1600,
+   "height": 1000,
+   "sha256": "a236d42dcf83b7a6a5deafe3cfc8c2bbb7e9ff1e55439b92da4c08bd9d2bb402"
+  },
+  "pngs/beautify-part-stock-modal-before.png": {
+   "width": 1600,
+   "height": 1000,
+   "sha256": "a236d42dcf83b7a6a5deafe3cfc8c2bbb7e9ff1e55439b92da4c08bd9d2bb402"
+  }
+ }
+}

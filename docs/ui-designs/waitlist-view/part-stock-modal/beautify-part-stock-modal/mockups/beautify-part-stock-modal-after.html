@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>AFTER — a clearer part stock modal</title>
+  <link rel="stylesheet" href="../../../../tools/mockup/mockup.css">
+  <style>
+    body { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    .variant-banner, .titlebar { flex: 0 0 auto; }
+    .app-frame { position: relative; flex: 1 1 auto; min-height: 0; background: var(--layer); overflow: hidden; }
+    .app-shell { display: flex; height: 100%; opacity: .55; pointer-events: none; }
+    .app-shell .page { padding: 24px 32px; gap: 16px; }
+    .skeleton { height: 92px; border: 1px solid var(--card-stroke); border-radius: 12px; background: var(--card-bg); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .skeleton .line { height: 12px; border-radius: 6px; background: var(--divider); }
+    .skeleton .line.short { width: 35%; }
+    .skeleton .line.medium { width: 55%; }
+    .stock-backdrop { padding: 8px; }
+    .stock-dialog { width: 720px; max-width: 100%; max-height: calc(100vh - 80px); overflow: auto; padding: 18px 24px; gap: 12px; }
+    .window-header { display: flex; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 600; color: var(--text-primary); }
+
+    .dialog-body { flex-direction: column; gap: 12px; }
+    .when-default { display: flex; }
+    .when-loading, .when-empty, .when-error, .when-cached { display: none; flex-direction: column; gap: 12px; }
+    body:has(#state-loading:target) .when-default,
+    body:has(#state-empty:target) .when-default,
+    body:has(#state-error:target) .when-default,
+    body:has(#state-cached:target) .when-default { display: none; }
+    body:has(#state-loading:target) .when-loading { display: flex; }
+    body:has(#state-empty:target) .when-empty { display: flex; }
+    body:has(#state-error:target) .when-error { display: flex; }
+    body:has(#state-cached:target) .when-cached { display: flex; }
+
+    .part-header { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .part-icon { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 10px; background: var(--accent); color: var(--accent-text); display: flex; align-items: center; justify-content: center; font-size: 20px; line-height: 1; }
+    .part-number { flex: 1 1 auto; min-width: 0; font-size: 24px; font-weight: 600; letter-spacing: -.01em; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .source-pill { flex: 0 0 auto; padding: 5px 12px; border-radius: 999px; background: var(--accent); color: var(--accent-text); font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .source-note { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border: 1px solid var(--card-stroke); border-left: 3px solid var(--accent); border-radius: 8px; background: var(--card-bg-secondary); color: var(--text-secondary); font-size: 12px; line-height: 1.35; }
+    .source-note .glyph { color: var(--accent); font-size: 14px; line-height: 1.2; }
+
+    .section-card { border: 1px solid var(--card-stroke); border-radius: 10px; background: var(--card-bg); padding: 12px; }
+    .total-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; background: var(--card-bg-secondary); }
+    .total-label { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+    .total-value { font-size: 28px; font-weight: 600; line-height: 1; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+
+    .locations-card { padding: 8px 12px 4px; }
+    .location-head { display: grid; grid-template-columns: 1fr 140px; gap: 12px; padding: 4px 0 8px; border-bottom: 1px solid var(--divider); font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+    .location-head .qty { text-align: right; }
+    .location-list { max-height: 280px; overflow: auto; }
+    .location-row { display: grid; grid-template-columns: 16px 1fr 140px; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--divider); font-size: 14px; }
+    .location-row:last-child { border-bottom: none; }
+    .location-row .pin { color: var(--text-secondary); font-size: 13px; text-align: center; line-height: 1; }
+    .location-row .qty { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    .state-card { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center; color: var(--text-secondary); font-size: 14px; }
+    .state-card .state-icon { font-size: 20px; color: var(--text-secondary); line-height: 1; }
+    .loading-ring { width: 24px; height: 24px; flex: 0 0 24px; border-radius: 50%; border: 3px solid var(--divider); border-top-color: var(--accent); }
+    .dialog-footer { display: flex; justify-content: flex-end; }
+    .dialog-footer .button { min-height: 32px; }
+  </style>
+</head>
+<body class="mockup" data-variant="after">
+  <span class="state" id="state-default"></span>
+  <span class="state" id="state-loading"></span>
+  <span class="state" id="state-empty"></span>
+  <span class="state" id="state-error"></span>
+  <span class="state" id="state-cached"></span>
+
+  <div class="variant-banner">
+    AFTER — PROPOSED QOL IMPROVEMENT
+    <span class="provenance">mockup, not a screenshot</span>
+  </div>
+
+  <div class="titlebar">
+    <span class="caption">MTM Waitlist</span>
+    <span class="glyph">— □ ✕</span>
+  </div>
+
+  <div class="app-frame">
+    <div class="app-shell" aria-hidden="true">
+      <nav class="nav">
+        <div class="item selected"><span class="icon">▤</span> Waitlist</div>
+        <div class="item"><span class="icon">▦</span> Setup</div>
+        <div class="item"><span class="icon">⚙</span> Settings</div>
+      </nav>
+      <main class="page">
+        <div class="skeleton"><div class="line short"></div><div class="line medium"></div><div class="line"></div></div>
+        <div class="skeleton"><div class="line short"></div><div class="line medium"></div><div class="line"></div></div>
+        <div class="skeleton"><div class="line short"></div><div class="line medium"></div><div class="line"></div></div>
+      </main>
+    </div>
+
+    <div class="dialog-backdrop stock-backdrop">
+      <div class="dialog stock-dialog" role="dialog" aria-modal="true" aria-label="Part stock">
+        <div class="window-header">Part stock</div>
+
+        <div class="dialog-body when-default">
+          <div class="part-header">
+            <div class="part-icon" aria-hidden="true">▣</div>
+            <div class="part-number">FGT0002000 <span class="callout">1</span></div>
+            <span class="source-pill">WIP App</span>
+          </div>
+
+          <div class="section-card total-card">
+            <div class="total-label">Total on hand <span class="callout">2</span></div>
+            <div class="total-value">12</div>
+          </div>
+
+          <div class="section-card locations-card">
+            <div class="location-head">
+              <div>Location <span class="callout">3</span></div>
+              <div class="qty">Quantity</div>
+            </div>
+            <div class="location-list">
+              <div class="location-row"><span class="pin">⌖</span><span>A-1</span><span class="qty">7</span></div>
+              <div class="location-row"><span class="pin">⌖</span><span>B-2</span><span class="qty">5</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dialog-body when-cached">
+          <div class="part-header">
+            <div class="part-icon" aria-hidden="true">▣</div>
+            <div class="part-number">FGT0002000</div>
+            <span class="source-pill">Infor Visual (saved copy)</span>
+          </div>
+
+          <div class="source-note">
+            <span class="glyph" aria-hidden="true">ⓘ</span>
+            <span>Infor Visual could not be reached. Showing the saved copy from 10/20/2026 8:00 AM.</span>
+          </div>
+
+          <div class="section-card total-card">
+            <div class="total-label">Total on hand</div>
+            <div class="total-value">49</div>
+          </div>
+
+          <div class="section-card locations-card">
+            <div class="location-head">
+              <div>Location</div>
+              <div class="qty">Quantity</div>
+            </div>
+            <div class="location-list">
+              <div class="location-row"><span class="pin">⌖</span><span>RACK-1</span><span class="qty">40</span></div>
+              <div class="location-row"><span class="pin">⌖</span><span>WC</span><span class="qty">9</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dialog-body when-loading">
+          <div class="part-header">
+            <div class="part-icon" aria-hidden="true">▣</div>
+            <div class="part-number">FGT0002000</div>
+          </div>
+          <div class="section-card state-card">
+            <span class="loading-ring" aria-hidden="true"></span>
+            <span>Looking up this part... <span class="callout">4</span></span>
+          </div>
+        </div>
+
+        <div class="dialog-body when-empty">
+          <div class="part-header">
+            <div class="part-icon" aria-hidden="true">▣</div>
+            <div class="part-number">FGT0002000</div>
+            <span class="source-pill">Infor Visual</span>
+          </div>
+          <div class="section-card total-card">
+            <div class="total-label">Total on hand</div>
+            <div class="total-value">0</div>
+          </div>
+          <div class="section-card state-card">
+            <span class="state-icon" aria-hidden="true">ⓘ</span>
+            <span>No stock is recorded for this part. <span class="callout">4</span></span>
+          </div>
+        </div>
+
+        <div class="dialog-body when-error">
+          <div class="part-header">
+            <div class="part-icon" aria-hidden="true">▣</div>
+            <div class="part-number">FGT0002000</div>
+          </div>
+          <div class="section-card state-card">
+            <span class="state-icon" aria-hidden="true">ⓘ</span>
+            <span>The stock for this part could not be read right now. <span class="callout">4</span></span>
+          </div>
+        </div>
+
+        <div class="dialog-footer">
+          <button class="button">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
