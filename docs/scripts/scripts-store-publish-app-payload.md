@@ -17,6 +17,20 @@ the share. The loader copies the payload to
 `%LOCALAPPDATA%\MTM Applications\MTM Loader\waitlist\<version>\` and keeps the previous local copy as its rollback
 target.
 
+## Before any publish: check the previous version
+
+Before any publish, compare the version you are about to publish (`<Version>` in `Directory.Build.props`) with the
+version the store already advertises in its `build-manifest.json`:
+
+```powershell
+(Get-Content '\\mtmanu-fs01\Expo Drive\MH_RESOURCE\Material_Handler\MTM Application Store\MTM Waitlist Application\build-manifest.json' -Raw | ConvertFrom-Json).version
+```
+
+If the version being published matches the previous published version, do not publish: run a version bump first.
+Increment `<Version>` in `Directory.Build.props` and keep the manifests that carry an assembly identity
+(`app.manifest`, `Package.appxmanifest`, and `MTM_Waitlist.Mock.Service/app.manifest` when the service ships in the
+same release) in step, then publish. Never publish under the version the store already holds.
+
 ## What the loader requires of this application
 
 | Requirement | Where it is met |
@@ -99,10 +113,7 @@ The script exits `0` on success and `2` when it refuses. A refusal names the rea
 
 ## After publishing
 
-1. Bump `Directory.Build.props` and the manifests that carry an assembly identity (`app.manifest`,
-   `Package.appxmanifest`, and `MTM_Waitlist.Mock.Service/app.manifest` when the service ships in the same
-   release) in the same change, so the published payload and the version the assemblies report agree.
-2. Publish, then verify the payload hash the script prints in the release log.
-3. The loader offers the update the next time someone starts it: it reads the manifest version, stages a copy,
+1. Verify the payload hash the script prints in the release log.
+2. The loader offers the update the next time someone starts it: it reads the manifest version, stages a copy,
    verifies every hash, and switches by one pointer change. A person running the old version keeps it until that
    switch, and the previous copy is kept as the rollback target.

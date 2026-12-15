@@ -12,6 +12,13 @@
     loader, it quietly marks the application not updateable, so the manifest is written by this script
     rather than assembled by hand.
 
+    Before any publish, check the previous version in the store. Compare the version this run would
+    publish (`<Version>` in Directory.Build.props, or -Version) with the `version` in the destination's
+    `build-manifest.json`. If they match, run a version bump first: update Directory.Build.props and the
+    manifests that carry an assembly identity (app.manifest, Package.appxmanifest and, when it ships in
+    the same release, MTM_Waitlist.Mock.Service/app.manifest), then publish. Never publish under a
+    version the store already holds.
+
     What this script does, in the order the loader's own release rules require:
 
       1. Publishes the application from the loader-shaped publish profile (unpackaged, self-contained

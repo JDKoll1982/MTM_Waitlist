@@ -239,7 +239,9 @@ days on the host.
 
 Publishes the application the way the MTM Loader delivers it: the loader-shaped publish (unpackaged, self-contained
 .NET and Windows App SDK, not single-file, not trimmed), a `build-manifest.json` written last from the files actually
-published, and a full hash verification of the folder before anything is copied to the share.
+published, and a full hash verification of the folder before anything is copied to the share. Before any publish,
+check the store's `build-manifest.json` against `Directory.Build.props`; if the version being published matches the
+previous published version, run a version bump first.
 
 Full details, including what the loader requires and what the script refuses to do, are on its own page:
 [scripts-store-publish-app-payload.md](./scripts-store-publish-app-payload.md).

@@ -90,9 +90,11 @@ shared MTM Application Store:
 \\mtmanu-fs01\Expo Drive\MH_RESOURCE\Material_Handler\MTM Application Store\MTM Waitlist Application
 ```
 
-Publish there from the deployment account. The payload stays unpackaged and self-contained (no MSIX, no
-elevation); the script writes `build-manifest.json` last and verifies every file and hash before the loader can
-see the new version:
+Before any publish, check the version in the store's `build-manifest.json`. If the version being published matches
+the previous published version, run a version bump first (`Directory.Build.props` and the manifests that carry an
+assembly identity), then publish. Publish there from the deployment account. The payload stays unpackaged and
+self-contained (no MSIX, no elevation); the script writes `build-manifest.json` last and verifies every file and
+hash before the loader can see the new version:
 
 ```powershell
 pwsh -ExecutionPolicy Bypass -File scripts/store/publish-app-payload.ps1 `
