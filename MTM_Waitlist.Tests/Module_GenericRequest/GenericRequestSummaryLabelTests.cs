@@ -1,3 +1,5 @@
+using System.Xml.Linq;
+
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using MTM_Waitlist.GenericRequest.Contracts;
@@ -5,12 +7,36 @@ using MTM_Waitlist.GenericRequest.Models;
 using MTM_Waitlist.GenericRequest.ViewModels;
 using MTM_Waitlist.Module_Core.Contracts.Services;
 using MTM_Waitlist.Module_Core.Models;
+using MTM_Waitlist.Tests.Module_Mock;
 
 namespace MTM_Waitlist.Tests.Module_GenericRequest;
 
 [TestClass]
 public sealed class GenericRequestSummaryLabelTests
 {
+    [TestMethod]
+    public void SummaryPage_LabelCardAndPrintButton_UidsResolveInModuleResources()
+    {
+        var root = RepositoryPatternScan.FindRepositoryRoot();
+        var markup = XDocument.Load(Path.Combine(root, @"MTM_Waitlist.GenericRequest\Views\GenericRequestSummaryPage.xaml"));
+        var resources = XDocument
+            .Load(Path.Combine(root, @"MTM_Waitlist.GenericRequest\Strings\en-us\Resources.resw"))
+            .Root!
+            .Elements("data")
+            .Select(element => (string)element.Attribute("name")!)
+            .ToHashSet(StringComparer.Ordinal);
+
+        var uids = markup
+            .Descendants()
+            .Select(element => (string?)element.Attribute(XNamespace.Get("http://schemas.microsoft.com/winfx/2006/xaml") + "Uid"))
+            .Where(uid => uid is "GenericRequest_Summary_LabelCard" or "GenericRequest_Summary_PrintLabelButton")
+            .ToArray();
+
+        Assert.AreEqual(2, uids.Length, "The summary page must carry the label card heading and print button uids.");
+        Assert.IsTrue(resources.Contains("GenericRequest_Summary_LabelCard.Text"));
+        Assert.IsTrue(resources.Contains("GenericRequest_Summary_PrintLabelButton.Content"));
+    }
+
     [TestMethod]
     public async Task LoadAsync_PickupWithPart_ShowsLabelCardAndResolvesContext()
     {

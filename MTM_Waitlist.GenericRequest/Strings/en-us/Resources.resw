@@ -566,4 +566,10 @@
   <data name="GenericRequest_Details_Reason.PlaceholderText" xml:space="preserve">
     <value>Say what went wrong, e.g. wrong gauge loaded on the press</value>
   </data>
+  <data name="GenericRequest_Summary_LabelCard.Text" xml:space="preserve">
+    <value>Print Production Label</value>
+  </data>
+  <data name="GenericRequest_Summary_PrintLabelButton.Content" xml:space="preserve">
+    <value>Print Label</value>
+  </data>
 </root>
