@@ -240,7 +240,14 @@ public static class VisualReadShapeCatalog
                 new VisualShapeColumn("IsLastOperation", "int"),
                 new VisualShapeColumn("NextResource", "nvarchar(255)"),
                 new VisualShapeColumn("CancelledOnly", "int"),
-                new VisualShapeColumn("SequenceSource", "nvarchar(20)")
+                new VisualShapeColumn("SequenceSource", "nvarchar(20)"),
+                new VisualShapeColumn("WorkOrderType", "nvarchar(4)"),
+                new VisualShapeColumn("WorkOrderBaseId", "nvarchar(32)"),
+                new VisualShapeColumn("WorkOrderLotId", "nvarchar(32)"),
+                new VisualShapeColumn("WorkOrderSplitId", "nvarchar(32)"),
+                new VisualShapeColumn("WorkOrderSubId", "nvarchar(32)"),
+                new VisualShapeColumn("NextSequence", "nvarchar(10)"),
+                new VisualShapeColumn("NextResourceId", "nvarchar(64)")
             ]
         },
         new VisualReadShape

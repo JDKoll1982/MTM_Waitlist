@@ -20,7 +20,8 @@
 --
 -- Projection contract (must match VisualReadShapeCatalog + sp_visual_part_sequences_refresh):
 --   PartNumber, Sequence, Description, OperationStatus, IsLastOperation, NextResource, CancelledOnly,
---   SequenceSource.
+--   SequenceSource, WorkOrderType, WorkOrderBaseId, WorkOrderLotId, WorkOrderSplitId, WorkOrderSubId,
+--   NextSequence, NextResourceId.
 --
 -- Everything below the Attributed CTE — the plant's typing rule for the last operation, the next
 -- resource a WIP tag prints, and CancelledOnly — is copied verbatim from GetPartSequences.sql. Only the
@@ -126,7 +127,17 @@ SELECT
     COALESCE(LTRIM(RTRIM(NEXT.NextDescription)), '') AS NextResource,
 
     CAST(CASE WHEN r.AnyNotCancelled = 1 THEN 0 ELSE 1 END AS int) AS CancelledOnly,
-    r.SequenceSource AS SequenceSource
+    r.SequenceSource AS SequenceSource,
+
+    -- The work order key and next operation the production label prints. The label needs the full key
+    -- (TYPE/BASE/LOT/SPLIT/SUB) and the next sequence and resource ID for an in-process tag.
+    LTRIM(RTRIM(r.WorkOrderType)) AS WorkOrderType,
+    LTRIM(RTRIM(r.WorkOrderBaseId)) AS WorkOrderBaseId,
+    LTRIM(RTRIM(r.WorkOrderLotId)) AS WorkOrderLotId,
+    LTRIM(RTRIM(r.WorkOrderSplitId)) AS WorkOrderSplitId,
+    LTRIM(RTRIM(r.WorkOrderSubId)) AS WorkOrderSubId,
+    COALESCE(CAST(NEXT.NextSeq AS nvarchar(10)), '') AS NextSequence,
+    COALESCE(LTRIM(RTRIM(NEXT.NextResourceId)), '') AS NextResourceId
 FROM Ranked AS r
 LEFT JOIN SHOP_RESOURCE AS res
     ON res.ID = r.ResourceId
@@ -135,7 +146,8 @@ OUTER APPLY
     -- The next operation this work order still has to run, which is what its tag calls the next resource.
     SELECT TOP (1)
         later.SEQUENCE_NO AS NextSeq,
-        nextres.DESCRIPTION AS NextDescription
+        nextres.DESCRIPTION AS NextDescription,
+        later.RESOURCE_ID AS NextResourceId
     FROM OPERATION AS later
     LEFT JOIN SHOP_RESOURCE AS nextres
         ON nextres.ID = LTRIM(RTRIM(later.RESOURCE_ID))

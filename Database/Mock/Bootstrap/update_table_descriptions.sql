@@ -437,6 +437,13 @@ MODIFY COLUMN is_last_operation TINYINT NOT NULL DEFAULT 0 COMMENT '1 when nothi
 MODIFY COLUMN next_resource VARCHAR(255) NULL COMMENT 'The resource the part goes to next, the line a WIP tag prints; empty for the last operation.',
 MODIFY COLUMN cancelled_only TINYINT NOT NULL DEFAULT 0 COMMENT '1 when every operation behind the sequence is cancelled, so the sequence is not offered.',
 MODIFY COLUMN sequence_source VARCHAR(20) NOT NULL COMMENT 'The relation that named the sequence: OwnPart or Requirement.',
+MODIFY COLUMN work_order_type VARCHAR(4) NOT NULL DEFAULT '' COMMENT 'Connected work order TYPE for the AIGA production label key.',
+MODIFY COLUMN work_order_base_id VARCHAR(32) NOT NULL DEFAULT '' COMMENT 'Connected work order BASE_ID for the AIGA production label key.',
+MODIFY COLUMN work_order_lot_id VARCHAR(32) NOT NULL DEFAULT '' COMMENT 'Connected work order LOT_ID for the AIGA production label key.',
+MODIFY COLUMN work_order_split_id VARCHAR(32) NOT NULL DEFAULT '' COMMENT 'Connected work order SPLIT_ID for the AIGA production label key.',
+MODIFY COLUMN work_order_sub_id VARCHAR(32) NOT NULL DEFAULT '' COMMENT 'Connected work order SUB_ID for the AIGA production label key.',
+MODIFY COLUMN next_sequence VARCHAR(10) NOT NULL DEFAULT '' COMMENT 'Next open operation sequence printed on the in-process label, empty for the last operation.',
+MODIFY COLUMN next_resource_id VARCHAR(64) NOT NULL DEFAULT '' COMMENT 'Next open operation resource ID printed on the in-process label, empty for the last operation.',
 MODIFY COLUMN refreshed_utc DATETIME NOT NULL COMMENT 'UTC time of the refresh that produced this row.',
 MODIFY COLUMN is_seed_content TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 for baseline seed rows; 0 for refreshed content.';
 
@@ -452,6 +459,13 @@ MODIFY COLUMN is_last_operation TINYINT NOT NULL DEFAULT 0 COMMENT '1 when nothi
 MODIFY COLUMN next_resource VARCHAR(255) NULL COMMENT 'The resource the part goes to next, the line a WIP tag prints; empty for the last operation.',
 MODIFY COLUMN cancelled_only TINYINT NOT NULL DEFAULT 0 COMMENT '1 when every operation behind the sequence is cancelled, so the sequence is not offered.',
 MODIFY COLUMN sequence_source VARCHAR(20) NOT NULL COMMENT 'The relation that named the sequence: OwnPart or Requirement.',
+MODIFY COLUMN work_order_type VARCHAR(4) NOT NULL DEFAULT '' COMMENT 'Connected work order TYPE for the AIGA production label key.',
+MODIFY COLUMN work_order_base_id VARCHAR(32) NOT NULL DEFAULT '' COMMENT 'Connected work order BASE_ID for the AIGA production label key.',
+MODIFY COLUMN work_order_lot_id VARCHAR(32) NOT NULL DEFAULT '' COMMENT 'Connected work order LOT_ID for the AIGA production label key.',
+MODIFY COLUMN work_order_split_id VARCHAR(32) NOT NULL DEFAULT '' COMMENT 'Connected work order SPLIT_ID for the AIGA production label key.',
+MODIFY COLUMN work_order_sub_id VARCHAR(32) NOT NULL DEFAULT '' COMMENT 'Connected work order SUB_ID for the AIGA production label key.',
+MODIFY COLUMN next_sequence VARCHAR(10) NOT NULL DEFAULT '' COMMENT 'Next open operation sequence printed on the in-process label, empty for the last operation.',
+MODIFY COLUMN next_resource_id VARCHAR(64) NOT NULL DEFAULT '' COMMENT 'Next open operation resource ID printed on the in-process label, empty for the last operation.',
 MODIFY COLUMN refreshed_utc DATETIME NOT NULL COMMENT 'UTC time of the refresh that produced this row.',
 MODIFY COLUMN is_seed_content TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 for baseline seed rows; 0 for refreshed content.';
 

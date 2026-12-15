@@ -33,10 +33,10 @@ rather than the eight content dialogs and one windowed editor the codebase held 
 | `App` | 4 |
 | `Window` | 5 |
 | `Page` | 54 |
-| `Dialog` | 9 |
+| `Dialog` | 10 |
 | `Control` | 12 |
 | `ResourceDictionary` | 11 |
-| **All** | **95** |
+| **All** | **96** |
 
 ## The inventory
 
@@ -66,6 +66,7 @@ Paths are relative to the repository root. *Modal* says whether the surface open
 | Dialog | Module_Settings | WorkCenterImagesDialog.xaml | `Module_Settings/Views/WorkCenterImagesDialog.xaml` | yes |
 | Dialog | Module_Setup | SetupDunnageImageSearchDialog.xaml | `Module_Setup/Views/SetupDunnageImageSearchDialog.xaml` | yes |
 | Dialog | Module_Setup | SetupWorkOrderSearchDialog.xaml | `Module_Setup/Views/SetupWorkOrderSearchDialog.xaml` | yes |
+| Dialog | Module_Waitlist | AigaLabelPrintDialog.xaml | `Module_Waitlist/Views/AigaLabelPrintDialog.xaml` | yes |
 | Dialog | Module_Waitlist | PartStockDialog.xaml | `Module_Waitlist/Views/PartStockDialog.xaml` | yes |
 | Page | MTM_Waitlist.Mock.Service | ServiceSettingsPage.xaml | `MTM_Waitlist.Mock.Service/Views/ServiceSettingsPage.xaml` | no |
 | Page | MTM_Waitlist.Mock.Service | ServiceStatusPage.xaml | `MTM_Waitlist.Mock.Service/Views/ServiceStatusPage.xaml` | no |

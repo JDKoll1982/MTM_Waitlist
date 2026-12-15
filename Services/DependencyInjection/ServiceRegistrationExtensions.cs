@@ -189,6 +189,8 @@ public static partial class ServiceRegistrationExtensions
         // another computer rather than staying on the machine it was set on (FR-023, SC-008).
         services.AddSingleton<IWaitlistSortPreferenceService, MTM_Waitlist.Module_Core.Services.WaitlistSortPreferenceService>();
         services.AddSingleton<IReportPrintService, ReportPrintService>();
+        services.AddSingleton<MTM_Waitlist.Module_Core.Services.AigaLabelPrintService>();
+        services.AddSingleton<MTM_Waitlist.Module_Core.Contracts.Services.IAigaLabelService, AigaLabelService>();
 
         // Views and view models
         services.AddTransient<SettingsViewModel>();

@@ -48,7 +48,9 @@ public sealed class RefreshShapeCatalogProviderTests
             "id,term,part_number,description,product_code,commodity_code,warehouse_quantity,refreshed_utc,is_seed_content",
         "part_sequences" =>
             "id,part_number,sequence,description,operation_status,is_last_operation," +
-            "next_resource,cancelled_only,sequence_source,refreshed_utc,is_seed_content",
+            "next_resource,cancelled_only,sequence_source,work_order_type,work_order_base_id," +
+            "work_order_lot_id,work_order_split_id,work_order_sub_id,next_sequence,next_resource_id," +
+            "refreshed_utc,is_seed_content",
         "part_sequence_state" =>
             "id,part_number,sequence,operation_status,is_last_operation,next_resource,refreshed_utc,is_seed_content",
         "die_search" =>

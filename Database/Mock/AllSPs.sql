@@ -1137,7 +1137,14 @@ BEGIN
         sequences.is_last_operation AS IsLastOperation,
         COALESCE(sequences.next_resource, '') AS NextResource,
         sequences.cancelled_only AS CancelledOnly,
-        sequences.sequence_source AS SequenceSource
+        sequences.sequence_source AS SequenceSource,
+        COALESCE(sequences.work_order_type, '') AS WorkOrderType,
+        COALESCE(sequences.work_order_base_id, '') AS WorkOrderBaseId,
+        COALESCE(sequences.work_order_lot_id, '') AS WorkOrderLotId,
+        COALESCE(sequences.work_order_split_id, '') AS WorkOrderSplitId,
+        COALESCE(sequences.work_order_sub_id, '') AS WorkOrderSubId,
+        COALESCE(sequences.next_sequence, '') AS NextSequence,
+        COALESCE(sequences.next_resource_id, '') AS NextResourceId
     FROM visual_part_sequences_result AS sequences
     WHERE v_part_number <> '' AND sequences.part_number = v_part_number
     ORDER BY
@@ -1218,6 +1225,13 @@ BEGIN
         next_resource,
         cancelled_only,
         sequence_source,
+        work_order_type,
+        work_order_base_id,
+        work_order_lot_id,
+        work_order_split_id,
+        work_order_sub_id,
+        next_sequence,
+        next_resource_id,
         refreshed_utc,
         is_seed_content
     )
@@ -1230,6 +1244,13 @@ BEGIN
         JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].NextResource'))),
         IFNULL(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].CancelledOnly')), 0),
         COALESCE(JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].SequenceSource'))), ''),
+        COALESCE(JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].WorkOrderType'))), ''),
+        COALESCE(JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].WorkOrderBaseId'))), ''),
+        COALESCE(JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].WorkOrderLotId'))), ''),
+        COALESCE(JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].WorkOrderSplitId'))), ''),
+        COALESCE(JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].WorkOrderSubId'))), ''),
+        COALESCE(JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].NextSequence'))), ''),
+        COALESCE(JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].NextResourceId'))), ''),
         UTC_TIMESTAMP(),
         0
     FROM (

@@ -3,8 +3,9 @@
 -- Queue Script: Get Part Sequences
 -- Purpose: Return every sequence Infor Visual can attribute to one part, each with the description that
 --          sequence's operation carries, the operation status, whether it is the last operation the work
---          order still has to run, the resource the part goes to next, and which relation named it
---          (spec 017 FR-004, FR-005, FR-009).
+--          order still has to run, the resource the part goes to next, which relation named it, and the
+--          connected work order key plus next operation sequence and resource ID the AIGA production
+--          label prints (spec 017 FR-004, FR-005, FR-009).
 -- Target: Infor Visual SQL Server (VISUAL / MTMFG)
 -- Parameters:
 --   @PartNumber - the part number, matched verbatim against WORK_ORDER.PART_ID / REQUIREMENT.PART_ID
@@ -149,7 +150,17 @@ SELECT
     COALESCE(LTRIM(RTRIM(NEXT.NextDescription)), '') AS NextResource,
 
     CAST(CASE WHEN r.AnyNotCancelled = 1 THEN 0 ELSE 1 END AS int) AS CancelledOnly,
-    r.SequenceSource AS SequenceSource
+    r.SequenceSource AS SequenceSource,
+
+    -- The work order key and next operation the production label prints. The label needs the full key
+    -- (TYPE/BASE/LOT/SPLIT/SUB) and the next sequence and resource ID for an in-process tag.
+    LTRIM(RTRIM(r.WorkOrderType)) AS WorkOrderType,
+    LTRIM(RTRIM(r.WorkOrderBaseId)) AS WorkOrderBaseId,
+    LTRIM(RTRIM(r.WorkOrderLotId)) AS WorkOrderLotId,
+    LTRIM(RTRIM(r.WorkOrderSplitId)) AS WorkOrderSplitId,
+    LTRIM(RTRIM(r.WorkOrderSubId)) AS WorkOrderSubId,
+    COALESCE(CAST(NEXT.NextSeq AS nvarchar(10)), '') AS NextSequence,
+    COALESCE(LTRIM(RTRIM(NEXT.NextResourceId)), '') AS NextResourceId
 FROM Ranked AS r
 LEFT JOIN SHOP_RESOURCE AS res
     ON res.ID = r.ResourceId
@@ -158,7 +169,8 @@ OUTER APPLY
     -- The next operation this work order still has to run, which is what its tag calls the next resource.
     SELECT TOP (1)
         later.SEQUENCE_NO AS NextSeq,
-        nextres.DESCRIPTION AS NextDescription
+        nextres.DESCRIPTION AS NextDescription,
+        later.RESOURCE_ID AS NextResourceId
     FROM OPERATION AS later
     LEFT JOIN SHOP_RESOURCE AS nextres
         ON nextres.ID = LTRIM(RTRIM(later.RESOURCE_ID))

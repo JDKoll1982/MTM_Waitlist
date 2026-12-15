@@ -1,0 +1,188 @@
+{
+ "renderer": "headless Microsoft Edge",
+ "edge": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+ "rendered_at": "2026-12-15T14:18:09-06:00",
+ "viewports": [
+  {
+   "name": "wide",
+   "width": 1600,
+   "height": 1000,
+   "scale": 1.0
+  },
+  {
+   "name": "medium",
+   "width": 1280,
+   "height": 800,
+   "scale": 1.0
+  },
+  {
+   "name": "minimum",
+   "width": 900,
+   "height": 500,
+   "scale": 1.0
+  }
+ ],
+ "states": [
+  {
+   "name": "default",
+   "applies_to": [
+    "before",
+    "after"
+   ]
+  },
+  {
+   "name": "state-with-next",
+   "applies_to": [
+    "after"
+   ]
+  },
+  {
+   "name": "state-success",
+   "applies_to": [
+    "after"
+   ]
+  },
+  {
+   "name": "state-error",
+   "applies_to": [
+    "after"
+   ]
+  },
+  {
+   "name": "state-loading",
+   "applies_to": [
+    "after"
+   ]
+  }
+ ],
+ "sources": {
+  "Assets/Placeholders/default-no-image.png": "e510f5dc5f303dd1e5ba6085beaaf8c91c0eaf45e84efd8563997bdbb2dc0121",
+  "docs/ui-designs/tools/mockup/mockup.css": "748fdf8c9837c2a101609e8ce5d44cd9b76f0d7d7378f04f17306a79c03d671c",
+  "docs/ui-designs/workorder-new-request/review-page/beautify-review-page/mockups/beautify-review-page-after.html": "4623e2262aa9c20fc7b096998e13a712db54005f882352ec2bed91fcfc10bfd9",
+  "docs/ui-designs/workorder-new-request/review-page/beautify-review-page/mockups/beautify-review-page-before.html": "efee721aed4c2b463c1165e0568b7ccfc6b599dc695f49f5fb8a3ba63bb06c38"
+ },
+ "sources_sha256": "b0b15f039abd6b25d8f7114861587c5dd56ce6b7ccf2235b424283706834b06e",
+ "design_system": {
+  "Styles/FontSizes.xaml": "fad6e914936f6627d6a4e4a5917de01adfa1deff9b08fb9e85212cdc35985b64",
+  "Styles/Thickness.xaml": "1e75af84dc062638acdfc99c2c4178487efc80347194b17ed1b4de2ebc5ba3c0",
+  "Styles/TextBlock.xaml": "6c012953d5f8a48e0382d178d091b3d38b03799981ce1c4797299650b17743ab",
+  "Styles/ModuleSetup.xaml": "03d42ac9cad7d0a39e84c6ad29f2df71288d21d288b3b910f1bdf7c51e400341",
+  "Styles/RequestDialogs.xaml": "a13c5482bb392bc85ad921d2c16fb4f9ae6a72ee03bde02321748bba53789127",
+  "Styles/Dialogs.xaml": "0d81d35f05aac5b649b081ac55270cbf544bffb0ff13966de0cfe42895600834"
+ },
+ "design_system_sha256": "5e535a227bbca57e46de46cdf59d0c4e6bb322c17b4ab89fb9b871409b7aa74d",
+ "images": {
+  "beautify-review-page-comparison.pdf": {
+   "width": 792,
+   "height": 612,
+   "sha256": "b55242f839ed5aa1f5181500f36c15cdf3ddd648284189fccea791c553337c94",
+   "pages": 1
+  },
+  "beautify-review-page-comparison.png": {
+   "width": 3296,
+   "height": 1338,
+   "sha256": "62c341af9125417f5b0978e35b6c5879ad3b0448faf5bfe700a4538a709433bc",
+   "rows": 1
+  },
+  "pngs/beautify-review-page-after-default-medium.png": {
+   "width": 1280,
+   "height": 800,
+   "sha256": "c0ff1d36d569c6af61707c62e8858c5857e33a1abf309c2ad105c390649b28d1"
+  },
+  "pngs/beautify-review-page-after-default-minimum.png": {
+   "width": 900,
+   "height": 500,
+   "sha256": "b0d0a4abd3bcf9d0d3edb9a6f725d47dbbe1e255cfe7ab429b2b39b2afeaa312"
+  },
+  "pngs/beautify-review-page-after-default-wide.png": {
+   "width": 1600,
+   "height": 1000,
+   "sha256": "2e76e72ff32e8e2b1ab9e7d830fe79dfb05070a66cd18746cc56a5ec432320d4"
+  },
+  "pngs/beautify-review-page-after-state-error-medium.png": {
+   "width": 1280,
+   "height": 800,
+   "sha256": "420555c52614fdd1a31519e89a66b4f775c08b99b8b91e4888e14fe5b2c25b92"
+  },
+  "pngs/beautify-review-page-after-state-error-minimum.png": {
+   "width": 900,
+   "height": 500,
+   "sha256": "61621b241f85ac300816ada3cedf33563daa3263c097c2456b8932586af6ff73"
+  },
+  "pngs/beautify-review-page-after-state-error-wide.png": {
+   "width": 1600,
+   "height": 1000,
+   "sha256": "d4a7b0aaec8df3c1220540f62cbc5606aef26bda927721bea1465492bd0c07e2"
+  },
+  "pngs/beautify-review-page-after-state-loading-medium.png": {
+   "width": 1280,
+   "height": 800,
+   "sha256": "e02f82f8bc7c90aa2c1df71bc5956e18ee19a8cb64e0caf28de1f46f635d5638"
+  },
+  "pngs/beautify-review-page-after-state-loading-minimum.png": {
+   "width": 900,
+   "height": 500,
+   "sha256": "2f3247251b6b5ad0d027077a8e4411ae3b84eed40d87119666f942096419dbe5"
+  },
+  "pngs/beautify-review-page-after-state-loading-wide.png": {
+   "width": 1600,
+   "height": 1000,
+   "sha256": "0803dc99c6fb0e4d1a5853d689b6578c49f1e6e146b7b82007a5c5d0a441d81f"
+  },
+  "pngs/beautify-review-page-after-state-success-medium.png": {
+   "width": 1280,
+   "height": 800,
+   "sha256": "3eecef01b105de9015979a3d94f962084cfd7b63464df56dc3da31a102b96fc5"
+  },
+  "pngs/beautify-review-page-after-state-success-minimum.png": {
+   "width": 900,
+   "height": 500,
+   "sha256": "f3c3de7763a50673f88966f07952590ad3e3b9da348c6e5d790090a49e4ac231"
+  },
+  "pngs/beautify-review-page-after-state-success-wide.png": {
+   "width": 1600,
+   "height": 1000,
+   "sha256": "9f3386397651450e8c930f4f1b5e3a80db43e37ca0fe2b09b27019c0b023cbac"
+  },
+  "pngs/beautify-review-page-after-state-with-next-medium.png": {
+   "width": 1280,
+   "height": 800,
+   "sha256": "db06bd0ef8d1d6fcbb3eff348927bf0df78131f58f5c9be4369ec77e68f42fff"
+  },
+  "pngs/beautify-review-page-after-state-with-next-minimum.png": {
+   "width": 900,
+   "height": 500,
+   "sha256": "7dd250f56a2b6865d31dfdfd09c919a0f54ab79bb8292b07febbc885230246f7"
+  },
+  "pngs/beautify-review-page-after-state-with-next-wide.png": {
+   "width": 1600,
+   "height": 1000,
+   "sha256": "052b4bd854e728bb4bcf945fc5019a5f42aea990fc34d219057d3c6b6b448921"
+  },
+  "pngs/beautify-review-page-after.png": {
+   "width": 1600,
+   "height": 1000,
+   "sha256": "2e76e72ff32e8e2b1ab9e7d830fe79dfb05070a66cd18746cc56a5ec432320d4"
+  },
+  "pngs/beautify-review-page-before-default-medium.png": {
+   "width": 1280,
+   "height": 800,
+   "sha256": "d692257a1a49b9b51f4665b6961c5bb0faee2d0272419a14e819fdfc1d3f5de0"
+  },
+  "pngs/beautify-review-page-before-default-minimum.png": {
+   "width": 900,
+   "height": 500,
+   "sha256": "abacbcd5140845ec255c6a3e73789b117d85f38a3eb57c384c26cac029902bb5"
+  },
+  "pngs/beautify-review-page-before-default-wide.png": {
+   "width": 1600,
+   "height": 1000,
+   "sha256": "6b559a481b84485121ecd74d8033a6a193e6677eeb5cfeb1322297801805ea7b"
+  },
+  "pngs/beautify-review-page-before.png": {
+   "width": 1600,
+   "height": 1000,
+   "sha256": "6b559a481b84485121ecd74d8033a6a193e6677eeb5cfeb1322297801805ea7b"
+  }
+ }
+}

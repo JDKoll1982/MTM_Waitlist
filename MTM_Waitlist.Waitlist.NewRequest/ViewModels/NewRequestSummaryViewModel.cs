@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using MTM_Waitlist.Module_Core.Contracts.Services;
 using MTM_Waitlist.Module_Core.Contracts.ViewModels;
 using MTM_Waitlist.Module_Core.Helpers;
+using MTM_Waitlist.Module_Core.Models;
 using MTM_Waitlist.Module_Settings.Models;
 using MTM_Waitlist.Module_Settings.Services;
 using MTM_Waitlist.Module_Shared.Helpers;
@@ -38,8 +39,48 @@ public partial class NewRequestSummaryViewModel : ObservableRecipient, INavigati
     /// shared placeholder.
     /// </summary>
     private readonly IPartPictureResolver? _partPictureResolver;
+    private readonly IAigaLabelService? _labelService;
 
     private NewRequestFlowState? _state;
+    private AigaLabelResolution? _labelResolution;
+
+    [ObservableProperty]
+    public partial bool IsLabelCardVisible { get; set; }
+
+    [ObservableProperty]
+    public partial bool CanPrintLabel { get; set; }
+
+    [ObservableProperty]
+    public partial string LabelTitleText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string LabelStatusText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string LabelWorkOrderText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string LabelOperationText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string LabelNextOperationText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string LabelNextResourceText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool ShowLabelStatusInfo { get; set; }
+
+    [ObservableProperty]
+    public partial bool ShowLabelStatusError { get; set; }
+
+    public bool HasLabelNextOperation => !string.IsNullOrWhiteSpace(LabelNextOperationText);
+
+    public bool HasLabelNextResource => !string.IsNullOrWhiteSpace(LabelNextResourceText);
+
+    partial void OnLabelNextOperationTextChanged(string value) => OnPropertyChanged(nameof(HasLabelNextOperation));
+
+    partial void OnLabelNextResourceTextChanged(string value) => OnPropertyChanged(nameof(HasLabelNextResource));
 
     /// <summary>
     /// The part this confirmation is asking for, or empty when the request names no particular material. Read from
@@ -198,13 +239,15 @@ public partial class NewRequestSummaryViewModel : ObservableRecipient, INavigati
         IWaitlistRequestService requestService,
         ICoilAvailabilityService coilAvailabilityService,
         IPartPictureResolver? partPictureResolver = null,
-        IRequestJobPartAvailabilityProvider? jobAvailabilityProvider = null)
+        IRequestJobPartAvailabilityProvider? jobAvailabilityProvider = null,
+        IAigaLabelService? labelService = null)
     {
         _navigationService = navigationService;
         _requestService = requestService;
         _coilAvailabilityService = coilAvailabilityService;
         _partPictureResolver = partPictureResolver;
         _jobAvailabilityProvider = jobAvailabilityProvider;
+        _labelService = labelService;
     }
 
     public void OnNavigatedTo(object parameter)
@@ -245,6 +288,106 @@ public partial class NewRequestSummaryViewModel : ObservableRecipient, INavigati
         {
             _ = LoadCoilAsync();
         }
+
+        ResetLabel();
+        if (string.Equals((state.Category ?? state.Item.Category).ToString(), RequestCategory.Pickup.ToString(), StringComparison.OrdinalIgnoreCase)
+            && HasPart)
+        {
+            IsLabelCardVisible = true;
+            LabelStatusText = AigaLabelPresentation.CheckingMessage;
+            ShowLabelStatusInfo = true;
+            ShowLabelStatusError = false;
+            _ = ResolveLabelAsync(state, PartNumber);
+        }
+    }
+
+    [RelayCommand]
+    private async Task PrintLabelAsync()
+    {
+        if (_labelService is null || _labelResolution is not { IsAvailable: true } resolution)
+        {
+            return;
+        }
+
+        try
+        {
+            await _labelService.ShowPrintPromptAsync(resolution);
+        }
+        catch (Exception exception)
+        {
+            AppLog.Error("NewRequestSummary", exception, "The AIGA label prompt failed.");
+        }
+    }
+
+    private void ResetLabel()
+    {
+        _labelResolution = null;
+        IsLabelCardVisible = false;
+        CanPrintLabel = false;
+        LabelTitleText = string.Empty;
+        LabelStatusText = string.Empty;
+        LabelWorkOrderText = string.Empty;
+        LabelOperationText = string.Empty;
+        LabelNextOperationText = string.Empty;
+        LabelNextResourceText = string.Empty;
+        ShowLabelStatusInfo = false;
+        ShowLabelStatusError = false;
+    }
+
+    private async Task ResolveLabelAsync(NewRequestFlowState state, string partNumber)
+    {
+        if (_labelService is null)
+        {
+            ApplyLabel(new AigaLabelResolution
+            {
+                IsAvailable = false,
+                UnavailableReason = AigaLabelUnavailableReason.ReadFailed,
+                PartNumber = partNumber,
+            });
+            return;
+        }
+
+        var description = string.Equals(state.Availability.CoilPartNumber, partNumber, StringComparison.OrdinalIgnoreCase)
+            ? state.Availability.CoilDescription
+            : string.Empty;
+        var context = new AigaLabelContext(
+            partNumber,
+            description,
+            state.Availability.WorkOrder,
+            state.Availability.SequenceNumber,
+            state.RequesterEmployeeNumber);
+
+        try
+        {
+            var resolution = await _labelService.ResolveAsync(context).ConfigureAwait(true);
+            ApplyLabel(resolution);
+        }
+        catch (Exception exception)
+        {
+            AppLog.Error("NewRequestSummary", exception, "Resolving the AIGA label card failed.");
+            ApplyLabel(new AigaLabelResolution
+            {
+                IsAvailable = false,
+                UnavailableReason = AigaLabelUnavailableReason.ReadFailed,
+                PartNumber = partNumber,
+            });
+        }
+    }
+
+    private void ApplyLabel(AigaLabelResolution resolution)
+    {
+        _labelResolution = resolution;
+        CanPrintLabel = resolution.IsAvailable;
+        LabelTitleText = resolution.IsAvailable ? resolution.LabelTitle : string.Empty;
+        LabelWorkOrderText = resolution.IsAvailable ? resolution.WorkOrderDisplay : string.Empty;
+        LabelOperationText = resolution.IsAvailable ? resolution.Sequence : string.Empty;
+        LabelNextOperationText = resolution.IsAvailable ? resolution.NextOperation : string.Empty;
+        LabelNextResourceText = resolution.IsAvailable ? resolution.NextResourceId : string.Empty;
+        LabelStatusText = resolution.IsAvailable
+            ? AigaLabelPresentation.ReadyMessage(resolution)
+            : AigaLabelPresentation.UnavailableMessage(resolution.UnavailableReason);
+        ShowLabelStatusInfo = false;
+        ShowLabelStatusError = !resolution.IsAvailable;
     }
 
     /// <summary>

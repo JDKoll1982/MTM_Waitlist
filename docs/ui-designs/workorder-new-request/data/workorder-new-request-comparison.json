@@ -1,0 +1,38 @@
+{
+ "renderer": "headless Microsoft Edge",
+ "edge": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+ "rendered_at": "2026-12-15T14:18:31-06:00",
+ "workflow": "workorder-new-request",
+ "column": 1600,
+ "designs": [
+  {
+   "design": "aiga-label-modal/beautify-aiga-label-modal/data/beautify-aiga-label-modal-design.json",
+   "refactor": "beautify-aiga-label-modal",
+   "screen": "aiga-label-modal",
+   "sources": {
+    "pngs/beautify-aiga-label-modal-before.png": "b2bf5be724d64321bfa07bcb134bd87c0b1571ff0cc3ce111b2838246f865686",
+    "pngs/beautify-aiga-label-modal-after.png": "735a31e80170619ed4eb3a218fc045855a425fc3d1dd2f4caadad70d0b923de5"
+   }
+  },
+  {
+   "design": "review-page/beautify-review-page/data/beautify-review-page-design.json",
+   "refactor": "beautify-review-page",
+   "screen": "review-page",
+   "sources": {
+    "pngs/beautify-review-page-before.png": "6b559a481b84485121ecd74d8033a6a193e6677eeb5cfeb1322297801805ea7b",
+    "pngs/beautify-review-page-after.png": "2e76e72ff32e8e2b1ab9e7d830fe79dfb05070a66cd18746cc56a5ec432320d4"
+   }
+  }
+ ],
+ "image": {
+  "name": "workorder-new-request-comparison.png",
+  "width": 3296,
+  "height": 2310,
+  "sha256": "ef49988c4caf0a06e766a78473a1f1a769f1fb99d5d372af44442fbf5544ad93"
+ },
+ "pdf": {
+  "name": "workorder-new-request-comparison.pdf",
+  "pages": 2,
+  "sha256": "6ef1e5555b43bca2122cab3499fe786c21deebc731b369f76d0f13b8c4ae74cb"
+ }
+}

@@ -1,0 +1,191 @@
+{
+  "workflow": "workorder-new-request",
+  "workflow_variant": "engineer",
+  "screen": "review-page",
+  "refactor": "beautify-review-page",
+  "title": "Make the work order review page easier to scan",
+  "audience": "developer",
+  "window": {
+    "viewports": [
+      {
+        "name": "wide",
+        "width": 1600,
+        "height": 1000,
+        "scale": 1
+      },
+      {
+        "name": "medium",
+        "width": 1280,
+        "height": 800,
+        "scale": 1
+      },
+      {
+        "name": "minimum",
+        "width": 900,
+        "height": 500,
+        "scale": 1
+      }
+    ]
+  },
+  "before": {
+    "kind": "reconstruction",
+    "mockup": "mockups/beautify-review-page-before.html",
+    "captured_at": null,
+    "capture_command": null,
+    "source_xaml": [
+      "Module_Waitlist/Views/NewRequestSummaryPage.xaml",
+      "MTM_Waitlist.Waitlist.NewRequest/ViewModels/NewRequestSummaryViewModel.cs",
+      "MTM_Waitlist.Core/Helpers/AigaLabelPresentation.cs"
+    ]
+  },
+  "after": {
+    "mockup": "mockups/beautify-review-page-after.html"
+  },
+  "states": [
+    {
+      "name": "default",
+      "applies_to": [
+        "before",
+        "after"
+      ]
+    },
+    {
+      "name": "state-with-next",
+      "applies_to": [
+        "after"
+      ]
+    },
+    {
+      "name": "state-success",
+      "applies_to": [
+        "after"
+      ]
+    },
+    {
+      "name": "state-error",
+      "applies_to": [
+        "after"
+      ]
+    },
+    {
+      "name": "state-loading",
+      "applies_to": [
+        "after"
+      ]
+    }
+  ],
+  "callouts": [
+    "Summary facts become compact tiles and the part block sits in a highlighted strip.",
+    "The Print Production Label card becomes a structured panel with the label name shown as a clear headline.",
+    "Work order and operation are labeled; Next Operation and Next Resource ID appear only when they carry a value."
+  ],
+  "elements": [
+    {
+      "design": "Request summary fact tiles",
+      "winui": "Grid of three Border / StackPanel fact blocks bound to WorkCenter, CategoryText and ItemText",
+      "code": [
+        "Module_Waitlist/Views/NewRequestSummaryPage.xaml",
+        "MTM_Waitlist.Waitlist.NewRequest/ViewModels/NewRequestSummaryViewModel.cs"
+      ],
+      "note": "same three values, HasItem visibility and detail list; presentation only"
+    },
+    {
+      "design": "Part strip with thumbnail and label",
+      "winui": "Border with ClickToEnlargeImageView and TextBlocks bound to PartNumber",
+      "code": [
+        "Module_Waitlist/Views/NewRequestSummaryPage.xaml",
+        "MTM_Waitlist.Waitlist.NewRequest/ViewModels/NewRequestSummaryViewModel.cs"
+      ],
+      "note": "keeps the existing 72px picture, automation ids, placeholder rule and PartLabel wording"
+    },
+    {
+      "design": "Print Production Label structured card",
+      "winui": "Border (SetupSectionCardStyle) with FontIcon, TextBlock headline and Grid of label/value TextBlocks bound to LabelWorkOrderText, LabelOperationText, LabelNextOperationText, LabelNextResourceText and HasLabelNextOperation / HasLabelNextResource",
+      "code": [
+        "Module_Waitlist/Views/NewRequestSummaryPage.xaml",
+        "MTM_Waitlist.Waitlist.NewRequest/ViewModels/NewRequestSummaryViewModel.cs",
+        "MTM_Waitlist.Core/Helpers/AigaLabelPresentation.cs",
+        "MTM_Waitlist.Core/Models/AigaLabelModels.cs",
+        "Services/AigaLabelService.cs"
+      ],
+      "note": "next operation and next resource rows collapse when the resolution carries no value; Print Label command unchanged"
+    },
+    {
+      "design": "Checking and unavailable note strip",
+      "winui": "Border with FontIcon and TextBlock bound to LabelStatusText; AccentButtonStyle Print button disabled while CanPrintLabel is false",
+      "code": [
+        "Module_Waitlist/Views/NewRequestSummaryPage.xaml",
+        "MTM_Waitlist.Waitlist.NewRequest/ViewModels/NewRequestSummaryViewModel.cs",
+        "MTM_Waitlist.Core/Helpers/AigaLabelPresentation.cs",
+        "Strings/en-us/Resources.resw"
+      ],
+      "note": "reuses AigaLabel_Status_Checking and AigaLabel_Status_* wording"
+    },
+    {
+      "design": "Responsive two-column review layout",
+      "winui": "Grid with VisualStateManager AdaptiveTrigger switching Request summary and Print Production Label between two columns and one stacked column",
+      "code": [
+        "Module_Waitlist/Views/NewRequestSummaryPage.xaml",
+        "Styles/ModuleSetup.xaml"
+      ],
+      "note": "no navigation or workflow change; minimum-width window stacks the cards"
+    },
+    {
+      "design": "Action bar with Back and Submit",
+      "winui": "StackPanel (SetupActionBarStyle) with existing Back and Submit buttons",
+      "code": [
+        "Module_Waitlist/Views/NewRequestSummaryPage.xaml",
+        "MTM_Waitlist.Waitlist.NewRequest/ViewModels/NewRequestSummaryViewModel.cs"
+      ],
+      "note": "unchanged commands, enablement and automation ids"
+    }
+  ],
+  "flow_source": [
+    "Module_Waitlist/Views/NewRequestSummaryPage.xaml",
+    "MTM_Waitlist.Waitlist.NewRequest/ViewModels/NewRequestSummaryViewModel.cs",
+    "MTM_Waitlist.Core/Helpers/AigaLabelPresentation.cs",
+    "MTM_Waitlist.Core/Models/AigaLabelModels.cs",
+    "Services/AigaLabelService.cs"
+  ],
+  "workflow_refs": [],
+  "design_system": {
+    "resources": [
+      "Styles/FontSizes.xaml",
+      "Styles/Thickness.xaml",
+      "Styles/TextBlock.xaml",
+      "Styles/ModuleSetup.xaml",
+      "Styles/RequestDialogs.xaml",
+      "Styles/Dialogs.xaml"
+    ]
+  },
+  "approval": {
+    "approved_at": "2026-12-15T14:23:26-06:00",
+    "approved_by": "John Koll",
+    "sources_sha256": "b0b15f039abd6b25d8f7114861587c5dd56ce6b7ccf2235b424283706834b06e",
+    "rendered_sha256": {
+      "beautify-review-page-comparison.pdf": "b55242f839ed5aa1f5181500f36c15cdf3ddd648284189fccea791c553337c94",
+      "beautify-review-page-comparison.png": "62c341af9125417f5b0978e35b6c5879ad3b0448faf5bfe700a4538a709433bc",
+      "pngs/beautify-review-page-after-default-medium.png": "c0ff1d36d569c6af61707c62e8858c5857e33a1abf309c2ad105c390649b28d1",
+      "pngs/beautify-review-page-after-default-minimum.png": "b0d0a4abd3bcf9d0d3edb9a6f725d47dbbe1e255cfe7ab429b2b39b2afeaa312",
+      "pngs/beautify-review-page-after-default-wide.png": "2e76e72ff32e8e2b1ab9e7d830fe79dfb05070a66cd18746cc56a5ec432320d4",
+      "pngs/beautify-review-page-after-state-error-medium.png": "420555c52614fdd1a31519e89a66b4f775c08b99b8b91e4888e14fe5b2c25b92",
+      "pngs/beautify-review-page-after-state-error-minimum.png": "61621b241f85ac300816ada3cedf33563daa3263c097c2456b8932586af6ff73",
+      "pngs/beautify-review-page-after-state-error-wide.png": "d4a7b0aaec8df3c1220540f62cbc5606aef26bda927721bea1465492bd0c07e2",
+      "pngs/beautify-review-page-after-state-loading-medium.png": "e02f82f8bc7c90aa2c1df71bc5956e18ee19a8cb64e0caf28de1f46f635d5638",
+      "pngs/beautify-review-page-after-state-loading-minimum.png": "2f3247251b6b5ad0d027077a8e4411ae3b84eed40d87119666f942096419dbe5",
+      "pngs/beautify-review-page-after-state-loading-wide.png": "0803dc99c6fb0e4d1a5853d689b6578c49f1e6e146b7b82007a5c5d0a441d81f",
+      "pngs/beautify-review-page-after-state-success-medium.png": "3eecef01b105de9015979a3d94f962084cfd7b63464df56dc3da31a102b96fc5",
+      "pngs/beautify-review-page-after-state-success-minimum.png": "f3c3de7763a50673f88966f07952590ad3e3b9da348c6e5d790090a49e4ac231",
+      "pngs/beautify-review-page-after-state-success-wide.png": "9f3386397651450e8c930f4f1b5e3a80db43e37ca0fe2b09b27019c0b023cbac",
+      "pngs/beautify-review-page-after-state-with-next-medium.png": "db06bd0ef8d1d6fcbb3eff348927bf0df78131f58f5c9be4369ec77e68f42fff",
+      "pngs/beautify-review-page-after-state-with-next-minimum.png": "7dd250f56a2b6865d31dfdfd09c919a0f54ab79bb8292b07febbc885230246f7",
+      "pngs/beautify-review-page-after-state-with-next-wide.png": "052b4bd854e728bb4bcf945fc5019a5f42aea990fc34d219057d3c6b6b448921",
+      "pngs/beautify-review-page-after.png": "2e76e72ff32e8e2b1ab9e7d830fe79dfb05070a66cd18746cc56a5ec432320d4",
+      "pngs/beautify-review-page-before-default-medium.png": "d692257a1a49b9b51f4665b6961c5bb0faee2d0272419a14e819fdfc1d3f5de0",
+      "pngs/beautify-review-page-before-default-minimum.png": "abacbcd5140845ec255c6a3e73789b117d85f38a3eb57c384c26cac029902bb5",
+      "pngs/beautify-review-page-before-default-wide.png": "6b559a481b84485121ecd74d8033a6a193e6677eeb5cfeb1322297801805ea7b",
+      "pngs/beautify-review-page-before.png": "6b559a481b84485121ecd74d8033a6a193e6677eeb5cfeb1322297801805ea7b"
+    },
+    "design_system_sha256": "5e535a227bbca57e46de46cdf59d0c4e6bb322c17b4ab89fb9b871409b7aa74d"
+  }
+}

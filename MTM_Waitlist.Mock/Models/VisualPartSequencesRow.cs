@@ -35,4 +35,25 @@ public sealed record VisualPartSequencesRow
 
     /// <summary>Which relation named the sequence: <c>OwnPart</c> or <c>Requirement</c>.</summary>
     public string SequenceSource { get; init; } = string.Empty;
+
+    /// <summary>The connected work order's TYPE, for the production label's work-order key.</summary>
+    public string WorkOrderType { get; init; } = string.Empty;
+
+    /// <summary>The connected work order's BASE_ID.</summary>
+    public string WorkOrderBaseId { get; init; } = string.Empty;
+
+    /// <summary>The connected work order's LOT_ID.</summary>
+    public string WorkOrderLotId { get; init; } = string.Empty;
+
+    /// <summary>The connected work order's SPLIT_ID.</summary>
+    public string WorkOrderSplitId { get; init; } = string.Empty;
+
+    /// <summary>The connected work order's SUB_ID.</summary>
+    public string WorkOrderSubId { get; init; } = string.Empty;
+
+    /// <summary>The next open operation sequence, or empty when this is the last operation.</summary>
+    public string NextSequence { get; init; } = string.Empty;
+
+    /// <summary>The next open operation's resource ID, or empty when this is the last operation.</summary>
+    public string NextResourceId { get; init; } = string.Empty;
 }

@@ -24,9 +24,26 @@
         VerticalScrollBarVisibility="Auto"
         VerticalScrollMode="Auto">
         <Grid
+            x:Name="PageRoot"
             MinHeight="{Binding ViewportHeight, ElementName=PageScroller}"
             Style="{StaticResource SetupPageGridStyle}"
             RowSpacing="16">
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="ReviewLayoutStates">
+                    <VisualState x:Name="WideReviewLayout">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="1120" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter Target="ReviewRightColumn.Width" Value="*" />
+                            <Setter Target="SummaryColumn.(Grid.Row)" Value="0" />
+                            <Setter Target="SummaryColumn.(Grid.Column)" Value="0" />
+                            <Setter Target="PrintLabelCard.(Grid.Row)" Value="0" />
+                            <Setter Target="PrintLabelCard.(Grid.Column)" Value="1" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -40,118 +57,179 @@
             </StackPanel>
 
             <StackPanel Grid.Row="1" Spacing="16">
-                <Border Style="{StaticResource SetupSectionCardStyle}">
-                    <StackPanel Spacing="8">
-                        <TextBlock Style="{StaticResource RequestDialogTitleStyle}" x:Uid="NewRequest_Summary_RequestSummaryTitle" />
-                        <Grid ColumnSpacing="16" RowSpacing="8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
+                <Grid x:Name="ReviewContentGrid" ColumnSpacing="16" RowSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition x:Name="ReviewLeftColumn" Width="*" />
+                        <ColumnDefinition x:Name="ReviewRightColumn" Width="0" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
 
-                            <TextBlock
-                                Grid.Row="0"
-                                Grid.Column="0"
-                                Style="{StaticResource RequestDialogFieldLabelStyle}"
-                                x:Uid="NewRequest_Summary_WorkCenterLabel" />
-                            <TextBlock
-                                Grid.Row="0"
-                                Grid.Column="1"
-                                Style="{StaticResource RequestDialogFieldValueStyle}"
-                                Text="{x:Bind ViewModel.WorkCenter, Mode=OneWay}" />
+                    <StackPanel x:Name="SummaryColumn" Grid.Row="1" Grid.Column="0" Spacing="16">
+                        <Border Style="{StaticResource SetupSectionCardStyle}">
+                            <StackPanel Spacing="12">
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border
+                                        Width="32"
+                                        Height="32"
+                                        Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="8">
+                                        <FontIcon
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            FontSize="16"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Glyph="&#xE8A5;" />
+                                    </Border>
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Style="{StaticResource RequestDialogTitleStyle}"
+                                        x:Uid="NewRequest_Summary_RequestSummaryTitle" />
+                                </Grid>
 
-                            <TextBlock
-                                Grid.Row="1"
-                                Grid.Column="0"
-                                Style="{StaticResource RequestDialogFieldLabelStyle}"
-                                x:Uid="NewRequest_Summary_CategoryLabel" />
-                            <TextBlock
-                                Grid.Row="1"
-                                Grid.Column="1"
-                                Style="{StaticResource RequestDialogFieldValueStyle}"
-                                Text="{x:Bind ViewModel.CategoryText, Mode=OneWay}" />
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border
+                                        Grid.Column="0"
+                                        Padding="10,10,12,10"
+                                        Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="8">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Style="{StaticResource RequestDialogFieldLabelStyle}" x:Uid="NewRequest_Summary_WorkCenterLabel" />
+                                            <TextBlock
+                                                FontSize="16"
+                                                FontWeight="SemiBold"
+                                                Style="{StaticResource RequestDialogFieldValueStyle}"
+                                                Text="{x:Bind ViewModel.WorkCenter, Mode=OneWay}"
+                                                TextWrapping="WrapWholeWords" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border
+                                        Grid.Column="1"
+                                        Padding="10,10,12,10"
+                                        Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="8">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Style="{StaticResource RequestDialogFieldLabelStyle}" x:Uid="NewRequest_Summary_CategoryLabel" />
+                                            <TextBlock
+                                                FontSize="16"
+                                                FontWeight="SemiBold"
+                                                Style="{StaticResource RequestDialogFieldValueStyle}"
+                                                Text="{x:Bind ViewModel.CategoryText, Mode=OneWay}"
+                                                TextWrapping="WrapWholeWords" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border
+                                        Grid.Column="2"
+                                        Padding="10,10,12,10"
+                                        Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="8"
+                                        Visibility="{x:Bind ViewModel.HasItem, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Style="{StaticResource RequestDialogFieldLabelStyle}" x:Uid="NewRequest_Summary_ItemLabel" />
+                                            <TextBlock
+                                                FontSize="16"
+                                                FontWeight="SemiBold"
+                                                Style="{StaticResource RequestDialogFieldValueStyle}"
+                                                Text="{x:Bind ViewModel.ItemText, Mode=OneWay}"
+                                                TextWrapping="WrapWholeWords" />
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
 
-                            <TextBlock
-                                Grid.Row="2"
-                                Grid.Column="0"
-                                Style="{StaticResource RequestDialogFieldLabelStyle}"
-                                x:Uid="NewRequest_Summary_ItemLabel"
-                                Visibility="{x:Bind ViewModel.HasItem, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                            <TextBlock
-                                Grid.Row="2"
-                                Grid.Column="1"
-                                Style="{StaticResource RequestDialogFieldValueStyle}"
-                                Text="{x:Bind ViewModel.ItemText, Mode=OneWay}"
-                                TextWrapping="WrapWholeWords"
-                                Visibility="{x:Bind ViewModel.HasItem, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
 
-                            <TextBlock
-                                Grid.Row="3"
-                                Grid.Column="0"
-                                Style="{StaticResource RequestDialogFieldLabelStyle}"
-                                x:Uid="NewRequest_Summary_DetailsLabel"
-                                Visibility="{x:Bind ViewModel.HasDetail, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                            <!--
-                                One row per entry this confirmation will raise, not one row for the request: two dies
-                                chosen is two requests, and the operator sees both before committing.
-                            -->
-                            <ItemsControl
-                                AutomationProperties.AutomationId="NewRequestSummaryPage_DetailLines"
-                                Grid.Row="3"
-                                Grid.Column="1"
-                                ItemsSource="{x:Bind ViewModel.DetailLines, Mode=OneWay}"
-                                Visibility="{x:Bind ViewModel.HasDetail, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock
-                                            Style="{StaticResource RequestDialogFieldValueStyle}"
-                                            Text="{Binding}"
-                                            TextWrapping="WrapWholeWords" />
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </Grid>
+                                <!--
+                                    The part this confirmation is asking for, drawn with its own picture, and with the one
+                                    shared placeholder when the part cannot be pictured — never a blank space and never artwork
+                                    chosen from the part's family (FR-014, FR-015, FR-018). A request that names no particular
+                                    material draws no part block at all.
+                                -->
+                                <Border
+                                    Padding="12"
+                                    Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Visibility="{x:Bind ViewModel.HasPart, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <Grid ColumnSpacing="14">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <!--
+                                            The picture box is a fixed-size thumbnail. A frame bounded only by Min* measures the
+                                            picture in a horizontal stack at the picture's own natural size, so a large picture is
+                                            drawn full size instead of as a thumbnail.
+                                        -->
+                                        <Border
+                                            Width="68"
+                                            Height="68"
+                                            Padding="4"
+                                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="8">
+                                            <sharedControls:ClickToEnlargeImageView
+                                                AutomationProperties.AutomationId="NewRequestSummaryPage_PartPicture"
+                                                AutomationProperties.Name="{x:Bind ViewModel.PartNumber, Mode=OneWay}"
+                                                Source="{x:Bind ViewModel.PartPicturePath, Mode=OneWay, Converter={StaticResource ResolvedImagePathToSourceConverter}}"
+                                                Stretch="Uniform" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                            <TextBlock Style="{StaticResource RequestDialogFieldLabelStyle}" x:Uid="NewRequest_Summary_PartLabel" />
+                                            <TextBlock
+                                                FontSize="20"
+                                                FontWeight="SemiBold"
+                                                Style="{StaticResource RequestDialogFieldValueStyle}"
+                                                Text="{x:Bind ViewModel.PartNumber, Mode=OneWay}"
+                                                TextWrapping="WrapWholeWords" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
 
-                        <!--
-                            The part this confirmation is asking for, drawn with its own picture, and with the one
-                            shared placeholder when the part cannot be pictured — never a blank space and never artwork
-                            chosen from the part's family (FR-014, FR-015, FR-018). A request that names no particular
-                            material draws no part block at all.
-                        -->
-                        <StackPanel
-                            Orientation="Horizontal"
-                            Spacing="12"
-                            Visibility="{x:Bind ViewModel.HasPart, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <!--
-                                The picture box is a fixed-size thumbnail. A frame bounded only by Min* measures the
-                                picture in a horizontal stack at the picture's own natural size, so a large picture is
-                                drawn full size instead of as a thumbnail.
-                            -->
-                            <Border
-                                Width="72"
-                                Height="72"
-                                Padding="4"
-                                Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
-                                CornerRadius="8">
-                                <sharedControls:ClickToEnlargeImageView
-                                    AutomationProperties.AutomationId="NewRequestSummaryPage_PartPicture"
-                                    AutomationProperties.Name="{x:Bind ViewModel.PartNumber, Mode=OneWay}"
-                                    Source="{x:Bind ViewModel.PartPicturePath, Mode=OneWay, Converter={StaticResource ResolvedImagePathToSourceConverter}}"
-                                    Stretch="Uniform" />
-                            </Border>
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock Style="{StaticResource RequestDialogFieldLabelStyle}" x:Uid="NewRequest_Summary_PartLabel" />
-                                <TextBlock Style="{StaticResource RequestDialogFieldValueStyle}" Text="{x:Bind ViewModel.PartNumber, Mode=OneWay}" />
+                                <StackPanel
+                                    Spacing="6"
+                                    Visibility="{x:Bind ViewModel.HasDetail, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <TextBlock Style="{StaticResource RequestDialogFieldLabelStyle}" x:Uid="NewRequest_Summary_DetailsLabel" />
+                                    <!--
+                                        One row per entry this confirmation will raise, not one row for the request: two dies
+                                        chosen is two requests, and the operator sees both before committing.
+                                    -->
+                                    <ItemsControl
+                                        AutomationProperties.AutomationId="NewRequestSummaryPage_DetailLines"
+                                        ItemsSource="{x:Bind ViewModel.DetailLines, Mode=OneWay}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock
+                                                    Style="{StaticResource RequestDialogFieldValueStyle}"
+                                                    Text="{Binding}"
+                                                    TextWrapping="WrapWholeWords" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
                             </StackPanel>
-                        </StackPanel>
-                    </StackPanel>
-                </Border>
+                        </Border>
 
                 <Border
                     Style="{StaticResource SetupSectionCardStyle}"
@@ -219,6 +297,176 @@
                         </Grid>
                     </StackPanel>
                 </Border>
+                    </StackPanel>
+
+                <!--
+                    A Pickup request prints the AIGA production label for the part's connected operation. The card
+                    stays visible when Visual cannot name an operation or work order; only the Print button is
+                    disabled, so the reason stays on screen.
+                -->
+                <Border
+                    x:Name="PrintLabelCard"
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    AutomationProperties.AutomationId="NewRequestSummaryPage_PrintLabelCard"
+                    Style="{StaticResource SetupSectionCardStyle}"
+                    Visibility="{x:Bind ViewModel.IsLabelCardVisible, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border
+                                Width="32"
+                                Height="32"
+                                Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8">
+                                <FontIcon
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    FontSize="16"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Glyph="&#xE749;" />
+                            </Border>
+                            <TextBlock
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource RequestDialogTitleStyle}"
+                                x:Uid="NewRequest_Summary_LabelCard" />
+                        </Grid>
+
+                        <StackPanel
+                            Spacing="12"
+                            Visibility="{x:Bind ViewModel.CanPrintLabel, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <Border
+                                Padding="10,10,12,10"
+                                Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Style="{StaticResource RequestDialogFieldLabelStyle}" x:Uid="AigaLabel_Prompt_Form" />
+                                    <TextBlock
+                                        FontSize="16"
+                                        FontWeight="SemiBold"
+                                        Style="{StaticResource RequestDialogFieldValueStyle}"
+                                        Text="{x:Bind ViewModel.LabelTitleText, Mode=OneWay}"
+                                        TextWrapping="WrapWholeWords" />
+                                </StackPanel>
+                            </Border>
+
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Spacing="10">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Style="{StaticResource RequestDialogFieldLabelStyle}" x:Uid="AigaLabel_Prompt_WorkOrder" />
+                                        <TextBlock
+                                            FontWeight="SemiBold"
+                                            Style="{StaticResource RequestDialogFieldValueStyle}"
+                                            Text="{x:Bind ViewModel.LabelWorkOrderText, Mode=OneWay}"
+                                            TextWrapping="WrapWholeWords" />
+                                    </StackPanel>
+                                    <StackPanel
+                                        Spacing="2"
+                                        Visibility="{x:Bind ViewModel.HasLabelNextOperation, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                        <TextBlock Style="{StaticResource RequestDialogFieldLabelStyle}" x:Uid="AigaLabel_Prompt_NextOperation" />
+                                        <TextBlock
+                                            FontWeight="SemiBold"
+                                            Style="{StaticResource RequestDialogFieldValueStyle}"
+                                            Text="{x:Bind ViewModel.LabelNextOperationText, Mode=OneWay}"
+                                            TextWrapping="WrapWholeWords" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="10">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Style="{StaticResource RequestDialogFieldLabelStyle}" x:Uid="AigaLabel_Prompt_Sequence" />
+                                        <TextBlock
+                                            FontWeight="SemiBold"
+                                            Style="{StaticResource RequestDialogFieldValueStyle}"
+                                            Text="{x:Bind ViewModel.LabelOperationText, Mode=OneWay}"
+                                            TextWrapping="WrapWholeWords" />
+                                    </StackPanel>
+                                    <StackPanel
+                                        Spacing="2"
+                                        Visibility="{x:Bind ViewModel.HasLabelNextResource, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                        <TextBlock Style="{StaticResource RequestDialogFieldLabelStyle}" x:Uid="AigaLabel_Prompt_NextResource" />
+                                        <TextBlock
+                                            FontWeight="SemiBold"
+                                            Style="{StaticResource RequestDialogFieldValueStyle}"
+                                            Text="{x:Bind ViewModel.LabelNextResourceText, Mode=OneWay}"
+                                            TextWrapping="WrapWholeWords" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+
+                        <Border
+                            Padding="10,10,12,10"
+                            Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Visibility="{x:Bind ViewModel.ShowLabelStatusInfo, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <Grid ColumnSpacing="10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon
+                                    VerticalAlignment="Top"
+                                    FontSize="15"
+                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                    Glyph="&#xE946;" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Style="{StaticResource RequestDialogFieldValueStyle}"
+                                    Text="{x:Bind ViewModel.LabelStatusText, Mode=OneWay}"
+                                    TextWrapping="WrapWholeWords" />
+                            </Grid>
+                        </Border>
+
+                        <Border
+                            Padding="10,10,12,10"
+                            Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                            BorderBrush="{ThemeResource SystemFillColorCriticalBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Visibility="{x:Bind ViewModel.ShowLabelStatusError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <Grid ColumnSpacing="10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon
+                                    VerticalAlignment="Top"
+                                    FontSize="15"
+                                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                    Glyph="&#xE946;" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                    Style="{StaticResource RequestDialogFieldValueStyle}"
+                                    Text="{x:Bind ViewModel.LabelStatusText, Mode=OneWay}"
+                                    TextWrapping="WrapWholeWords" />
+                            </Grid>
+                        </Border>
+
+                        <Button
+                            AutomationProperties.AutomationId="NewRequestSummaryPage_PrintLabelButton"
+                            x:Uid="NewRequest_Summary_PrintLabelButton"
+                            Command="{x:Bind ViewModel.PrintLabelCommand}"
+                            IsEnabled="{x:Bind ViewModel.CanPrintLabel, Mode=OneWay}"
+                            Style="{StaticResource AccentButtonStyle}" />
+                    </StackPanel>
+                </Border>
+                </Grid>
 
                 <!-- The step resolves how many requests this will raise; showing it is what stops the operator
                      discovering the second entry after they have committed to it. -->

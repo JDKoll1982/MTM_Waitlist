@@ -22,9 +22,8 @@ public sealed class ReportPrintService : IReportPrintService
     private static readonly SolidColorBrush s_dividerBrush = new(ColorHelper.FromArgb(0xFF, 0xD0, 0xD0, 0xD0));
     private static readonly SolidColorBrush s_valueBrush = new(Colors.Black);
 
-    private PrintManager? _printManager;
+    private Window? _window;
     private PrintDocument? _printDocument;
-    private IPrintDocumentSource? _printDocumentSource;
     private PrintableReport? _currentReport;
     private readonly List<UIElement> _pages = new();
 
@@ -39,16 +38,17 @@ public sealed class ReportPrintService : IReportPrintService
 
         try
         {
-            var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(window);
-            _printManager = PrintManagerInterop.GetForWindow(hwnd);
-            _printManager.PrintTaskRequested += OnPrintTaskRequested;
+            if (!PrintSessionHost.EnsureRegistered(window))
+            {
+                IsRegistered = false;
+                return;
+            }
 
+            _window = window;
             _printDocument = new PrintDocument();
-            _printDocumentSource = _printDocument.DocumentSource;
             _printDocument.Paginate += OnPaginate;
             _printDocument.GetPreviewPage += OnGetPreviewPage;
             _printDocument.AddPages += OnAddPages;
-
             IsRegistered = true;
         }
         catch (Exception exception)
@@ -73,14 +73,13 @@ public sealed class ReportPrintService : IReportPrintService
             _printDocument.AddPages -= OnAddPages;
         }
 
-        if (_printManager is not null)
+        if (_window is not null)
         {
-            _printManager.PrintTaskRequested -= OnPrintTaskRequested;
+            PrintSessionHost.Unregister(_window);
         }
 
+        _window = null;
         _printDocument = null;
-        _printManager = null;
-        _printDocumentSource = null;
         _currentReport = null;
         _pages.Clear();
         IsRegistered = false;
@@ -93,39 +92,17 @@ public sealed class ReportPrintService : IReportPrintService
             Register(window);
         }
 
-        if (!IsRegistered || !PrintManager.IsSupported())
+        if (!IsRegistered || _printDocument is null || !PrintSessionHost.IsSupported())
         {
             return false;
         }
 
         _currentReport = report;
-        try
-        {
-            var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(window);
-            await PrintManagerInterop.ShowPrintUIForWindowAsync(hwnd);
-            return true;
-        }
-        catch (Exception exception)
-        {
-            AppLog.Warn(
-                "Printing",
-                $"The print dialog could not be shown: {exception.GetType().Name}: {exception.Message}");
-
-            return false;
-        }
-    }
-
-    private void OnPrintTaskRequested(PrintManager sender, PrintTaskRequestedEventArgs args)
-    {
-        args.Request.CreatePrintTask("Report", OnPrintTaskSourceRequested);
-    }
-
-    private void OnPrintTaskSourceRequested(PrintTaskSourceRequestedArgs args)
-    {
-        if (_printDocumentSource is not null)
-        {
-            args.SetSource(_printDocumentSource);
-        }
+        return await PrintSessionHost.ShowPrintDialogAsync(
+            window,
+            _printDocument,
+            "Report",
+            PrintOrientation.Default);
     }
 
     private void OnPaginate(object sender, PaginateEventArgs e)

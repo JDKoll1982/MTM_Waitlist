@@ -28,6 +28,7 @@
             <ScrollViewer
                 HorizontalScrollBarVisibility="Disabled"
                 VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="16">
                 <!--
                     The review is one card: a heading that says what the card is, and one row per answer. A row reads
                     left to right — what the answer is about, then the answer itself at the far edge, where a column
@@ -154,6 +155,65 @@
                         </Border>
                     </Grid>
                 </Border>
+
+                <!--
+                    A Pickup request prints the AIGA production label for the part's connected operation. The card
+                    stays visible when Visual cannot name an operation or work order; only the Print button is
+                    disabled, so the reason stays on screen.
+                -->
+                <Border
+                    AutomationProperties.AutomationId="GenericRequestSummaryPage_PrintLabelCard"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Visibility="{x:Bind ViewModel.IsLabelCardVisible, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel
+                            Padding="16,12"
+                            Orientation="Horizontal"
+                            Spacing="12">
+                            <FontIcon
+                                VerticalAlignment="Center"
+                                FontSize="{StaticResource MediumFontSize}"
+                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                Glyph="&#xE749;" />
+                            <TextBlock
+                                x:Uid="GenericRequest_Summary_LabelCard"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        </StackPanel>
+
+                        <Border
+                            Grid.Row="1"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="0,1,0,0">
+                            <StackPanel Padding="16,12" Spacing="8">
+                                <TextBlock
+                                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                                    Text="{x:Bind ViewModel.LabelTitleText, Mode=OneWay}"
+                                    Visibility="{x:Bind ViewModel.CanPrintLabel, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                <TextBlock
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Style="{StaticResource BodyTextBlockStyle}"
+                                    Text="{x:Bind ViewModel.LabelStatusText, Mode=OneWay}"
+                                    TextWrapping="WrapWholeWords" />
+                                <Button
+                                    AutomationProperties.AutomationId="GenericRequestSummaryPage_PrintLabelButton"
+                                    x:Uid="GenericRequest_Summary_PrintLabelButton"
+                                    Command="{x:Bind ViewModel.PrintLabelCommand}"
+                                    IsEnabled="{x:Bind ViewModel.CanPrintLabel, Mode=OneWay}"
+                                    Style="{StaticResource AccentButtonStyle}" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+                </StackPanel>
             </ScrollViewer>
         </controls:GenericRequestStepFrame.Body>
     </controls:GenericRequestStepFrame>

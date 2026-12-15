@@ -1,0 +1,167 @@
+{
+  "workflow": "workorder-new-request",
+  "workflow_variant": "engineer",
+  "screen": "aiga-label-modal",
+  "refactor": "beautify-aiga-label-modal",
+  "title": "Make the Print AIGA Label modal easier to review and fill in",
+  "audience": "developer",
+  "window": {
+    "viewports": [
+      {
+        "name": "wide",
+        "width": 1600,
+        "height": 1000,
+        "scale": 1
+      },
+      {
+        "name": "medium",
+        "width": 1280,
+        "height": 800,
+        "scale": 1
+      },
+      {
+        "name": "minimum",
+        "width": 900,
+        "height": 500,
+        "scale": 1
+      }
+    ]
+  },
+  "before": {
+    "kind": "reconstruction",
+    "mockup": "mockups/beautify-aiga-label-modal-before.html",
+    "captured_at": null,
+    "capture_command": null,
+    "source_xaml": [
+      "Services/AigaLabelService.cs",
+      "MTM_Waitlist.Shared/Dialogs/WindowedDialogHost.cs",
+      "Styles/RequestDialogs.xaml",
+      "Strings/en-us/Resources.resw"
+    ]
+  },
+  "after": {
+    "mockup": "mockups/beautify-aiga-label-modal-after.html"
+  },
+  "states": [
+    {
+      "name": "default",
+      "applies_to": [
+        "before",
+        "after"
+      ]
+    },
+    {
+      "name": "state-no-next",
+      "applies_to": [
+        "after"
+      ]
+    },
+    {
+      "name": "state-finished",
+      "applies_to": [
+        "after"
+      ]
+    },
+    {
+      "name": "state-error",
+      "applies_to": [
+        "after"
+      ]
+    }
+  ],
+  "callouts": [
+    "The label identity and Part, Description, Work Order, Operation and next-step fields move into a structured summary card.",
+    "Next Operation and Next Resource ID appear only when values exist; null rows disappear instead of printing empty labels.",
+    "Load Qty and Employee ID sit side by side in a compact form card, with validation shown as an inline error strip."
+  ],
+  "elements": [
+    {
+      "design": "Label identity summary card",
+      "winui": "Border (RequestDialogSectionCardStyle) with FontIcon and TextBlocks bound to the label name and the two-column fact Grid",
+      "code": [
+        "Services/AigaLabelService.cs",
+        "MTM_Waitlist.Core/Models/AigaLabelModels.cs",
+        "MTM_Waitlist.Core/Helpers/AigaLabelPresentation.cs",
+        "Strings/en-us/Resources.resw"
+      ],
+      "note": "reuses existing AigaLabel_Prompt_Form, Part, Description, WorkOrder, Sequence, NextOperation and NextResource wording"
+    },
+    {
+      "design": "Conditional Next Operation and Next Resource ID rows",
+      "winui": "Two Grid fact blocks whose Visibility is bound to HasNextOperation / HasNextResource",
+      "code": [
+        "Services/AigaLabelService.cs",
+        "MTM_Waitlist.Core/Models/AigaLabelModels.cs",
+        "MTM_Waitlist.Core/Helpers/AigaLabelPresentation.cs"
+      ],
+      "note": "rows are collapsed when the value is null or blank; values render when present"
+    },
+    {
+      "design": "Load Qty and Employee ID form card",
+      "winui": "Border (RequestDialogSectionCardStyle) with two TextBox controls in a two-column Grid, an inline validation Border / TextBlock and the existing Print button",
+      "code": [
+        "Services/AigaLabelService.cs",
+        "MTM_Waitlist.Core/Models/AigaLabelModels.cs",
+        "Strings/en-us/Resources.resw"
+      ],
+      "note": "keeps AigaLabelPromptRules validation, live button enablement and existing prompt/validation wording"
+    },
+    {
+      "design": "Windowed dialog host and action buttons",
+      "winui": "WindowedDialogHost.Create hosting the dialog content at DialogSizing.PreferredWidth, with the existing Print and Cancel buttons",
+      "code": [
+        "MTM_Waitlist.Shared/Dialogs/WindowedDialogHost.cs",
+        "MTM_Waitlist.Shared/Dialogs/DialogSizing.cs",
+        "Styles/Dialogs.xaml"
+      ],
+      "note": "host chrome, default button, cancellation and modal lifetime stay unchanged"
+    }
+  ],
+  "flow_source": [
+    "Services/AigaLabelService.cs",
+    "MTM_Waitlist.Core/Models/AigaLabelModels.cs",
+    "MTM_Waitlist.Core/Helpers/AigaLabelPresentation.cs",
+    "MTM_Waitlist.Shared/Dialogs/WindowedDialogHost.cs",
+    "Styles/RequestDialogs.xaml",
+    "Strings/en-us/Resources.resw",
+    "Module_Waitlist/Views/NewRequestSummaryPage.xaml"
+  ],
+  "workflow_refs": [],
+  "design_system": {
+    "resources": [
+      "Styles/FontSizes.xaml",
+      "Styles/Thickness.xaml",
+      "Styles/TextBlock.xaml",
+      "Styles/ModuleSetup.xaml",
+      "Styles/RequestDialogs.xaml",
+      "Styles/Dialogs.xaml"
+    ]
+  },
+  "approval": {
+    "approved_at": "2026-12-15T14:23:26-06:00",
+    "approved_by": "John Koll",
+    "sources_sha256": "79045603b31466c0b39fb9c90f9a9ed9203560674929db4f35eddea586c50b6e",
+    "rendered_sha256": {
+      "beautify-aiga-label-modal-comparison.pdf": "6d4a4e74fd157eaccd0c5897777ba08909a989bd1c9318b8056f12d9d36e0871",
+      "beautify-aiga-label-modal-comparison.png": "21b8b77c458a3a86d3fe62ac398d3c168992109abcb282f603370bf41843a8a7",
+      "pngs/beautify-aiga-label-modal-after-default-medium.png": "0b022f61fc18cb7ce9c09ad282cd80411eadbafaa5e6469e5fb932ebf0bba196",
+      "pngs/beautify-aiga-label-modal-after-default-minimum.png": "24d7e52492c1c2e39d98b19dd0181f61498740c59d9f6bba5041b3f3e6dfb0b5",
+      "pngs/beautify-aiga-label-modal-after-default-wide.png": "735a31e80170619ed4eb3a218fc045855a425fc3d1dd2f4caadad70d0b923de5",
+      "pngs/beautify-aiga-label-modal-after-state-error-medium.png": "8042204305b2987556101db40cf29c9c9bf2549cee64c37ab350d0a59e3f212f",
+      "pngs/beautify-aiga-label-modal-after-state-error-minimum.png": "b2b856ec44cd6f7a47445b1f3b7ad67f9118c0476cc8f1e54b9146b89f849c8a",
+      "pngs/beautify-aiga-label-modal-after-state-error-wide.png": "11eaa7c62aae6161dd819103202e81bf7a79d9e88c32f9955d7f4e62fc9e2c91",
+      "pngs/beautify-aiga-label-modal-after-state-finished-medium.png": "3234eec9c6df0eeff64595776ae505d3227f4037f0f1e542717e536dffe6fd85",
+      "pngs/beautify-aiga-label-modal-after-state-finished-minimum.png": "d555f3150cbc7c43393282275bae10a061ea697c1affdd3228a5b8853bf1f487",
+      "pngs/beautify-aiga-label-modal-after-state-finished-wide.png": "145282bbdb9e3723cc69c83c82b2a59108c9228c89923dbd1061d8b5b9f63759",
+      "pngs/beautify-aiga-label-modal-after-state-no-next-medium.png": "2f4d889ea68f6470d67dd4814ac0417b19a78874000451b071cdbd9830614c07",
+      "pngs/beautify-aiga-label-modal-after-state-no-next-minimum.png": "be52323d19eddb6b5dbc17f98295f5225822a5418b119c231a330cbbe7d31be8",
+      "pngs/beautify-aiga-label-modal-after-state-no-next-wide.png": "f9d081bf920ac6454f0e2340e6340c25fdad6d6fb6dcc8a0adda52f7547138c9",
+      "pngs/beautify-aiga-label-modal-after.png": "735a31e80170619ed4eb3a218fc045855a425fc3d1dd2f4caadad70d0b923de5",
+      "pngs/beautify-aiga-label-modal-before-default-medium.png": "ac700e0ea59f6c7e59feab4ee1b1c22a69f25dce0eac815e15d079e8ade8663e",
+      "pngs/beautify-aiga-label-modal-before-default-minimum.png": "f448d4f5128e0172932e5d64d372127be8cd6872602157da8e641d23989fc7bf",
+      "pngs/beautify-aiga-label-modal-before-default-wide.png": "b2bf5be724d64321bfa07bcb134bd87c0b1571ff0cc3ce111b2838246f865686",
+      "pngs/beautify-aiga-label-modal-before.png": "b2bf5be724d64321bfa07bcb134bd87c0b1571ff0cc3ce111b2838246f865686"
+    },
+    "design_system_sha256": "5e535a227bbca57e46de46cdf59d0c4e6bb322c17b4ab89fb9b871409b7aa74d"
+  }
+}

@@ -2,10 +2,14 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 using MTM_Waitlist.GenericRequest.Contracts;
 using MTM_Waitlist.GenericRequest.Models;
+using MTM_Waitlist.Module_Core.Contracts.Services;
 using MTM_Waitlist.Module_Core.Helpers;
+using MTM_Waitlist.Module_Core.Models;
+using MTM_Waitlist.Module_Settings.Models;
 
 namespace MTM_Waitlist.GenericRequest.ViewModels;
 
@@ -15,13 +19,19 @@ namespace MTM_Waitlist.GenericRequest.ViewModels;
 public sealed partial class GenericRequestSummaryViewModel : GenericRequestStepViewModel
 {
     private readonly IGenericRequestStepData _data;
+    private readonly IAigaLabelService? _labelService;
+    private AigaLabelResolution? _labelResolution;
 
-    public GenericRequestSummaryViewModel(IGenericRequestStepData data, IGenericRequestNavigator navigator)
+    public GenericRequestSummaryViewModel(
+        IGenericRequestStepData data,
+        IGenericRequestNavigator navigator,
+        IAigaLabelService? labelService = null)
         : base(navigator)
     {
         ArgumentNullException.ThrowIfNull(data);
 
         _data = data;
+        _labelService = labelService;
     }
 
     public override GenericRequestStep Step => GenericRequestStep.Summary;
@@ -33,6 +43,18 @@ public sealed partial class GenericRequestSummaryViewModel : GenericRequestStepV
     public override string EmptyKey => "GenericRequest_Summary_Empty.Text";
 
     public ObservableCollection<GenericRequestSummaryRow> Rows { get; } = new();
+
+    [ObservableProperty]
+    public partial bool IsLabelCardVisible { get; set; }
+
+    [ObservableProperty]
+    public partial bool CanPrintLabel { get; set; }
+
+    [ObservableProperty]
+    public partial string LabelTitleText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string LabelStatusText { get; set; } = string.Empty;
 
     /// <summary>Whether the request is being raised, so the forward button can be held while it is.</summary>
     [ObservableProperty]
@@ -101,7 +123,10 @@ public sealed partial class GenericRequestSummaryViewModel : GenericRequestStepV
         Add("GenericRequest_Summary_Part.Label", Draft.PartNumber, GenericRequestSummaryGlyphs.Part, isCopyable: true);
 
         Add("GenericRequest_Summary_Sequence.Label", Draft.Sequence, GenericRequestSummaryGlyphs.Sequence);
-        Add("GenericRequest_Summary_Dunnage.Label", Join(Draft.DunnageType, Draft.DunnagePart), GenericRequestSummaryGlyphs.Dunnage);
+        Add(
+            "GenericRequest_Summary_Dunnage.Label",
+            Join(Draft.DunnageType, string.IsNullOrWhiteSpace(Draft.DunnageName) ? Draft.DunnagePart : Draft.DunnageName),
+            GenericRequestSummaryGlyphs.Dunnage);
         Add("GenericRequest_Summary_Scrap.Label", Draft.ScrapType, GenericRequestSummaryGlyphs.Scrap);
 
         // A die request may be for several dies, so every one of them is reviewed. A review that showed only the
@@ -132,6 +157,93 @@ public sealed partial class GenericRequestSummaryViewModel : GenericRequestStepV
 
         OnPropertyChanged(nameof(UnavailableText));
         Apply(availability);
+
+        await ResolveLabelAsync();
+    }
+
+    [RelayCommand]
+    private async Task PrintLabelAsync()
+    {
+        if (_labelService is null || _labelResolution is not { IsAvailable: true } resolution)
+        {
+            return;
+        }
+
+        try
+        {
+            await _labelService.ShowPrintPromptAsync(resolution);
+        }
+        catch (Exception exception)
+        {
+            AppLog.Error("GenericRequestSummary", exception, "The AIGA label prompt failed.");
+        }
+    }
+
+    private async Task ResolveLabelAsync()
+    {
+        ResetLabel();
+
+        var isPickup = string.Equals(Draft.Category, RequestCategory.Pickup.ToString(), StringComparison.OrdinalIgnoreCase);
+        if (!isPickup || string.IsNullOrWhiteSpace(Draft.PartNumber))
+        {
+            return;
+        }
+
+        IsLabelCardVisible = true;
+        LabelStatusText = AigaLabelPresentation.CheckingMessage;
+
+        if (_labelService is null)
+        {
+            ApplyLabel(new AigaLabelResolution
+            {
+                IsAvailable = false,
+                UnavailableReason = AigaLabelUnavailableReason.ReadFailed,
+                PartNumber = Draft.PartNumber,
+            });
+            return;
+        }
+
+        var workOrder = Draft.JobFill is { IsPartFromJob: true } jobFill ? jobFill.WorkOrder : string.Empty;
+        var context = new AigaLabelContext(
+            Draft.PartNumber,
+            Draft.PartDescription,
+            workOrder,
+            Draft.Sequence);
+
+        try
+        {
+            var resolution = await _labelService.ResolveAsync(context);
+            ApplyLabel(resolution);
+        }
+        catch (Exception exception)
+        {
+            AppLog.Error("GenericRequestSummary", exception, "Resolving the AIGA label card failed.");
+            ApplyLabel(new AigaLabelResolution
+            {
+                IsAvailable = false,
+                UnavailableReason = AigaLabelUnavailableReason.ReadFailed,
+                PartNumber = Draft.PartNumber,
+            });
+        }
+    }
+
+    private void ResetLabel()
+    {
+        _labelResolution = null;
+        IsLabelCardVisible = false;
+        CanPrintLabel = false;
+        LabelTitleText = string.Empty;
+        LabelStatusText = string.Empty;
+    }
+
+    private void ApplyLabel(AigaLabelResolution resolution)
+    {
+        _labelResolution = resolution;
+        CanPrintLabel = resolution.IsAvailable;
+        LabelTitleText = resolution.IsAvailable ? resolution.LabelTitle : string.Empty;
+        LabelStatusText = resolution.IsAvailable
+            ? AigaLabelPresentation.ReadyMessage(resolution)
+            : AigaLabelPresentation.UnavailableMessage(resolution.UnavailableReason);
     }
 
     /// <summary>Add one reviewed answer, drawn as the kind of row its answer deserves.</summary>

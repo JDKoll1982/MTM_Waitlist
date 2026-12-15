@@ -61,6 +61,13 @@ BEGIN
         next_resource,
         cancelled_only,
         sequence_source,
+        work_order_type,
+        work_order_base_id,
+        work_order_lot_id,
+        work_order_split_id,
+        work_order_sub_id,
+        next_sequence,
+        next_resource_id,
         refreshed_utc,
         is_seed_content
     )
@@ -73,6 +80,13 @@ BEGIN
         JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].NextResource'))),
         IFNULL(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].CancelledOnly')), 0),
         COALESCE(JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].SequenceSource'))), ''),
+        COALESCE(JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].WorkOrderType'))), ''),
+        COALESCE(JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].WorkOrderBaseId'))), ''),
+        COALESCE(JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].WorkOrderLotId'))), ''),
+        COALESCE(JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].WorkOrderSplitId'))), ''),
+        COALESCE(JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].WorkOrderSubId'))), ''),
+        COALESCE(JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].NextSequence'))), ''),
+        COALESCE(JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].NextResourceId'))), ''),
         UTC_TIMESTAMP(),
         0
     FROM (

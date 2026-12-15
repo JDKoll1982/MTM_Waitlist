@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <title>BEFORE — work order review page</title>
+  <link rel="stylesheet" href="../../../../tools/mockup/mockup.css">
+  <style>
+    body { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    .variant-banner { flex: 0 0 auto; background: #101010; color: #f2f2f2; }
+    .titlebar { flex: 0 0 auto; }
+    .shell { flex: 1 1 auto; min-height: 0; }
+    .page { overflow: auto; }
+    .current-card { display: flex; flex-direction: column; gap: 8px; }
+    .current-card h2 { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
+    .current-facts { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 13px; align-items: baseline; }
+    .current-facts .label { color: var(--text-secondary); font-weight: 600; }
+    .current-part { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+    .current-part-photo { width: 72px; height: 72px; flex: 0 0 72px; padding: 4px; border-radius: 8px; background: var(--card-bg); border: 1px solid var(--card-stroke); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .current-part-photo img { display: block; max-width: 100%; max-height: 100%; }
+    .current-part-meta { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+    .current-part-meta .label { color: var(--text-secondary); font-weight: 600; }
+    .current-label-lines { display: flex; flex-direction: column; gap: 8px; }
+    .current-label-title { font-size: 13px; }
+    .current-label-status { font-size: 13px; }
+    .current-label-button { align-self: flex-start; }
+  </style>
+</head>
+<body class="mockup" data-variant="before">
+  <span class="state" id="state-default"></span>
+
+  <div class="variant-banner">
+    BEFORE — CURRENT IMPLEMENTATION
+    <span class="provenance">reconstruction from Module_Waitlist/Views/NewRequestSummaryPage.xaml</span>
+  </div>
+
+  <div class="titlebar">
+    <span class="caption">MTM Waitlist</span>
+    <span class="glyph">— □ ✕</span>
+  </div>
+
+  <div class="shell">
+    <nav class="nav">
+      <div class="item selected"><span class="icon">▤</span> Waitlist</div>
+      <div class="item"><span class="icon">▦</span> Setup</div>
+      <div class="item"><span class="icon">⚙</span> Settings</div>
+    </nav>
+
+    <main class="page">
+      <div class="page-header">
+        <h1 class="page-title">Confirm request</h1>
+        <p class="page-subtitle">Review the details and submit your request.</p>
+      </div>
+
+      <div class="card secondary current-card">
+        <h2>Request summary</h2>
+        <div class="current-facts">
+          <span class="label">Work Center</span>
+          <span>100-03</span>
+          <span class="label">Category</span>
+          <span>Pickup</span>
+          <span class="label">Item</span>
+          <span>Finished Product</span>
+        </div>
+        <div class="current-part">
+          <div class="current-part-photo">
+            <img src="../../../../../../Assets/Placeholders/default-no-image.png" alt="">
+          </div>
+          <div class="current-part-meta">
+            <span class="label">Part</span>
+            <span>S22919</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card secondary current-card">
+        <h2>Print Production Label</h2>
+        <div class="current-label-lines">
+          <div class="current-label-title">In Process Part Label</div>
+          <div class="current-label-status">Work order WO-055298/1-0 · Operation 29 · Next operation · Next resource</div>
+        </div>
+        <button class="button primary current-label-button">Print Label</button>
+      </div>
+
+      <div class="action-bar" style="margin-top: auto;">
+        <button class="button">Back</button>
+        <button class="button primary">Submit</button>
+      </div>
+
+      <p class="stamp">workorder-new-request · screen: review-page · BEFORE reconstruction</p>
+    </main>
+  </div>
+</body>
+</html>

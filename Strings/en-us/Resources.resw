@@ -3056,4 +3056,103 @@
   <data name="NewRequest_Summary_JobChanged.Message" xml:space="preserve">
     <value>The selected work center no longer has an active setup job. Please restart the request against the current job.</value>
   </data>
+  <data name="GenericRequest_Summary_LabelCard.Text" xml:space="preserve">
+    <value>Print Production Label</value>
+  </data>
+  <data name="GenericRequest_Summary_PrintLabelButton.Content" xml:space="preserve">
+    <value>Print Label</value>
+  </data>
+  <data name="NewRequest_Summary_LabelCard.Text" xml:space="preserve">
+    <value>Print Production Label</value>
+  </data>
+  <data name="NewRequest_Summary_PrintLabelButton.Content" xml:space="preserve">
+    <value>Print Label</value>
+  </data>
+  <data name="AigaLabel_Status_Checking" xml:space="preserve">
+    <value>Checking the connected operation in Visual...</value>
+  </data>
+  <data name="AigaLabel_Status_Operation" xml:space="preserve">
+    <value>Work order {0} · Operation {1}</value>
+  </data>
+  <data name="AigaLabel_Status_NextOperation" xml:space="preserve">
+    <value>Next operation {0}</value>
+  </data>
+  <data name="AigaLabel_Status_NextResource" xml:space="preserve">
+    <value>Next resource {0}</value>
+  </data>
+  <data name="AigaLabel_Status_Finished" xml:space="preserve">
+    <value>Work order {0} · Operation {1}</value>
+  </data>
+  <data name="AigaLabel_Status_NoPart" xml:space="preserve">
+    <value>This request has no part number to label.</value>
+  </data>
+  <data name="AigaLabel_Status_NoOperation" xml:space="preserve">
+    <value>No connected operation was found for this part in Visual.</value>
+  </data>
+  <data name="AigaLabel_Status_NoWorkOrder" xml:space="preserve">
+    <value>No connected work order was found for this operation.</value>
+  </data>
+  <data name="AigaLabel_Status_ReadFailed" xml:space="preserve">
+    <value>The connected operation could not be read from Visual.</value>
+  </data>
+  <data name="AigaLabel_Prompt_Title" xml:space="preserve">
+    <value>Print AIGA Label</value>
+  </data>
+  <data name="AigaLabel_Prompt_Form.Text" xml:space="preserve">
+    <value>Label</value>
+  </data>
+  <data name="AigaLabel_Prompt_Part.Text" xml:space="preserve">
+    <value>Part</value>
+  </data>
+  <data name="AigaLabel_Prompt_Description.Text" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="AigaLabel_Prompt_WorkOrder.Text" xml:space="preserve">
+    <value>Work Order</value>
+  </data>
+  <data name="AigaLabel_Prompt_Sequence.Text" xml:space="preserve">
+    <value>Operation (Sequence)</value>
+  </data>
+  <data name="AigaLabel_Prompt_NextOperation.Text" xml:space="preserve">
+    <value>Next Operation</value>
+  </data>
+  <data name="AigaLabel_Prompt_NextResource.Text" xml:space="preserve">
+    <value>Next Resource ID</value>
+  </data>
+  <data name="AigaLabel_Prompt_LoadQty" xml:space="preserve">
+    <value>Load Qty</value>
+  </data>
+  <data name="AigaLabel_Prompt_LoadQtyPlaceholder" xml:space="preserve">
+    <value>Enter the load quantity</value>
+  </data>
+  <data name="AigaLabel_Prompt_EmployeeId" xml:space="preserve">
+    <value>Employee ID</value>
+  </data>
+  <data name="AigaLabel_Prompt_EmployeeIdPlaceholder" xml:space="preserve">
+    <value>Enter your employee ID</value>
+  </data>
+  <data name="AigaLabel_Prompt_Print" xml:space="preserve">
+    <value>Print</value>
+  </data>
+  <data name="AigaLabel_Prompt_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="AigaLabel_Prompt_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="AigaLabel_Prompt_LoadQtyRequired" xml:space="preserve">
+    <value>Enter a load quantity.</value>
+  </data>
+  <data name="AigaLabel_Prompt_LoadQtyInvalid" xml:space="preserve">
+    <value>Load quantity must be a whole number greater than zero.</value>
+  </data>
+  <data name="AigaLabel_Prompt_EmployeeRequired" xml:space="preserve">
+    <value>Enter an employee ID.</value>
+  </data>
+  <data name="AigaLabel_PrintFailed_Title" xml:space="preserve">
+    <value>Print Label</value>
+  </data>
+  <data name="AigaLabel_PrintFailed_Message" xml:space="preserve">
+    <value>The label could not be printed. Check the printer and try again.</value>
+  </data>
 </root>

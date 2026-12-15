@@ -41,7 +41,14 @@ BEGIN
         sequences.is_last_operation AS IsLastOperation,
         COALESCE(sequences.next_resource, '') AS NextResource,
         sequences.cancelled_only AS CancelledOnly,
-        sequences.sequence_source AS SequenceSource
+        sequences.sequence_source AS SequenceSource,
+        COALESCE(sequences.work_order_type, '') AS WorkOrderType,
+        COALESCE(sequences.work_order_base_id, '') AS WorkOrderBaseId,
+        COALESCE(sequences.work_order_lot_id, '') AS WorkOrderLotId,
+        COALESCE(sequences.work_order_split_id, '') AS WorkOrderSplitId,
+        COALESCE(sequences.work_order_sub_id, '') AS WorkOrderSubId,
+        COALESCE(sequences.next_sequence, '') AS NextSequence,
+        COALESCE(sequences.next_resource_id, '') AS NextResourceId
     FROM visual_part_sequences_result AS sequences
     WHERE v_part_number <> '' AND sequences.part_number = v_part_number
     ORDER BY

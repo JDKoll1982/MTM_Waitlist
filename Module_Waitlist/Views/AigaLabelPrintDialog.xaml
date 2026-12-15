@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="MTM_Waitlist.Module_Waitlist.Views.AigaLabelPrintDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    AutomationProperties.AutomationId="AigaLabelPrintDialog">
+    <ScrollViewer
+        HorizontalScrollBarVisibility="Disabled"
+        HorizontalScrollMode="Disabled"
+        VerticalScrollBarVisibility="Auto"
+        VerticalScrollMode="Auto">
+        <StackPanel Spacing="12">
+            <Border Style="{StaticResource RequestDialogSectionCardStyle}">
+                <StackPanel Spacing="10">
+                    <Grid ColumnSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border
+                            Width="36"
+                            Height="36"
+                            Background="{ThemeResource AccentFillColorDefaultBrush}"
+                            CornerRadius="9">
+                            <FontIcon
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontSize="17"
+                                Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                                Glyph="&#xE749;" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                            <TextBlock Style="{StaticResource RequestDialogFieldLabelStyle}" x:Uid="AigaLabel_Prompt_Form" />
+                            <TextBlock
+                                x:Name="LabelNameText"
+                                FontSize="16"
+                                FontWeight="SemiBold"
+                                Style="{StaticResource RequestDialogFieldValueStyle}"
+                                TextWrapping="WrapWholeWords" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+
+                    <Grid ColumnSpacing="20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="8">
+                            <StackPanel Spacing="2">
+                                <TextBlock Style="{StaticResource RequestDialogFieldLabelStyle}" x:Uid="AigaLabel_Prompt_Part" />
+                                <TextBlock
+                                    x:Name="PartValueText"
+                                    FontWeight="SemiBold"
+                                    Style="{StaticResource RequestDialogFieldValueStyle}"
+                                    TextWrapping="WrapWholeWords" />
+                            </StackPanel>
+                            <StackPanel x:Name="DescriptionFact" Spacing="2">
+                                <TextBlock Style="{StaticResource RequestDialogFieldLabelStyle}" x:Uid="AigaLabel_Prompt_Description" />
+                                <TextBlock
+                                    x:Name="DescriptionValueText"
+                                    FontWeight="SemiBold"
+                                    Style="{StaticResource RequestDialogFieldValueStyle}"
+                                    TextWrapping="WrapWholeWords" />
+                            </StackPanel>
+                            <StackPanel Spacing="2">
+                                <TextBlock Style="{StaticResource RequestDialogFieldLabelStyle}" x:Uid="AigaLabel_Prompt_WorkOrder" />
+                                <TextBlock
+                                    x:Name="WorkOrderValueText"
+                                    FontWeight="SemiBold"
+                                    Style="{StaticResource RequestDialogFieldValueStyle}"
+                                    TextWrapping="WrapWholeWords" />
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="8">
+                            <StackPanel Spacing="2">
+                                <TextBlock Style="{StaticResource RequestDialogFieldLabelStyle}" x:Uid="AigaLabel_Prompt_Sequence" />
+                                <TextBlock
+                                    x:Name="OperationValueText"
+                                    FontWeight="SemiBold"
+                                    Style="{StaticResource RequestDialogFieldValueStyle}"
+                                    TextWrapping="WrapWholeWords" />
+                            </StackPanel>
+                            <StackPanel x:Name="NextOperationFact" Spacing="2">
+                                <TextBlock Style="{StaticResource RequestDialogFieldLabelStyle}" x:Uid="AigaLabel_Prompt_NextOperation" />
+                                <TextBlock
+                                    x:Name="NextOperationValueText"
+                                    FontWeight="SemiBold"
+                                    Style="{StaticResource RequestDialogFieldValueStyle}"
+                                    TextWrapping="WrapWholeWords" />
+                            </StackPanel>
+                            <StackPanel x:Name="NextResourceFact" Spacing="2">
+                                <TextBlock Style="{StaticResource RequestDialogFieldLabelStyle}" x:Uid="AigaLabel_Prompt_NextResource" />
+                                <TextBlock
+                                    x:Name="NextResourceValueText"
+                                    FontWeight="SemiBold"
+                                    Style="{StaticResource RequestDialogFieldValueStyle}"
+                                    TextWrapping="WrapWholeWords" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource RequestDialogSectionCardStyle}">
+                <StackPanel Spacing="8">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox
+                            x:Name="LoadQtyBox"
+                            Grid.Column="0"
+                            TextChanged="OnInputChanged" />
+                        <TextBox
+                            x:Name="EmployeeIdBox"
+                            Grid.Column="1"
+                            TextChanged="OnInputChanged" />
+                    </Grid>
+                    <Border
+                        x:Name="ValidationStrip"
+                        Padding="8,8,10,8"
+                        Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                        BorderBrush="{ThemeResource SystemFillColorCriticalBrush}"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Visibility="Collapsed">
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon
+                                VerticalAlignment="Top"
+                                FontSize="13"
+                                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                Glyph="&#xE946;" />
+                            <TextBlock
+                                x:Name="ValidationText"
+                                Grid.Column="1"
+                                FontSize="12"
+                                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                TextWrapping="WrapWholeWords" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

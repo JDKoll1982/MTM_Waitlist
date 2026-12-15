@@ -54,5 +54,12 @@ public sealed class VisualPartSequencesFallback
         NextResource = VisualRowReader.GetString(row, "NextResource"),
         CancelledOnly = VisualRowReader.GetBoolean(row, "CancelledOnly") ? 1 : 0,
         SequenceSource = VisualRowReader.GetString(row, "SequenceSource"),
+        WorkOrderType = VisualRowReader.GetString(row, "WorkOrderType"),
+        WorkOrderBaseId = VisualRowReader.GetString(row, "WorkOrderBaseId"),
+        WorkOrderLotId = VisualRowReader.GetString(row, "WorkOrderLotId"),
+        WorkOrderSplitId = VisualRowReader.GetString(row, "WorkOrderSplitId"),
+        WorkOrderSubId = VisualRowReader.GetString(row, "WorkOrderSubId"),
+        NextSequence = VisualRowReader.GetString(row, "NextSequence"),
+        NextResourceId = VisualRowReader.GetString(row, "NextResourceId"),
     };
 }
