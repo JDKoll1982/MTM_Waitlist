@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>MTM Waitlist Application — version 1.2.0</title>
+<title>MTM Waitlist Application — version 1.2.1</title>
 <style>
   :root {
     color-scheme: light dark;
@@ -158,7 +158,7 @@
     <div>
       <h1>MTM Waitlist Application</h1>
       <p class="release-line">Released December 15, 2026</p>
-      <p>Version 1.2.0</p>
+      <p>Version 1.2.1</p>
     </div>
   </header>
 
@@ -166,17 +166,29 @@
     <article aria-labelledby="summary-heading">
       <h2 id="summary-heading">Highlights</h2>
       <ul>
-        <li>The generic request flow is now live. A work center marked as generic raises a request without a work order, from the first question through to the result.</li>
-        <li>Waiting requests, work-order requests and the generic flow have been redrawn with clearer cards, item names that say what is being collected, and live part and die searches.</li>
-        <li>Sign-in offers people who signed in before, a first-run connection page was added, and startup now shows the step it is waiting on instead of an unexplained pause.</li>
-        <li>This is a minor release. It depends on database changes, so the database must be deployed before the first workstation runs 1.2.0.</li>
+        <li>Waitlist dunnage choices now show only dunnage marked as waitlist items in the receiving application and display their waitlist names.</li>
+        <li>Pickup requests can print AIGA finished or in-process production labels from the review page of both the generic and work-order flows.</li>
+        <li>Part production state is determined from the part's operation sequences: the last sequence is finished goods, an outside-service next resource is outside service, and everything else is WIP.</li>
+        <li>Generic requests refresh the part stock and review surfaces through the shared sequence rule, including WIP master parts that have no stock quantity, and both request flows now go back one deterministic step at a time.</li>
+        <li>This is a patch release. It includes database changes, so the database must be deployed before the first workstation runs 1.2.1.</li>
       </ul>
 
       <div class="note">
-        <p><strong>One action is needed first.</strong> Deploy the database update to <code>mtm_waitlist</code> (and the <code>mtm_mock</code> mirror, if you run it) with <code>Database\DeployDatabase.cmd</code> before the first workstation takes version 1.2.0. After that, take the update when the MTM Loader offers it. Requests you have already raised are untouched.</p>
+        <p><strong>One action is needed first.</strong> Deploy the database update to <code>mtm_waitlist</code> (and the <code>mtm_mock</code> mirror, if you run it) with <code>Database\DeployDatabase.cmd</code> before the first workstation takes version 1.2.1. After that, take the update when the MTM Loader offers it. Requests you have already raised are untouched.</p>
       </div>
 
       <h2>What changed</h2>
+
+      <h3>Changes in 1.2.1</h3>
+      <ul>
+        <li>Waitlist dunnage cards, filters and tooltips use the waitlist name maintained in the receiving application, and non-waitlist dunnage is hidden from waitlist surfaces.</li>
+        <li>The waitlist's old dunnage type visibility setting and its database scripts were removed now that the receiving application owns the waitlist selection.</li>
+        <li>Generic and work-order Pickup review pages gained a Print Production Label card. The in-process and finished-goods label layouts match the Visual label, including the logo, description fit and centered quantity bar.</li>
+        <li>The work-order review page, AIGA label prompt and part stock dialog were restyled for readability.</li>
+        <li>Generic request part quantities now classify finished goods, WIP and outside service from the part's sequences, include WIP master parts at zero quantity, and no longer let NCM change the production state.</li>
+        <li>The generic review page's Print Label button now has its label and heading on screen.</li>
+        <li>Back navigation returns to the previous step instead of bouncing between two pages.</li>
+      </ul>
 
       <h3>Generic requests are live end to end</h3>
       <ul>
@@ -235,8 +247,8 @@
 
       <h2>Action you need to take</h2>
       <ol>
-        <li>Deploy the database update with <code>Database\DeployDatabase.cmd</code> before the first workstation runs version 1.2.0. The tool shows every difference first, takes a backup copy of the affected tables before writing, and covers both <code>mtm_waitlist</code> and the <code>mtm_mock</code> mirror.</li>
-        <li>Take the update when the MTM Loader offers version 1.2.0. The application keeps its settings, saved requests and pictures.</li>
+        <li>Deploy the database update with <code>Database\DeployDatabase.cmd</code> before the first workstation runs version 1.2.1. The tool shows every difference first, takes a backup copy of the affected tables before writing, and covers both <code>mtm_waitlist</code> and the <code>mtm_mock</code> mirror.</li>
+        <li>Take the update when the MTM Loader offers version 1.2.1. The application keeps its settings, saved requests and pictures.</li>
       </ol>
 
       <h2>Release details</h2>
@@ -245,7 +257,7 @@
         <tbody>
           <tr>
             <th scope="row">Version</th>
-            <td>1.2.0</td>
+            <td>1.2.1</td>
           </tr>
           <tr>
             <th scope="row">Released</th>
@@ -257,11 +269,11 @@
           </tr>
           <tr>
             <th scope="row">Change type</th>
-            <td>Minor: new generic request flow, redesigned screens, startup, sign-in and connection improvements</td>
+            <td>Patch: waitlist dunnage names, AIGA label printing, sequence-based part state and navigation fixes</td>
           </tr>
           <tr>
             <th scope="row">Work covered</th>
-            <td>269 commits since version 1.1.1 (October 29, 2026)</td>
+            <td>Follow-up changes since version 1.2.0 (December 15, 2026)</td>
           </tr>
           <tr>
             <th scope="row">Database</th>
@@ -277,7 +289,7 @@
   </main>
 
   <footer>
-    <p>Released December 15, 2026. If something does not look right after the update, tell the person who supports the waitlist application and name version 1.2.0.</p>
+    <p>Released December 15, 2026. If something does not look right after the update, tell the person who supports the waitlist application and name version 1.2.1.</p>
   </footer>
 
 </div>
