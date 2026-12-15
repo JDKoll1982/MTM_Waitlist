@@ -74,6 +74,23 @@ public sealed class GenericRequestNavigator : IGenericRequestNavigator, IGeneric
     }
 
     /// <inheritdoc />
+    public void GoBack(GenericRequestStep step)
+    {
+        var pageKey = PageKeyFor(step);
+        if (pageKey is null)
+        {
+            return;
+        }
+
+        CurrentStep = step;
+        var parameter = step == GenericRequestStep.WorkCenter
+            ? new NewRequestFlowState { Building = Draft.Building }
+            : (object)Draft;
+
+        _navigationService.NavigateBackTo(pageKey, parameter);
+    }
+
+    /// <inheritdoc />
     public void LeaveToWaitlist()
     {
         // The draft is left where it is: the result step is still on screen behind the waitlist, and a person who

@@ -19,6 +19,12 @@ public interface INavigationService
 
     bool NavigateTo(string pageKey, object? parameter = null, bool clearNavigation = false);
 
+    /// <summary>
+    /// Returns to <paramref name="pageKey"/> as a Back navigation: the page currently on screen is not recorded
+    /// as a page to go back to. The default falls back to an ordinary navigation for hosts without history.
+    /// </summary>
+    bool NavigateBackTo(string pageKey, object? parameter = null) => NavigateTo(pageKey, parameter);
+
     bool GoBack();
 
     void SetListDataItemForNextConnectedAnimation(object item);

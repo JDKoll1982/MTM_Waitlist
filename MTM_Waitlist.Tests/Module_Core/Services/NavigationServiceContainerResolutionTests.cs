@@ -89,6 +89,22 @@ public sealed class NavigationServiceContainerResolutionTests
     }
 
     [TestMethod]
+    public void Audit_NavigationServiceContainerResolutionTests_BackNavigationTakesTheMatchingPageFromHistory()
+    {
+        var history = new NavigationHistory();
+        var workCenter = new NavigationEntry(typeof(RecordingPage), "work-center");
+        var item = new NavigationEntry(typeof(RecordingPage), "item");
+        var details = new NavigationEntry(typeof(RecordingPage), "details");
+        history.Push(workCenter);
+        history.Push(item);
+        history.Push(details);
+
+        Assert.IsTrue(history.TryTakeFromPage(typeof(RecordingPage), out var taken));
+        Assert.AreEqual("details", taken.Parameter);
+        Assert.AreEqual(2, history.Count, "only the page returned to is removed");
+    }
+
+    [TestMethod]
     public void Audit_NavigationServiceContainerResolutionTests_AFlowThatStartsAfresh_ForgetsThePagesBehindIt()
     {
         var history = new NavigationHistory();

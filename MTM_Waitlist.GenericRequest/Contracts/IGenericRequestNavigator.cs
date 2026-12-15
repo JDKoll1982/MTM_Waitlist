@@ -21,6 +21,9 @@ public interface IGenericRequestNavigator
     /// <summary>Show <paramref name="step"/>.</summary>
     void GoTo(GenericRequestStep step);
 
+    /// <summary>Return to <paramref name="step"/> without recording the current page as a place to go back to.</summary>
+    void GoBack(GenericRequestStep step);
+
     /// <summary>Leave the flow and show the waitlist, so the person sees what has just been raised.</summary>
     void LeaveToWaitlist();
 

@@ -189,5 +189,5 @@ public abstract partial class GenericRequestStepViewModel : ObservableObject
         _navigator.GoTo(GenericRequestFlowRules.NextStep(Draft, Step));
     }
 
-    private void GoBack() => _navigator.GoTo(BackStep);
+    private void GoBack() => _navigator.GoBack(BackStep);
 }

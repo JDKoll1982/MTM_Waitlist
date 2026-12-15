@@ -39,6 +39,26 @@ internal sealed class NavigationHistory
         return true;
     }
 
+    /// <summary>
+    /// Takes the most recent entry for <paramref name="pageType"/> and discards any entries after it, so a
+    /// deterministic Back never returns to a page the person has already left behind.
+    /// </summary>
+    public bool TryTakeFromPage(Type pageType, out NavigationEntry entry)
+    {
+        for (var index = _entries.Count - 1; index >= 0; index--)
+        {
+            if (_entries[index].PageType == pageType)
+            {
+                entry = _entries[index];
+                _entries.RemoveRange(index, _entries.Count - index);
+                return true;
+            }
+        }
+
+        entry = default;
+        return false;
+    }
+
     /// <summary>Forgets every page behind the one on screen, which is what a fresh start of the flow means.</summary>
     public void Clear() => _entries.Clear();
 }

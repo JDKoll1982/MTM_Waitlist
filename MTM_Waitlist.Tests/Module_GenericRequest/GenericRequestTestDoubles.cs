@@ -151,6 +151,12 @@ internal sealed class StubGenericRequestNavigator : IGenericRequestNavigator
         Visited.Add(step);
     }
 
+    public void GoBack(GenericRequestStep step)
+    {
+        CurrentStep = step;
+        Visited.Add(step);
+    }
+
     public void LeaveToWaitlist() => LeaveToWaitlistCount++;
 
     public void StartAnother() => StartAnotherCount++;
@@ -185,13 +191,19 @@ internal sealed class FakeDunnageCatalogueReader : IDunnageCatalogueReader
 /// <summary>One dunnage part as the catalogue holds it, for the doubles below to return.</summary>
 internal static class FakeDunnageCataloguePart
 {
-    public static DunnageCataloguePart Of(string partNumber, string typeName = "Rack", string imagePath = "") =>
+    public static DunnageCataloguePart Of(
+        string partNumber,
+        string typeName = "Rack",
+        string imagePath = "",
+        string waitlistName = "") =>
         new()
         {
             Id = $"ID-{partNumber}",
             TypeId = "TYPE-1",
             PartNumber = partNumber,
             DisplayName = partNumber,
+            WaitlistItem = true,
+            WaitlistName = string.IsNullOrWhiteSpace(waitlistName) ? partNumber : waitlistName,
             DunnageTypeName = typeName,
             HomeLocation = "ROW-1",
             ImagePath = imagePath,

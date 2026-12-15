@@ -87,6 +87,39 @@ public class NavigationService : INavigationService
         return true;
     }
 
+    public bool NavigateBackTo(string pageKey, object? parameter = null)
+    {
+        if (string.IsNullOrWhiteSpace(pageKey))
+        {
+            AppLog.Error("NavigationService", new InvalidOperationException("NavigateBackTo called with null or empty pageKey."), "NavigateBackTo called with null or empty pageKey.");
+            return false;
+        }
+
+        if (_frame == null)
+        {
+            return false;
+        }
+
+        var pageType = _pageService.GetPageType(pageKey);
+        if (_frame.Content?.GetType() == pageType)
+        {
+            return true;
+        }
+
+        var navigationParameter = _history.TryTakeFromPage(pageType, out var entry)
+            ? parameter ?? entry.Parameter
+            : parameter;
+
+        ShowPage(
+            pageType,
+            navigationParameter,
+            clearNavigation: false,
+            isBackNavigation: true,
+            _pageTransitionService.GetForBackNavigation());
+
+        return true;
+    }
+
     public bool NavigateTo(string pageKey, object? parameter = null, bool clearNavigation = false)
     {
         if (string.IsNullOrWhiteSpace(pageKey))
@@ -146,7 +179,7 @@ public class NavigationService : INavigationService
         {
             _history.Clear();
         }
-        else if (_current is { } leaving)
+        else if (!isBackNavigation && _current is { } leaving)
         {
             _history.Push(leaving);
         }
