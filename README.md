@@ -81,9 +81,32 @@ every schema artifact ships `create.sql` and `rollback.sql` in the same change. 
 
 ## Deployment
 
-### Desktop client
+### Plant deployment — MTM Loader
 
-The app is unpackaged and self-contained, so deployment is publish-and-copy - no MSIX, no elevation:
+Plant machines run the application through the **MTM Loader**, which reads the application's master folder in the
+shared MTM Application Store:
+
+```text
+\\mtmanu-fs01\Expo Drive\MH_RESOURCE\Material_Handler\MTM Application Store\MTM Waitlist Application
+```
+
+Publish there from the deployment account. The payload stays unpackaged and self-contained (no MSIX, no
+elevation); the script writes `build-manifest.json` last and verifies every file and hash before the loader can
+see the new version:
+
+```powershell
+pwsh -ExecutionPolicy Bypass -File scripts/store/publish-app-payload.ps1 `
+  -Destination '\\mtmanu-fs01\Expo Drive\MH_RESOURCE\Material_Handler\MTM Application Store\MTM Waitlist Application'
+```
+
+The loader catalogue entry is `id: "waitlist"` and executable `MTM_Waitlist.exe`. The loader compares the
+manifest's `version`, copies the payload to `%LOCALAPPDATA%\MTM Applications\MTM Loader\waitlist\<version>\`,
+verifies its hashes and keeps the previous copy as the rollback target. The full contract, catalogue entry and
+refusal rules are in [docs/scripts/scripts-store-publish-app-payload.md](docs/scripts/scripts-store-publish-app-payload.md).
+
+### Manual local copy (development check)
+
+For a workstation check without the loader, publish the same loader-shaped profile and copy the output locally:
 
 ```powershell
 # without the profile MSBuild reports NETSDK1198 and silently produces a framework-dependent build
@@ -129,7 +152,7 @@ All project documentation lives under [docs/](docs/), in one folder per category
 | [docs/reference/](docs/reference/) | The split Infor VISUAL system-wide user guide, one chapter per file, starting at [the index](docs/reference/reference-inforvisual-index.md). |
 | [docs/research/](docs/research/) | Research and decision records: [Phase 6 disposition status codes](docs/research/research-inforvisual-phase6-disposition-status-codes.md), the [waitlist card layout pre-spec](docs/research/research-waitlist-card-layout-pre-spec.md) and the [TablesReady public API field test](docs/research/research-tablesready-public-api.md). |
 | [specs/010-startup-rebuild/](specs/010-startup-rebuild/) | The shipped startup feature, including the [design brief](specs/010-startup-rebuild/startup-rebuild-design-brief.md) that the launch surface is built from. |
-| [docs/scripts/](docs/scripts/) | [Script index](docs/scripts/scripts-automation-index.md) and [UI Automation guide](docs/scripts/scripts-automation-ui-automation.md) for everything under [scripts/](scripts/). |
+| [docs/scripts/](docs/scripts/) | [Script index](docs/scripts/scripts-automation-index.md), [UI Automation guide](docs/scripts/scripts-automation-ui-automation.md) and [MTM Loader store publishing](docs/scripts/scripts-store-publish-app-payload.md) for everything under [scripts/](scripts/). |
 
 Adjacent, and deliberately not moved into `docs/`:
 
