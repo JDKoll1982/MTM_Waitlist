@@ -60,7 +60,7 @@ public sealed class GenericRequestQuantityTests
 
         Assert.AreEqual(GenericRequestQuantityKind.OnHand, reading.Kind);
         Assert.AreEqual(12m, reading.Figure, "an outside-service operation still has material on the floor");
-        Assert.AreEqual(GenericRequestPartStage.Wip, reading.Stage, "outside service is a next resource, not a type");
+        Assert.AreEqual(GenericRequestPartStage.OutsideService, reading.Stage, "outside service is its own process state");
         Assert.AreEqual(
             "Outside Service",
             reading.NextResource,
@@ -79,6 +79,66 @@ public sealed class GenericRequestQuantityTests
         Assert.AreEqual(5m, reading.Figure);
         Assert.AreEqual(SequenceSource.WipFloor, reading.AnsweredBy, "the state still decides who owns the quantity");
         Assert.AreEqual(GenericRequestPartStage.FinishedGood, reading.Stage, "the last operation prints the FG tag");
+    }
+
+    [TestMethod]
+    public async Task Audit_GenericRequestQuantityTests_ProcessStageComesFromThePartsAvailableSequences()
+    {
+        var cases = new (string Sequence, int IsLast, string NextResourceId, string NextResource, GenericRequestPartStage Expected)[]
+        {
+            ("19", 0, "252-GRP", "Final Inspection Group", GenericRequestPartStage.Wip),
+            ("19", 0, "OUTSIDE_SERVICE", "Outside Service", GenericRequestPartStage.OutsideService),
+            ("29", 1, string.Empty, string.Empty, GenericRequestPartStage.FinishedGood),
+        };
+
+        foreach (var testCase in cases)
+        {
+            var floor = new RecordingFloor([Row(("OperationQuantity", 12), ("LocationCount", 2))]);
+            var executor = new FakeVisualQueryExecutor((script, _) =>
+            {
+                if (script.EndsWith("GetPartSequences.sql", StringComparison.OrdinalIgnoreCase))
+                {
+                    return VisualQueryOutcome.Ok(
+                        (System.Collections.Generic.IReadOnlyDictionary<string, object?>[])
+                        [
+                            Row(
+                                ("Sequence", "19"),
+                                ("OperationStatus", "R"),
+                                ("IsLastOperation", testCase.Sequence == "19" ? testCase.IsLast : 0),
+                                ("NextResourceId", testCase.Sequence == "19" ? testCase.NextResourceId : ""),
+                                ("NextResource", testCase.Sequence == "19" ? testCase.NextResource : ""),
+                                ("CancelledOnly", 0)),
+                            Row(
+                                ("Sequence", "29"),
+                                ("OperationStatus", "R"),
+                                ("IsLastOperation", testCase.Sequence == "29" ? testCase.IsLast : 1),
+                                ("NextResourceId", ""),
+                                ("NextResource", ""),
+                                ("CancelledOnly", 0)),
+                        ]);
+                }
+
+                if (script.EndsWith(StateScript, StringComparison.OrdinalIgnoreCase))
+                {
+                    return VisualQueryOutcome.Ok(
+                        (System.Collections.Generic.IReadOnlyDictionary<string, object?>[])
+                        [
+                            Row(("OperationStatus", "R"), ("IsLastOperation", 0), ("NextResource", "")),
+                        ]);
+                }
+
+                return VisualQueryOutcome.Ok(
+                    (System.Collections.Generic.IReadOnlyDictionary<string, object?>[])
+                    [
+                        Row(("WarehouseQuantity", 30m)),
+                    ]);
+            });
+
+            var partData = GenericRequestReadShapes.PartData(executor, new WipFloorInventoryService(floor));
+            var reading = await partData.ReadQuantityAsync("53.2116.30.FB", testCase.Sequence);
+
+            Assert.AreEqual(testCase.Expected, reading.Stage, $"sequence {testCase.Sequence} is misclassified");
+        }
     }
 
     [TestMethod]

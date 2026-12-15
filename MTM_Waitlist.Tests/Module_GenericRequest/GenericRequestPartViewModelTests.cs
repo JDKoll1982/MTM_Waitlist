@@ -247,15 +247,21 @@ public sealed class GenericRequestPartViewModelTests
     }
 
     [TestMethod]
-    public async Task Audit_GenericRequestPartViewModelTests_AnOutsideServiceOperationIsWorkInProgressAndSaysWhereThePartGoesNext()
+    public async Task Audit_GenericRequestPartViewModelTests_AnOutsideServiceOperationIsOutsideServiceAndSaysWhereThePartGoesNext()
     {
-        var floorCard = new GenericRequestPartOption("100-AAA", "CNC LATHE", SequenceSource.WipFloor, Operation: "90", QuantityOnHand: 5m);
+        var floorCard = StampedPart("100-AAA") with
+        {
+            Description = "CNC LATHE",
+            Source = SequenceSource.WipFloor,
+            Operation = "90",
+            QuantityOnHand = 5m,
+        };
         var (viewModel, navigator) = Create(
             completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[floorCard],
             reading: GenericRequestQuantityReading.OnHand(
                 12m,
                 SequenceSource.WipFloor,
-                GenericRequestPartStage.Wip,
+                GenericRequestPartStage.OutsideService,
                 DateTimeOffset.UtcNow,
                 "Outside Service"));
         navigator.Draft.Category = "Pickup";
@@ -263,14 +269,43 @@ public sealed class GenericRequestPartViewModelTests
         await viewModel.LoadAsync();
         await viewModel.AcceptPartAsync(floorCard);
 
-        Assert.AreEqual("GenericRequest_Part_Stage_Wip.Content", viewModel.StageLabel, "the step says work in progress");
+        Assert.AreEqual("GenericRequest_Part_Stage_OutsideService.Content", viewModel.StageLabel, "the step says outside service");
         Assert.IsTrue(viewModel.HasNextResource, "the WIP tag's next-resource line is shown");
         Assert.AreEqual("Outside Service", viewModel.NextResourceDisplay);
         Assert.IsTrue(viewModel.ContinueCommand.CanExecute(null));
 
         await viewModel.ContinueCommand.ExecuteAsync(null);
 
+        Assert.AreEqual(GenericRequestPartStage.OutsideService, navigator.Draft.PartStage);
+        Assert.AreEqual("pickup-outside-service", navigator.Draft.ItemCode);
+    }
+
+    [TestMethod]
+    public async Task Audit_GenericRequestPartViewModelTests_AWorkInProcessSequenceRecordsTheWorkInProcessPickup()
+    {
+        var floorCard = StampedPart("100-AAA") with
+        {
+            Description = "CNC LATHE",
+            Source = SequenceSource.WipFloor,
+            Operation = "20",
+            QuantityOnHand = 5m,
+        };
+        var (viewModel, navigator) = Create(
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[floorCard],
+            reading: GenericRequestQuantityReading.OnHand(
+                5m,
+                SequenceSource.WipFloor,
+                GenericRequestPartStage.Wip,
+                DateTimeOffset.UtcNow,
+                "Press Room"));
+        navigator.Draft.Category = "Pickup";
+
+        await viewModel.LoadAsync();
+        await viewModel.AcceptPartAsync(floorCard);
+        await viewModel.ContinueCommand.ExecuteAsync(null);
+
         Assert.AreEqual(GenericRequestPartStage.Wip, navigator.Draft.PartStage);
+        Assert.AreEqual("pickup-wip", navigator.Draft.ItemCode);
     }
 
     [TestMethod]

@@ -19,7 +19,17 @@ namespace MTM_Waitlist.Module_Settings.Services;
 /// Whether the job has subcontracted work to collect, which is what offers the <c>pickup-outside-service</c> Item.
 /// It is a workflow signal read from the routing, deliberately separate from the disposition above.
 /// </param>
+/// <param name="ProductDisposition">
+/// The job's production state with the non-conforming floor-stock signal removed: finished goods, work in process,
+/// or unknown. It decides which product pickup the picker offers, so stock of the same part in an NCM location
+/// stays an additional NCM pickup instead of replacing the job's own WIP or finished-goods pickup.
+/// </param>
+/// <param name="HasNonconformingStock">
+/// Whether floor stock of the part occupies a non-conforming location, which offers the <c>pickup-ncm</c> Item.
+/// </param>
 public readonly record struct RequestJobClassification(
     RequestDisposition Disposition,
     RequestPartType PartType,
-    bool IsOutsideServiceWork);
+    bool IsOutsideServiceWork,
+    RequestDisposition ProductDisposition = RequestDisposition.Unknown,
+    bool HasNonconformingStock = false);

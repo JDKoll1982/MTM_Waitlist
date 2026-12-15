@@ -314,6 +314,9 @@
   <data name="GenericRequest_Part_NextResource.Text" xml:space="preserve">
     <value>Next resource</value>
   </data>
+  <data name="GenericRequest_Part_Stage_OutsideService.Content" xml:space="preserve">
+    <value>At outside service</value>
+  </data>
   <data name="GenericRequest_Part_Stage_Unknown.Content" xml:space="preserve">
     <value>Not recorded</value>
   </data>

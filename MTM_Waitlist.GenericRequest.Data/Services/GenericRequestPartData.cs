@@ -100,9 +100,46 @@ public sealed class GenericRequestPartData : IGenericRequestPartData
 
         await Task.WhenAll(visualTask, floorTask).ConfigureAwait(false);
 
-        return new GenericRequestPartCompletions(
-            await visualTask.ConfigureAwait(false),
-            await floorTask.ConfigureAwait(false));
+        var visual = await visualTask.ConfigureAwait(false);
+        var floor = await floorTask.ConfigureAwait(false);
+
+        return new GenericRequestPartCompletions(visual, EnrichFloorClassification(floor, visual));
+    }
+
+    /// <summary>
+    /// Carries Infor Visual's part classification onto the floor's rows for the same number when Visual has one,
+    /// leaving a number only the floor knows unclassified rather than guessed.
+    /// </summary>
+    private static GenericRequestStepResult<GenericRequestPartOption> EnrichFloorClassification(
+        GenericRequestStepResult<GenericRequestPartOption> floor,
+        GenericRequestStepResult<GenericRequestPartOption> visual)
+    {
+        if (floor.Presentation != GenericRequestPresentation.Populated || visual.Items.Count == 0)
+        {
+            return floor;
+        }
+
+        var classified = new Dictionary<string, GenericRequestPartOption>(StringComparer.OrdinalIgnoreCase);
+        foreach (var part in visual.Items)
+        {
+            if (part.HasClassification && !classified.ContainsKey(part.PartNumber))
+            {
+                classified[part.PartNumber] = part;
+            }
+        }
+
+        if (classified.Count == 0)
+        {
+            return floor;
+        }
+
+        var items = floor.Items
+            .Select(part => !part.HasClassification && classified.TryGetValue(part.PartNumber, out var match)
+                ? part with { ProductCode = match.ProductCode, CommodityCode = match.CommodityCode }
+                : part)
+            .ToList();
+
+        return GenericRequestStepResult<GenericRequestPartOption>.Populated(items, floor.AttemptedAtUtc);
     }
 
     /// <summary>The completions Infor Visual answers, carrying the plant's classification of each part.</summary>
@@ -301,14 +338,11 @@ public sealed class GenericRequestPartData : IGenericRequestPartData
 
         var stateRow = state.FirstOrDefault();
         var status = stateRow?.OperationStatus ?? string.Empty;
-        var nextResource = stateRow?.NextResource ?? string.Empty;
-
-        // The plant's own typing rule (IT, 2026-11-04): the last operation the work order still has to run
-        // produces the finished good, and every other operation is work in progress. "Outside Service" is a
-        // next-resource name a WIP tag prints, never a type of its own, so it decides nothing here.
-        var stage = stateRow is not null && stateRow.IsLastOperation != 0
-            ? GenericRequestPartStage.FinishedGood
-            : GenericRequestPartStage.Wip;
+        var (stage, nextResource) = await ResolveProcessAsync(
+            normalizedPart,
+            normalizedSequence,
+            stateRow,
+            cancellationToken).ConfigureAwait(false);
 
         // Who owns the quantity is the operation's state, not its type (FR-009): an operation still open has its
         // material on the WIP floor by part and sequence, and one already closed has it in Infor Visual by part
@@ -389,6 +423,66 @@ public sealed class GenericRequestPartData : IGenericRequestPartData
                 cancellationToken)
             .ConfigureAwait(false);
     }
+
+    private async Task<(GenericRequestPartStage Stage, string NextResource)> ResolveProcessAsync(
+        string partNumber,
+        string sequence,
+        VisualPartSequenceStateRow? stateRow,
+        CancellationToken cancellationToken)
+    {
+        var rows = await TryReadAsync(
+            _partSequences,
+            new VisualPartSequencesRequest(partNumber),
+            $"the sequences for '{partNumber}'",
+            cancellationToken).ConfigureAwait(false);
+
+        var candidates = (rows ?? Array.Empty<VisualPartSequencesRow>())
+            .Where(row => row is not null && !string.IsNullOrWhiteSpace(row.Sequence))
+            .Select(row => new AigaLabelSequenceCandidate
+            {
+                Sequence = row.Sequence,
+                OperationStatus = row.OperationStatus,
+                IsLastOperation = row.IsLastOperation != 0,
+                NextSequence = row.NextSequence,
+                NextResource = row.NextResource,
+                NextResourceId = row.NextResourceId,
+                WorkOrderType = row.WorkOrderType,
+                WorkOrderBaseId = row.WorkOrderBaseId,
+                WorkOrderLotId = row.WorkOrderLotId,
+                WorkOrderSplitId = row.WorkOrderSplitId,
+                WorkOrderSubId = row.WorkOrderSubId,
+                CancelledOnly = row.CancelledOnly,
+            })
+            .ToList();
+
+        var chosen = PartProcessResolver.SelectRow(candidates, sequence);
+        if (chosen is not null)
+        {
+            var process = PartProcessResolver.Classify(chosen.IsLastOperation, chosen.NextResourceId);
+            var resource = chosen.NextResource.Length > 0
+                ? chosen.NextResource
+                : stateRow?.NextResource ?? string.Empty;
+            return (StageFor(process), resource);
+        }
+
+        if (stateRow is null)
+        {
+            return (GenericRequestPartStage.Unknown, string.Empty);
+        }
+
+        var fallback = PartProcessResolver.Classify(
+            stateRow.IsLastOperation != 0,
+            string.IsNullOrWhiteSpace(stateRow.NextResource) ? string.Empty : stateRow.NextResource);
+        return (StageFor(fallback), stateRow.NextResource);
+    }
+
+    private static GenericRequestPartStage StageFor(PartProcessKind process) => process switch
+    {
+        PartProcessKind.FinishedGoods => GenericRequestPartStage.FinishedGood,
+        PartProcessKind.OutsideService => GenericRequestPartStage.OutsideService,
+        PartProcessKind.WorkInProcess => GenericRequestPartStage.Wip,
+        _ => GenericRequestPartStage.Unknown,
+    };
 
     private async Task<GenericRequestQuantityReading> ReadFromFloorAsync(
         string partNumber,

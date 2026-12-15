@@ -296,7 +296,7 @@ public sealed class RequestJobAvailabilityProvider : IRequestJobPartAvailability
         try
         {
             classification = await _dispositionResolver
-                .GetClassificationAsync(snapshot.WorkOrder, snapshot.PartNumber, workCenter, cancellationToken)
+                .GetClassificationAsync(snapshot.WorkOrder, snapshot.PartNumber, workCenter, snapshot.SequenceNumber, cancellationToken)
                 .ConfigureAwait(false);
         }
         catch (Exception ex)
@@ -313,7 +313,11 @@ public sealed class RequestJobAvailabilityProvider : IRequestJobPartAvailability
         }
 
         return availability
-            .WithDisposition(classification.Disposition, classification.IsOutsideServiceWork)
+            .WithDisposition(
+                classification.Disposition,
+                classification.IsOutsideServiceWork,
+                classification.ProductDisposition,
+                classification.HasNonconformingStock)
             .WithPartType(classification.PartType);
     }
 
@@ -368,6 +372,7 @@ public sealed class RequestJobAvailabilityProvider : IRequestJobPartAvailability
             // 2026-10-16 the wizard wrote the work centre into that column, so a row reading it printed the press
             // where a work order belongs (FR-053).
             WorkOrder = (snapshot.WorkOrder ?? string.Empty).Trim(),
+            SequenceNumber = (snapshot.SequenceNumber ?? string.Empty).Trim(),
             DieNumber = dies.FirstOrDefault()?.PartNumber ?? string.Empty,
             DieLocation = dies.FirstOrDefault()?.Location ?? string.Empty,
             // The materials the job holds travel too. An Item whose identifier names the part it is about reads
@@ -409,6 +414,8 @@ public sealed class RequestJobAvailabilityProvider : IRequestJobPartAvailability
         TypeId = part.TypeId ?? string.Empty,
         PartNumber = part.PartNumber ?? string.Empty,
         DisplayName = string.IsNullOrWhiteSpace(part.DisplayName) ? part.PartNumber ?? string.Empty : part.DisplayName,
+        WaitlistItem = part.WaitlistItem,
+        WaitlistName = part.WaitlistName ?? string.Empty,
         // The home location the receiving read returned for the part travels with it, so the card's `Home Location`
         // cell has a value on the snapshot rather than only in the store (FR-033, FR-045, FR-089).
         HomeLocation = part.HomeLocation ?? string.Empty,

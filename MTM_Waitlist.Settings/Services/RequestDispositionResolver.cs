@@ -8,35 +8,38 @@ using MTM_Waitlist.Mock.Models;
 namespace MTM_Waitlist.Module_Settings.Services;
 
 /// <summary>
-/// End-to-end FG / WIP / Outside Service resolution for a finished-product part on a work center's
-/// active setup job. Reads Infor Visual disposition input through the shape-5 fallback - live first,
-/// and the <c>mtm_mock</c> mirror only when the source is unreachable - plus the MTM WIP Application
-/// floor snapshot, and feeds the pure <see cref="RequestDispositionClassifier"/>.
-///
-/// The floor lookup is optional and a failed Visual read is caught here, so the resolver degrades to
-/// "classify from whatever snapshot we have" - never a crash. The non-trivial composition lives in
-/// <see cref="RequestDispositionMapper"/> (pure + unit tested); this class is intentionally thin.
+/// End-to-end FG / WIP / Outside Service resolution for a finished-product part on a work center's active setup
+/// job. Shape 10 (<c>part_sequences</c>) supplies the part's available sequences and the shared
+/// <see cref="PartProcessResolver"/> applies the plant rule: last sequence is finished goods; an earlier sequence
+/// with next resource <c>OUTSIDE_SERVICE</c> is outside service; every other sequence is work in process. Shape 5
+/// supplies the part's type and the floor read supplies only whether non-conforming stock exists — NCM stock never
+/// changes the part number's process.
 /// </summary>
 public sealed class RequestDispositionResolver
 {
     private readonly IVisualReadFallback<VisualDispositionInputRequest, VisualDispositionInputRow> _dispositionInputFallback;
+    private readonly IVisualReadFallback<VisualPartSequencesRequest, VisualPartSequencesRow> _partSequences;
     private readonly WipFloorInventoryService _wipFloorInventoryService;
     private readonly IPartClassificationProvider _partClassifications;
 
     /// <summary>Creates the resolver.</summary>
     /// <param name="dispositionInputFallback">Shape 5, disposition input.</param>
+    /// <param name="partSequences">Shape 10, the part's available sequences.</param>
     /// <param name="wipFloorInventoryService">The floor/WIP half, which stays always live (FR-018).</param>
     /// <param name="partClassifications">The plant's part-classification codes, which name what kind a part is.</param>
     public RequestDispositionResolver(
         IVisualReadFallback<VisualDispositionInputRequest, VisualDispositionInputRow> dispositionInputFallback,
+        IVisualReadFallback<VisualPartSequencesRequest, VisualPartSequencesRow> partSequences,
         WipFloorInventoryService wipFloorInventoryService,
         IPartClassificationProvider partClassifications)
     {
         ArgumentNullException.ThrowIfNull(dispositionInputFallback);
+        ArgumentNullException.ThrowIfNull(partSequences);
         ArgumentNullException.ThrowIfNull(wipFloorInventoryService);
         ArgumentNullException.ThrowIfNull(partClassifications);
 
         _dispositionInputFallback = dispositionInputFallback;
+        _partSequences = partSequences;
         _wipFloorInventoryService = wipFloorInventoryService;
         _partClassifications = partClassifications;
     }
@@ -63,25 +66,26 @@ public sealed class RequestDispositionResolver
         string? workCenter = null,
         CancellationToken cancellationToken = default)
     {
-        var input = await GetDispositionInputAsync(workOrder, partNumber, workCenter, cancellationToken).ConfigureAwait(false);
-        return RequestDispositionClassifier.Classify(input);
+        var classification = await GetClassificationAsync(workOrder, partNumber, workCenter, cancellationToken: cancellationToken)
+            .ConfigureAwait(false);
+        return classification.Disposition;
     }
 
     /// <summary>
-    /// Resolves both answers the card needs from one read: the job's product <b>disposition</b> (FG / WIP /
-    /// Outside Service / NCM) and the part's own <b>type</b> (coil, flatstock, hardware, stamped part, …).
+    /// Resolves the job's production disposition from the part's available sequences (last = finished goods,
+    /// next resource <c>OUTSIDE_SERVICE</c> = outside service, otherwise work in process), the part's own
+    /// <b>type</b>, whether the job's next step is outside service, and the independent NCM floor signal.
     /// </summary>
-    /// <remarks>
-    /// One read, because the two answers come from the same Visual row and a second read would be a second chance
-    /// to disagree with the first. The part type is read from the plant's own <c>PRODUCT_CODE</c> and
-    /// <c>COMMODITY_CODE</c>; the disposition stays Visual's answer about the job rather than the part, and a job
-    /// routed to the subcontracted resource reads as work in process with the outside-service pickup's own signal
-    /// beside it (IT, 2026-11-04).
-    /// </remarks>
+    /// <param name="workOrder">The active job's work order.</param>
+    /// <param name="partNumber">The job's part number.</param>
+    /// <param name="workCenter">The requesting work center.</param>
+    /// <param name="sequence">The active job's sequence; the row the sequence rule reads.</param>
+    /// <param name="cancellationToken">Cancels the reads.</param>
     public async Task<RequestJobClassification> GetClassificationAsync(
         string? workOrder,
         string? partNumber,
         string? workCenter = null,
+        string? sequence = null,
         CancellationToken cancellationToken = default)
     {
         var (inforRow, floorSnapshot) = await ReadAsync(workOrder, partNumber, workCenter, cancellationToken).ConfigureAwait(false);
@@ -96,10 +100,69 @@ public sealed class RequestDispositionResolver
                 inforRow?.PartDescription),
             _partClassifications.Current);
 
+        var process = await ClassifyProcessAsync(partNumber, sequence, workOrder, cancellationToken).ConfigureAwait(false);
+        var disposition = process switch
+        {
+            PartProcessKind.FinishedGoods => RequestDisposition.FinishedGoods,
+            PartProcessKind.WorkInProcess or PartProcessKind.OutsideService => RequestDisposition.WorkInProcess,
+            _ => RequestDisposition.Unknown,
+        };
+
         return new RequestJobClassification(
-            RequestDispositionClassifier.Classify(input),
+            disposition,
             partType,
-            input.IsOutsideServiceWork);
+            process == PartProcessKind.OutsideService,
+            disposition,
+            input.HasNonConformingStock);
+    }
+
+    private async Task<PartProcessKind> ClassifyProcessAsync(
+        string? partNumber,
+        string? sequence,
+        string? workOrder,
+        CancellationToken cancellationToken)
+    {
+        var normalizedPart = (partNumber ?? string.Empty).Trim();
+        if (normalizedPart.Length == 0)
+        {
+            return PartProcessKind.Unknown;
+        }
+
+        try
+        {
+            var rows = await _partSequences
+                .ReadAsync(new VisualPartSequencesRequest(normalizedPart), cancellationToken)
+                .ConfigureAwait(false);
+
+            var candidates = (rows ?? Array.Empty<VisualPartSequencesRow>())
+                .Where(row => row is not null)
+                .Select(row => new AigaLabelSequenceCandidate
+                {
+                    Sequence = row.Sequence,
+                    OperationStatus = row.OperationStatus,
+                    IsLastOperation = row.IsLastOperation != 0,
+                    NextSequence = row.NextSequence,
+                    NextResource = row.NextResource,
+                    NextResourceId = row.NextResourceId,
+                    WorkOrderType = row.WorkOrderType,
+                    WorkOrderBaseId = row.WorkOrderBaseId,
+                    WorkOrderLotId = row.WorkOrderLotId,
+                    WorkOrderSplitId = row.WorkOrderSplitId,
+                    WorkOrderSubId = row.WorkOrderSubId,
+                    CancelledOnly = row.CancelledOnly,
+                })
+                .ToList();
+
+            return PartProcessResolver.Resolve(candidates, sequence, workOrder);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            AppLog.Error(
+                "RequestDisposition",
+                ex,
+                $"The sequences for part '{normalizedPart}' could not be read, so its process state is unknown.");
+            return PartProcessKind.Unknown;
+        }
     }
 
     /// <summary>

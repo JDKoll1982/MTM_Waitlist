@@ -38,7 +38,7 @@ public sealed class GenericRequestPartAnswerTests
     }
 
     [TestMethod]
-    public void Audit_GenericRequestPartAnswerTests_AnOutsideServiceOperationStoresTheWipStageAndItsFigure()
+    public void Audit_GenericRequestPartAnswerTests_AnOutsideServiceOperationStoresTheOutsideServiceStageAndItsFigure()
     {
         var read = GenericRequestPartAnswer.TryRead(
             new GenericRequestPartAnswer
@@ -47,12 +47,12 @@ public sealed class GenericRequestPartAnswerTests
                 Sequence = "90",
                 QuantityOnHand = 12m,
                 AnsweredBy = "WipFloor",
-                Stage = "Wip",
+                Stage = "OutsideService",
             }.ToAnswers());
 
         Assert.IsNotNull(read);
         Assert.AreEqual(12m, read!.QuantityOnHand, "a subcontracted operation still holds material on the floor");
-        Assert.AreEqual("Wip", read.Stage, "outside service is a next resource, not a third stage");
+        Assert.AreEqual("OutsideService", read.Stage, "outside service is its own process state");
     }
 
     [TestMethod]

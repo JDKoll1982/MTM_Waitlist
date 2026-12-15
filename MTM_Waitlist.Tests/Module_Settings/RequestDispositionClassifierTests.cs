@@ -209,6 +209,21 @@ public sealed class RequestDispositionClassifierTests
             HasRemainingOperation: true);
 
         Assert.AreEqual(RequestDisposition.Ncm, RequestDispositionClassifier.Classify(input));
+        Assert.AreEqual(RequestDisposition.WorkInProcess, RequestDispositionClassifier.ClassifyProductState(input));
+    }
+
+    [TestMethod]
+    public void Service_RequestDispositionClassifierTests_ClassifyProductState_IgnoresNonConformingStockSoTheJobsProductPickupSurvives()
+    {
+        var input = new RequestDispositionClassifier.DispositionInput(
+            WorkOrderStatus: "R",
+            FinishedGoodsQuantity: 0m,
+            OpenWorkOrderQuantity: 6m,
+            HasOutsideVendorOperation: false,
+            NonConformingQuantity: 27m);
+
+        Assert.AreEqual(RequestDisposition.Ncm, RequestDispositionClassifier.Classify(input));
+        Assert.AreEqual(RequestDisposition.WorkInProcess, RequestDispositionClassifier.ClassifyProductState(input));
     }
 
     [TestMethod]

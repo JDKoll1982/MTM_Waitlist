@@ -142,7 +142,7 @@ internal static class GenericRequestDeclaredAnswers
             : draft.PartStage switch
             {
                 GenericRequestPartStage.FinishedGood => RequestDisposition.FinishedGoods,
-                GenericRequestPartStage.Wip => RequestDisposition.WorkInProcess,
+                GenericRequestPartStage.Wip or GenericRequestPartStage.OutsideService => RequestDisposition.WorkInProcess,
                 _ => RequestDisposition.Unknown,
             };
 

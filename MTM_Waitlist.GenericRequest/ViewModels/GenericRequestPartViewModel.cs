@@ -1078,9 +1078,9 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
             Draft.PartSource = part.Source;
         }
 
-        // What the requester said about the product's state, recorded even for a category that has nothing to do
-        // with it, so the request carries the statement the person made rather than a default.
-        Draft.ProductState = ChosenProductState;
+        // The product's state is derived from the part's available sequences by the same rule the work-order and
+        // label flows use; the old manual state choice is no longer what records it.
+        Draft.ProductState = ProductStateForStage(QuantityReading?.Stage);
         Draft.IsNonConforming = IsNonConforming;
         Draft.IsWrongMaterial = IsWrongMaterial;
 
@@ -1312,7 +1312,16 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
     {
         GenericRequestPartStage.Wip => "GenericRequest_Part_Stage_Wip.Content",
         GenericRequestPartStage.FinishedGood => "GenericRequest_Part_Stage_FinishedGood.Content",
+        GenericRequestPartStage.OutsideService => "GenericRequest_Part_Stage_OutsideService.Content",
         _ => "GenericRequest_Part_Stage_Unknown.Content",
+    };
+
+    private static GenericRequestProductState ProductStateForStage(GenericRequestPartStage? stage) => stage switch
+    {
+        GenericRequestPartStage.FinishedGood => GenericRequestProductState.Finished,
+        GenericRequestPartStage.Wip => GenericRequestProductState.InProcess,
+        GenericRequestPartStage.OutsideService => GenericRequestProductState.OutsideService,
+        _ => GenericRequestProductState.Unknown,
     };
 
     private static string FormatAttempt(DateTimeOffset? attemptedAtUtc) =>

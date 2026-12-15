@@ -78,6 +78,9 @@ public sealed record RequestJobPartAvailability(
     /// </summary>
     public string WorkOrder { get; init; } = string.Empty;
 
+    /// <summary>The operation sequence the active setup job is set up at, or empty when no job or sequence is known.</summary>
+    public string SequenceNumber { get; init; } = string.Empty;
+
     /// <summary>
     /// The item type the requesting job's part is derived to be — the single derivation behind `Item Type` on
     /// the component Items and `Part Type` on the four returning pickups (FR-091, FR-092).
@@ -255,11 +258,14 @@ public sealed record RequestJobPartAvailability(
     /// <c>Item Type</c> / <c>Part Type</c> cell reads, together with the four returning pickups' gates, which the
     /// same derivation decides (FR-091, FR-094).
     /// <para>
-    /// Exactly one gate is ever set, because the gates are read from one derivation rather than from four
-    /// separate probes — so the pickups a job is offered are exactly the ones whose item type the derivation can
-    /// name for it. <see cref="RequestDisposition.Unknown"/> means nothing was derived (no job, no part, or a read
-    /// that failed) and sets none of them, which keeps the four hidden rather than inventing an item type for
-    /// them (FR-089).
+    /// The product pickup gates — finished goods and work in process — come from the job's own production state
+    /// (<paramref name="productDisposition"/>), while the non-conforming gate comes from the separate location
+    /// signal (<paramref name="hasNonconformingStock"/>). Stock sitting in an NCM location therefore no longer
+    /// suppresses the active job's WIP or finished-goods pickup; it is offered beside it. When the optional
+    /// arguments are omitted the disposition itself drives both, which keeps direct callers and older snapshots
+    /// behaving as before. <see cref="RequestDisposition.Unknown"/> means nothing was derived (no job, no part, or
+    /// a read that failed) and sets none of them, which keeps the four hidden rather than inventing an item type
+    /// for them (FR-089).
     /// </para>
     /// <para>
     /// <paramref name="isOutsideServiceWork"/> is the routing's own signal, not a disposition: subcontracted work is
@@ -268,14 +274,22 @@ public sealed record RequestJobPartAvailability(
     /// type.
     /// </para>
     /// </summary>
-    public RequestJobPartAvailability WithDisposition(RequestDisposition disposition, bool isOutsideServiceWork = false) => this with
+    public RequestJobPartAvailability WithDisposition(
+        RequestDisposition disposition,
+        bool isOutsideServiceWork = false,
+        RequestDisposition? productDisposition = null,
+        bool? hasNonconformingStock = null)
     {
-        Disposition = disposition,
-        HasFinishedGoodsToReturn = !isOutsideServiceWork && disposition == RequestDisposition.FinishedGoods,
-        HasNonconformingStockToReturn = !isOutsideServiceWork && disposition == RequestDisposition.Ncm,
-        HasWorkInProgressToReturn = !isOutsideServiceWork && disposition == RequestDisposition.WorkInProcess,
-        HasOutsideServiceWorkToReturn = isOutsideServiceWork,
-    };
+        var productState = productDisposition ?? disposition;
+        return this with
+        {
+            Disposition = disposition,
+            HasFinishedGoodsToReturn = !isOutsideServiceWork && productState == RequestDisposition.FinishedGoods,
+            HasNonconformingStockToReturn = !isOutsideServiceWork && (hasNonconformingStock ?? disposition == RequestDisposition.Ncm),
+            HasWorkInProgressToReturn = !isOutsideServiceWork && productState == RequestDisposition.WorkInProcess,
+            HasOutsideServiceWorkToReturn = isOutsideServiceWork,
+        };
+    }
 
     /// <summary>
     /// A copy of this snapshot carrying the part's own derived <b>kind</b>, which is what the card's

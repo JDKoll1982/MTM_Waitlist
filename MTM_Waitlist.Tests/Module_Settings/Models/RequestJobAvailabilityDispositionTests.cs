@@ -49,6 +49,28 @@ public sealed class RequestJobAvailabilityDispositionTests
     }
 
     [TestMethod]
+    public void Service_RequestJobAvailabilityDispositionTests_WithDisposition_NonConformingStockDoesNotSuppressTheJobsWorkInProcessPickup()
+    {
+        // A part with stock in an NCM location still has a live WIP job, so the product pickup stays WIP while the
+        // NCM pickup is offered beside it from the location signal.
+        var availability = (RequestJobPartAvailability.None with { HasActiveJob = true })
+            .WithDisposition(
+                RequestDisposition.Ncm,
+                isOutsideServiceWork: false,
+                productDisposition: RequestDisposition.WorkInProcess,
+                hasNonconformingStock: true);
+
+        Assert.IsTrue(availability.HasWorkInProgressToReturn);
+        Assert.IsTrue(availability.HasNonconformingStockToReturn);
+        Assert.IsFalse(availability.HasFinishedGoodsToReturn);
+        Assert.IsFalse(availability.HasOutsideServiceWorkToReturn);
+        Assert.AreEqual("pickup-wip", RequestItemPickerRules.ProductPickupItemId(availability));
+        Assert.IsTrue(RequestItemPickerRules.IsVisible(RequestItemCatalog.FindById("pickup-wip")!, availability));
+        Assert.IsTrue(RequestItemPickerRules.IsVisible(RequestItemCatalog.FindById("pickup-ncm")!, availability));
+        Assert.IsFalse(RequestItemPickerRules.IsVisible(RequestItemCatalog.FindById("pickup-fg")!, availability));
+    }
+
+    [TestMethod]
     public void Service_RequestJobAvailabilityDispositionTests_WithDisposition_AnActiveJobStillOffersTheGenericProductPickup()
     {
         // A request may name the job's finished product whatever the derivation made of the part: the one product

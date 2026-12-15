@@ -5,7 +5,7 @@
 --          generic part step completes a number the floor knows even when Infor Visual does not
 --          (spec 017 FR-001, scenario 3 of user story 1).
 -- Target: MTM WIP Application MySQL (mtm_wip_application_winforms)
--- Tables: inv_inventory (PartID, Operation, ItemType)
+-- Tables: inv_inventory (PartID, Operation, ItemType), md_part_ids (PartID, Description, Operations, ItemType)
 -- Parameters:
 --   @PartNumber - the term to match. The exact number is returned first, then numbers containing it
 --
@@ -14,6 +14,10 @@
 -- ONE ROW PER (part, operation). The floor holds a part at several operations at once, and a sequence and
 -- an operation are the same thing in this flow, so each place the part stands is its own choice: the
 -- requester takes the part AND the operation it is standing at in one click.
+--
+-- A part the WIP app's master (md_part_ids) names is offered even when it currently has no inventory row,
+-- with QuantityOnHand 0, so a part with no quantity can still be found. Its operations come from the
+-- master's Operations JSON array; an inventory pair already present is not duplicated.
 --
 -- QuantityOnHand is the floor's own stock for that pair, summed over every location it is held at, so the
 -- card states it beside the number (owner direction, 2026-12-07). It is the same figure
@@ -41,40 +45,108 @@
 -- (ERROR 1055). Outside the derived table it is a column of the derived table, so there is nothing to bind
 -- to but the grouped value.
 SELECT
-    matches.PartNumber,
-    matches.Operation,
-    matches.QuantityOnHand
+    combined.PartNumber,
+    combined.Operation,
+    CAST(SUM(combined.QuantityOnHand) AS DECIMAL(18, 4)) AS QuantityOnHand
 FROM (
     SELECT
-        LTRIM(RTRIM(inv.PartID)) AS PartNumber,
-        CASE
-            WHEN LTRIM(RTRIM(inv.Operation)) REGEXP '^[0-9]+$'
-                THEN CAST(CAST(LTRIM(RTRIM(inv.Operation)) AS UNSIGNED) AS CHAR)
-            ELSE ''
-        END AS Operation,
-        CAST(COALESCE(SUM(inv.Quantity), 0) AS DECIMAL(18, 4)) AS QuantityOnHand
-    FROM inv_inventory AS inv
-    WHERE inv.PartID IS NOT NULL
-      AND LTRIM(RTRIM(inv.PartID)) <> ''
-      AND inv.ItemType <> 'Dunnage'
-      AND (
-          LTRIM(RTRIM(inv.PartID)) = LTRIM(RTRIM(@PartNumber))
-          OR LOCATE(LTRIM(RTRIM(@PartNumber)), LTRIM(RTRIM(inv.PartID))) > 0
-      )
-    GROUP BY
-        LTRIM(RTRIM(inv.PartID)),
-        CASE
-            WHEN LTRIM(RTRIM(inv.Operation)) REGEXP '^[0-9]+$'
-                THEN CAST(CAST(LTRIM(RTRIM(inv.Operation)) AS UNSIGNED) AS CHAR)
-            ELSE ''
-        END
-) AS matches
+        inventory.PartNumber,
+        inventory.Operation,
+        inventory.QuantityOnHand
+    FROM (
+        SELECT
+            LTRIM(RTRIM(inv.PartID)) AS PartNumber,
+            CASE
+                WHEN LTRIM(RTRIM(inv.Operation)) REGEXP '^[0-9]+$'
+                    THEN CAST(CAST(LTRIM(RTRIM(inv.Operation)) AS UNSIGNED) AS CHAR)
+                ELSE ''
+            END AS Operation,
+            CAST(COALESCE(SUM(inv.Quantity), 0) AS DECIMAL(18, 4)) AS QuantityOnHand
+        FROM inv_inventory AS inv
+        WHERE inv.PartID IS NOT NULL
+          AND LTRIM(RTRIM(inv.PartID)) <> ''
+          AND inv.ItemType <> 'Dunnage'
+          AND (
+              LTRIM(RTRIM(inv.PartID)) = LTRIM(RTRIM(@PartNumber))
+              OR LOCATE(LTRIM(RTRIM(@PartNumber)), LTRIM(RTRIM(inv.PartID))) > 0
+          )
+        GROUP BY
+            LTRIM(RTRIM(inv.PartID)),
+            CASE
+                WHEN LTRIM(RTRIM(inv.Operation)) REGEXP '^[0-9]+$'
+                    THEN CAST(CAST(LTRIM(RTRIM(inv.Operation)) AS UNSIGNED) AS CHAR)
+                ELSE ''
+            END
+    ) AS inventory
+    UNION ALL
+    SELECT
+        master.PartNumber,
+        master.Operation,
+        CAST(0 AS DECIMAL(18, 4)) AS QuantityOnHand
+    FROM (
+        SELECT
+            LTRIM(RTRIM(p.PartID)) AS PartNumber,
+            CASE
+                WHEN LTRIM(RTRIM(ops.OperationValue)) REGEXP '^[0-9]+$'
+                    THEN CAST(CAST(LTRIM(RTRIM(ops.OperationValue)) AS UNSIGNED) AS CHAR)
+                ELSE ''
+            END AS Operation
+        FROM md_part_ids AS p
+        LEFT JOIN JSON_TABLE(
+            CASE
+                WHEN p.Operations IS NOT NULL AND JSON_VALID(p.Operations)
+                    THEN p.Operations
+                ELSE JSON_ARRAY()
+            END,
+            '$[*]' COLUMNS (OperationValue VARCHAR(64) PATH '$')
+        ) AS ops ON TRUE
+        WHERE p.PartID IS NOT NULL
+          AND LTRIM(RTRIM(p.PartID)) <> ''
+          AND p.ItemType <> 'Dunnage'
+          AND (
+              LTRIM(RTRIM(p.PartID)) = LTRIM(RTRIM(@PartNumber))
+              OR LOCATE(LTRIM(RTRIM(@PartNumber)), LTRIM(RTRIM(p.PartID))) > 0
+          )
+    ) AS master
+    WHERE NOT EXISTS (
+        SELECT 1
+        FROM (
+            SELECT
+                LTRIM(RTRIM(inv.PartID)) AS PartNumber,
+                CASE
+                    WHEN LTRIM(RTRIM(inv.Operation)) REGEXP '^[0-9]+$'
+                        THEN CAST(CAST(LTRIM(RTRIM(inv.Operation)) AS UNSIGNED) AS CHAR)
+                    ELSE ''
+                END AS Operation
+            FROM inv_inventory AS inv
+            WHERE inv.PartID IS NOT NULL
+              AND LTRIM(RTRIM(inv.PartID)) <> ''
+              AND inv.ItemType <> 'Dunnage'
+              AND (
+                  LTRIM(RTRIM(inv.PartID)) = LTRIM(RTRIM(@PartNumber))
+                  OR LOCATE(LTRIM(RTRIM(@PartNumber)), LTRIM(RTRIM(inv.PartID))) > 0
+              )
+            GROUP BY
+                LTRIM(RTRIM(inv.PartID)),
+                CASE
+                    WHEN LTRIM(RTRIM(inv.Operation)) REGEXP '^[0-9]+$'
+                        THEN CAST(CAST(LTRIM(RTRIM(inv.Operation)) AS UNSIGNED) AS CHAR)
+                    ELSE ''
+                END
+        ) AS stocked
+        WHERE stocked.PartNumber = master.PartNumber
+          AND stocked.Operation = master.Operation
+    )
+) AS combined
+GROUP BY
+    combined.PartNumber,
+    combined.Operation
 ORDER BY
-    CASE WHEN matches.PartNumber = LTRIM(RTRIM(@PartNumber)) THEN 0 ELSE 1 END,
-    matches.PartNumber,
+    CASE WHEN combined.PartNumber = LTRIM(RTRIM(@PartNumber)) THEN 0 ELSE 1 END,
+    combined.PartNumber,
 
     -- A part's real operations first, lowest sequence first, so the pair list reads in routing order.
-    CASE WHEN matches.Operation = '' THEN 1 ELSE 0 END,
-    CAST(matches.Operation AS UNSIGNED),
-    matches.Operation
+    CASE WHEN combined.Operation = '' THEN 1 ELSE 0 END,
+    CAST(combined.Operation AS UNSIGNED),
+    combined.Operation
 LIMIT 500;

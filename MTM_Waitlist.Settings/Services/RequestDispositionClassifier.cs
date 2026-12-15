@@ -168,6 +168,16 @@ public static class RequestDispositionClassifier
         return RequestDisposition.Unknown;
     }
 
+    /// <summary>
+    /// Classifies only the job's production state, ignoring non-conforming floor stock. NCM is a state of the
+    /// stock's location rather than a production type (FR-093), so it must not suppress the product pickup the
+    /// job itself still supports. An active job with work remaining stays Work In Process for its product pickup
+    /// even when unrelated stock of the same part sits in an NCM location, while the NCM pickup is offered beside
+    /// it from that location signal.
+    /// </summary>
+    public static RequestDisposition ClassifyProductState(DispositionInput input) =>
+        Classify(input with { NonConformingQuantity = 0m });
+
     private static bool IsOpenStatus(string? status) =>
         !string.IsNullOrWhiteSpace(status) && RequestDispositionStatusCodes.OpenStatusCodes.Contains(status);
 
