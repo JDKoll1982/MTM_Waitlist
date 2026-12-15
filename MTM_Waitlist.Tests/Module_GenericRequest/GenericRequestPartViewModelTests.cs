@@ -69,7 +69,48 @@ public sealed class GenericRequestPartViewModelTests
         Assert.AreEqual("200-BBB", navigator.Draft.PartNumber);
         Assert.AreEqual("20", navigator.Draft.Sequence, "the card's operation is the sequence the request records");
         Assert.AreEqual("WipFloor", navigator.Draft.SequenceSource, "and the floor is where that sequence came from");
+        Assert.AreEqual(SequenceSource.WipFloor, navigator.Draft.PartSource, "and the part came from the floor column");
         Assert.IsNotNull(viewModel.QuantityReading, "and the quantity is read at that operation straight away");
+    }
+
+    /// <summary>
+    /// A delivery states no sequence, so the floor card records no sequence source — the part's own source is still
+    /// the column it was clicked in, and the quantity read answering the other system does not change that.
+    /// </summary>
+    [TestMethod]
+    public async Task Audit_GenericRequestPartViewModelTests_ADeliveryFloorCard_KeepsTheFloorAsItsPartSource()
+    {
+        var floorCard = new GenericRequestPartOption("200-BBB", "CNC LATHE", SequenceSource.WipFloor, Operation: "20", QuantityOnHand: 5m);
+        var (viewModel, navigator) = Create(
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[floorCard],
+            reading: GenericRequestQuantityReading.OnHand(7m, SequenceSource.VisualOwnPart, GenericRequestPartStage.Unknown, DateTimeOffset.UtcNow));
+        navigator.Draft.Category = "Deliver";
+
+        await viewModel.LoadAsync();
+        await viewModel.AcceptPartAsync(floorCard);
+
+        Assert.AreEqual(SequenceSource.WipFloor, navigator.Draft.PartSource, "the part came from the floor column");
+        Assert.AreEqual(string.Empty, navigator.Draft.Sequence, "a delivery records no sequence");
+        Assert.AreEqual(string.Empty, navigator.Draft.SequenceSource);
+    }
+
+    /// <summary>
+    /// A Visual part whose quantity happens to be answered by the floor is still a Visual part, because the requester
+    /// picked it from the part master's column.
+    /// </summary>
+    [TestMethod]
+    public async Task Audit_GenericRequestPartViewModelTests_AVisualPartTheFloorAlsoHolds_KeepsVisualAsItsPartSource()
+    {
+        var partCard = new GenericRequestPartOption("100-AAA", "Bracket", SequenceSource.VisualOwnPart);
+        var (viewModel, navigator) = Create(
+            completions: (MTM_Waitlist.GenericRequest.Models.GenericRequestPartOption[])[partCard],
+            partWideReading: GenericRequestQuantityReading.OnHand(7m, SequenceSource.WipFloor, GenericRequestPartStage.Unknown, DateTimeOffset.UtcNow));
+        navigator.Draft.Category = "Deliver";
+
+        await viewModel.LoadAsync();
+        await viewModel.AcceptPartAsync(partCard);
+
+        Assert.AreEqual(SequenceSource.VisualOwnPart, navigator.Draft.PartSource, "the part came from the Visual column");
     }
 
     [TestMethod]

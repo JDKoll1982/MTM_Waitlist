@@ -840,6 +840,11 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         // the press where the part's description belongs (owner direction, 2026-12-11).
         Draft.PartDescription = part.HasOperation ? PartMasterDescription(part) : part.Description;
 
+        // The card's own column is where the part came from, whether or not this step states a sequence for it. The
+        // quantity read may be answered by the other system, and a card with no operation states no sequence, so
+        // neither of those can stand in for the system the requester actually chose.
+        Draft.PartSource = part.Source;
+
         // A floor card names the operation the part is standing at, and a sequence and an operation are the same
         // thing in this flow: taking that card states the sequence too. A part card names no operation, so it states
         // the part alone and withdraws any sequence that was there — nothing on this screen asks for one any more
@@ -1013,11 +1018,15 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
 
         // A number both systems hold is offered twice — once as the part master's record and once per floor
         // operation — so the row that reproduces what the draft recorded is the one the requester accepted: the same
-        // kind, and, for a floor card, the same operation. Falling back to the kind alone and then to the first match
-        // keeps a number only one system answered restorable.
+        // kind, the same system, and, for a floor card, the same operation. Falling back progressively keeps a
+        // number only one system answered restorable.
         var restored = candidates.FirstOrDefault(part =>
                 PartTypeOf(part) == Draft.PartType
+                && (Draft.PartSource is null || part.Source == Draft.PartSource)
                 && string.Equals(part.Operation, Draft.Sequence, StringComparison.OrdinalIgnoreCase))
+            ?? candidates.FirstOrDefault(part =>
+                PartTypeOf(part) == Draft.PartType
+                && (Draft.PartSource is null || part.Source == Draft.PartSource))
             ?? candidates.FirstOrDefault(part => PartTypeOf(part) == Draft.PartType)
             ?? candidates.FirstOrDefault();
 
@@ -1033,6 +1042,7 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         AcceptedPart = restored;
         Draft.PartNumber = restored.PartNumber;
         Draft.PartType = PartTypeOf(restored);
+        Draft.PartSource = restored.Source;
 
         // The state and the non-conforming statement are the requester's, so returning to the step shows what they
         // said rather than resetting the question.
@@ -1065,6 +1075,7 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
             Draft.PartNumber = part.PartNumber;
             Draft.PartDescription = part.HasOperation ? PartMasterDescription(part) : part.Description;
             Draft.PartType = PartTypeOf(part);
+            Draft.PartSource = part.Source;
         }
 
         // What the requester said about the product's state, recorded even for a category that has nothing to do
@@ -1168,6 +1179,7 @@ public sealed partial class GenericRequestPartViewModel : GenericRequestStepView
         Draft.PartNumber = string.Empty;
         Draft.PartDescription = string.Empty;
         Draft.PartType = RequestPartType.Unknown;
+        Draft.PartSource = null;
         ClearSequenceAndReading();
 
         if (Draft.JobFill is { IsPartFromJob: true })

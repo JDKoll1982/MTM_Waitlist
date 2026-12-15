@@ -1521,6 +1521,86 @@ public sealed class WaitlistLineCardDetailTemplateTests
     }
 
     /// <summary>
+    /// A work-order request for the WIP product pickup is work in progress, so its card names the WIP system rather
+    /// than the one the job record lives in.
+    /// </summary>
+    [TestMethod]
+    public void Unit_WaitlistLineCardDetailTemplateTests_AWorkOrderWipPickup_IsWip()
+    {
+        var order = WaitlistSessionOrderFactory.CreateSessionOrder(
+            Shape("pickup-wip"),
+            Job(),
+            SeedDeclarations()["pickup-wip"]);
+
+        StringAssert.EndsWith(
+            order.Subtitle,
+            "(WIP)",
+            "`pickup-wip` asks for work in progress, so its card must name the WIP system");
+    }
+
+    /// <summary>
+    /// A generic card states the system the requester picked the part from, whatever system answered the quantity:
+    /// the two can differ, and the part's source is the one the handler needs.
+    /// </summary>
+    [TestMethod]
+    public void Unit_WaitlistLineCardDetailTemplateTests_AGenericCardsPart_NamesThePickedSystemNotTheQuantitySystem()
+    {
+        var fromTheFloor = new WaitlistRequest
+        {
+            Building = "Expo Drive",
+            WorkCenter = "Expo Line 7",
+            WorkCenterName = "Expo Line 7",
+            Category = "Deliver",
+            Item = "deliver-component",
+            IsGeneric = true,
+            Status = "Pending",
+            RequestedUtc = DateTimeOffset.UtcNow.AddMinutes(-12),
+            TargetTimeUtc = DateTimeOffset.UtcNow.AddMinutes(48),
+            Answers = Answers(
+                (MTM_Waitlist.Module_Core.Models.GenericRequestPartAnswer.PartNumberKey, DefaultInput),
+                (MTM_Waitlist.Module_Core.Models.GenericRequestPartAnswer.AnsweredByKey, "InforVisual"),
+                (MTM_Waitlist.Module_Core.Models.GenericRequestPartAnswer.PartSourceKey, "WipFloor")),
+        };
+
+        var floorOrder = WaitlistSessionOrderFactory.CreateSessionOrder(
+            fromTheFloor,
+            Job(),
+            SeedDeclarations()["deliver-component"]);
+
+        Assert.AreEqual(
+            DefaultInput + " (WIP)",
+            floorOrder.Subtitle,
+            "the part was picked from the floor column, so the card says WIP");
+
+        var fromVisual = new WaitlistRequest
+        {
+            Building = fromTheFloor.Building,
+            WorkCenter = fromTheFloor.WorkCenter,
+            WorkCenterName = fromTheFloor.WorkCenterName,
+            Category = fromTheFloor.Category,
+            Item = fromTheFloor.Item,
+            IsGeneric = true,
+            Status = fromTheFloor.Status,
+            RequestedUtc = fromTheFloor.RequestedUtc,
+            TargetTimeUtc = fromTheFloor.TargetTimeUtc,
+            Answers = Answers(
+                (MTM_Waitlist.Module_Core.Models.GenericRequestPartAnswer.PartNumberKey, DefaultInput),
+                (MTM_Waitlist.Module_Core.Models.GenericRequestPartAnswer.AnsweredByKey, "WipFloor"),
+                (MTM_Waitlist.Module_Core.Models.GenericRequestPartAnswer.PartSourceKey, "InforVisual")),
+        };
+
+        var visualOrder = WaitlistSessionOrderFactory.CreateSessionOrder(
+            fromVisual,
+            Job(),
+            SeedDeclarations()["deliver-component"]);
+
+        Assert.AreEqual(
+            DefaultInput + " (Visual)",
+            visualOrder.Subtitle,
+            "the part was picked from the Visual column, so the floor's quantity answer does not relabel it");
+    }
+
+    /// <summary>
     /// A generic card whose quantity read answered nothing still knows where the part stands: the floor's own
     /// sequence was recorded when the card was accepted (owner direction, 2026-12-11).
     /// </summary>

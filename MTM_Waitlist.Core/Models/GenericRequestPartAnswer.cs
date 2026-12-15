@@ -32,6 +32,9 @@ public sealed record GenericRequestPartAnswer
     /// <summary>The system that answered the quantity.</summary>
     public const string AnsweredByKey = "part.answeredBy";
 
+    /// <summary>The system the chosen part came from, independent of which system answered its quantity.</summary>
+    public const string PartSourceKey = "part.source";
+
     /// <summary>The derived stage the operation state gave.</summary>
     public const string StageKey = "part.stage";
 
@@ -46,6 +49,9 @@ public sealed record GenericRequestPartAnswer
 
     /// <summary>The system that answered the quantity, by its own name, or empty when nothing answered.</summary>
     public string AnsweredBy { get; init; } = string.Empty;
+
+    /// <summary>The system the chosen part came from: <c>WipFloor</c> or <c>InforVisual</c>, or empty before this was recorded.</summary>
+    public string PartSource { get; init; } = string.Empty;
 
     public string Stage { get; init; } = string.Empty;
 
@@ -63,6 +69,7 @@ public sealed record GenericRequestPartAnswer
         Add(answers, SequenceKey, Sequence);
         Add(answers, SequenceSourceKey, SequenceSource);
         Add(answers, AnsweredByKey, AnsweredBy);
+        Add(answers, PartSourceKey, PartSource);
         Add(answers, StageKey, Stage);
 
         if (QuantityOnHand is { } figure)
@@ -103,6 +110,7 @@ public sealed record GenericRequestPartAnswer
             SequenceSource = Read(answers, SequenceSourceKey).Trim(),
             QuantityOnHand = hasFigure ? figure : null,
             AnsweredBy = Read(answers, AnsweredByKey).Trim(),
+            PartSource = Read(answers, PartSourceKey).Trim(),
             Stage = Read(answers, StageKey).Trim(),
         };
     }

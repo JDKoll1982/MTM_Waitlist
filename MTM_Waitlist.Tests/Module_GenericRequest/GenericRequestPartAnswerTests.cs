@@ -21,6 +21,7 @@ public sealed class GenericRequestPartAnswerTests
             SequenceSource = "Infor Visual (own part), WIP floor",
             QuantityOnHand = 12.5m,
             AnsweredBy = "WipFloor",
+            PartSource = "InforVisual",
             Stage = "Wip",
         };
 
@@ -32,6 +33,7 @@ public sealed class GenericRequestPartAnswerTests
         Assert.AreEqual("Infor Visual (own part), WIP floor", read.SequenceSource);
         Assert.AreEqual(12.5m, read.QuantityOnHand);
         Assert.AreEqual("WipFloor", read.AnsweredBy);
+        Assert.AreEqual("InforVisual", read.PartSource, "the system the part came from is kept apart from the quantity answer");
         Assert.AreEqual("Wip", read.Stage);
     }
 

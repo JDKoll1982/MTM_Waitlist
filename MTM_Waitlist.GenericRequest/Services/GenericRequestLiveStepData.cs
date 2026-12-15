@@ -649,6 +649,14 @@ public sealed class GenericRequestLiveStepData : IGenericRequestStepData
                 SequenceSource.VisualOwnPart or SequenceSource.VisualRequirement => "InforVisual",
                 _ => string.Empty,
             },
+            // Which column the part was picked from, recorded so the card names that system even when the quantity
+            // read was answered by the other one or did not answer at all.
+            PartSource = draft.PartSource switch
+            {
+                SequenceSource.WipFloor => "WipFloor",
+                SequenceSource.VisualOwnPart or SequenceSource.VisualRequirement => "InforVisual",
+                _ => string.Empty,
+            },
             Stage = draft.PartStage.ToString(),
         }.ToAnswers();
     }

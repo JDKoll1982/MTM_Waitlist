@@ -240,9 +240,10 @@ public static class WaitlistSessionOrderFactory
     /// differently — and the card is the only place that says it (owner direction, 2026-12-11).
     /// </para>
     /// <para>
-    /// A generic request records which system answered, and the floor's own sequence still says so when the quantity
-    /// read answered nothing. A work-order request's part is the one its job carries, and that job is Infor Visual's,
-    /// so the card says so rather than leaving the handler to guess.
+    /// A generic request records the system the requester picked the part from, which is named even when the other
+    /// system answered the quantity; older requests fall back to the quantity answer and the floor sequence. A
+    /// work-order request's part is the one its job carries, so it is Infor Visual's except for the WIP pickup item,
+    /// whose material is work in process on the floor.
     /// </para>
     /// </remarks>
     private static string AppendPartSource(string identifier, WaitlistRequest request)
@@ -268,17 +269,16 @@ public static class WaitlistSessionOrderFactory
             return identifier;
         }
 
-        var fromTheFloor = part is not null
-            && (string.Equals(part.AnsweredBy, "WipFloor", StringComparison.OrdinalIgnoreCase)
-                || (part.AnsweredBy.Length == 0
-                    && string.Equals(part.SequenceSource, "WipFloor", StringComparison.OrdinalIgnoreCase)));
+        var fromTheFloor = request.IsGeneric
+            ? IsFromTheFloor(part)
+            : string.Equals(request.Item, "pickup-wip", StringComparison.OrdinalIgnoreCase);
 
         if (!fromTheFloor)
         {
             return identifier + " " + LocalizedOr("Waitlist_Card_PartSource.Visual", "(Visual)");
         }
 
-        var source = part!.Sequence.Length > 0
+        var source = part is { Sequence.Length: > 0 }
             ? string.Format(
                 CultureInfo.CurrentCulture,
                 LocalizedOr("Waitlist_Card_PartSource.Wip", "(WIP: Op {0})"),
@@ -286,6 +286,28 @@ public static class WaitlistSessionOrderFactory
             : LocalizedOr("Waitlist_Card_PartSource.WipNoOperation", "(WIP)");
 
         return identifier + " " + source;
+    }
+
+    /// <summary>
+    /// Whether a generic request's accepted part came from the WIP floor rather than Infor Visual. The recorded part
+    /// source decides; the quantity answer and the sequence source are only read for requests stored before that
+    /// source was recorded.
+    /// </summary>
+    private static bool IsFromTheFloor(MTM_Waitlist.Module_Core.Models.GenericRequestPartAnswer? part)
+    {
+        if (part is null)
+        {
+            return false;
+        }
+
+        if (part.PartSource.Length > 0)
+        {
+            return string.Equals(part.PartSource, "WipFloor", StringComparison.OrdinalIgnoreCase);
+        }
+
+        return string.Equals(part.AnsweredBy, "WipFloor", StringComparison.OrdinalIgnoreCase)
+            || (part.AnsweredBy.Length == 0
+                && string.Equals(part.SequenceSource, "WipFloor", StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>

@@ -123,6 +123,12 @@ public sealed class GenericRequestDraft
     public GenericRequestPartSystem? PartSystem { get; set; }
 
     /// <summary>
+    /// The system that supplied the accepted part card, or null before a part is accepted. This is the column the
+    /// requester picked the part from, never the system that happened to answer its quantity.
+    /// </summary>
+    public SequenceSource? PartSource { get; set; }
+
+    /// <summary>
     /// The stage the chosen sequence's operation state gave, derived by the quantity read and never chosen by the
     /// requester (FR-009, FR-012).
     /// </summary>

@@ -517,6 +517,7 @@ public sealed partial class GenericRequestCategoryViewModel : GenericRequestStep
         Draft.PartNumber = string.Empty;
         Draft.Sequence = string.Empty;
         Draft.SequenceSource = string.Empty;
+        Draft.PartSource = null;
         Draft.PartStage = GenericRequestPartStage.Unknown;
         Draft.QuantityReading = null;
         Draft.Quantity = 1;

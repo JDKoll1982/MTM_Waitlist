@@ -354,6 +354,7 @@ public sealed partial class GenericRequestItemViewModel : GenericRequestStepView
             Draft.PartType = RequestPartType.Unknown;
             Draft.Sequence = string.Empty;
             Draft.SequenceSource = string.Empty;
+            Draft.PartSource = null;
             Draft.QuantityReading = null;
         }
     }

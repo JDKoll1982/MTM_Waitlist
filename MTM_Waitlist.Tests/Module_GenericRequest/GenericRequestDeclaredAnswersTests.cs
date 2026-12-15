@@ -204,6 +204,7 @@ public sealed class GenericRequestDeclaredAnswersTests
 
         var draft = PartDraft("pickup-fg", RequestPartType.StampedPart);
         draft.SkidCount = "3";
+        draft.PartSource = SequenceSource.WipFloor;
 
         var result = await data.SubmitAsync(draft);
 
@@ -221,5 +222,9 @@ public sealed class GenericRequestDeclaredAnswersTests
             "12345-01",
             answers[GenericRequestPartAnswer.PartNumberKey],
             "the machine-readable part answer still rides the same row");
+        Assert.AreEqual(
+            "WipFloor",
+            answers[GenericRequestPartAnswer.PartSourceKey],
+            "the system the requester chose the part from is stored beside the part");
     }
 }
