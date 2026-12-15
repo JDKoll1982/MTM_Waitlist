@@ -80,7 +80,7 @@ public sealed partial class GenericRequestDunnageViewModel : GenericRequestStepV
 
     /// <summary>The part currently chosen, ready to draw, or empty when nothing is chosen.</summary>
     public string SelectedPartDisplay => Catalogue.SelectedPart is { } part
-        ? $"{SelectedKey.GetLocalized()} {part.PartNumber}"
+        ? $"{SelectedKey.GetLocalized()} {part.WaitlistDisplayName}"
         : string.Empty;
 
     /// <summary>
@@ -133,6 +133,10 @@ public sealed partial class GenericRequestDunnageViewModel : GenericRequestStepV
             // A revisit shows the part the draft remembers. A part that has left the catalogue is not chosen and
             // the draft keeps the value it had, which is what records it as no longer offered at raise time.
             Catalogue.SelectPartNumber(Draft.DunnagePart);
+            if (Catalogue.SelectedPart is { } selectedPart)
+            {
+                Draft.DunnageName = selectedPart.WaitlistDisplayName;
+            }
         }
 
         OnPropertyChanged(nameof(UnavailableText));
@@ -149,6 +153,7 @@ public sealed partial class GenericRequestDunnageViewModel : GenericRequestStepV
 
         Draft.DunnageType = part.DunnageTypeName;
         Draft.DunnagePart = part.PartNumber;
+        Draft.DunnageName = part.WaitlistDisplayName;
     }
 
     private void OnCataloguePartCardClicked(object? sender, EventArgs e)

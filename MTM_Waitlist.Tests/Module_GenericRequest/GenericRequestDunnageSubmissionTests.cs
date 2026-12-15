@@ -23,7 +23,7 @@ public sealed class GenericRequestDunnageSubmissionTests
     {
         var reader = new FakeDunnageCatalogueReader
         {
-            Parts = (MTM_Waitlist.Module_Shared.Models.DunnageCataloguePart[])[FakeDunnageCataloguePart.Of("DNG-1", typeName: "Rack")],
+            Parts = (MTM_Waitlist.Module_Shared.Models.DunnageCataloguePart[])[FakeDunnageCataloguePart.Of("DNG-1", typeName: "Rack", waitlistName: "Rack One")],
         };
         var data = CreateLive(reader, out var requests);
 
@@ -39,9 +39,10 @@ public sealed class GenericRequestDunnageSubmissionTests
             "The card's second line names the dunnage part from this column, so it has to hold the part.");
 
         var recorded = GenericRequestDunnageAnswer.TryRead(draft.Answers);
-        Assert.IsNotNull(recorded, "The four dunnage answers ride the request's own answers.");
+        Assert.IsNotNull(recorded, "The dunnage answers ride the request's own answers.");
         Assert.AreEqual("DNG-1", recorded!.PartNumber);
         Assert.AreEqual("Rack", recorded.TypeName);
+        Assert.AreEqual("Rack One", recorded.WaitlistName);
         Assert.IsTrue(recorded.Offered, "A part the catalogue still holds is recorded as offered.");
     }
 

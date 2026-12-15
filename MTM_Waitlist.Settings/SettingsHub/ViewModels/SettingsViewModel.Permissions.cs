@@ -94,9 +94,6 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
         }
     }
 
-    partial void OnCanManageHotWorkCentersChanged(bool value) =>
-        OnPropertyChanged(nameof(CanManageDunnageTypeVisibility));
-
     // FIX: This partial method is automatically invoked by the MVVM Toolkit source generator 
     // whenever the ElementTheme property is modified, updating our custom XAML text field.
     partial void OnElementThemeChanged(ElementTheme value)

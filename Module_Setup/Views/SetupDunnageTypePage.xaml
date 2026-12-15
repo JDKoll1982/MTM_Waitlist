@@ -143,14 +143,14 @@
                         <ItemsControl AutomationProperties.AutomationId="SetupDunnageTypePage_AssignmentList" ItemsSource="{x:Bind ViewModel.PairAssignments, Mode=OneWay}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="models:SetupDunnagePart">
-                                    <Grid AutomationProperties.Name="{x:Bind DisplayName}" Margin="0,0,0,8" ColumnSpacing="8">
+                                    <Grid AutomationProperties.Name="{x:Bind WaitlistDisplayName}" Margin="0,0,0,8" ColumnSpacing="8">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
                                         <StackPanel>
-                                            <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{x:Bind DisplayName}" />
-                                            <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind PartNumber}" />
+                                            <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{x:Bind WaitlistDisplayName}" />
+                                            <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind DunnageTypeName}" />
                                         </StackPanel>
                                         <Button Grid.Column="1" Content="Remove" Command="{Binding ElementName=RootPage, Path=ViewModel.RemoveAssignedCommand}" CommandParameter="{x:Bind}" />
                                     </Grid>

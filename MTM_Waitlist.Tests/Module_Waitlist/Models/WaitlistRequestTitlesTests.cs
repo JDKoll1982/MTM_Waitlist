@@ -370,8 +370,8 @@ public sealed class WaitlistRequestTitlesTests
         JobPartNumber = "PART-9004",
     }).WithDunnageParts(
     (MTM_Waitlist.Module_Settings.Models.RequestDunnagePart[])[
-        new RequestDunnagePart { PartNumber = "DN-STL-4", ImagePath = @"X:\Dunnage\Parts\Steel Rack.png" },
-        new RequestDunnagePart { PartNumber = "DN-BOX-2" },
+        new RequestDunnagePart { PartNumber = "DN-STL-4", WaitlistItem = true, WaitlistName = "Steel Rack", ImagePath = @"X:\Dunnage\Parts\Steel Rack.png" },
+        new RequestDunnagePart { PartNumber = "DN-BOX-2", WaitlistItem = true, WaitlistName = "Box Tote" },
     ]);
 
     [TestMethod]
@@ -512,11 +512,13 @@ public sealed class WaitlistRequestTitlesTests
     private static IReadOnlyDictionary<string, string> RecordedDunnage(
         string partNumber,
         string picturePath = @"X:\Dunnage\Parts\Steel Rack.png",
-        bool offered = true) =>
+        bool offered = true,
+        string waitlistName = "") =>
         new MTM_Waitlist.Module_Core.Models.GenericRequestDunnageAnswer
         {
             PartNumber = partNumber,
             TypeName = "Rack",
+            WaitlistName = waitlistName,
             PicturePath = picturePath,
             Offered = offered,
         }.ToAnswers();
@@ -707,6 +709,46 @@ public sealed class WaitlistRequestTitlesTests
 
         Assert.IsTrue(result.IsResolved, "A dunnage request that carries its part resolves its identifier.");
         Assert.AreEqual("DN-STL-4", result.Text);
+    }
+
+    [TestMethod]
+    public void Model_WaitlistRequestTitlesTests_ResolveLine2_DunnageRequestShowsTheWaitlistNameTheJobRecords()
+    {
+        // The request stores the dunnage part number, but the card shows the waitlist name when the job carries it.
+        var request = new WaitlistRequest
+        {
+            Category = "Pickup",
+            Item = "pickup-dunnage",
+            InputValue = "DN-STL-4",
+        };
+
+        var result = WaitlistRequestTitles.ResolveLine2(
+            request.ItemDefinition,
+            WaitlistRequestTitles.ResolveContext(request, DunnageJob()));
+
+        Assert.IsTrue(result.IsResolved);
+        Assert.AreEqual("Steel Rack", result.Text);
+        Assert.IsFalse(result.Text.Contains("DN-STL-4", StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public void Model_WaitlistRequestTitlesTests_ResolveLine2_GenericDunnageRequestShowsTheRecordedWaitlistName()
+    {
+        var request = new WaitlistRequest
+        {
+            Category = "Deliver",
+            Item = "deliver-dunnage",
+            IsGeneric = true,
+            InputValue = "DN-STL-4",
+            Answers = RecordedDunnage("DN-STL-4", waitlistName: "Steel Rack"),
+        };
+
+        var result = WaitlistRequestTitles.ResolveLine2(
+            request.ItemDefinition,
+            WaitlistRequestTitles.ResolveContext(request));
+
+        Assert.AreEqual("Steel Rack", result.Text);
+        Assert.IsFalse(result.Text.Contains("DN-STL-4", StringComparison.Ordinal));
     }
 
     [TestMethod]

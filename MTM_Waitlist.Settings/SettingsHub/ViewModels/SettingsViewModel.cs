@@ -101,7 +101,6 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
         nameof(IsEnlargePicturesPanelVisible),
         nameof(IsHotWorkCentersPanelVisible),
         nameof(IsBuildingsPanelVisible),
-        nameof(IsDunnageTypeVisibilityPanelVisible),
         nameof(IsIgnoredLocationsPanelVisible),
         nameof(IsSessionLengthPanelVisible),
         nameof(IsDeveloperLogPanelVisible),
@@ -124,7 +123,6 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
     private readonly IIgnoredLocationsService _ignoredLocationsService;
     private readonly IScopedPreferenceStore _preferences;
     private readonly IWorkCenterCatalogService _workCenterCatalogService;
-    private readonly IDunnageTypeVisibilityCatalogService _dunnageTypeVisibilityCatalogService;
     private readonly INewRequestAlertService _newRequestAlertService;
     private readonly IPermissionService _permissionService;
     private readonly INavigationService _navigationService;
@@ -293,18 +291,6 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
     {
         get; set;
     }
-
-    [ObservableProperty]
-    public partial bool IsDunnageTypeVisibilityBusy
-    {
-        get; set;
-    }
-
-    [ObservableProperty]
-    public partial string DunnageTypeVisibilityStatusMessage
-    {
-        get; set;
-    } = string.Empty;
 
     [ObservableProperty]
     public partial string IgnoredLocationInput
@@ -551,10 +537,6 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
     /// </summary>
     public bool IsBuildingChoiceEnabled => !IsBuildingFilterEnabled;
 
-    public ObservableCollection<DunnageTypeVisibilityOption> VisibleDunnageTypes { get; } = new();
-
-    public ObservableCollection<DunnageTypeVisibilityOption> HiddenDunnageTypes { get; } = new();
-
     public ObservableCollection<string> IgnoredLocations { get; } = new();
 
     /// <summary>
@@ -626,12 +608,6 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
     {
         get; set;
     }
-
-    /// <summary>
-    /// The dunnage-type visibility panel shares the hot work centres' permission, because it decides the same
-    /// thing about the same screen and was never a second gate.
-    /// </summary>
-    public bool CanManageDunnageTypeVisibility => CanManageHotWorkCenters;
 
     /// <summary>
     /// Whether the signed-in person may see the locations to hide. This is
@@ -781,19 +757,6 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
         foreach (var value in sorted)
         {
             values.Add(value);
-        }
-    }
-
-    private static void ReplaceDunnageTypeValues(ObservableCollection<DunnageTypeVisibilityOption> targetCollection, IEnumerable<DunnageTypeVisibilityOption> values)
-    {
-        targetCollection.Clear();
-        foreach (var value in values
-                     .Where(item => !string.IsNullOrWhiteSpace(item.Id) && !string.IsNullOrWhiteSpace(item.Name))
-                     .GroupBy(item => item.Id, StringComparer.OrdinalIgnoreCase)
-                     .Select(group => group.First())
-                     .OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase))
-        {
-            targetCollection.Add(value);
         }
     }
 

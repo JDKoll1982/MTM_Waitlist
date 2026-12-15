@@ -259,7 +259,7 @@ for it is reporting success without swapping a snapshot.
 * **Triggers**: both `config_images_locations_history` triggers exist and match.
 * **`mtm_receiving_application` / `mtm_wip_application_winforms`**: every procedure the app calls
   exists (including `sp_Dunnage_Parts_Insert`, `sp_Dunnage_Types_Insert`,
-  `sp_receiving_dunnage_types_get_all`, `sp_receiving_history_average_coil_weight`), and the dunnage
+  `sp_receiving_history_average_coil_weight`), and the dunnage
   tables are present. Nothing to run.
 * **Seeds already applied on live**: role catalogue with no `admin` code, permission baselines
   (171 role rows), waitlist item configs (24), work centres (25), active jobs (8).

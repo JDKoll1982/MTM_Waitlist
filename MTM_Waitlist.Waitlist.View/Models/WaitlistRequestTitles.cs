@@ -130,7 +130,42 @@ public static class WaitlistRequestTitles
             // together, so a handler reads which part the die makes without opening anything (owner decision).
             DiePartNumber: namesDie
                 ? statedDie?.DiePartNumber ?? job?.JobPartNumber
+                : null,
+            // The waitlist name the job records for the dunnage part, so the card names it by its waitlist name
+            // rather than by its internal part number; the part number stays in DunnagePart for the picture match.
+            DunnageDisplayName: NamesToken(item, "dunnage_part")
+                ? FindDunnageWaitlistName(job, answer) ?? RecordedDunnageWaitlistName(request, answer)
                 : null);
+    }
+
+    /// <summary>The waitlist name the job records for the chosen dunnage part, or null when it records none.</summary>
+    private static string? FindDunnageWaitlistName(RequestJobPartAvailability? job, string? partNumber)
+    {
+        var trimmed = Trimmed(partNumber);
+        if (trimmed is null || job is null)
+        {
+            return null;
+        }
+
+        var part = job.DunnageParts.FirstOrDefault(candidate =>
+            string.Equals(candidate?.PartNumber?.Trim(), trimmed, StringComparison.OrdinalIgnoreCase));
+        return Trimmed(part?.WaitlistName);
+    }
+
+    /// <summary>The waitlist name a generic request recorded for the chosen dunnage part, or null when it recorded none.</summary>
+    private static string? RecordedDunnageWaitlistName(WaitlistRequest? request, string? partNumber)
+    {
+        var trimmed = Trimmed(partNumber);
+        if (trimmed is null || request is not { IsGeneric: true })
+        {
+            return null;
+        }
+
+        var recorded = GenericRequestDunnageAnswer.TryRead(request.Answers);
+        return recorded is not null
+            && string.Equals(recorded.PartNumber?.Trim(), trimmed, StringComparison.OrdinalIgnoreCase)
+                ? Trimmed(recorded.WaitlistName)
+                : null;
     }
 
     /// <summary>Whether an Item's template names the die at all, in any of the four forms it can be written.</summary>

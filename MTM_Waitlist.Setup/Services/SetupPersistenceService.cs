@@ -117,6 +117,9 @@ public sealed class SetupPersistenceService : ISetupPersistenceService
                     TypeId = item.TypeId ?? string.Empty,
                     PartNumber = item.PartNumber ?? string.Empty,
                     DisplayName = string.IsNullOrWhiteSpace(item.DisplayName) ? item.PartNumber ?? string.Empty : item.DisplayName!,
+                    WaitlistItem = item.WaitlistItem,
+                    WaitlistName = item.WaitlistName ?? string.Empty,
+                    DunnageTypeName = item.DunnageTypeName ?? string.Empty,
                     ImagePath = item.ImagePath ?? string.Empty,
                     Metadata = item.Metadata ?? string.Empty,
                 })
@@ -324,6 +327,15 @@ public sealed class SetupPersistenceService : ISetupPersistenceService
 
         [JsonPropertyName("DisplayName")]
         public string? DisplayName { get; set; }
+
+        [JsonPropertyName("WaitlistItem")]
+        public bool WaitlistItem { get; set; }
+
+        [JsonPropertyName("WaitlistName")]
+        public string? WaitlistName { get; set; }
+
+        [JsonPropertyName("DunnageTypeName")]
+        public string? DunnageTypeName { get; set; }
 
         [JsonPropertyName("ImagePath")]
         public string? ImagePath { get; set; }

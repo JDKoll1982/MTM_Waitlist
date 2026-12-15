@@ -324,6 +324,8 @@ public sealed class GenericRequestJobFillSeedingTests
         TypeId = "TYPE-1",
         PartNumber = partNumber,
         DisplayName = partNumber,
+        WaitlistItem = true,
+        WaitlistName = partNumber,
         DunnageTypeName = "Rack",
         HomeLocation = "ROW-1",
     };

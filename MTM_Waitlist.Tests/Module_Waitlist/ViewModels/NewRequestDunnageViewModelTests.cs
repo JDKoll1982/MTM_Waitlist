@@ -26,6 +26,9 @@ public sealed class NewRequestDunnageViewModelTests
     private const string FirstAssignedPart = "DN-STL-4";
     private const string SecondAssignedPart = "DN-BOX-2";
     private const string SubstitutePartNumber = "DN-SUB-9";
+    private const string FirstAssignedWaitlistName = "Steel Rack";
+    private const string SecondAssignedWaitlistName = "Box Tote";
+    private const string SubstituteWaitlistName = "Substitute Rack";
 
     [TestMethod]
     public void ViewModel_NewRequestDunnageViewModelTests_OnNavigatedTo_BindsEveryPartTheJobCarries()
@@ -34,11 +37,27 @@ public sealed class NewRequestDunnageViewModelTests
         viewModel.OnNavigatedTo(StateWith(FirstAssignedPart, SecondAssignedPart));
 
         CollectionAssert.AreEqual(
-            new[] { FirstAssignedPart, SecondAssignedPart },
+            new[] { FirstAssignedWaitlistName, SecondAssignedWaitlistName },
             viewModel.Options.Select(option => option.Title).ToArray(),
-            "Every dunnage part the job carries is offered as a card, in the job's own order (FR-048).");
+            "Every dunnage part the job carries is offered as a card under its waitlist name, in the job's own order (FR-048).");
         Assert.IsFalse(viewModel.IsUnavailableVisible, "A job that carries dunnage has nothing to report.");
         Assert.AreEqual(0, viewModel.Options.Count(option => option.IsSelected), "Nothing is chosen on the operator's behalf (FR-048).");
+    }
+
+    [TestMethod]
+    public void ViewModel_NewRequestDunnageViewModelTests_CardText_ShowsWaitlistNameAndNeverThePartNumber()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.OnNavigatedTo(StateWith(FirstAssignedPart, SecondAssignedPart));
+
+        foreach (var option in viewModel.Options)
+        {
+            Assert.IsFalse(option.Title.Contains(option.Part!.PartNumber, StringComparison.Ordinal), "The card title never shows the internal part number.");
+            Assert.IsFalse(option.Summary.Contains(option.Part!.PartNumber, StringComparison.Ordinal), "The secondary line never shows the internal part number.");
+        }
+
+        Assert.AreEqual(FirstAssignedWaitlistName, viewModel.Options[0].Title);
+        Assert.AreEqual(SecondAssignedWaitlistName, viewModel.Options[1].Title);
     }
 
     [TestMethod]
@@ -82,7 +101,9 @@ public sealed class NewRequestDunnageViewModelTests
         {
             Id = "p9",
             PartNumber = SubstitutePartNumber,
-            DisplayName = "Substitute rack",
+            DisplayName = SubstitutePartNumber,
+            WaitlistItem = true,
+            WaitlistName = SubstituteWaitlistName,
             IsAssignedToJob = false,
         };
 
@@ -97,6 +118,13 @@ public sealed class NewRequestDunnageViewModelTests
             SubstitutePartNumber,
             state.SelectedDunnagePart?.PartNumber,
             "The step remembers the substitute as its current choice, so coming back to it does not hide it.");
+        Assert.AreEqual(
+            SubstituteWaitlistName,
+            viewModel.Options[0].Title,
+            "The substitute card is titled with its waitlist name, never its part number.");
+        Assert.IsFalse(viewModel.Options[0].Title.Contains(SubstitutePartNumber, StringComparison.Ordinal));
+        Assert.IsFalse(viewModel.Options[0].Summary.Contains(SubstitutePartNumber, StringComparison.Ordinal));
+        StringAssert.Contains(viewModel.Options[0].Summary, SubstituteWaitlistName);
         Assert.AreEqual(
             typeof(NewRequestSummaryViewModel).FullName,
             navigation.Navigations[0].PageKey,
@@ -154,7 +182,9 @@ public sealed class NewRequestDunnageViewModelTests
         var substitute = new RequestDunnagePart
         {
             PartNumber = SubstitutePartNumber,
-            DisplayName = "Substitute rack",
+            DisplayName = SubstitutePartNumber,
+            WaitlistItem = true,
+            WaitlistName = SubstituteWaitlistName,
             IsAssignedToJob = false,
         };
 
@@ -170,6 +200,7 @@ public sealed class NewRequestDunnageViewModelTests
             SubstitutePartNumber,
             viewModel.Options[0].Part?.PartNumber,
             "The substitute is shown first, because it is the current choice.");
+        Assert.AreEqual(SubstituteWaitlistName, viewModel.Options[0].Title);
         Assert.IsTrue(viewModel.Options[0].IsSelected, "The current choice is the marked card.");
     }
 
@@ -208,8 +239,18 @@ public sealed class NewRequestDunnageViewModelTests
                 Id = partNumber,
                 PartNumber = partNumber,
                 DisplayName = partNumber,
+                WaitlistItem = true,
+                WaitlistName = WaitlistNameFor(partNumber),
                 IsAssignedToJob = true,
             })),
+    };
+
+    private static string WaitlistNameFor(string partNumber) => partNumber switch
+    {
+        FirstAssignedPart => FirstAssignedWaitlistName,
+        SecondAssignedPart => SecondAssignedWaitlistName,
+        SubstitutePartNumber => SubstituteWaitlistName,
+        _ => partNumber,
     };
 
     private static NewRequestDunnageViewModel CreateViewModel(

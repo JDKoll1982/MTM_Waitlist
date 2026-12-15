@@ -27,6 +27,8 @@ public sealed class DunnageCatalogueReaderTests
                     TypeId = "DNG-TYPE-01",
                     PartNumber = "DNG0007788",
                     DisplayName = "Rack, 24 x 36 wire",
+                    WaitlistItem = true,
+                    WaitlistName = "  Wire Rack 24 x 36  ",
                     DunnageTypeName = "Rack",
                     HomeLocation = "DUNNAGE-ROW-3",
                     ImagePath = "Parts/Rack.png",
@@ -44,9 +46,46 @@ public sealed class DunnageCatalogueReaderTests
         Assert.AreEqual("DNG-TYPE-01", part.TypeId);
         Assert.AreEqual("DNG0007788", part.PartNumber);
         Assert.AreEqual("Rack, 24 x 36 wire", part.DisplayName);
+        Assert.IsTrue(part.WaitlistItem);
+        Assert.AreEqual("Wire Rack 24 x 36", part.WaitlistName, "The waitlist name is trimmed on the way through.");
+        Assert.AreEqual("Wire Rack 24 x 36", part.WaitlistDisplayName);
         Assert.AreEqual("Rack", part.DunnageTypeName);
         Assert.AreEqual("DUNNAGE-ROW-3", part.HomeLocation, "The one-box filter matches the home location.");
         Assert.AreEqual("Parts/Rack.png", part.ImagePath);
+    }
+
+    [TestMethod]
+    public async Task Service_DunnageCatalogueReaderTests_NonWaitlistPartsAreExcluded()
+    {
+        var workflow = new RecordingDunnageWorkflowService
+        {
+            Parts =
+            (MTM_Waitlist.Module_Setup.Models.SetupDunnagePart[])[
+                new SetupDunnagePart
+                {
+                    Id = "NOT-WAITLIST",
+                    PartNumber = "DNG0000001",
+                    DisplayName = "Internal fixture",
+                    WaitlistItem = false,
+                    WaitlistName = string.Empty,
+                },
+                new SetupDunnagePart
+                {
+                    Id = "WAITLIST",
+                    PartNumber = "DNG0000002",
+                    DisplayName = "DNG0000002",
+                    WaitlistItem = true,
+                    WaitlistName = "Steel Rack",
+                },
+            ],
+        };
+
+        var parts = await new DunnageCatalogueReader(workflow).ReadAllAsync();
+
+        Assert.AreEqual(1, parts.Count, "Only waitlist items may reach a waitlist surface.");
+        Assert.AreEqual("DNG0000002", parts[0].PartNumber);
+        Assert.AreEqual("Steel Rack", parts[0].WaitlistName);
+        Assert.IsTrue(parts[0].WaitlistItem);
     }
 
     [TestMethod]
@@ -61,7 +100,10 @@ public sealed class DunnageCatalogueReaderTests
     [TestMethod]
     public async Task Service_DunnageCatalogueReaderTests_OneCallReadsTheWholeCatalogue()
     {
-        var workflow = new RecordingDunnageWorkflowService { Parts = (MTM_Waitlist.Module_Setup.Models.SetupDunnagePart[])[new SetupDunnagePart { Id = "A" }] };
+        var workflow = new RecordingDunnageWorkflowService
+        {
+            Parts = (MTM_Waitlist.Module_Setup.Models.SetupDunnagePart[])[new SetupDunnagePart { Id = "A", PartNumber = "A-1", WaitlistItem = true, WaitlistName = "Part A" }],
+        };
 
         await new DunnageCatalogueReader(workflow).ReadAllAsync();
 

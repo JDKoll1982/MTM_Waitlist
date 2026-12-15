@@ -587,6 +587,7 @@ public sealed class GenericRequestLiveStepData : IGenericRequestStepData
     {
         var offered = true;
         var picturePath = string.Empty;
+        var waitlistName = string.Empty;
 
         try
         {
@@ -601,6 +602,7 @@ public sealed class GenericRequestLiveStepData : IGenericRequestStepData
             else
             {
                 picturePath = DunnageImagePathResolver.GetDisplayPath(chosen.ImagePath) ?? string.Empty;
+                waitlistName = chosen.WaitlistDisplayName;
             }
         }
         catch (OperationCanceledException)
@@ -616,6 +618,7 @@ public sealed class GenericRequestLiveStepData : IGenericRequestStepData
         {
             PartNumber = draft.DunnagePart,
             TypeName = draft.DunnageType,
+            WaitlistName = waitlistName,
             PicturePath = picturePath,
             Offered = offered,
         }.ToAnswers();

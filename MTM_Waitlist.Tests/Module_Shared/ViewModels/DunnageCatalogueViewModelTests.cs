@@ -83,16 +83,28 @@ public sealed class DunnageCatalogueViewModelTests
     }
 
     [TestMethod]
-    public async Task ViewModel_DunnageCatalogueViewModelTests_OneBoxMatchesPartNumberTypeOrLocation()
+    public async Task ViewModel_DunnageCatalogueViewModelTests_OneBoxMatchesWaitlistNameTypeOrLocation()
     {
         var viewModel = Create(ReaderReturning(
-            Part("DNG-100", typeName: "Rack", homeLocation: "ROW-1"),
-            Part("DNG-200", typeName: "Tote", homeLocation: "ROW-2"),
-            Part("BOX-300", typeName: "Crate", homeLocation: "BAY-3")));
+            Part("DNG-100", typeName: "Rack", homeLocation: "ROW-1", waitlistName: "Steel Rack"),
+            Part("DNG-200", typeName: "Tote", homeLocation: "ROW-2", waitlistName: "Box Tote"),
+            Part("BOX-300", typeName: "Crate", homeLocation: "BAY-3", waitlistName: "Green Crate")));
         await viewModel.LoadAsync();
 
-        viewModel.FilterText = "dng";
-        Assert.AreEqual(2, viewModel.DisplayedParts.Count, "The filter matches the part number, case-insensitively.");
+        viewModel.FilterText = "steel";
+        CollectionAssert.AreEqual(
+            new[] { "DNG-100" },
+            viewModel.DisplayedParts.Select(part => part.PartNumber).ToArray(),
+            "The filter matches the waitlist name, case-insensitively.");
+
+        viewModel.FilterText = "DNG";
+        CollectionAssert.AreEqual(
+            new[] { "DNG-200", "DNG-100" },
+            viewModel.DisplayedParts.Select(part => part.PartNumber).ToArray(),
+            "A typed or scanned part number still finds its part, while the card keeps showing only the waitlist name.");
+        CollectionAssert.AreEqual(
+            new[] { "Box Tote", "Steel Rack" },
+            viewModel.DisplayedParts.Select(part => part.WaitlistDisplayName).ToArray());
 
         viewModel.FilterText = "tote";
         CollectionAssert.AreEqual(
@@ -107,15 +119,36 @@ public sealed class DunnageCatalogueViewModelTests
     }
 
     [TestMethod]
-    public async Task ViewModel_DunnageCatalogueViewModelTests_SortsByPartNumberIgnoringCase()
+    public async Task ViewModel_DunnageCatalogueViewModelTests_SortsByWaitlistNameIgnoringCase()
     {
-        var viewModel = Create(ReaderReturning(Part("dng-3"), Part("DNG-1"), Part("Dng-2")));
+        var viewModel = Create(ReaderReturning(
+            Part("DNG-3", waitlistName: "crate"),
+            Part("DNG-1", waitlistName: "Basket"),
+            Part("DNG-2", waitlistName: "Alpha rack")));
 
         await viewModel.LoadAsync();
 
         CollectionAssert.AreEqual(
-            new[] { "DNG-1", "Dng-2", "dng-3" },
+            new[] { "Alpha rack", "Basket", "crate" },
+            viewModel.DisplayedParts.Select(part => part.WaitlistDisplayName).ToArray());
+        CollectionAssert.AreEqual(
+            new[] { "DNG-2", "DNG-1", "DNG-3" },
             viewModel.DisplayedParts.Select(part => part.PartNumber).ToArray());
+    }
+
+    [TestMethod]
+    public async Task ViewModel_DunnageCatalogueViewModelTests_NonWaitlistRowsNeverAppear()
+    {
+        var viewModel = Create(ReaderReturning(
+            Part("DNG-1", waitlistName: "Steel Rack"),
+            Part("DNG-SECRET", waitlistName: "Internal Fixture", waitlistItem: false)));
+
+        var result = await viewModel.LoadAsync();
+
+        Assert.AreEqual(DunnageCatalogueLoadOutcome.Ready, result.Outcome);
+        Assert.AreEqual(1, viewModel.DisplayedParts.Count);
+        Assert.AreEqual("DNG-1", viewModel.DisplayedParts[0].PartNumber);
+        Assert.AreEqual("Steel Rack", viewModel.DisplayedParts[0].WaitlistDisplayName);
     }
 
     [TestMethod]
@@ -214,13 +247,17 @@ public sealed class DunnageCatalogueViewModelTests
         string partNumber,
         string typeName = "Rack",
         string homeLocation = "ROW-1",
-        string imagePath = "") =>
+        string imagePath = "",
+        string waitlistName = "",
+        bool waitlistItem = true) =>
         new()
         {
             Id = $"ID-{partNumber}",
             TypeId = "TYPE-1",
             PartNumber = partNumber,
             DisplayName = partNumber,
+            WaitlistItem = waitlistItem,
+            WaitlistName = string.IsNullOrWhiteSpace(waitlistName) ? partNumber : waitlistName,
             DunnageTypeName = typeName,
             HomeLocation = homeLocation,
             ImagePath = imagePath,

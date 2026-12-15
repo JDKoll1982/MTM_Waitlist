@@ -244,7 +244,7 @@ public partial class NewRequestDunnageViewModel : ObservableRecipient, INavigati
     private static NewRequestDunnageOption CreateOption(RequestDunnagePart part, string? chosenPartNumber) => new()
     {
         Part = part,
-        Title = string.IsNullOrWhiteSpace(part.DisplayName) ? part.PartNumber : part.DisplayName,
+        Title = part.WaitlistDisplayName,
         Summary = part.Summary,
         ImagePath = part.ImagePath,
         IsSelected = !string.IsNullOrWhiteSpace(chosenPartNumber)

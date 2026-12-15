@@ -95,13 +95,15 @@ public sealed class GenericRequestDunnageViewModelTests
     [TestMethod]
     public async Task ViewModel_GenericRequestDunnageViewModelTests_RevisitingShowsThePartTheDraftAlreadyRemembers()
     {
-        var viewModel = Create([Part("DNG-1"), Part("DNG-2")], out var navigator);
+        var viewModel = Create([Part("DNG-1"), Part("DNG-2", waitlistName: "Box Tote")], out var navigator);
         navigator.Draft.DunnagePart = "DNG-2";
 
         await viewModel.LoadAsync();
 
         Assert.AreEqual("DNG-2", viewModel.Catalogue.SelectedPart?.PartNumber);
-        StringAssert.Contains(viewModel.SelectedPartDisplay, "DNG-2", "The page shows the part as the chosen one.");
+        StringAssert.Contains(viewModel.SelectedPartDisplay, "Box Tote", "The page shows the waitlist name as the chosen one.");
+        Assert.IsFalse(viewModel.SelectedPartDisplay.Contains("DNG-2", StringComparison.Ordinal), "The internal part number is never shown.");
+        Assert.AreEqual("Box Tote", navigator.Draft.DunnageName, "The summary carries the waitlist name.");
     }
 
     [TestMethod]
@@ -164,13 +166,15 @@ public sealed class GenericRequestDunnageViewModelTests
             navigator);
     }
 
-    private static DunnageCataloguePart Part(string partNumber, string typeName = "Rack") =>
+    private static DunnageCataloguePart Part(string partNumber, string typeName = "Rack", string waitlistName = "") =>
         new()
         {
             Id = $"ID-{partNumber}",
             TypeId = "TYPE-1",
             PartNumber = partNumber,
             DisplayName = partNumber,
+            WaitlistItem = true,
+            WaitlistName = string.IsNullOrWhiteSpace(waitlistName) ? partNumber : waitlistName,
             DunnageTypeName = typeName,
             HomeLocation = "ROW-1",
         };

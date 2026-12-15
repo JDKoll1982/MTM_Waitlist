@@ -24,8 +24,6 @@ internal static class SettingsSearchCatalog
             "work centre center workstation computer local press list"),
         new("Buildings", "Operations", SettingsRoutes.OperationsSettingsRouteViewModelName, "BuildingsExpander",
             "building buildings plant facility site rename add work centre center computer"),
-        new("Dunnage type visibility", "Operations", SettingsRoutes.OperationsSettingsRouteViewModelName, "DunnageTypeVisibilityExpander",
-            "dunnage type show hide visibility receiving lists"),
         new("Ignored Infor Visual locations", "Operations", SettingsRoutes.OperationsSettingsRouteViewModelName, "IgnoredLocationsExpander",
             "ignored locations hide inventory location visual omit"),
         new("How long a sign-in lasts", "Operations", SettingsRoutes.OperationsSettingsRouteViewModelName, "SessionLengthExpander",

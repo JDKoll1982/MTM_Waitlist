@@ -18,10 +18,10 @@ public sealed partial class NewRequestDunnageOption : ObservableObject
     /// <summary>The dunnage part this card offers.</summary>
     public RequestDunnagePart? Part { get; init; }
 
-    /// <summary>The name shown on the card — the part's own name, or its number when it has none.</summary>
+    /// <summary>The name shown on the card — the part's waitlist name, with a safe fallback only when it is blank.</summary>
     public string Title { get; init; } = string.Empty;
 
-    /// <summary>The secondary line — the part number, marked as a substitute when the job does not carry it.</summary>
+    /// <summary>The secondary line — the waitlist name, marked as a substitute when the job does not carry it.</summary>
     public string Summary { get; init; } = string.Empty;
 
     /// <summary>The part's picture as an absolute path, or empty when it has none.</summary>

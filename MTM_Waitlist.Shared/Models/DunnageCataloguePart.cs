@@ -20,14 +20,42 @@ namespace MTM_Waitlist.Module_Shared.Models;
 /// </remarks>
 public sealed class DunnageCataloguePart
 {
+    private string _waitlistName = string.Empty;
+
     public string Id { get; set; } = string.Empty;
 
     public string TypeId { get; set; } = string.Empty;
 
-    /// <summary>The part number the filter and the sort use.</summary>
+    /// <summary>The internal part number used to match a saved selection; never shown as the part's name.</summary>
     public string PartNumber { get; set; } = string.Empty;
 
+    /// <summary>The receiving store's raw part name; waitlist surfaces show <see cref="WaitlistDisplayName"/> instead.</summary>
     public string DisplayName { get; set; } = string.Empty;
+
+    /// <summary>Whether the receiving store marks this part as a waitlist item.</summary>
+    public bool WaitlistItem { get; set; }
+
+    /// <summary>The waitlist display name the receiving store records, trimmed; empty when the part is not a waitlist item.</summary>
+    public string WaitlistName
+    {
+        get => _waitlistName;
+        set => _waitlistName = value?.Trim() ?? string.Empty;
+    }
+
+    /// <summary>The name every waitlist surface shows for this part, with a safe fallback only when the data is blank.</summary>
+    public string WaitlistDisplayName
+    {
+        get
+        {
+            if (_waitlistName.Length > 0)
+            {
+                return _waitlistName;
+            }
+
+            var displayName = DisplayName?.Trim() ?? string.Empty;
+            return displayName.Length > 0 ? displayName : PartNumber?.Trim() ?? string.Empty;
+        }
+    }
 
     /// <summary>The dunnage type's display name, populated by the catalogue read.</summary>
     public string DunnageTypeName { get; set; } = string.Empty;

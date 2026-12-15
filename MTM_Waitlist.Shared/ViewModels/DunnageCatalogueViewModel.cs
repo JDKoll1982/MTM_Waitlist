@@ -67,7 +67,7 @@ public sealed partial class DunnageCatalogueViewModel : ObservableObject
         RefreshCommand = new AsyncRelayCommand(() => LoadAsync());
     }
 
-    /// <summary>The one-box free-text filter, matching part number, type or home location.</summary>
+    /// <summary>The one-box free-text filter, matching the waitlist name, part number, type or home location.</summary>
     [ObservableProperty]
     public partial string FilterText { get; set; } = string.Empty;
 
@@ -129,7 +129,8 @@ public sealed partial class DunnageCatalogueViewModel : ObservableObject
 
             var parts = await _reader.ReadAllAsync(cancellationToken).ConfigureAwait(true);
             _allParts = parts
-                .OrderBy(part => part.PartNumber, StringComparer.OrdinalIgnoreCase)
+                .Where(part => part.WaitlistItem)
+                .OrderBy(part => part.WaitlistDisplayName, StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
             ApplyFilter();
@@ -259,7 +260,8 @@ public sealed partial class DunnageCatalogueViewModel : ObservableObject
         {
             var filterText = FilterText;
             filteredParts = filteredParts.Where(part =>
-                part.PartNumber.Contains(filterText, StringComparison.OrdinalIgnoreCase)
+                part.WaitlistDisplayName.Contains(filterText, StringComparison.OrdinalIgnoreCase)
+                || part.PartNumber.Contains(filterText, StringComparison.OrdinalIgnoreCase)
                 || part.DunnageTypeName.Contains(filterText, StringComparison.OrdinalIgnoreCase)
                 || part.HomeLocation.Contains(filterText, StringComparison.OrdinalIgnoreCase));
         }

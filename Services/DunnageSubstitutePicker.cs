@@ -48,6 +48,8 @@ public sealed class DunnageSubstitutePicker : IDunnageSubstitutePicker
             TypeId = part.TypeId ?? string.Empty,
             PartNumber = part.PartNumber ?? string.Empty,
             DisplayName = string.IsNullOrWhiteSpace(part.DisplayName) ? part.PartNumber ?? string.Empty : part.DisplayName,
+            WaitlistItem = part.WaitlistItem,
+            WaitlistName = part.WaitlistName ?? string.Empty,
             ImagePath = DunnageImagePathResolver.GetDisplayPath(part.ImagePath) ?? string.Empty,
             IsAssignedToJob = false,
         };

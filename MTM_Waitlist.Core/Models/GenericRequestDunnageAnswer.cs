@@ -23,6 +23,9 @@ public sealed record GenericRequestDunnageAnswer
     /// <summary>The chosen part's dunnage type name.</summary>
     public const string TypeKey = "dunnage.type";
 
+    /// <summary>The waitlist name recorded for the chosen part, or blank when none was recorded.</summary>
+    public const string WaitlistNameKey = "dunnage.waitlist_name";
+
     /// <summary>The picture reference recorded for the part, or blank when it has none.</summary>
     public const string PictureKey = "dunnage.picture";
 
@@ -32,6 +35,9 @@ public sealed record GenericRequestDunnageAnswer
     public string PartNumber { get; init; } = string.Empty;
 
     public string TypeName { get; init; } = string.Empty;
+
+    /// <summary>The waitlist name shown for the chosen part, or blank when none was recorded.</summary>
+    public string WaitlistName { get; init; } = string.Empty;
 
     /// <summary>The part's picture as an absolute path, or blank when the part has none.</summary>
     public string PicturePath { get; init; } = string.Empty;
@@ -48,6 +54,7 @@ public sealed record GenericRequestDunnageAnswer
         {
             [PartKey] = PartNumber,
             [TypeKey] = TypeName,
+            [WaitlistNameKey] = WaitlistName,
             [PictureKey] = PicturePath,
             [OfferedKey] = Offered ? "true" : "false",
         };
@@ -86,6 +93,7 @@ public sealed record GenericRequestDunnageAnswer
         {
             PartNumber = partNumber,
             TypeName = Read(answers, TypeKey).Trim(),
+            WaitlistName = Read(answers, WaitlistNameKey).Trim(),
             PicturePath = Read(answers, PictureKey).Trim(),
             Offered = offered,
         };

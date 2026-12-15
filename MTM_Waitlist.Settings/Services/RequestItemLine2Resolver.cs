@@ -24,7 +24,8 @@ public sealed record RequestItemLine2Context(
     string? Component = null,
     string? Defect = null,
     string? JobPartNumber = null,
-    string? DiePartNumber = null);
+    string? DiePartNumber = null,
+    string? DunnageDisplayName = null);
 
 /// <summary>The resolved identifier, and whether it resolved at all.</summary>
 public sealed record RequestItemLine2Result(string Text, bool IsResolved, string ProblemKey, string Problem)
@@ -231,7 +232,9 @@ public sealed class RequestItemLine2Resolver
             // The die's identifier as a card's first line draws it: the part the die is for, then the die's own
             // number in brackets. Composed here for the same reason {die} is, so every caller writes it one way.
             ["die_with_part"] = RequestDiePart.ComposeWithPart(context.DiePartNumber, context.DieNumber),
-            ["dunnage_part"] = context.DunnagePart,
+            ["dunnage_part"] = string.IsNullOrWhiteSpace(context.DunnageDisplayName)
+                ? context.DunnagePart
+                : context.DunnageDisplayName,
             ["sequence_number"] = context.SequenceNumber,
             ["scrap_type"] = context.ScrapType,
             ["answer"] = context.Answer,

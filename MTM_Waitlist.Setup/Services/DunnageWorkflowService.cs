@@ -4,7 +4,7 @@ using MTM_Waitlist.Module_Core.Helpers;
 using MTM_Waitlist.Module_Core.Contracts.Services;
 using MTM_Waitlist.Module_Core.Permissions;
 using MTM_Waitlist.Module_Core.Services;
-using MTM_Waitlist.Module_Shared.Services;
+using System.Globalization;
 using System.Text.Json;
 
 namespace MTM_Waitlist.Module_Setup.Services;
@@ -15,16 +15,13 @@ public sealed class DunnageWorkflowService : IDunnageWorkflowService
     private const string QuickAddPermissionKey = PermissionKeys.SetupDunnageQuickAdd;
 
     private readonly MySqlHelperServer _mySqlHelperServer;
-    private readonly IDunnageTypeVisibilityCatalogService? _dunnageTypeVisibilityCatalogService;
     private readonly IPermissionService? _permissionService;
 
     public DunnageWorkflowService(
         MySqlHelperServer mySqlHelperServer,
-        IDunnageTypeVisibilityCatalogService? dunnageTypeVisibilityCatalogService = null,
         IPermissionService? permissionService = null)
     {
         _mySqlHelperServer = mySqlHelperServer;
-        _dunnageTypeVisibilityCatalogService = dunnageTypeVisibilityCatalogService;
         _permissionService = permissionService;
     }
 
@@ -186,26 +183,9 @@ public sealed class DunnageWorkflowService : IDunnageWorkflowService
             .Where(item => !string.IsNullOrWhiteSpace(item.Id) && !string.IsNullOrWhiteSpace(item.Name))
             .ToArray();
 
-        if (_dunnageTypeVisibilityCatalogService is null)
-        {
-            AppLog.Info("SetupDunnage", $"Dunnage type projection completed. Result count={results.Length}. Visibility filter not configured.");
-            return results;
-        }
+        AppLog.Info("SetupDunnage", $"Dunnage type projection completed. Result count={results.Length}.");
 
-        var visibilityMap = await _dunnageTypeVisibilityCatalogService.GetVisibilityMapAsync(cancellationToken).ConfigureAwait(false);
-        if (visibilityMap.Count == 0)
-        {
-            AppLog.Info("SetupDunnage", $"Dunnage type projection completed. Result count={results.Length}. No visibility overrides found.");
-            return results;
-        }
-
-        var filteredResults = results
-            .Where(item => !visibilityMap.TryGetValue(item.Id, out var isVisible) || isVisible)
-            .ToArray();
-
-        AppLog.Info("SetupDunnage", $"Dunnage type projection completed. Result count={results.Length}, FilteredCount={filteredResults.Length}.");
-
-        return filteredResults;
+        return results;
     }
 
     private async Task<IReadOnlyList<SetupDunnagePart>> GetDunnagePartsFromBackendAsync(string dunnageTypeId, string partNumber, string sequenceNumber, CancellationToken cancellationToken)
@@ -248,12 +228,16 @@ public sealed class DunnageWorkflowService : IDunnageWorkflowService
                     TypeId = GetValueAsString(row, "type_id"),
                     PartNumber = GetValueAsString(row, "part_id"),
                     DisplayName = GetValueAsString(row, "part_id"),
+                    WaitlistItem = GetValueAsBool(row, "waitlist_item"),
+                    WaitlistName = GetValueAsString(row, "waitlist_name"),
                     HomeLocation = homeLocation,
                     ImagePath = ResolvePartOwnImagePath(row),
                     Metadata = BuildMetadata(quantityType, homeLocation),
                 };
             })
-            .Where(item => !string.IsNullOrWhiteSpace(item.Id) && !string.IsNullOrWhiteSpace(item.PartNumber))
+            // Work-order setup dunnage selection is a waitlist surface too, so it offers only the parts the
+            // receiving store marks as waitlist items.
+            .Where(item => item.WaitlistItem && !string.IsNullOrWhiteSpace(item.Id) && !string.IsNullOrWhiteSpace(item.PartNumber))
             .ToArray();
 
             AppLog.Info("SetupDunnage", $"Dunnage part projection completed. Result count={results.Length}.");
@@ -295,13 +279,16 @@ public sealed class DunnageWorkflowService : IDunnageWorkflowService
                     TypeId = GetValueAsString(row, "type_id"),
                     PartNumber = GetValueAsString(row, "part_id"),
                     DisplayName = GetValueAsString(row, "part_id"),
+                    WaitlistItem = GetValueAsBool(row, "waitlist_item"),
+                    WaitlistName = GetValueAsString(row, "waitlist_name"),
                     DunnageTypeName = GetValueAsString(row, "type_name"),
                     HomeLocation = homeLocation,
                     ImagePath = ResolvePartOwnImagePath(row),
                     Metadata = BuildMetadata(quantityType, homeLocation),
                 };
             })
-            .Where(item => !string.IsNullOrWhiteSpace(item.Id) && !string.IsNullOrWhiteSpace(item.PartNumber))
+            // The waitlist catalogue shows only the parts the receiving store marks as waitlist items.
+            .Where(item => item.WaitlistItem && !string.IsNullOrWhiteSpace(item.Id) && !string.IsNullOrWhiteSpace(item.PartNumber))
             .ToArray();
 
         AppLog.Info("SetupDunnage", $"Dunnage all-parts projection completed. Result count={results.Length}.");
@@ -408,6 +395,60 @@ public sealed class DunnageWorkflowService : IDunnageWorkflowService
         }
 
         return Convert.ToString(value)?.Trim() ?? string.Empty;
+    }
+
+    /// <summary>
+    /// Reads a flag from a receiving-store row. MySQL returns <c>TINYINT(1)</c> as a numeric type on most
+    /// connectors and as a bool on some, so every zero/non-zero and true/false spelling is accepted.
+    /// </summary>
+    private static bool GetValueAsBool(IReadOnlyDictionary<string, object?> row, string key)
+    {
+        if (!row.TryGetValue(key, out var value) || value is null)
+        {
+            return false;
+        }
+
+        switch (value)
+        {
+            case bool flag:
+                return flag;
+            case byte number:
+                return number != 0;
+            case sbyte number:
+                return number != 0;
+            case short number:
+                return number != 0;
+            case ushort number:
+                return number != 0;
+            case int number:
+                return number != 0;
+            case uint number:
+                return number != 0;
+            case long number:
+                return number != 0;
+            case ulong number:
+                return number != 0;
+            case decimal number:
+                return number != 0;
+            case double number:
+                return number != 0;
+            case float number:
+                return number != 0;
+        }
+
+        var text = Convert.ToString(value, CultureInfo.InvariantCulture)?.Trim();
+        if (string.IsNullOrEmpty(text))
+        {
+            return false;
+        }
+
+        if (bool.TryParse(text, out var parsedFlag))
+        {
+            return parsedFlag;
+        }
+
+        return decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out var parsedNumber)
+            && parsedNumber != 0;
     }
 
     private static string ResolveGlyph(string sourceIcon)

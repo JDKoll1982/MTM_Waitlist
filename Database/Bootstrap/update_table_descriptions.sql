@@ -457,19 +457,6 @@ MODIFY COLUMN updated_by_user_id BIGINT NULL COMMENT 'User who last updated the 
 MODIFY COLUMN created_utc DATETIME NOT NULL COMMENT 'UTC timestamp when row was created.',
 MODIFY COLUMN updated_utc DATETIME NOT NULL COMMENT 'UTC timestamp when row was last updated.';
 
-ALTER TABLE config_dunnage_types_visibility COMMENT = 'Global dunnage type visibility preferences for MTM Waitlist.';
-
-ALTER TABLE config_dunnage_types_visibility
-MODIFY COLUMN id BIGINT NOT NULL AUTO_INCREMENT COMMENT 'Surrogate primary key.',
-MODIFY COLUMN public_id CHAR(36) NOT NULL COMMENT 'Public UUID for visibility row.',
-MODIFY COLUMN dunnage_type_id BIGINT NOT NULL COMMENT 'Source dunnage type identifier from mtm_receiving_application.dunnage_types.id.',
-MODIFY COLUMN dunnage_type_name VARCHAR(128) NOT NULL COMMENT 'Dunnage type display name snapshot.',
-MODIFY COLUMN is_visible TINYINT(1) NOT NULL DEFAULT 1 COMMENT 'Whether the dunnage type is visible in MTM Waitlist.',
-MODIFY COLUMN created_by_user_id BIGINT NULL COMMENT 'User who created the visibility row.',
-MODIFY COLUMN updated_by_user_id BIGINT NULL COMMENT 'User who last updated the visibility row.',
-MODIFY COLUMN created_utc DATETIME NOT NULL COMMENT 'UTC timestamp when row was created.',
-MODIFY COLUMN updated_utc DATETIME NOT NULL COMMENT 'UTC timestamp when row was last updated.';
-
 ALTER TABLE config_images_locations COMMENT = 'Image location overrides for request items, their Category families, work centers, parts and machines. Enables role-based customization of visual assets via cascade resolution pattern.';
 
 ALTER TABLE config_images_locations

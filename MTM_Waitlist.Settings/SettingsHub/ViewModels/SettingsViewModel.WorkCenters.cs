@@ -89,70 +89,6 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
         await SaveCurrentHotWorkCentersAsync().ConfigureAwait(true);
     }
 
-    [RelayCommand]
-    private async Task ShowDunnageTypeAsync(string? dunnageTypeId)
-    {
-        if (!CanManageDunnageTypeVisibility)
-        {
-            return;
-        }
-
-        if (string.IsNullOrWhiteSpace(dunnageTypeId))
-        {
-            return;
-        }
-
-        var normalizedId = dunnageTypeId.Trim();
-        var selectedOption = HiddenDunnageTypes.FirstOrDefault(item => string.Equals(item.Id, normalizedId, StringComparison.OrdinalIgnoreCase));
-        if (selectedOption is null)
-        {
-            return;
-        }
-
-        AppLog.Info("SettingsDunnageVisibility", $"ShowDunnageTypeAsync started. DunnageTypeId='{normalizedId}'.");
-
-        var nextHidden = HiddenDunnageTypes.Where(item => !string.Equals(item.Id, normalizedId, StringComparison.OrdinalIgnoreCase)).ToArray();
-        var nextVisible = VisibleDunnageTypes.Concat(new[] { selectedOption }).ToArray();
-
-        ReplaceDunnageTypeValues(HiddenDunnageTypes, nextHidden);
-        ReplaceDunnageTypeValues(VisibleDunnageTypes, nextVisible);
-        RefreshSearchVisibility();
-
-        await SaveCurrentDunnageTypeVisibilityAsync().ConfigureAwait(true);
-    }
-
-    [RelayCommand]
-    private async Task HideDunnageTypeAsync(string? dunnageTypeId)
-    {
-        if (!CanManageDunnageTypeVisibility)
-        {
-            return;
-        }
-
-        if (string.IsNullOrWhiteSpace(dunnageTypeId))
-        {
-            return;
-        }
-
-        var normalizedId = dunnageTypeId.Trim();
-        var selectedOption = VisibleDunnageTypes.FirstOrDefault(item => string.Equals(item.Id, normalizedId, StringComparison.OrdinalIgnoreCase));
-        if (selectedOption is null)
-        {
-            return;
-        }
-
-        AppLog.Info("SettingsDunnageVisibility", $"HideDunnageTypeAsync started. DunnageTypeId='{normalizedId}'.");
-
-        var nextVisible = VisibleDunnageTypes.Where(item => !string.Equals(item.Id, normalizedId, StringComparison.OrdinalIgnoreCase)).ToArray();
-        var nextHidden = HiddenDunnageTypes.Concat(new[] { selectedOption }).ToArray();
-
-        ReplaceDunnageTypeValues(VisibleDunnageTypes, nextVisible);
-        ReplaceDunnageTypeValues(HiddenDunnageTypes, nextHidden);
-        RefreshSearchVisibility();
-
-        await SaveCurrentDunnageTypeVisibilityAsync().ConfigureAwait(true);
-    }
-
     /// <summary>
     /// Reads the stored new-request alert preference without blocking the interface thread.
     /// </summary>
@@ -509,56 +445,6 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
         {
             AppLog.Error("SettingsHotWorkCenters", ex, $"SaveCurrentHotWorkCentersAsync failed. Workstation='{SelectedWorkstation}', Count={HotWorkCenters.Count}.");
             HotWorkCentersStatusMessage = $"Unable to save Local workcenters: {ex.Message}";
-        }
-    }
-
-    private async Task InitializeDunnageTypeVisibilityAsync()
-    {
-        AppLog.Info("SettingsDunnageVisibility", "InitializeDunnageTypeVisibilityAsync started.");
-        IsDunnageTypeVisibilityBusy = true;
-        try
-        {
-            var catalog = await _dunnageTypeVisibilityCatalogService.GetCatalogAsync().ConfigureAwait(true);
-            ReplaceDunnageTypeValues(VisibleDunnageTypes, catalog.VisibleDunnageTypes);
-            ReplaceDunnageTypeValues(HiddenDunnageTypes, catalog.HiddenDunnageTypes);
-            DunnageTypeVisibilityStatusMessage = string.Empty;
-            RefreshSearchVisibility();
-            AppLog.Info("SettingsDunnageVisibility", $"InitializeDunnageTypeVisibilityAsync completed. VisibleCount={VisibleDunnageTypes.Count}, HiddenCount={HiddenDunnageTypes.Count}.");
-        }
-        catch (Exception ex)
-        {
-            AppLog.Error("SettingsDunnageVisibility", ex, "InitializeDunnageTypeVisibilityAsync failed.");
-            DunnageTypeVisibilityStatusMessage = $"Unable to load dunnage visibility: {ex.Message}";
-        }
-        finally
-        {
-            IsDunnageTypeVisibilityBusy = false;
-        }
-    }
-
-    private async Task SaveCurrentDunnageTypeVisibilityAsync()
-    {
-        try
-        {
-            IsDunnageTypeVisibilityBusy = true;
-            var saveMessage = await _dunnageTypeVisibilityCatalogService
-                .SaveVisibleDunnageTypesAsync(VisibleDunnageTypes.Select(item => item.Id).ToArray())
-                .ConfigureAwait(true);
-
-            DunnageTypeVisibilityStatusMessage = string.IsNullOrWhiteSpace(saveMessage)
-                ? "Dunnage visibility saved."
-                : saveMessage;
-
-            AppLog.Info("SettingsDunnageVisibility", $"SaveCurrentDunnageTypeVisibilityAsync completed. VisibleCount={VisibleDunnageTypes.Count}, HiddenCount={HiddenDunnageTypes.Count}, Message='{DunnageTypeVisibilityStatusMessage}'.");
-        }
-        catch (Exception ex)
-        {
-            AppLog.Error("SettingsDunnageVisibility", ex, "SaveCurrentDunnageTypeVisibilityAsync failed.");
-            DunnageTypeVisibilityStatusMessage = $"Unable to save dunnage visibility: {ex.Message}";
-        }
-        finally
-        {
-            IsDunnageTypeVisibilityBusy = false;
         }
     }
 }

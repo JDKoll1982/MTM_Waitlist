@@ -151,8 +151,19 @@ public sealed class NewRequestFlowState
         ToDrafts()
             .Select(draft => draft.InputValue)
             .Where(value => !string.IsNullOrWhiteSpace(value))
-            .Select(value => value!.Trim())
+            .Select(value => DisplayValueFor(value!.Trim()))
             .ToArray();
+
+    /// <summary>
+    /// The words the confirmation lists for a captured value. A dunnage answer is stored as the part number, but
+    /// the confirmation shows the part's waitlist name so no waitlist surface prints the raw part number.
+    /// </summary>
+    private string DisplayValueFor(string value) =>
+        SelectedDunnagePart is { } part
+            && string.Equals(value, part.PartNumber?.Trim(), StringComparison.OrdinalIgnoreCase)
+            && !string.IsNullOrWhiteSpace(part.WaitlistDisplayName)
+                ? part.WaitlistDisplayName
+                : value;
 
     /// <summary>
     /// Builds one final draft carrying the Category and the Item the requester chose (FR-004) and the one value

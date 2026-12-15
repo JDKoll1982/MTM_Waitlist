@@ -152,6 +152,9 @@ public sealed class GenericRequestDraft
 
     public string DunnagePart { get; set; } = string.Empty;
 
+    /// <summary>The waitlist name shown for <see cref="DunnagePart"/>; the part number stays the internal identity.</summary>
+    public string DunnageName { get; set; } = string.Empty;
+
     public string ScrapType { get; set; } = string.Empty;
 
     public string DieNumber { get; set; } = string.Empty;

@@ -1,6 +1,6 @@
 # Operations settings
 
-> **Overview.** The **Operations** settings are the ones a lead changes for the floor: which work centers this computer shows, the plant's buildings, which dunnage types are visible, locations left out of stock totals, how long a sign-in lasts, and how many minutes each item is allowed.
+> **Overview.** The **Operations** settings are the ones a lead changes for the floor: which work centers this computer shows, the plant's buildings, locations left out of stock totals, how long a sign-in lasts, and how many minutes each item is allowed.
 
 Open **Settings** from the foot of the navigation pane, then **Operations**.
 
@@ -31,17 +31,6 @@ The plant's buildings. A work center and a computer both name one, so renaming a
 2. To add one, type the name in **Building name**, choose **Save**, or choose **New** to start an empty row.
 
 > **Permissions:** Only the roles that maintain buildings can change them.
-
----
-
-## 📦 Dunnage Type Visibility
-
-Chooses which MTM Receiving Application dunnage types are visible in this application.
-
-* **Shown Dunnage Types** — Each card has **Hide**.
-* **Hidden Dunnage Types** — Each card has **Show**.
-
-> **Permissions:** The same roles that maintain local work centers change this.
 
 ---
 
@@ -92,7 +81,6 @@ save names the item and the reason.
 | :--- | :--- |
 | **Local Work Centers** | The work-center cards in **Raising a request**, the **Work Center Setup** cards, and the **Local Work Centers** switch on the waitlist. |
 | **Buildings** | The building selector in the header, the heading **Waitlist for "…"**, and the building each work center and computer names. |
-| **Dunnage Type Visibility** | The dunnage types offered in the request and setup flows. |
 | **Ignored Infor Visual Locations** | The inventory lists and totals on a request's page, which leave those locations out. |
 | **How long a sign-in lasts** | When a person is asked to sign in again. |
 | **Max Allotted Time** | The time ring and the **Overdue** status on every request for that item; new requests use the new figure. |

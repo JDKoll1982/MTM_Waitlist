@@ -16,12 +16,13 @@ namespace MTM_Waitlist.Tests.Module_GenericRequest;
 public sealed class GenericRequestDunnageAnswerTests
 {
     [TestMethod]
-    public void Model_GenericRequestDunnageAnswerTests_AllFourKeysRoundTrip()
+    public void Model_GenericRequestDunnageAnswerTests_AllFiveKeysRoundTrip()
     {
         var recorded = new GenericRequestDunnageAnswer
         {
             PartNumber = "DNG-7788",
             TypeName = "Rack",
+            WaitlistName = "Wire Rack",
             PicturePath = @"X:\Dunnage\Parts\rack.png",
             Offered = false,
         };
@@ -32,6 +33,7 @@ public sealed class GenericRequestDunnageAnswerTests
         Assert.IsNotNull(readBack);
         Assert.AreEqual("DNG-7788", readBack!.PartNumber);
         Assert.AreEqual("Rack", readBack.TypeName);
+        Assert.AreEqual("Wire Rack", readBack.WaitlistName);
         Assert.AreEqual(@"X:\Dunnage\Parts\rack.png", readBack.PicturePath);
         Assert.IsFalse(readBack.Offered);
 
@@ -40,6 +42,7 @@ public sealed class GenericRequestDunnageAnswerTests
             {
                 GenericRequestDunnageAnswer.PartKey,
                 GenericRequestDunnageAnswer.TypeKey,
+                GenericRequestDunnageAnswer.WaitlistNameKey,
                 GenericRequestDunnageAnswer.PictureKey,
                 GenericRequestDunnageAnswer.OfferedKey,
             },

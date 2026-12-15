@@ -23,6 +23,12 @@
     <NoWarn>$(NoWarn);MSTEST0032</NoWarn>
   </PropertyGroup>
 
+  <!-- The substitute picker is composition-root glue in the app project, which the test project does not
+       reference; its pure mapping is compiled here so the waitlist-name projection is covered. -->
+  <ItemGroup>
+    <Compile Include="..\Services\DunnageSubstitutePicker.cs" Link="Services\DunnageSubstitutePicker.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="MSTest.TestAdapter" />

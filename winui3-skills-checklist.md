@@ -195,7 +195,7 @@ from.
 | `docs/user-manual/generic-request/user-manual-generic-request-raising-a-generic-request.md` | Job-fill offer, item types, part, non-inventoried, scrap, die, details, review, result |
 | `docs/user-manual/work-center-setup/user-manual-work-center-setup-pairing-dunnage.md` | Work center, work order and search dialog, part/operation, dunnage and scrap, review/replace, result, history |
 | `docs/user-manual/settings/user-manual-settings-general-and-administration.md` | Theme, picture click, new-request alerts, About, the Administration entries, lugger arrangement and its notices |
-| `docs/user-manual/settings/user-manual-settings-operations.md` | Local work centers, buildings, dunnage visibility, ignored locations, session length, allotted minutes; what each changes elsewhere and its messages |
+| `docs/user-manual/settings/user-manual-settings-operations.md` | Local work centers, buildings, ignored locations, session length, allotted minutes; what each changes elsewhere and its messages |
 | `docs/user-manual/settings/user-manual-settings-users-and-permissions.md` | Users list, pager, add/edit a person, every refusal message, temporary PIN hand-over, permission matrix and saving |
 | `docs/user-manual/settings/user-manual-settings-pictures-and-devices.md` | Pictures, storage folders, local copies, computer dialog fields, diagnostics, part pictures, validation messages |
 | `docs/user-manual/reference/user-manual-reference-roles-and-permissions.md` | All nine roles, every permission by area, the rules that are not permissions, and where each is asked for |

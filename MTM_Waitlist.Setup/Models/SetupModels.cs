@@ -131,7 +131,7 @@ public sealed class SetupWorkflowState : ObservableObject
 
     public string SelectedDunnageSummary => SelectedDunnageParts.Count == 0
         ? "None selected"
-        : string.Join(", ", SelectedDunnageParts.Select(part => part.DisplayName));
+        : string.Join(", ", SelectedDunnageParts.Select(part => part.WaitlistDisplayName));
 
     public void UpdateSelectedDunnageSummary()
     {
@@ -493,6 +493,7 @@ public sealed class SetupDunnageType
 public sealed class SetupDunnagePart
 {
     private const string NoImagePath = ImagePicturePolicy.NoImagePath;
+    private string _waitlistName = string.Empty;
 
     public string Id { get; set; } = string.Empty;
 
@@ -501,6 +502,31 @@ public sealed class SetupDunnagePart
     public string PartNumber { get; set; } = string.Empty;
 
     public string DisplayName { get; set; } = string.Empty;
+
+    /// <summary>Whether the receiving store marks this part as a waitlist item.</summary>
+    public bool WaitlistItem { get; set; }
+
+    /// <summary>The waitlist display name the receiving store records, trimmed; empty when the part is not a waitlist item.</summary>
+    public string WaitlistName
+    {
+        get => _waitlistName;
+        set => _waitlistName = value?.Trim() ?? string.Empty;
+    }
+
+    /// <summary>The name a person reads for this part on waitlist surfaces, with a safe fallback only when it is blank.</summary>
+    public string WaitlistDisplayName
+    {
+        get
+        {
+            if (_waitlistName.Length > 0)
+            {
+                return _waitlistName;
+            }
+
+            var displayName = DisplayName?.Trim() ?? string.Empty;
+            return displayName.Length > 0 ? displayName : PartNumber?.Trim() ?? string.Empty;
+        }
+    }
 
     /// <summary>Dunnage type display name, populated by the image-search load.</summary>
     public string DunnageTypeName { get; set; } = string.Empty;

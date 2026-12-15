@@ -88,7 +88,7 @@
                 <GridView.ItemTemplate>
                     <DataTemplate x:DataType="models:DunnageCataloguePart">
                         <Border
-                            AutomationProperties.Name="{x:Bind PartNumber}"
+                            AutomationProperties.Name="{x:Bind WaitlistDisplayName}"
                             Margin="4"
                             Padding="12"
                             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
@@ -115,7 +115,7 @@
                                     CornerRadius="8">
                                     <Grid>
                                         <sharedControls:ClickToEnlargeImageView
-                                            AutomationProperties.Name="{x:Bind PartNumber}"
+                                            AutomationProperties.Name="{x:Bind WaitlistDisplayName}"
                                             Source="{x:Bind ImagePath, Converter={StaticResource SetupImagePathToImageSourceConverter}}"
                                             Stretch="Uniform"
                                             Visibility="{x:Bind HasImage, Converter={StaticResource BooleanToVisibilityConverter}}" />
@@ -135,8 +135,8 @@
                                     HorizontalAlignment="Center"
                                     MaxLines="1"
                                     Style="{StaticResource BodyStrongTextBlockStyle}"
-                                    Text="{x:Bind PartNumber}"
-                                    shared:TooltipBehavior.FallbackText="{x:Bind PartNumber}" />
+                                    Text="{x:Bind WaitlistDisplayName}"
+                                    shared:TooltipBehavior.FallbackText="{x:Bind WaitlistDisplayName}" />
                                 <dev:AutoScrollView
                                     Grid.Row="2"
                                     Margin="0,4,0,0"

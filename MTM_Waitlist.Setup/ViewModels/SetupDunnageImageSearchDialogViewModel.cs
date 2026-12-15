@@ -83,6 +83,8 @@ public partial class SetupDunnageImageSearchDialogViewModel : ObservableRecipien
                 TypeId = part.TypeId,
                 PartNumber = part.PartNumber,
                 DisplayName = part.DisplayName,
+                WaitlistItem = part.WaitlistItem,
+                WaitlistName = part.WaitlistName,
                 DunnageTypeName = part.DunnageTypeName,
                 HomeLocation = part.HomeLocation,
                 ImagePath = part.ImagePath,

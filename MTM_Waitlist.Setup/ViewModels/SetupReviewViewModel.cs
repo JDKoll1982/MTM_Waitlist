@@ -66,12 +66,12 @@ public partial class SetupReviewViewModel : ObservableRecipient, INavigationAwar
     private void RefreshReviewCollections()
     {
         _dunnageAssignmentDisplays = State.SelectedDunnageParts
-            .GroupBy(part => string.IsNullOrWhiteSpace(part.PartNumber) ? part.DisplayName : part.PartNumber, StringComparer.OrdinalIgnoreCase)
+            .GroupBy(part => string.IsNullOrWhiteSpace(part.PartNumber) ? part.WaitlistDisplayName : part.PartNumber, StringComparer.OrdinalIgnoreCase)
             .Select(group => group.First())
             .Select(part => new SetupDunnageAssignmentDisplay
             {
                 PartNumber = part.PartNumber,
-                DisplayName = string.IsNullOrWhiteSpace(part.DisplayName) ? part.PartNumber : part.DisplayName,
+                DisplayName = part.WaitlistDisplayName,
                 IconGlyph = ResolveTypeIconGlyph(part.TypeId)
             })
             .OrderBy(item => item.DisplayName, StringComparer.OrdinalIgnoreCase)

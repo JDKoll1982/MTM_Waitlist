@@ -1180,7 +1180,6 @@ public sealed class SettingsViewModelTests
             new IgnoredLocationsService(settings, permissions),
             settings,
             workCenterCatalogService ?? new FakeWorkCenterCatalogService(),
-            new FakeDunnageTypeVisibilityCatalogService(),
             new NewRequestAlertService(settings),
             permissions,
             navigationService ?? new RecordingNavigationService(),
@@ -1303,18 +1302,6 @@ public sealed class SettingsViewModelTests
         }
 
         public Task SetRequestedThemeAsync() => Task.CompletedTask;
-    }
-
-    private sealed class FakeDunnageTypeVisibilityCatalogService : IDunnageTypeVisibilityCatalogService
-    {
-        public Task<DunnageTypeVisibilityCatalogResult> GetCatalogAsync(CancellationToken cancellationToken = default)
-            => Task.FromResult(new DunnageTypeVisibilityCatalogResult());
-
-        public Task<IReadOnlyDictionary<string, bool>> GetVisibilityMapAsync(CancellationToken cancellationToken = default)
-            => Task.FromResult<IReadOnlyDictionary<string, bool>>(new Dictionary<string, bool>());
-
-        public Task<string?> SaveVisibleDunnageTypesAsync(IReadOnlyCollection<string> visibleDunnageTypeIds, CancellationToken cancellationToken = default)
-            => Task.FromResult<string?>(null);
     }
 
     private sealed class FakeComputerRegistryService : IComputerRegistryService

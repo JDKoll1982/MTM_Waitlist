@@ -330,7 +330,7 @@ public sealed class SetupWorkflowService : ISetupWorkflowService
         return Task.FromResult(new SetupSelectionResult
         {
             Success = true,
-            Message = $"Dunnage part '{part.DisplayName}' added to the job."
+            Message = $"Dunnage part '{part.WaitlistDisplayName}' added to the job."
         });
     }
 

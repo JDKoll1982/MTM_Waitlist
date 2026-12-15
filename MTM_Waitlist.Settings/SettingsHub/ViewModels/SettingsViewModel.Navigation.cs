@@ -353,14 +353,6 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
         "facility",
         string.Join(" ", EditableBuildings));
 
-    public bool IsDunnageTypeVisibilityPanelVisible => MatchesSearch(
-        "dunnage",
-        "visibility",
-        "shown",
-        "hidden",
-        string.Join(" ", VisibleDunnageTypes.Select(item => item.Name)),
-        string.Join(" ", HiddenDunnageTypes.Select(item => item.Name)));
-
     /// <summary>
     /// The locations-to-hide panel. Reading it is open to a person holding
     /// <c>permission.settings.ignored_locations</c>, whose grants are unchanged (SC-012); whether the controls
@@ -629,7 +621,7 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
         "display name",
         string.Join(" ", ComputerManagement.Computers.Select(record => record.GetDisplayLabel())));
 
-    public bool IsOperationsCategoryVisible => IsHotWorkCentersPanelVisible || IsBuildingsPanelVisible || IsDunnageTypeVisibilityPanelVisible || IsImagesPanelVisible || IsComputersPanelVisible || IsIgnoredLocationsPanelVisible || IsSessionLengthPanelVisible || IsDeveloperLogPanelVisible || IsLogStoreLevelPanelVisible || IsNewRequestAlertsPanelVisible || IsUrgencyAllotmentsPanelVisible;
+    public bool IsOperationsCategoryVisible => IsHotWorkCentersPanelVisible || IsBuildingsPanelVisible || IsImagesPanelVisible || IsComputersPanelVisible || IsIgnoredLocationsPanelVisible || IsSessionLengthPanelVisible || IsDeveloperLogPanelVisible || IsLogStoreLevelPanelVisible || IsNewRequestAlertsPanelVisible || IsUrgencyAllotmentsPanelVisible;
 
     public bool IsAboutCategoryVisible => IsAboutPanelVisible;
 
@@ -646,7 +638,6 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
         IIgnoredLocationsService ignoredLocationsService,
         IScopedPreferenceStore preferences,
         IWorkCenterCatalogService workCenterCatalogService,
-        IDunnageTypeVisibilityCatalogService dunnageTypeVisibilityCatalogService,
         INewRequestAlertService newRequestAlertService,
         IPermissionService permissionService,
         INavigationService navigationService,
@@ -668,7 +659,6 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
         _ignoredLocationsService = ignoredLocationsService;
         _preferences = preferences;
         _workCenterCatalogService = workCenterCatalogService;
-        _dunnageTypeVisibilityCatalogService = dunnageTypeVisibilityCatalogService;
         _newRequestAlertService = newRequestAlertService;
         _permissionService = permissionService;
         _navigationService = navigationService;
@@ -730,7 +720,6 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
 
         HotWorkCentersLoad = InitializeHotWorkCentersAsync();
         BuildingsLoad = InitializeBuildingsAsync();
-        _ = InitializeDunnageTypeVisibilityAsync();
         RefreshSearchVisibility();
         AppLog.Info("SettingsViewModel", $"Constructor completed. Theme='{ElementTheme}', Version='{VersionDescription}'.");
     }

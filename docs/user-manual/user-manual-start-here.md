@@ -45,7 +45,7 @@
 | [Raising a generic request](generic-request/user-manual-generic-request-raising-a-generic-request.md) | The work center is a generic one, or the request is for something outside a job's own list |
 | [Setting up a work center](work-center-setup/user-manual-work-center-setup-pairing-dunnage.md) | A setup lead has to record what a part and operation are paired with, and their scrap type |
 | [General settings, Administration and the lugger arrangement](settings/user-manual-settings-general-and-administration.md) | You are changing the theme, alerts or picture-click behaviour, opening the Administration entries, or managing luggers |
-| [Operations settings](settings/user-manual-settings-operations.md) | You are a lead or administrator changing work centers, buildings, dunnage visibility, locations, session length or allotted minutes |
+| [Operations settings](settings/user-manual-settings-operations.md) | You are a lead or administrator changing work centers, buildings, locations, session length or allotted minutes |
 | [Users and permissions](settings/user-manual-settings-users-and-permissions.md) | You are adding a person, changing someone's role, or changing what a role may do |
 | [Pictures, devices, diagnostics and part pictures](settings/user-manual-settings-pictures-and-devices.md) | You are changing pictures, registering a computer, or looking at diagnostics |
 | [Reference: roles and permissions](reference/user-manual-reference-roles-and-permissions.md) | You need the full list of roles and what each permission allows |

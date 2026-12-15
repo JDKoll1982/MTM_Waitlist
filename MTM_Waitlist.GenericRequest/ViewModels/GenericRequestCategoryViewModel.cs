@@ -525,6 +525,7 @@ public sealed partial class GenericRequestCategoryViewModel : GenericRequestStep
 
         Draft.DunnageType = string.Empty;
         Draft.DunnagePart = string.Empty;
+        Draft.DunnageName = string.Empty;
         Draft.ScrapType = string.Empty;
         Draft.DieNumber = string.Empty;
         Draft.SelectedDies.Clear();

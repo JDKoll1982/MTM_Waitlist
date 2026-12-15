@@ -36,7 +36,10 @@ public sealed class DunnageCatalogueReader : IDunnageCatalogueReader
         {
             var parts = await _dunnageWorkflowService.GetAllDunnagePartsAsync(cancellationToken).ConfigureAwait(false);
 
-            return parts.Select(ToCataloguePart).ToArray();
+            return parts
+                .Where(part => part.WaitlistItem)
+                .Select(ToCataloguePart)
+                .ToArray();
         }
         catch (OperationCanceledException)
         {
@@ -61,6 +64,8 @@ public sealed class DunnageCatalogueReader : IDunnageCatalogueReader
             TypeId = part.TypeId ?? string.Empty,
             PartNumber = part.PartNumber ?? string.Empty,
             DisplayName = part.DisplayName ?? string.Empty,
+            WaitlistItem = part.WaitlistItem,
+            WaitlistName = part.WaitlistName ?? string.Empty,
             DunnageTypeName = part.DunnageTypeName ?? string.Empty,
             HomeLocation = part.HomeLocation ?? string.Empty,
             ImagePath = part.ImagePath ?? string.Empty,

@@ -11,17 +11,44 @@ namespace MTM_Waitlist.Module_Settings.Models;
 /// </summary>
 public sealed class RequestDunnagePart
 {
+    private readonly string _waitlistName = string.Empty;
+
     /// <summary>The receiving store's dunnage part identifier.</summary>
     public string Id { get; init; } = string.Empty;
 
     /// <summary>The dunnage type the part belongs to.</summary>
     public string TypeId { get; init; } = string.Empty;
 
-    /// <summary>The part number — the value the card's second line carries.</summary>
+    /// <summary>The internal part number used to match a saved selection; never shown as the part's name.</summary>
     public string PartNumber { get; init; } = string.Empty;
 
-    /// <summary>The name a person reads on the part's card.</summary>
+    /// <summary>The receiving store's raw part name; waitlist surfaces show <see cref="WaitlistDisplayName"/> instead.</summary>
     public string DisplayName { get; init; } = string.Empty;
+
+    /// <summary>Whether the receiving store marks this part as a waitlist item.</summary>
+    public bool WaitlistItem { get; init; }
+
+    /// <summary>The waitlist display name the receiving store records, trimmed; empty when the part is not a waitlist item.</summary>
+    public string WaitlistName
+    {
+        get => _waitlistName;
+        init => _waitlistName = value?.Trim() ?? string.Empty;
+    }
+
+    /// <summary>The name every waitlist surface shows for this part, with a safe fallback only when the data is blank.</summary>
+    public string WaitlistDisplayName
+    {
+        get
+        {
+            if (_waitlistName.Length > 0)
+            {
+                return _waitlistName;
+            }
+
+            var displayName = DisplayName?.Trim() ?? string.Empty;
+            return displayName.Length > 0 ? displayName : PartNumber?.Trim() ?? string.Empty;
+        }
+    }
 
     /// <summary>
     /// Where the part lives — the home location the receiving store records for it. Empty when the store records
@@ -42,8 +69,8 @@ public sealed class RequestDunnagePart
     /// <summary>Whether this part is one the job has assigned, rather than the operator's substitute.</summary>
     public bool IsAssignedToJob { get; init; }
 
-    /// <summary>The secondary line under the name — the part number, and whether it came from the job.</summary>
+    /// <summary>The secondary line under the name — its waitlist name, marked as a substitute when the job does not carry it.</summary>
     public string Summary => IsAssignedToJob
-        ? PartNumber
-        : string.IsNullOrWhiteSpace(PartNumber) ? "Substitute" : $"{PartNumber} · substitute";
+        ? WaitlistName
+        : string.IsNullOrWhiteSpace(WaitlistName) ? "Substitute" : $"{WaitlistName} · substitute";
 }
