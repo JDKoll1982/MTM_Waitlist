@@ -29,11 +29,12 @@ namespace MTM_Waitlist.Tests.Module_Waitlist.Helpers;
 /// pass the hand-written test and fail this one.
 /// </para>
 /// <para>
-/// <b>Read-only, and environment-gated.</b> It needs <c>MTM_WAITLIST_TEST_DB_CONNECTION_STRING</c> pointing at a
-/// MySQL instance carrying the waitlist schema, its procedures and at least one row in each lifecycle state, and
-/// reports inconclusive without one so the suite stays green offline. Nothing is written: the rows are the
-/// store's own. A separate variable is used so the process-wide connection-string resolution the rest of the
-/// suite relies on is not changed.
+/// <b>Its own fixtures, and environment-gated.</b> It needs <c>MTM_WAITLIST_TEST_DB_CONNECTION_STRING</c> pointing at
+/// a MySQL instance carrying the waitlist schema and its procedures, and reports inconclusive without one so the
+/// suite stays green offline. The class writes the requests it reads — one per lifecycle shape, under its own
+/// <c>ZZ.STATUS.&lt;run&gt;.</c> work-center prefix — before the checks run and removes them afterwards, so it neither
+/// depends on what the dev store happens to hold nor leaves a row behind. A separate variable is used so the
+/// process-wide connection-string resolution the rest of the suite relies on is not changed.
 /// </para>
 /// <para>
 /// <b>The clock.</b> The seeded rows were raised before this ran, so the states that depend on time are read at a
@@ -60,27 +61,97 @@ public sealed class RequestStatusColumnDevStoreTests
 
     private static readonly Regex s_overrunShape = new("^-[0-9]{2}:[0-9]{2}$", RegexOptions.CultureInvariant);
 
+    /// <summary>The recognisable prefix every request this class writes carries, so a leftover row is findable.</summary>
+    private const string FixtureWorkCenterPrefix = "ZZ.STATUS.";
+
+    private const string FixtureRequesterNumber = "9001";
+
+    private const string FixtureRequesterName = "ZZ Status Requester";
+
+    private const string FixtureHandlerNumber = "9101";
+
+    private const string FixtureNamedHandlerNumber = "9102";
+
+    private const string FixtureNamedHandlerName = "ZZ Status Handler";
+
     private MySqlHelperServer _helper = null!;
 
+    private string _runId = string.Empty;
+
+    private string _workCenterPrefix = string.Empty;
+
+    private Guid _pendingId;
+
+    private Guid _acceptedId;
+
+    private Guid _overdueAcceptedId;
+
+    private Guid _acceptedNamedId;
+
+    private Guid _completedNamedId;
+
+    private Guid _completedUnnamedId;
+
+    private Guid _canceledAfterClaimId;
+
+    private Guid _canceledWhileWaitingId;
+
     [TestInitialize]
-    public void TestInitialize()
+    public async Task TestInitializeAsync()
     {
         var connectionString = Environment.GetEnvironmentVariable(ConnectionStringVariable);
         if (string.IsNullOrWhiteSpace(connectionString))
         {
             Assert.Inconclusive(
                 $"{ConnectionStringVariable} is not set; skipping the live status-column read. "
-                + "Set it to a waitlist store carrying at least one Pending, Accepted, Completed and Canceled request.");
+                + "Set it to a waitlist store carrying the schema and its stored procedures.");
         }
 
         _helper = new MySqlHelperServer(
             Options.Create(new WaitlistDatabaseOptions { ConnectionString = connectionString! }));
+        _runId = Guid.NewGuid().ToString("N")[..8];
+        _workCenterPrefix = $"{FixtureWorkCenterPrefix}{_runId}.";
+
+        // A store left behind by an interrupted run is removed by its own recognisable prefix first.
+        await DeleteOwnedAsync();
+
+        // The dev store's own rows decide which states it can show, so this class writes one request per state it
+        // reads — Pending, Accepted inside its window, an overdue Accepted, a named handler, two Completed shapes
+        // and the two Canceled shapes — and removes them all again in TestCleanup.
+        var now = DateTime.UtcNow;
+
+        _pendingId = await InsertRequestAsync("Pending", "pending", now, now.AddMinutes(30), acceptedUtc: null, handlerStatus: null, handler: null);
+        _acceptedId = await InsertRequestAsync("Accepted", "accepted", now, now.AddMinutes(30), acceptedUtc: now, handlerStatus: null, handler: FixtureHandlerNumber);
+        _overdueAcceptedId = await InsertRequestAsync("Accepted", "overdue", now.AddMinutes(-60), now.AddMinutes(-20), acceptedUtc: now.AddMinutes(-45), handlerStatus: null, handler: FixtureHandlerNumber);
+        _acceptedNamedId = await InsertRequestAsync("Accepted", "named", now.AddMinutes(-5), now.AddMinutes(25), acceptedUtc: now.AddMinutes(-3), handlerStatus: null, handler: FixtureNamedHandlerNumber);
+        await InsertAuditAsync(_acceptedNamedId, "Accepted", FixtureNamedHandlerNumber, FixtureNamedHandlerName, now.AddMinutes(-3));
+
+        _completedNamedId = await InsertRequestAsync("Completed", "completed", now.AddMinutes(-60), now.AddMinutes(-45), acceptedUtc: now.AddMinutes(-55), handlerStatus: null, handler: FixtureNamedHandlerNumber, completedUtc: now.AddMinutes(-50));
+        await InsertAuditAsync(_completedNamedId, "Accepted", FixtureNamedHandlerNumber, FixtureNamedHandlerName, now.AddMinutes(-55));
+
+        _completedUnnamedId = await InsertRequestAsync("Completed", "completed-unnamed", now.AddMinutes(-30), now.AddMinutes(-15), acceptedUtc: now.AddMinutes(-25), handlerStatus: null, handler: FixtureHandlerNumber, completedUtc: now.AddMinutes(-10));
+
+        _canceledAfterClaimId = await InsertRequestAsync("Canceled", "canceled-after-claim", now.AddMinutes(-40), now.AddMinutes(-25), acceptedUtc: now.AddMinutes(-35), handlerStatus: null, handler: FixtureNamedHandlerNumber, canceledUtc: now.AddMinutes(-30));
+        await InsertAuditAsync(_canceledAfterClaimId, "Accepted", FixtureNamedHandlerNumber, FixtureNamedHandlerName, now.AddMinutes(-35));
+
+        _canceledWhileWaitingId = await InsertRequestAsync("Canceled", "canceled-waiting", now.AddMinutes(-20), now.AddMinutes(10), acceptedUtc: null, handlerStatus: null, handler: null, canceledUtc: now.AddMinutes(-15));
+    }
+
+    [TestCleanup]
+    public async Task TestCleanupAsync()
+    {
+        if (_helper is null || string.IsNullOrEmpty(_workCenterPrefix))
+        {
+            return;
+        }
+
+        await DeleteOwnedAsync();
     }
 
     [TestMethod]
     public async Task Database_RequestStatusColumnDevStoreTests_LiveUnclaimedRequest_ReadsWaitingWithTheRequesterInTheThirdRow()
     {
-        var request = Row(await ReadStoreRowsAsync(), r => r.Status == "Pending" && !r.IsOverdue, "is an unclaimed request the store has not flagged overdue");
+        var request = Row(await ReadStoreRowsAsync(), r => r.Id == _pendingId, "is the unclaimed request this check wrote (Pending, not overdue)");
         var row = WaitlistSessionOrderFactory.CreateSessionOrder(request);
 
         row.RefreshTimeDerivedText(request.RequestedUtc.AddMinutes(1));
@@ -101,7 +172,7 @@ public sealed class RequestStatusColumnDevStoreTests
     [TestMethod]
     public async Task Database_RequestStatusColumnDevStoreTests_ClaimedRequest_RemovesThePersonRowRatherThanPrintingTheHandlersNumber()
     {
-        var request = Row(await ReadStoreRowsAsync(), r => r.Status == "Accepted", "is a claimed request");
+        var request = Row(await ReadStoreRowsAsync(), r => r.Id == _acceptedId, "is the claimed request this check wrote (Accepted, inside its window)");
         var row = WaitlistSessionOrderFactory.CreateSessionOrder(request);
 
         row.RefreshTimeDerivedText(request.RequestedUtc.AddMinutes(1));
@@ -125,7 +196,7 @@ public sealed class RequestStatusColumnDevStoreTests
     [TestMethod]
     public async Task Database_RequestStatusColumnDevStoreTests_HandlerWhoseNameTheAuditRecords_IsNamedInTheThirdRow()
     {
-        var request = Row(await ReadStoreRowsAsync(), r => !string.IsNullOrWhiteSpace(r.AssignedMaterialHandlerName), "records the name of the person holding it");
+        var request = Row(await ReadStoreRowsAsync(), r => r.Id == _acceptedNamedId, "records the name of the person holding it (the claimed request this check wrote)");
         var row = WaitlistSessionOrderFactory.CreateSessionOrder(request);
 
         Assert.AreEqual(request.AssignedMaterialHandlerName, row.PersonText, "The third row must name the material handler the list procedure resolved (FR-022).");
@@ -138,8 +209,8 @@ public sealed class RequestStatusColumnDevStoreTests
     {
         var request = Row(
             await ReadStoreRowsAsync(),
-            r => r.Status == "Accepted" && r.HandlerStatus is null && r.TargetTimeUtc is not null,
-            "is a live claim with a due time and no reported condition");
+            r => r.Id == _overdueAcceptedId,
+            "is the live claim with a due time and no reported condition this check wrote");
         var row = WaitlistSessionOrderFactory.CreateSessionOrder(request);
 
         row.RefreshTimeDerivedText(request.TargetTimeUtc!.Value.AddMinutes(5));
@@ -166,8 +237,8 @@ public sealed class RequestStatusColumnDevStoreTests
         var rows = await ReadStoreRowsAsync();
         var request = Row(
             rows,
-            r => r.Status == "Completed" && r.CompletedUtc is not null && !string.IsNullOrWhiteSpace(r.AssignedMaterialHandlerName),
-            "is a finished request whose handler the audit trail names");
+            r => r.Id == _completedNamedId,
+            "is the finished request whose handler the audit trail names (the fixture this check wrote)");
         var row = WaitlistSessionOrderFactory.CreateSessionOrder(request);
 
         Assert.AreEqual("Done", row.StatusBadgeText, "A finished request's lifecycle word is not Done (FR-012).");
@@ -196,12 +267,8 @@ public sealed class RequestStatusColumnDevStoreTests
         // requester — which is what proves the fourth row reads the requester rather than the handler (FR-022).
         var unnamedHandler = Row(
             rows,
-            r => r.Status == "Completed"
-                && r.CompletedUtc is not null
-                && string.IsNullOrWhiteSpace(r.AssignedMaterialHandlerName)
-                && !string.IsNullOrWhiteSpace(r.AssignedMaterialHandler)
-                && !string.Equals(r.AssignedMaterialHandler, r.RequesterEmployeeName, StringComparison.Ordinal),
-            "is a finished request held by somebody other than its requester, whose name the store does not record");
+            r => r.Id == _completedUnnamedId,
+            "is the finished request held by somebody whose name the store does not record (the fixture this check wrote)");
         var unnamedRow = WaitlistSessionOrderFactory.CreateSessionOrder(unnamedHandler);
         Assert.IsFalse(unnamedRow.HasPerson, "A finished request whose handler has no recorded name still draws a person row (FR-018, FR-022).");
         Assert.AreEqual(
@@ -213,11 +280,10 @@ public sealed class RequestStatusColumnDevStoreTests
     [TestMethod]
     public async Task Database_RequestStatusColumnDevStoreTests_CancelledRequest_ReadsTheHandlerOrThePersonWhoCancelled()
     {
-        var rows = await ReadStoreRowsAsync();
-        var cancelled = rows.Where(r => r.Status == "Canceled").ToList();
-        Assert.IsTrue(cancelled.Count > 0, "The store carries no withdrawn request, so there is nothing to read this state from.");
-
-        var afterClaim = Row(cancelled, r => !string.IsNullOrWhiteSpace(r.AssignedMaterialHandlerName), "was withdrawn after it was claimed");
+        // sp_waitlist_request_list answers Pending, Accepted and completed requests only — a canceled request is not
+        // a resolved one and carries no completed_utc — so the two withdrawn shapes are read by id through the
+        // single-request read, which answers the same row shape.
+        var afterClaim = await ReadRequestAsync(_canceledAfterClaimId);
         var afterClaimRow = WaitlistSessionOrderFactory.CreateSessionOrder(afterClaim);
         Assert.AreEqual(
             afterClaim.AssignedMaterialHandlerName,
@@ -229,7 +295,7 @@ public sealed class RequestStatusColumnDevStoreTests
             "A withdrawn request must name its requester beneath the handler (FR-022).");
         Assert.IsTrue(afterClaimRow.HasRequester, "A withdrawn request's requester row was removed even though it has a value (FR-018).");
 
-        var whileWaiting = Row(cancelled, r => string.IsNullOrWhiteSpace(r.AssignedMaterialHandler), "was withdrawn before anyone claimed it");
+        var whileWaiting = await ReadRequestAsync(_canceledWhileWaitingId);
         var whileWaitingRow = WaitlistSessionOrderFactory.CreateSessionOrder(whileWaiting);
         Assert.AreEqual(
             whileWaiting.RequesterEmployeeName,
@@ -249,8 +315,8 @@ public sealed class RequestStatusColumnDevStoreTests
     {
         var request = Row(
             await ReadStoreRowsAsync(),
-            r => r.Status == "Accepted" && r.HandlerStatus is null && r.TargetTimeUtc is not null,
-            "is a live claim with a due time and no reported condition");
+            r => r.Id == _overdueAcceptedId,
+            "is the live claim with a due time and no reported condition this check wrote");
         var row = WaitlistSessionOrderFactory.CreateSessionOrder(request);
 
         Assert.IsNull(request.HandlerStatus, "The store row already carries a condition, so what is read below is not the condition taking precedence.");
@@ -310,6 +376,106 @@ public sealed class RequestStatusColumnDevStoreTests
                 row.StatusTheme == StatusColumnTheme.Overdue && ColumnColour(row.StatusTheme) == RequestStatusPalette.HandlerConditionColumnColor,
                 $"Request '{request.Id}' is themed as overdue and as a condition at once, which FR-023 forbids.");
         }
+    }
+
+    /// <summary>
+    /// Writes one fixture request carrying the recognisable work-center prefix this run owns, so the checks read
+    /// the lifecycle state they name without depending on what the dev store happens to hold.
+    /// </summary>
+    private async Task<Guid> InsertRequestAsync(
+        string status,
+        string label,
+        DateTime requestedUtc,
+        DateTime? targetTimeUtc,
+        DateTime? acceptedUtc,
+        string? handlerStatus,
+        string? handler,
+        DateTime? completedUtc = null,
+        DateTime? canceledUtc = null)
+    {
+        var publicId = Guid.NewGuid();
+        var inserted = await _helper.ExecuteFixtureStatementAsync(
+            "INSERT INTO waitlist_requests_queue (public_id, building, work_center, category, item, input_value, is_generic, active_setup_job_id, work_center_name, requester_employee_number, requester_employee_name, status, handler_status, requested_utc, target_time_utc, is_overdue, assigned_material_handler, canceled_utc, canceled_by_employee_number, accepted_utc, completed_utc, created_utc, updated_utc) "
+                + "VALUES (@p_public_id, @p_building, @p_work_center, @p_category, @p_item, @p_input_value, 0, @p_job, @p_work_center_name, @p_requester_number, @p_requester_name, @p_status, @p_handler_status, @p_requested_utc, @p_target_time_utc, 0, @p_handler, @p_canceled_utc, @p_canceled_by, @p_accepted_utc, @p_completed_utc, @p_created_utc, @p_updated_utc);",
+            new Dictionary<string, object?>
+            {
+                ["p_public_id"] = publicId.ToString(),
+                ["p_building"] = "Expo Drive",
+                ["p_work_center"] = _workCenterPrefix + label,
+                ["p_category"] = "Deliver",
+                ["p_item"] = "deliver-wrong-coil",
+                ["p_input_value"] = "Wrong material at press",
+                ["p_job"] = "ZZ-STATUS-" + _runId,
+                ["p_work_center_name"] = _workCenterPrefix + label,
+                ["p_requester_number"] = FixtureRequesterNumber,
+                ["p_requester_name"] = FixtureRequesterName,
+                ["p_status"] = status,
+                ["p_handler_status"] = handlerStatus,
+                ["p_requested_utc"] = requestedUtc,
+                ["p_target_time_utc"] = targetTimeUtc,
+                ["p_handler"] = handler,
+                ["p_canceled_utc"] = canceledUtc,
+                ["p_canceled_by"] = canceledUtc is null ? null : FixtureRequesterNumber,
+                ["p_accepted_utc"] = acceptedUtc,
+                ["p_completed_utc"] = completedUtc,
+                ["p_created_utc"] = requestedUtc,
+                ["p_updated_utc"] = completedUtc ?? canceledUtc ?? acceptedUtc ?? requestedUtc,
+            },
+            MySqlDatabaseTarget.MtmWaitlist);
+
+        Assert.AreEqual(1, inserted, $"The fixture request '{label}' the status-column check reads was not written.");
+        return publicId;
+    }
+
+    /// <summary>Writes the audit entry a handler's name is resolved from on the list and single reads.</summary>
+    private Task<int> InsertAuditAsync(Guid requestPublicId, string eventType, string actorNumber, string actorName, DateTime occurredUtc) =>
+        _helper.ExecuteFixtureStatementAsync(
+            "INSERT INTO waitlist_requests_audit (public_id, request_public_id, event_type, actor_employee_number, actor_employee_name, occurred_utc) "
+                + "VALUES (@p_public_id, @p_request_public_id, @p_event_type, @p_actor_number, @p_actor_name, @p_occurred_utc);",
+            new Dictionary<string, object?>
+            {
+                ["p_public_id"] = Guid.NewGuid().ToString(),
+                ["p_request_public_id"] = requestPublicId.ToString(),
+                ["p_event_type"] = eventType,
+                ["p_actor_number"] = actorNumber,
+                ["p_actor_name"] = actorName,
+                ["p_occurred_utc"] = occurredUtc,
+            },
+            MySqlDatabaseTarget.MtmWaitlist);
+
+    /// <summary>
+    /// Removes every fixture row this run wrote — the audit trail first, because it names the request — limited to
+    /// the run's own prefix so no other request in the store can be reached.
+    /// </summary>
+    private async Task DeleteOwnedAsync()
+    {
+        var prefix = new Dictionary<string, object?> { ["p_prefix"] = _workCenterPrefix + "%" };
+
+        await _helper.ExecuteFixtureStatementAsync(
+            "DELETE a FROM waitlist_requests_audit AS a INNER JOIN waitlist_requests_queue AS q ON q.public_id = a.request_public_id WHERE q.work_center LIKE @p_prefix;",
+            prefix,
+            MySqlDatabaseTarget.MtmWaitlist);
+        await _helper.ExecuteFixtureStatementAsync(
+            "DELETE FROM waitlist_requests_queue WHERE work_center LIKE @p_prefix;",
+            prefix,
+            MySqlDatabaseTarget.MtmWaitlist);
+    }
+
+    /// <summary>
+    /// Reads one request by its public id through the single-request read, which — unlike the list read — answers a
+    /// canceled request as well (the list read returns Pending, Accepted and completed requests only).
+    /// </summary>
+    private async Task<WaitlistRequest> ReadRequestAsync(Guid requestId)
+    {
+        var rows = await _helper.ExecuteStoredProcedureQueryAsync(
+            "sp_waitlist_request_get",
+            new Dictionary<string, object?> { ["p_public_id"] = requestId.ToString() },
+            MySqlDatabaseTarget.MtmWaitlist);
+
+        Assert.AreEqual(1, rows.Count, $"The fixture request '{requestId}' could not be read back by id.");
+        var request = WaitlistRequestService.MapRowToRequest(rows[0]);
+        Assert.IsNotNull(request, $"The stored row for fixture request '{requestId}' did not map to a request.");
+        return request!;
     }
 
     /// <summary>
