@@ -48,6 +48,7 @@ public sealed class PermissionRegistryTests
         "permission.admin.reset_password",
         "permission.admin.permissions",
         "permission.settings.lugger_arrangement",
+        "permission.settings.dunnage_aliases",
     };
 
     /// <summary>

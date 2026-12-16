@@ -177,6 +177,17 @@ public sealed class PermissionBaselineParityTests
         };
 
     /// <summary>
+    /// The key added with the dunnage alias manager. An alias changes what the Setup notes scan offers, so it
+    /// ships to the Admin (IT Department) and Developer roles only.
+    /// </summary>
+    private static readonly Dictionary<string, string[]> StatedSetsIntroducedWithTheDunnageAliasEditor =
+        new(StringComparer.Ordinal)
+        {
+            [PermissionKeys.SettingsDunnageAliases] =
+                ["it_department", "developer"],
+        };
+
+    /// <summary>
     /// The keys <c>material_handler_lead</c> holds, which is its whole row: no retired list can describe it
     /// because the role was added by Phase 3, so the specification's Assumptions state it instead. Two of the
     /// four come from the eleven lists it is absent from (handling requests, and the service cache API, which
@@ -281,7 +292,8 @@ public sealed class PermissionBaselineParityTests
 
         foreach (var (key, statedRoles) in StatedSetsWithNoPredecessor
                      .Concat(StatedSetsIntroducedByThisFeature)
-                     .Concat(StatedSetsIntroducedWithTheBuildingsCatalog))
+                     .Concat(StatedSetsIntroducedWithTheBuildingsCatalog)
+                     .Concat(StatedSetsIntroducedWithTheDunnageAliasEditor))
         {
             var expectedTrue = new HashSet<string>(statedRoles, StringComparer.Ordinal);
 
@@ -481,7 +493,8 @@ public sealed class PermissionBaselineParityTests
             // adds, so a store missing one of the four is reported here rather than passing quietly.
             foreach (var (key, statedRoles) in StatedSetsWithNoPredecessor
                          .Concat(StatedSetsIntroducedByThisFeature)
-                         .Concat(StatedSetsIntroducedWithTheBuildingsCatalog))
+                         .Concat(StatedSetsIntroducedWithTheBuildingsCatalog)
+                         .Concat(StatedSetsIntroducedWithTheDunnageAliasEditor))
             {
                 Assert.AreEqual(
                     statedRoles.Contains(roleCode, StringComparer.Ordinal),

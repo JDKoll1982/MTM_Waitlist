@@ -55,6 +55,8 @@ public sealed class RefreshShapeCatalogProviderTests
             "id,part_number,sequence,operation_status,is_last_operation,next_resource,refreshed_utc,is_seed_content",
         "die_search" =>
             "id,term,die_number,description,association,location,part_number,refreshed_utc,is_seed_content",
+        "work_order_notes" =>
+            "id,normalized_work_order,sequence_number,note_source,note_text,refreshed_utc,is_seed_content",
         _ => WorkOrderLookupColumns
     };
 
@@ -65,9 +67,9 @@ public sealed class RefreshShapeCatalogProviderTests
 
         var entries = await provider.ValidateAsync();
 
-        Assert.AreEqual(12, entries.Count, "The shipped catalog describes twelve shapes.");
+        Assert.AreEqual(13, entries.Count, "The shipped catalog describes thirteen shapes.");
         Assert.IsTrue(entries.All(entry => entry.IsValid), "Every shape should validate against matching metadata.");
-        Assert.AreEqual(12, provider.RefreshableShapes.Count);
+        Assert.AreEqual(13, provider.RefreshableShapes.Count);
         Assert.AreEqual(0, provider.InvalidShapes.Count);
     }
 
@@ -99,9 +101,10 @@ public sealed class RefreshShapeCatalogProviderTests
                 "part_sequences",
                 "part_sequence_state",
                 "die_search",
+                "work_order_notes",
             },
             provider.RefreshableShapes.Select(shape => shape.Key).ToArray(),
-            "all twelve shapes, including the employee lookup, the work-order search and the four generic-request reads, are on the refreshable work list");
+            "all thirteen shapes, including the employee lookup, the work-order search and the four generic-request reads, are on the refreshable work list");
 
         Assert.AreEqual(0, provider.InvalidShapes.Count);
         Assert.AreEqual(0, provider.DisabledShapes.Count);
@@ -123,7 +126,7 @@ public sealed class RefreshShapeCatalogProviderTests
         Assert.AreEqual("employee_by_number", provider.InvalidShapes[0].Shape.Key);
         StringAssert.Contains(provider.InvalidShapes[0].InvalidReason, "Mirror column mismatch");
         StringAssert.Contains(provider.InvalidShapes[0].InvalidReason, "last_name");
-        Assert.AreEqual(11, provider.RefreshableShapes.Count, "the eleven remaining shapes still refresh");
+        Assert.AreEqual(12, provider.RefreshableShapes.Count, "the twelve remaining shapes still refresh");
     }
 
     [TestMethod]
@@ -135,7 +138,7 @@ public sealed class RefreshShapeCatalogProviderTests
 
         var entries = await provider.ValidateAsync();
 
-        Assert.AreEqual(11, provider.RefreshableShapes.Count, "Only the broken shape should be excluded.");
+        Assert.AreEqual(12, provider.RefreshableShapes.Count, "Only the broken shape should be excluded.");
         Assert.AreEqual(1, provider.InvalidShapes.Count);
 
         var invalid = provider.InvalidShapes[0];
@@ -168,7 +171,7 @@ public sealed class RefreshShapeCatalogProviderTests
 
         var entries = await provider.ValidateAsync();
 
-        Assert.AreEqual(12, entries.Count, "Validation must still report every catalog shape.");
+        Assert.AreEqual(13, entries.Count, "Validation must still report every catalog shape.");
         Assert.AreEqual(1, provider.InvalidShapes.Count);
         Assert.AreEqual("disposition_input", provider.InvalidShapes[0].Shape.Key);
         StringAssert.Contains(provider.InvalidShapes[0].InvalidReason, "cache unreachable");
@@ -208,7 +211,7 @@ public sealed class RefreshShapeCatalogProviderTests
         await provider.ValidateAsync();
 
         Assert.AreEqual(0, provider.InvalidShapes.Count, "A parked shape is valid, not broken.");
-        Assert.AreEqual(11, provider.RefreshableShapes.Count, "A parked shape must not be refreshed.");
+        Assert.AreEqual(12, provider.RefreshableShapes.Count, "A parked shape must not be refreshed.");
         Assert.AreEqual(1, provider.DisabledShapes.Count);
         Assert.AreEqual("inventory_locations", provider.DisabledShapes[0].Key);
     }
@@ -223,7 +226,7 @@ public sealed class RefreshShapeCatalogProviderTests
 
         await provider.ValidateAsync();
 
-        Assert.AreEqual(12, provider.Entries.Count);
+        Assert.AreEqual(13, provider.Entries.Count);
     }
 
     [TestMethod]
@@ -241,7 +244,7 @@ public sealed class RefreshShapeCatalogProviderTests
             new[] { "newly_added_shape" },
             provider.UnregisteredShapeKeys.ToArray());
 
-        Assert.AreEqual(12, provider.RefreshableShapes.Count, "The twelve registered shapes still refresh.");
+        Assert.AreEqual(13, provider.RefreshableShapes.Count, "The thirteen registered shapes still refresh.");
         Assert.AreEqual(0, provider.InvalidShapes.Count, "An unregistered shape is a gap, not an invalid catalog entry.");
     }
 
@@ -254,7 +257,7 @@ public sealed class RefreshShapeCatalogProviderTests
 
         var entries = await provider.ValidateAsync();
 
-        Assert.AreEqual(12, entries.Count, "The catalog shapes are still validated individually.");
+        Assert.AreEqual(13, entries.Count, "The catalog shapes are still validated individually.");
         Assert.AreEqual(0, provider.UnregisteredShapeKeys.Count, "An unreadable cache must not produce phantom gaps.");
     }
 

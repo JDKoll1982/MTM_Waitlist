@@ -79,8 +79,14 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
             CanOpenUserManagement = answers[PermissionKeys.AdminUsers];
             CanOpenPermissions = answers[PermissionKeys.AdminPermissions];
             CanOpenLuggerArrangement = answers[PermissionKeys.SettingsLuggerArrangement];
+            CanManageDunnageAliases = answers[PermissionKeys.SettingsDunnageAliases];
 
             UrgencyAllotments.ApplyPermission(answers[PermissionKeys.SettingsUrgencyMinutes]);
+            DunnageAliases.ApplyPermission(CanManageDunnageAliases);
+            if (CanManageDunnageAliases)
+            {
+                _ = DunnageAliases.LoadAsync();
+            }
             ComputerManagement.ApplyPermission(answers[PermissionKeys.SettingsComputers]);
 
             RefreshSearchVisibility();

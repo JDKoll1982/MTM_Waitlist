@@ -122,9 +122,10 @@
             <Grid Grid.Row="1">
                 <Border Style="{StaticResource SetupItemCardStyle}">
                     <StackPanel Spacing="8">
-                        <Grid ColumnSpacing="12">
+                        <Grid ColumnSpacing="8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBlock
@@ -134,8 +135,14 @@
                                 Style="{ThemeResource BodyStrongTextBlockStyle}"
                                 Text="Current Dunnage" />
                             <Button
-                                AutomationProperties.AutomationId="SetupDunnageTypePage_AddDunnageButton"
+                                AutomationProperties.AutomationId="SetupDunnageTypePage_CheckNotesButton"
                                 Grid.Column="1"
+                                x:Uid="Setup_Action_CheckWorkOrderNotes"
+                                Content="Check Work Order Notes"
+                                Command="{x:Bind ViewModel.CheckWorkOrderNotesCommand}" />
+                            <Button
+                                AutomationProperties.AutomationId="SetupDunnageTypePage_AddDunnageButton"
+                                Grid.Column="2"
                                 x:Uid="Setup_Action_AddDunnage"
                                 Content="Add Dunnage"
                                 Command="{x:Bind ViewModel.AddDunnageCommand}" />

@@ -24,6 +24,8 @@ public static class ModuleDependencyInjectionExtensions
         services.AddSingleton<ISubordinatePartService, SetupLookupService>();
         services.AddSingleton<IWorkOrderSearchService, SetupLookupService>();
         services.AddSingleton<IDunnageWorkflowService, DunnageWorkflowService>();
+        services.AddSingleton<IDunnageAliasService, DunnageAliasService>();
+        services.AddSingleton<ISetupDunnageNotesService, DunnageNotesService>();
         services.AddSingleton<IActiveJobCoordinatorService, SetupActiveJobCoordinatorService>();
         services.AddSingleton<ISetupPersistenceService, SetupPersistenceService>();
         services.AddSingleton<ISetupWorkflowService, SetupWorkflowService>();

@@ -621,7 +621,22 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
         "display name",
         string.Join(" ", ComputerManagement.Computers.Select(record => record.GetDisplayLabel())));
 
-    public bool IsOperationsCategoryVisible => IsHotWorkCentersPanelVisible || IsBuildingsPanelVisible || IsImagesPanelVisible || IsComputersPanelVisible || IsIgnoredLocationsPanelVisible || IsSessionLengthPanelVisible || IsDeveloperLogPanelVisible || IsLogStoreLevelPanelVisible || IsNewRequestAlertsPanelVisible || IsUrgencyAllotmentsPanelVisible;
+    public bool IsDunnageAliasesPanelVisible => CanManageDunnageAliases && MatchesSearch(
+        "dunnage",
+        "alias",
+        "aliases",
+        "work order notes",
+        "notes",
+        "packing plan",
+        "gaylord",
+        "skid",
+        "skids",
+        "pallet",
+        "crate",
+        "tote",
+        "bag");
+
+    public bool IsOperationsCategoryVisible => IsHotWorkCentersPanelVisible || IsBuildingsPanelVisible || IsImagesPanelVisible || IsComputersPanelVisible || IsIgnoredLocationsPanelVisible || IsSessionLengthPanelVisible || IsDeveloperLogPanelVisible || IsLogStoreLevelPanelVisible || IsNewRequestAlertsPanelVisible || IsUrgencyAllotmentsPanelVisible || IsDunnageAliasesPanelVisible;
 
     public bool IsAboutCategoryVisible => IsAboutPanelVisible;
 
@@ -644,6 +659,7 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
         IPersonIdentity personIdentity,
         ComputerManagementViewModel computerManagement,
         UrgencyAllotmentEditorViewModel urgencyAllotments,
+        DunnageAliasEditorViewModel dunnageAliases,
         IMockServiceRefreshClient mockServiceRefreshClient,
         IImageStorageConfigurationResolver? imageStorageConfigurationResolver = null,
         IConfigSettingsValueService? configSettingsValueService = null,
@@ -683,6 +699,7 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
         _buildingSelectionService = buildingSelectionService;
         ComputerManagement = computerManagement;
         UrgencyAllotments = urgencyAllotments;
+        DunnageAliases = dunnageAliases;
 
         ElementTheme = _themeSelectorService.Theme;
         VersionDescription = GetVersionDescription();

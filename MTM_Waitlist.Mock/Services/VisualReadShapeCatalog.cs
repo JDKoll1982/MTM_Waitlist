@@ -291,6 +291,23 @@ public static class VisualReadShapeCatalog
                 new VisualShapeColumn("Location", "nvarchar(64)"),
                 new VisualShapeColumn("PartNumber", "nvarchar(64)")
             ]
+        },
+        new VisualReadShape
+        {
+            Key = "work_order_notes",
+            Module = VisualReadShapeModule.ModuleSetup,
+            SourceScriptRelativePath = "Database/InforVisual/Queues/Module_Setup/Queries/GetWorkOrderNotes.sql",
+            PopulationScriptRelativePath = "Database/InforVisual/Queues/Module_Mock/Populations/work_order_notes_population.sql",
+            InputParameters =
+            (MTM_Waitlist.Mock.Models.VisualShapeParameter[])[
+                new VisualShapeParameter("NormalizedWorkOrder", "nvarchar(30)", IsRequired: true),
+                new VisualShapeParameter("SequenceNumber", "nvarchar(20)", IsRequired: true)
+            ],
+            OutputColumns =
+            (MTM_Waitlist.Mock.Models.VisualShapeColumn[])[
+                new VisualShapeColumn("NoteSource", "nvarchar(20)"),
+                new VisualShapeColumn("NoteText", "nvarchar(max)")
+            ]
         }
     ];
 

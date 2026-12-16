@@ -70,3 +70,20 @@ WHERE scope_type = 'role'
       'role:material_handler',
       'role:production',
       'role:setup');
+
+-- Dunnage note aliases (permission.settings.dunnage_aliases) wrote nine role-scoped rows: reversing just that
+-- addition names the one key and its nine rows, while the full-seed DELETE above already removes them.
+DELETE FROM config_settings_values
+WHERE scope_type = 'role'
+  AND value_type = 'bool'
+  AND setting_key = 'permission.settings.dunnage_aliases'
+  AND scope_key IN (
+      'role:developer',
+      'role:it_department',
+      'role:plant_manager',
+      'role:production_lead',
+      'role:setup_lead',
+      'role:material_handler_lead',
+      'role:material_handler',
+      'role:production',
+      'role:setup');

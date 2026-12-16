@@ -451,6 +451,9 @@
   <data name="Setup_Action_AddDunnage.Content" xml:space="preserve">
     <value>Add Dunnage</value>
   </data>
+  <data name="Setup_Action_CheckWorkOrderNotes.Content" xml:space="preserve">
+    <value>Check Work Order Notes</value>
+  </data>
   <data name="Setup_Action_Refresh.Content" xml:space="preserve">
     <value>Refresh Types</value>
   </data>
@@ -1896,6 +1899,12 @@
   </data>
   <data name="Permission_settings_lugger_arrangement.Gates" xml:space="preserve">
     <value>Manage the luggers and the scrap types each one takes.</value>
+  </data>
+  <data name="Permission_settings_dunnage_aliases.Label" xml:space="preserve">
+    <value>Dunnage note aliases</value>
+  </data>
+  <data name="Permission_settings_dunnage_aliases.Gates" xml:space="preserve">
+    <value>Add and remove the phrases a dunnage part is known by in work-order notes.</value>
   </data>
   <data name="Permission_setup_dunnage_quick_add.Label" xml:space="preserve">
     <value>Quick Add dunnage</value>

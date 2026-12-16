@@ -34,6 +34,7 @@ public sealed class ShapeAdditionNoDowntimeTests
         "part_sequences",
         "part_sequence_state",
         "die_search",
+        "work_order_notes",
     ];
 
     [TestMethod]

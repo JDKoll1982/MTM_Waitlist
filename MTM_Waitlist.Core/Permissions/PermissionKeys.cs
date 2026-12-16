@@ -1,7 +1,7 @@
 namespace MTM_Waitlist.Module_Core.Permissions;
 
 /// <summary>
-/// The twenty-one permission keys, one per gated action. The fifteen originals are spelled exactly as the
+/// The twenty-two permission keys, one per gated action. The fifteen originals are spelled exactly as the
 /// specification's Verbatim Constraints section pins them (FR-045, FR-046); the four added by 010-startup-rebuild
 /// are pinned by the machine-configuration contract's section 5 and plan D11; the one added by
 /// 011-lugger-location-config is pinned by that feature's persistence-and-permission contract, section 4; the one
@@ -77,6 +77,9 @@ public static class PermissionKeys
     /// <summary>Changing the lugger arrangement: the luggers and the scrap types each is assigned to.</summary>
     public const string SettingsLuggerArrangement = "permission.settings.lugger_arrangement";
 
+    /// <summary>Adding or removing the phrases a dunnage part is known by in work-order notes.</summary>
+    public const string SettingsDunnageAliases = "permission.settings.dunnage_aliases";
+
     /// <summary>Quick Add dunnage definitions.</summary>
     public const string SetupDunnageQuickAdd = "permission.setup.dunnage_quick_add";
 
@@ -113,6 +116,7 @@ public static class PermissionKeys
         SettingsLogPanel,
         SettingsSessionLength,
         SettingsLuggerArrangement,
+        SettingsDunnageAliases,
         SetupDunnageQuickAdd,
         SetupWorkCenters,
         AdminUsers,

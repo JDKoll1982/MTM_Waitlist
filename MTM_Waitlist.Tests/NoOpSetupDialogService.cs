@@ -9,5 +9,8 @@ public sealed class NoOpSetupDialogService : ISetupDialogService
 
     public Task<SetupWorkOrderSearchResult?> ShowWorkOrderSearchDialogAsync() => Task.FromResult<SetupWorkOrderSearchResult?>(null);
 
+    public Task<IReadOnlyList<SetupDunnagePart>?> ShowWorkOrderNotesDialogAsync(string normalizedWorkOrder, string sequenceNumber) =>
+        Task.FromResult<IReadOnlyList<SetupDunnagePart>?>(null);
+
     public Task<bool> ConfirmNoDunnageAsync() => Task.FromResult(true);
 }

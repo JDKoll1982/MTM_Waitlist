@@ -27,7 +27,7 @@ public sealed class EmployeeByNumberShapeParityTests
     {
         var shapes = VisualReadShapeCatalog.Create();
 
-        Assert.AreEqual(12, shapes.Count, "FR-090: the count moved from six to seven deliberately, then eight with the work-order search, and twelve with the four generic-request reads");
+        Assert.AreEqual(13, shapes.Count, "FR-090: the count moved from six to seven deliberately, then eight with the work-order search, twelve with the four generic-request reads, and thirteen with the Setup work-order notes read");
         Assert.AreEqual(
             1,
             shapes.Count(shape => string.Equals(shape.Key, ShapeKey, StringComparison.Ordinal)),

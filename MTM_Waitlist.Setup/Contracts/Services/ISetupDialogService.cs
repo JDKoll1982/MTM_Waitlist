@@ -24,6 +24,12 @@ public interface ISetupDialogService
     Task<SetupWorkOrderSearchResult?> ShowWorkOrderSearchDialogAsync();
 
     /// <summary>
+    /// Scans the selected operation's note and the work-order-level note for dunnage matches and shows the
+    /// candidates for the reader to validate. Returns the selected parts, or <c>null</c> when dismissed.
+    /// </summary>
+    Task<IReadOnlyList<SetupDunnagePart>?> ShowWorkOrderNotesDialogAsync(string normalizedWorkOrder, string sequenceNumber);
+
+    /// <summary>
     /// Asks the user whether to continue without selecting dunnage.
     /// Returns <c>true</c> to continue, <c>false</c> to cancel. Returns <c>true</c>
     /// when no XAML root is available (for example a headless test host).

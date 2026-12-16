@@ -129,6 +129,17 @@ SELECT '12. die_search by part number, strongest association first' AS shape;
 CALL sp_visual_die_search_get('VAL-P1');
 
 -- ------------------------------------------------------------
+-- Shape 13: work_order_notes  (added by the Setup dunnage notes scan)
+-- ------------------------------------------------------------
+CALL sp_visual_work_order_notes_refresh(
+    '[{"NormalizedWorkOrder":"VAL-WO","SequenceNumber":"","NoteSource":"WorkOrder","NoteText":"Packing Plan: HALF gaylord"},
+      {"NormalizedWorkOrder":"VAL-WO","SequenceNumber":"20","NoteSource":"Operation","NoteText":"Form parts complete"}]');
+SELECT '13. work_order_notes for operation 20 (order-level and operation notes)' AS shape;
+CALL sp_visual_work_order_notes_get('VAL-WO', '20');
+SELECT '13. work_order_notes for an operation with no note (order-level note only)' AS shape;
+CALL sp_visual_work_order_notes_get('VAL-WO', '900');
+
+-- ------------------------------------------------------------
 -- Cross-shape assertions
 -- ------------------------------------------------------------
 SELECT '7. every mirror is a complete snapshot (a get on an unknown key returns 0 rows, not an error)' AS shape;
@@ -149,7 +160,8 @@ SELECT
     (SELECT COUNT(*) FROM visual_part_matches_result               WHERE is_seed_content = 1) AS s9,
     (SELECT COUNT(*) FROM visual_part_sequences_result             WHERE is_seed_content = 1) AS s10,
     (SELECT COUNT(*) FROM visual_part_sequence_state_result        WHERE is_seed_content = 1) AS s11,
-    (SELECT COUNT(*) FROM visual_die_search_result                 WHERE is_seed_content = 1) AS s12;
+    (SELECT COUNT(*) FROM visual_die_search_result                 WHERE is_seed_content = 1) AS s12,
+    (SELECT COUNT(*) FROM visual_work_order_notes_result           WHERE is_seed_content = 1) AS s13;
 
 SELECT '9. no transient _prev table persists for any shape' AS shape;
 SELECT COUNT(*) AS prev_table_count
@@ -170,7 +182,7 @@ SELECT
     (SELECT COUNT(*) FROM information_schema.routines
       WHERE routine_schema = 'mtm_mock' AND routine_type = 'PROCEDURE'
         AND LEFT(routine_name, 21) = 'sp_visual_read_shape_') AS catalog_procedure_count;
--- Expected: 24 shape procedures (twelve shapes x get + refresh) and 2 catalog procedures.
+-- Expected: 26 shape procedures (thirteen shapes x get + refresh) and 2 catalog procedures.
 
 -- ------------------------------------------------------------
 -- The freshness report must name all twelve shapes, and after the twelve refreshes above every one of them must

@@ -73,6 +73,7 @@ public static class MockServiceRegistrationExtensions
         services.AddSingleton<IVisualReadFallback<VisualPartSequencesRequest, VisualPartSequencesRow>, VisualPartSequencesFallback>();
         services.AddSingleton<IVisualReadFallback<VisualPartSequenceStateRequest, VisualPartSequenceStateRow>, VisualPartSequenceStateFallback>();
         services.AddSingleton<IVisualReadFallback<VisualDieSearchRequest, VisualDieSearchRow>, VisualDieSearchFallback>();
+        services.AddSingleton<IVisualReadFallback<VisualWorkOrderNotesRequest, VisualWorkOrderNotesRow>, VisualWorkOrderNotesFallback>();
 
         // On-demand refresh client (T119). It resolves its endpoint and the user name it presents from the
         // environment first and the MockServiceClient section second; with neither installed it reports

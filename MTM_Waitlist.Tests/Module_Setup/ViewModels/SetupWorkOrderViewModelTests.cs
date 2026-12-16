@@ -220,6 +220,9 @@ public sealed class SetupWorkOrderViewModelTests
 
         public Task<SetupWorkOrderSearchResult?> ShowWorkOrderSearchDialogAsync() => Task.FromResult(WorkOrder);
 
+        public Task<IReadOnlyList<SetupDunnagePart>?> ShowWorkOrderNotesDialogAsync(string normalizedWorkOrder, string sequenceNumber) =>
+            Task.FromResult<IReadOnlyList<SetupDunnagePart>?>(null);
+
         public Task<bool> ConfirmNoDunnageAsync() => Task.FromResult(true);
     }
 

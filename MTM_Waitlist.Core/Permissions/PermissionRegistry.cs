@@ -193,6 +193,13 @@ public static class PermissionRegistry
             Fallback: false,
             new[] { "SettingsViewModel", "LuggerArrangementViewModel" }),
         new Entry(
+            PermissionKeys.SettingsDunnageAliases,
+            LabelResourceKey(PermissionKeys.SettingsDunnageAliases),
+            GatesResourceKey(PermissionKeys.SettingsDunnageAliases),
+            Area.Settings,
+            Fallback: false,
+            new[] { "SettingsViewModel", "DunnageAliasEditorViewModel", "DunnageAliasService" }),
+        new Entry(
             PermissionKeys.SetupDunnageQuickAdd,
             LabelResourceKey(PermissionKeys.SetupDunnageQuickAdd),
             GatesResourceKey(PermissionKeys.SetupDunnageQuickAdd),

@@ -447,6 +447,25 @@ public sealed class VisualReadFallbackParityTests
     }
 
     [TestMethod]
+    public async Task Service_VisualReadFallbackParityTests_WorkOrderNotes_UnreachableServesMirrorThroughShapeProcedure()
+    {
+        var cache = new RecordingMirrorCache(
+        (System.Collections.Generic.Dictionary<string, object?>[])[
+            Row(("NoteSource", "Operation"), ("NoteText", "Packing Plan: 300 pcs per HALF gaylord")),
+        ]);
+        var fallback = new VisualWorkOrderNotesFallback(new FakeVisualQueryExecutor(VisualQueryOutcome.Unreachable("down")), cache);
+
+        var rows = await fallback.ReadAsync(new VisualWorkOrderNotesRequest("WO-076573", "20"));
+
+        Assert.AreEqual(1, rows.Count);
+        Assert.AreEqual("Operation", rows[0].NoteSource);
+        Assert.AreEqual("Packing Plan: 300 pcs per HALF gaylord", rows[0].NoteText);
+        Assert.AreEqual("sp_visual_work_order_notes_get", cache.LastProcedureName);
+        Assert.AreEqual("WO-076573", cache.LastParameters?["p_normalized_work_order"]);
+        Assert.AreEqual("20", cache.LastParameters?["p_sequence_number"]);
+    }
+
+    [TestMethod]
     public async Task Service_VisualReadFallbackParityTests_DieSearch_EmptyLiveAnswerIsNotReplacedByCache()
     {
         var cache = new RecordingMirrorCache((System.Collections.Generic.Dictionary<string, object?>[])[Row(("DieNumber", "SHOULD-NOT-APPEAR"))]);
@@ -484,6 +503,7 @@ public sealed class VisualReadFallbackParityTests
             ("part_sequences", executor => new VisualPartSequencesFallback(executor).ReadAsync(new VisualPartSequencesRequest("P-1"))),
             ("part_sequence_state", executor => new VisualPartSequenceStateFallback(executor).ReadAsync(new VisualPartSequenceStateRequest("P-1", "020"))),
             ("die_search", executor => new VisualDieSearchFallback(executor).ReadAsync(new VisualDieSearchRequest("FGT0602-01"))),
+            ("work_order_notes", executor => new VisualWorkOrderNotesFallback(executor).ReadAsync(new VisualWorkOrderNotesRequest("WO-076573", "20"))),
         };
 
         var violations = new List<string>();

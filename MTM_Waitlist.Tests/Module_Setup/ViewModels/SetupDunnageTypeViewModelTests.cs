@@ -183,6 +183,40 @@ public sealed class SetupDunnageTypeViewModelTests
         Assert.AreEqual(0, state.SelectedDunnageParts.Count);
     }
 
+    [TestMethod]
+    public async Task ViewModel_SetupDunnageTypeViewModelTests_CheckWorkOrderNotes_AddsTheValidatedParts()
+    {
+        var state = new SetupWorkflowState
+        {
+            NormalizedWorkOrder = "WO-076573",
+            SelectedSequence = "20",
+        };
+        var selectedPart = new SetupDunnagePart
+        {
+            Id = "19",
+            TypeId = "1",
+            PartNumber = "Short Gaylords",
+            DisplayName = "Short Gaylords",
+            WaitlistName = "Short Gaylords (>36 Inches)",
+        };
+        var navigation = new RecordingNavigationService();
+        var viewModel = new TestableSetupDunnageTypeViewModel(
+            confirmNoDunnageResult: false,
+            imageSearchPart: null,
+            navigation,
+            new StubSetupWorkflowService(state),
+            dunnageWorkflowService: null!,
+            dialogService: new NoOpSetupDialogService(),
+            notesParts: [selectedPart]);
+
+        await viewModel.CheckWorkOrderNotesCommand.ExecuteAsync(null);
+
+        Assert.AreEqual("WO-076573", ((TestableSetupDunnageTypeViewModel)viewModel).RequestedNotesWorkOrder);
+        Assert.AreEqual("20", ((TestableSetupDunnageTypeViewModel)viewModel).RequestedNotesSequence);
+        Assert.AreEqual(1, state.SelectedDunnageParts.Count);
+        Assert.AreEqual("19", state.SelectedDunnageParts[0].Id);
+    }
+
     private static (TestableSetupDunnageTypeViewModel ViewModel, RecordingNavigationService Navigation) CreateViewModel(SetupWorkflowState? state = null)
     {
         var setupState = state ?? new SetupWorkflowState();
@@ -201,6 +235,7 @@ public sealed class SetupDunnageTypeViewModelTests
     {
         private readonly bool _confirmNoDunnageResult;
         private readonly SetupDunnagePart? _imageSearchPart;
+        private readonly IReadOnlyList<SetupDunnagePart>? _notesParts;
 
         public TestableSetupDunnageTypeViewModel(
             bool confirmNoDunnageResult,
@@ -208,16 +243,31 @@ public sealed class SetupDunnageTypeViewModelTests
             INavigationService navigationService,
             ISetupWorkflowService workflowService,
             IDunnageWorkflowService dunnageWorkflowService,
-            ISetupDialogService dialogService)
+            ISetupDialogService dialogService,
+            IReadOnlyList<SetupDunnagePart>? notesParts = null)
             : base(navigationService, workflowService, dunnageWorkflowService, dialogService)
         {
             _confirmNoDunnageResult = confirmNoDunnageResult;
             _imageSearchPart = imageSearchPart;
+            _notesParts = notesParts;
         }
+
+        public string? RequestedNotesWorkOrder { get; private set; }
+
+        public string? RequestedNotesSequence { get; private set; }
 
         protected override Task<bool> ConfirmNoDunnageAsync() => Task.FromResult(_confirmNoDunnageResult);
 
         protected override Task<SetupDunnagePart?> ShowImageSearchDialogAsync() => Task.FromResult(_imageSearchPart);
+
+        protected override Task<IReadOnlyList<SetupDunnagePart>?> ShowWorkOrderNotesDialogAsync(
+            string normalizedWorkOrder,
+            string sequenceNumber)
+        {
+            RequestedNotesWorkOrder = normalizedWorkOrder;
+            RequestedNotesSequence = sequenceNumber;
+            return Task.FromResult(_notesParts);
+        }
     }
 
     private sealed class StubSetupWorkflowService : ISetupWorkflowService

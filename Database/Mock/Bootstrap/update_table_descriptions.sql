@@ -526,3 +526,29 @@ MODIFY COLUMN location VARCHAR(64) NULL COMMENT 'The part''s primary location on
 MODIFY COLUMN part_number VARCHAR(64) NOT NULL DEFAULT '' COMMENT 'The part this die is associated with.' AFTER location,
 MODIFY COLUMN refreshed_utc DATETIME NOT NULL COMMENT 'UTC time of the refresh that produced this row.',
 MODIFY COLUMN is_seed_content TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 for baseline seed rows; 0 for refreshed content.';
+
+-- ------------------------------------------------------------
+-- Shape 13: work_order_notes
+-- ------------------------------------------------------------
+
+ALTER TABLE visual_work_order_notes_result COMMENT = 'Cached Infor Visual work-order and operation notes (shape 13 mirror); complete snapshot, replaced atomically.';
+
+ALTER TABLE visual_work_order_notes_result
+MODIFY COLUMN id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Surrogate primary key.',
+MODIFY COLUMN normalized_work_order VARCHAR(64) NOT NULL COMMENT 'The canonical work order the notes belong to.',
+MODIFY COLUMN sequence_number VARCHAR(20) NOT NULL DEFAULT '' COMMENT 'The operation sequence for an operation note; empty for a work-order-level note.',
+MODIFY COLUMN note_source VARCHAR(20) NOT NULL COMMENT 'WorkOrder or Operation.',
+MODIFY COLUMN note_text TEXT NULL COMMENT 'The decoded note text.',
+MODIFY COLUMN refreshed_utc DATETIME NOT NULL COMMENT 'UTC time of the refresh that produced this row.',
+MODIFY COLUMN is_seed_content TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 for baseline seed rows; 0 for refreshed content.';
+
+ALTER TABLE visual_work_order_notes_result_stage COMMENT = 'Staging twin used by sp_visual_work_order_notes_refresh for the atomic live-table swap.';
+
+ALTER TABLE visual_work_order_notes_result_stage
+MODIFY COLUMN id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Surrogate primary key.',
+MODIFY COLUMN normalized_work_order VARCHAR(64) NOT NULL COMMENT 'The canonical work order the notes belong to.',
+MODIFY COLUMN sequence_number VARCHAR(20) NOT NULL DEFAULT '' COMMENT 'The operation sequence for an operation note; empty for a work-order-level note.',
+MODIFY COLUMN note_source VARCHAR(20) NOT NULL COMMENT 'WorkOrder or Operation.',
+MODIFY COLUMN note_text TEXT NULL COMMENT 'The decoded note text.',
+MODIFY COLUMN refreshed_utc DATETIME NOT NULL COMMENT 'UTC time of the refresh that produced this row.',
+MODIFY COLUMN is_seed_content TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 for baseline seed rows; 0 for refreshed content.';

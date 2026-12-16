@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="MTM_Waitlist.Module_Setup.Views.SetupWorkOrderNotesDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:models="using:MTM_Waitlist.Module_Setup.Models"
+    mc:Ignorable="d">
+
+    <Grid RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border
+            Grid.Row="0"
+            Padding="16"
+            Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="10">
+            <StackPanel Spacing="4">
+                <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Work order notes" />
+                <StackPanel Orientation="Horizontal" Spacing="24">
+                    <StackPanel Spacing="2">
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" Text="Work order" />
+                        <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{x:Bind ViewModel.WorkOrderText, Mode=OneWay}" />
+                    </StackPanel>
+                    <StackPanel Spacing="2">
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" Text="Sequence" />
+                        <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{x:Bind ViewModel.SequenceText, Mode=OneWay}" />
+                    </StackPanel>
+                </StackPanel>
+                <TextBlock
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Style="{ThemeResource CaptionTextBlockStyle}"
+                    Text="Select the dunnage parts that match the notes. Only the checked lines are added to the current part and sequence."
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+            <ProgressRing
+                Width="18"
+                Height="18"
+                VerticalAlignment="Center"
+                IsActive="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
+            <TextBlock
+                VerticalAlignment="Center"
+                Style="{ThemeResource CaptionTextBlockStyle}"
+                Text="{x:Bind ViewModel.Message, Mode=OneWay}"
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Grid Grid.Row="2" RowSpacing="4">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Padding="16,0" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="44" />
+                    <ColumnDefinition Width="220" />
+                    <ColumnDefinition Width="140" />
+                    <ColumnDefinition Width="170" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Style="{ThemeResource CaptionTextBlockStyle}" Text="" />
+                <TextBlock Grid.Column="1" Style="{ThemeResource CaptionTextBlockStyle}" Text="Dunnage part" />
+                <TextBlock Grid.Column="2" Style="{ThemeResource CaptionTextBlockStyle}" Text="Type" />
+                <TextBlock Grid.Column="3" Style="{ThemeResource CaptionTextBlockStyle}" Text="Matched text" />
+                <TextBlock Grid.Column="4" Style="{ThemeResource CaptionTextBlockStyle}" Text="Note line" />
+            </Grid>
+
+            <ListView
+                AutomationProperties.AutomationId="SetupWorkOrderNotesDialog_Candidates"
+                Grid.Row="1"
+                HorizontalAlignment="Stretch"
+                ItemsSource="{x:Bind ViewModel.Candidates, Mode=OneWay}"
+                SelectionMode="None"
+                ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                ScrollViewer.VerticalScrollBarVisibility="Auto">
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="Padding" Value="8,6" />
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="models:SetupDunnageNoteCandidate">
+                        <Grid ColumnSpacing="12" Padding="8,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="44" />
+                                <ColumnDefinition Width="220" />
+                                <ColumnDefinition Width="140" />
+                                <ColumnDefinition Width="170" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <CheckBox
+                                Grid.Column="0"
+                                VerticalAlignment="Top"
+                                AutomationProperties.Name="{x:Bind PartName}"
+                                IsChecked="{x:Bind IsSelected, Mode=TwoWay}" />
+
+                            <StackPanel Grid.Column="1" Spacing="2">
+                                <TextBlock
+                                    Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                    Text="{x:Bind PartName}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Style="{ThemeResource CaptionTextBlockStyle}"
+                                    Text="{x:Bind PartNumber}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <TextBlock
+                                Grid.Column="2"
+                                VerticalAlignment="Top"
+                                Text="{x:Bind DunnageTypeName}"
+                                TextWrapping="Wrap" />
+
+                            <TextBlock
+                                Grid.Column="3"
+                                VerticalAlignment="Top"
+                                Text="{x:Bind MatchLabel}"
+                                TextWrapping="Wrap" />
+
+                            <StackPanel Grid.Column="4" Spacing="2">
+                                <TextBlock Text="{x:Bind NoteLine}" TextWrapping="Wrap" />
+                                <TextBlock
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Style="{ThemeResource CaptionTextBlockStyle}"
+                                    Text="{x:Bind NoteSourceLabel}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Grid>
+    </Grid>
+</UserControl>

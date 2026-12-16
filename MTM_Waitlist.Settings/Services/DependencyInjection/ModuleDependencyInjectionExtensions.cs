@@ -34,6 +34,7 @@ public static class ModuleDependencyInjectionExtensions
         services.AddTransient<MTM_Waitlist.Module_Settings.ViewModels.RequestItemImagesDialogViewModel>();
         services.AddTransient<MTM_Waitlist.Module_Settings.ViewModels.ComputerEditDialogViewModel>();
         services.AddTransient<MTM_Waitlist.Module_Settings.ViewModels.ComputerManagementViewModel>();
+        services.AddTransient<MTM_Waitlist.Module_Settings.ViewModels.DunnageAliasEditorViewModel>();
 
         // The developer log panel, registered through a factory rather than by constructor selection: its third
         // parameter is the clipboard writer, a delegate the container cannot supply, and the factory is what says

@@ -84,6 +84,7 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
         PermissionKeys.AdminUsers,
         PermissionKeys.AdminPermissions,
         PermissionKeys.SettingsLuggerArrangement,
+        PermissionKeys.SettingsDunnageAliases,
     ];
 
     /// <summary>
@@ -117,6 +118,7 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
         nameof(IsPermissionsEntryVisible),
         nameof(IsPartPicturesEntryVisible),
         nameof(IsLuggerArrangementEntryVisible),
+        nameof(IsDunnageAliasesPanelVisible),
     ];
 
     private readonly IThemeSelectorService _themeSelectorService;
@@ -167,6 +169,8 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
     public ComputerManagementViewModel ComputerManagement { get; }
 
     public UrgencyAllotmentEditorViewModel UrgencyAllotments { get; }
+
+    public DunnageAliasEditorViewModel DunnageAliases { get; }
 
     [ObservableProperty]
     public partial ElementTheme ElementTheme
@@ -642,6 +646,16 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
     }
 
     /// <summary>
+    /// Whether the signed-in person may add or remove the phrases a dunnage part is known by in work-order
+    /// notes, from <c>permission.settings.dunnage_aliases</c> (Admin and Developer only).
+    /// </summary>
+    [ObservableProperty]
+    public partial bool CanManageDunnageAliases
+    {
+        get; set;
+    }
+
+    /// <summary>
     /// Whether the signed-in person may open the developer log panel, from <c>permission.settings.log_panel</c>.
     /// This only keeps the panel out of the tree; the panel's own view model is what enforces the read and the
     /// copy (US5).
@@ -707,7 +721,8 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
         CanManageHotWorkCenters
         || CanReadIgnoredLocations
         || CanManageSessionLength
-        || UrgencyAllotments.CanManageUrgencySettings;
+        || UrgencyAllotments.CanManageUrgencySettings
+        || CanManageDunnageAliases;
 
     /// <summary>Whether the Pictures page is offered: either picture entitlement opens it.</summary>
     public bool IsPicturesSettingsPageAvailable => CanManageImageLocationSettings || CanManageStoragePaths;

@@ -216,6 +216,8 @@ public static partial class ServiceRegistrationExtensions
         services.AddTransient<SetupDunnageImageSearchDialog>();
         services.AddTransient<SetupWorkOrderSearchDialogViewModel>();
         services.AddTransient<SetupWorkOrderSearchDialog>();
+        services.AddTransient<SetupWorkOrderNotesDialogViewModel>();
+        services.AddTransient<SetupWorkOrderNotesDialog>();
         services.AddTransient<SetupWorkOrderPage>();
         services.AddTransient<SetupWorkCenterPage>();
         services.AddTransient<SetupWorkCenterHistoryPage>();

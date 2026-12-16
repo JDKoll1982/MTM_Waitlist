@@ -107,6 +107,24 @@ The top of the page repeats what you are setting up: **WORK CENTER**, **WORK ORD
 > * **Clear All** removes every dunnage assignment for this part and operation, after asking you to confirm.
 > * If you continue with no dunnage, the application asks **`Continue without dunnage?`** — choose **Yes** to carry on or **No** to go back.
 
+### Check the work order notes for dunnage
+
+**Check Work Order Notes** on the **Current Dunnage** card reads the selected operation's note and the work
+order-level note and lists every dunnage part the notes might be asking for. The scan matches the parts'
+own part numbers, waitlist names and dunnage types, plus any aliases configured for them.
+
+1. Choose **Check Work Order Notes**.
+   > **Expected:** **Work Order Notes** opens with the possible matches, the phrase that matched, and the note line it came from.
+2. Tick the lines that really name the dunnage for this job.
+3. Choose **Add Selected**.
+   > **Expected:** The ticked parts are added to **Current Dunnage** (each part once). **Cancel** adds nothing.
+
+> **Notes:**
+> * If no part matches, the window says so rather than adding anything. A note that calls a part something the
+>   catalogue does not use (for example, **HALF gaylord** for **Short Gaylords**) needs an alias before the scan
+>   can find it.
+> * **Aliases** are managed in **Settings → Operations → Dunnage Note Aliases** by Admin and Developer roles.
+
 ### Inside the dunnage search window
 
 **Search Dunnage Parts by Image** shows the plant's dunnage catalogue as pictures, which is how dunnage is

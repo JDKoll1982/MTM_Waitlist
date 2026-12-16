@@ -216,6 +216,52 @@ public partial class SetupDunnageTypeViewModel : ObservableRecipient, INavigatio
         return _dialogService.ShowDunnageImageSearchDialogAsync();
     }
 
+    /// <summary>
+    /// Scans the selected operation note and the work-order-level note for dunnage, lets the reader validate the
+    /// candidate lines, and adds the selected dunnage parts to the current pair.
+    /// </summary>
+    [RelayCommand]
+    private async Task CheckWorkOrderNotesAsync()
+    {
+        var selectedParts = await ShowWorkOrderNotesDialogAsync(
+            State.NormalizedWorkOrder,
+            State.SelectedSequence).ConfigureAwait(true);
+
+        if (selectedParts is null || selectedParts.Count == 0)
+        {
+            return;
+        }
+
+        var addedCount = 0;
+        foreach (var part in selectedParts)
+        {
+            var result = await _workflowService.AddDunnagePartToPairAsync(part).ConfigureAwait(true);
+            if (result.Success)
+            {
+                addedCount++;
+            }
+
+            StatusMessage = result.Message;
+        }
+
+        if (selectedParts.Count > 1)
+        {
+            StatusMessage = $"{addedCount} dunnage part(s) added from the work order notes.";
+        }
+
+        OnPropertyChanged(nameof(CurrentSelectionSummary));
+        OnPropertyChanged(nameof(PairAssignments));
+        OnPropertyChanged(nameof(State));
+    }
+
+    /// <summary>Shows the notes scan window and returns the parts the reader validated, or null when dismissed.</summary>
+    protected virtual Task<IReadOnlyList<SetupDunnagePart>?> ShowWorkOrderNotesDialogAsync(
+        string normalizedWorkOrder,
+        string sequenceNumber)
+    {
+        return _dialogService.ShowWorkOrderNotesDialogAsync(normalizedWorkOrder, sequenceNumber);
+    }
+
     [RelayCommand]
     private async Task RemoveAssignedAsync(SetupDunnagePart? assignedPart)
     {

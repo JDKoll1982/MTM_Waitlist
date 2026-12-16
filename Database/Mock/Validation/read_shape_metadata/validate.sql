@@ -20,7 +20,7 @@ CALL sp_visual_read_shape_metadata_get('work_order_lookup');
 SELECT '3. a requested shape with no artifacts is still reported (half-added detection)' AS step;
 CALL sp_visual_read_shape_metadata_get('definitely_not_a_shape');
 
-SELECT '4. the derived key set matches the twelve expected shapes' AS step;
+SELECT '4. the derived key set matches the thirteen expected shapes' AS step;
 SELECT COUNT(*) AS shape_count
 FROM (
     SELECT DISTINCT SUBSTRING(tb.table_name, 8, CHAR_LENGTH(tb.table_name) - 14) AS shape_key
@@ -31,7 +31,8 @@ FROM (
 WHERE k.shape_key IN ('work_order_lookup', 'operation_sequences', 'subordinate_parts',
                       'inventory_locations', 'disposition_input', 'employee_by_number',
                       'part_warehouse_quantities', 'work_order_search',
-                      'part_matches', 'part_sequences', 'part_sequence_state', 'die_search');
+                      'part_matches', 'part_sequences', 'part_sequence_state', 'die_search',
+                      'work_order_notes');
 
 -- Three shapes are asserted by name as well as counted, because a count of twelve is satisfied by any twelve: these
 -- ask whether the shapes the later features added are present and complete (011's FR-032/FR-033, 012's
@@ -51,6 +52,9 @@ CALL sp_visual_read_shape_metadata_get('part_matches');
 
 SELECT '6d. the generic request die read reports all four artifacts present' AS step;
 CALL sp_visual_read_shape_metadata_get('die_search');
+
+SELECT '6e. the Setup work-order notes read reports all four artifacts present' AS step;
+CALL sp_visual_read_shape_metadata_get('work_order_notes');
 
 -- ------------------------------------------------------------
 -- The freshness report is a separate artifact that must enumerate the shapes by hand, so it is checked here too.

@@ -51,6 +51,21 @@ public sealed class SetupDialogService : ISetupDialogService
     }
 
     /// <inheritdoc />
+    public Task<IReadOnlyList<SetupDunnagePart>?> ShowWorkOrderNotesDialogAsync(
+        string normalizedWorkOrder,
+        string sequenceNumber)
+    {
+        if (TryGetOwnerWindow() is not { } owner)
+        {
+            // No window to own the dialog (for example a headless test host); no dialog can be shown.
+            return Task.FromResult<IReadOnlyList<SetupDunnagePart>?>(null);
+        }
+
+        var dialog = App.GetService<SetupWorkOrderNotesDialog>();
+        return dialog.ShowWindowedAsync(owner, normalizedWorkOrder, sequenceNumber);
+    }
+
+    /// <inheritdoc />
     public async Task<bool> ConfirmNoDunnageAsync()
     {
         if (TryGetOwnerWindow() is not { } owner)

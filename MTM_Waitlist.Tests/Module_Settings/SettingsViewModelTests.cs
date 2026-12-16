@@ -7,6 +7,8 @@ using MTM_Waitlist.Module_Core.Contracts.Services;
 using MTM_Waitlist.Module_Core.Models;
 using MTM_Waitlist.Module_Core.Permissions;
 using MTM_Waitlist.Module_Core.Services;
+using MTM_Waitlist.Module_Setup.Contracts.Services;
+using MTM_Waitlist.Module_Setup.Models;
 using MTM_Waitlist.Module_Shared.Models;
 using MTM_Waitlist.Module_Shared.Services;
 using MTM_Waitlist.Module_Settings.Models;
@@ -1170,6 +1172,9 @@ public sealed class SettingsViewModelTests
         var urgencyAllotments = new UrgencyAllotmentEditorViewModel(
             new UrgencySettingsService(new FakeRequestItemAllottedMinutesStore()),
             new FakeRequestItemObservedTimeService());
+        var dunnageAliases = new DunnageAliasEditorViewModel(
+            new EmptyDunnageAliasService(),
+            new EmptyDunnageCatalogueReader());
 
         // One permission service for both the screen and the ignored-locations service, so a test that opens the
         // write gate opens it on both sides and the refusal the service enforces is the same answer the screen read.
@@ -1186,6 +1191,7 @@ public sealed class SettingsViewModelTests
             person,
             computerManagement,
             urgencyAllotments,
+            dunnageAliases,
             refreshClient ?? new FakeMockServiceRefreshClient(),
             imageStorageConfigurationResolver,
             configSettingsValueService,
@@ -1317,5 +1323,23 @@ public sealed class SettingsViewModelTests
 
         public Task<bool> DeleteComputerAsync(long id, CancellationToken cancellationToken = default)
             => Task.FromResult(true);
+    }
+
+    private sealed class EmptyDunnageAliasService : IDunnageAliasService
+    {
+        public Task<IReadOnlyList<SetupDunnageAlias>> GetAliasesAsync(CancellationToken cancellationToken = default)
+            => Task.FromResult<IReadOnlyList<SetupDunnageAlias>>(Array.Empty<SetupDunnageAlias>());
+
+        public Task<SetupSelectionResult> AddAliasAsync(int dunnagePartId, string alias, CancellationToken cancellationToken = default)
+            => Task.FromResult(new SetupSelectionResult { Success = true });
+
+        public Task<SetupSelectionResult> RemoveAliasAsync(int aliasId, CancellationToken cancellationToken = default)
+            => Task.FromResult(new SetupSelectionResult { Success = true });
+    }
+
+    private sealed class EmptyDunnageCatalogueReader : IDunnageCatalogueReader
+    {
+        public Task<IReadOnlyList<DunnageCataloguePart>> ReadAllAsync(CancellationToken cancellationToken = default)
+            => Task.FromResult<IReadOnlyList<DunnageCataloguePart>>(Array.Empty<DunnageCataloguePart>());
     }
 }

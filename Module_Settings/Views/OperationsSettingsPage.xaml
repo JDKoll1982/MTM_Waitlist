@@ -604,6 +604,122 @@
         </wct:SettingsCard>
     </wct:SettingsExpander.Items>
 </wct:SettingsExpander>
+
+<wct:SettingsExpander
+    AutomationProperties.AutomationId="SettingsPage_DunnageAliasesExpander"
+    x:Name="DunnageAliasesExpander"
+    x:Load="{x:Bind ViewModel.IsDunnageAliasesPanelVisible, Mode=OneWay}"
+    Description="Map phrases used in work order notes to receiving dunnage parts so the work order notes scan can find them. Admin and Developer can edit."
+    Header="Dunnage Note Aliases"
+    HorizontalAlignment="Stretch"
+    IsExpanded="False">
+    <wct:SettingsExpander.HeaderIcon>
+        <FontIcon Glyph="&#xE8A5;" />
+    </wct:SettingsExpander.HeaderIcon>
+
+    <ProgressRing
+        Width="20"
+        Height="20"
+        VerticalAlignment="Center"
+        IsActive="{x:Bind ViewModel.DunnageAliases.IsBusy, Mode=OneWay}" />
+
+    <wct:SettingsExpander.Items>
+        <wct:SettingsCard
+            ContentAlignment="Vertical"
+            HorizontalContentAlignment="Stretch">
+            <Grid RowSpacing="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock
+                    Grid.Row="0"
+                    Style="{StaticResource SettingsDescriptionStyle}"
+                    Text="Add a phrase a work order note may use for a dunnage part (for example, HALF gaylord for Short Gaylords)." />
+
+                <Grid Grid.Row="1" ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="320" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ComboBox
+                        AutomationProperties.AutomationId="SettingsPage_DunnageAliases_PartCombo"
+                        Grid.Column="0"
+                        HorizontalAlignment="Stretch"
+                        DisplayMemberPath="Label"
+                        Header="Dunnage part"
+                        ItemsSource="{x:Bind ViewModel.DunnageAliases.Parts, Mode=OneWay}"
+                        PlaceholderText="Choose a dunnage part"
+                        SelectedItem="{x:Bind ViewModel.DunnageAliases.SelectedPart, Mode=TwoWay}" />
+                    <TextBox
+                        AutomationProperties.AutomationId="SettingsPage_DunnageAliases_AliasBox"
+                        Grid.Column="1"
+                        Header="Alias"
+                        PlaceholderText="Phrase used in notes"
+                        Text="{x:Bind ViewModel.DunnageAliases.NewAlias, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <Button
+                        AutomationProperties.AutomationId="SettingsPage_DunnageAliases_AddButton"
+                        Grid.Column="2"
+                        VerticalAlignment="Bottom"
+                        Command="{x:Bind ViewModel.DunnageAliases.AddAliasCommand}"
+                        Content="Add alias"
+                        Style="{ThemeResource AccentButtonStyle}" />
+                </Grid>
+
+                <Grid Grid.Row="2" ColumnSpacing="12" Margin="0,4,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="180" />
+                        <ColumnDefinition Width="1.2*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Style="{ThemeResource CaptionTextBlockStyle}" Text="Dunnage part" />
+                    <TextBlock Grid.Column="1" Style="{ThemeResource CaptionTextBlockStyle}" Text="Type" />
+                    <TextBlock Grid.Column="2" Style="{ThemeResource CaptionTextBlockStyle}" Text="Alias" />
+                    <TextBlock Grid.Column="3" Style="{ThemeResource CaptionTextBlockStyle}" Text="" />
+                </Grid>
+
+                <ItemsControl
+                    AutomationProperties.AutomationId="SettingsPage_DunnageAliases_List"
+                    Grid.Row="3"
+                    HorizontalContentAlignment="Stretch"
+                    ItemsSource="{x:Bind ViewModel.DunnageAliases.Aliases, Mode=OneWay}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,4" ColumnSpacing="12" HorizontalAlignment="Stretch">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="180" />
+                                    <ColumnDefinition Width="1.2*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{Binding PartDisplayName}" TextWrapping="Wrap" />
+                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{Binding DunnageTypeName}" TextWrapping="Wrap" />
+                                <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{Binding Alias}" TextWrapping="Wrap" />
+                                <Button
+                                    Grid.Column="3"
+                                    VerticalAlignment="Center"
+                                    Content="Remove"
+                                    Command="{Binding ElementName=RootPage, Path=ViewModel.DunnageAliases.RemoveAliasCommand}"
+                                    CommandParameter="{Binding}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock
+                    Grid.Row="3"
+                    Margin="0,8,0,0"
+                    Style="{StaticResource SettingsDescriptionStyle}"
+                    Text="{x:Bind ViewModel.DunnageAliases.StatusMessage, Mode=OneWay}" />
+            </Grid>
+        </wct:SettingsCard>
+    </wct:SettingsExpander.Items>
+</wct:SettingsExpander>
             </StackPanel>
         </Grid>
     </ScrollViewer>

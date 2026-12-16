@@ -40,6 +40,7 @@ public sealed class DialogSizingAuditTests
         "Module_Settings/Views/WorkCenterImagesDialog.xaml",
         "Module_Setup/Views/SetupDunnageImageSearchDialog.xaml",
         "Module_Setup/Views/SetupWorkOrderSearchDialog.xaml",
+        "Module_Setup/Views/SetupWorkOrderNotesDialog.xaml",
         "Module_Waitlist/Views/PartStockDialog.xaml",
     ];
 
