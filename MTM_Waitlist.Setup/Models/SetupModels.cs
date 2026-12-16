@@ -444,6 +444,20 @@ public sealed class SetupSubordinatePart
     /// <summary>The operation sequence this row was read for.</summary>
     public string SequenceNumber { get; set; } = string.Empty;
 
+    /// <summary>
+    /// The operation (sequence) a WIP row stands for: the previous production operation the work order's own part
+    /// comes from. Empty on every other row, and on a finished-goods row, which has no operation to name.
+    /// </summary>
+    public string Operation { get; set; } = string.Empty;
+
+    /// <summary>
+    /// How many locations the database the row's stock derives from holds the part in — the WIP floor for an
+    /// in-process (Yellow) part, Infor Visual for a finished-goods (Green) one, never both. Zero reads
+    /// "Unassigned", one names the location in <see cref="Location"/>, more than one reads "Multiple" and is a
+    /// link to the locations window.
+    /// </summary>
+    public int LocationCount { get; set; }
+
     public string SelectedScrapType { get; set; } = string.Empty;
 
     public bool IsLowStock { get; set; }
@@ -497,7 +511,28 @@ public sealed class SetupSubordinatePart
     /// </remarks>
     public bool ShowsOnHand => !string.Equals(Category, "Die", StringComparison.OrdinalIgnoreCase);
 
-    public string LocationDisplay => string.IsNullOrWhiteSpace(Location) ? "Unassigned" : Location;
+    /// <summary>Whether the part is held in more than one location of the database its stock derives from.</summary>
+    public bool HasMultipleLocations => LocationCount > 1;
+
+    /// <summary>Whether the row names an operation (only a WIP row does).</summary>
+    public bool ShowsOperation => !string.IsNullOrWhiteSpace(Operation);
+
+    /// <summary>The automation name of the locations link inside this row.</summary>
+    public string LocationLinkAutomationId => $"{AutomationIdPrefix}Location_{PartNumber}";
+
+    /// <summary>Whether the location is a link to the locations window (only when there is more than one).</summary>
+    public bool ShowsLocationLink => HasMultipleLocations;
+
+    /// <summary>Whether the location is plain text rather than a link.</summary>
+    public bool ShowsLocationText => !HasMultipleLocations;
+
+    public string LocationDisplay => HasMultipleLocations
+        ? MultipleLocationsLabel
+        : string.IsNullOrWhiteSpace(Location) ? UnassignedLocationLabel : Location;
+
+    private const string MultipleLocationsLabel = "Multiple";
+
+    private const string UnassignedLocationLabel = "Unassigned";
 
     private static string NormalizeCategory(string category)
     {

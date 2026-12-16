@@ -192,7 +192,19 @@ public sealed class SetupWorkflowServiceTests
             lookupService,
             dunnageWorkflowService,
             persistenceService,
-            state);
+            state,
+            new NoOpWorkOrderPartStockService());
+    }
+
+    /// <summary>The WIP-row stock read has its own test; these workflow tests need it to do nothing.</summary>
+    private sealed class NoOpWorkOrderPartStockService : MTM_Waitlist.Module_Setup.Contracts.Services.ISetupWorkOrderPartStockService
+    {
+        public Task ApplyWorkOrderPartStockAsync(
+            string normalizedWorkOrder,
+            string partNumber,
+            string sequenceNumber,
+            IReadOnlyList<SetupSubordinatePart> subordinateParts,
+            CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 
     /// <summary>

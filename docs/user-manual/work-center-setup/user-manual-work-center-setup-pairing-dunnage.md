@@ -162,6 +162,9 @@ recognised on the floor.
 
 1. Check **Job context**: **Work Order**, **Part**, **Sequence**.
 2. Check **Subordinate Parts** — the components, packaging, and tooling this operation consumes, grouped by category with each part's **Location** and **On Hand** (dies do not show a quantity). A **WIP** group names the work order's own part coming from the previous operation, because the part flows from operation to operation; the first production operation and the die shop (sequence 5) show no WIP.
+   * A WIP row also names its **Operation** — the previous production operation the part comes from (operation and sequence are the same thing at the plant) — and its **On Hand** is the WIP floor's stock for the part, not Infor Visual's finished-goods figure. When the floor holds none, the row reads **`Unassigned`** and **0**.
+   * When the WIP floor holds the part in more than one location, the Location reads **`Multiple`**; choose it to open the same locations window the waitlist cards open, listing each location and its quantity.
+   * A part whose operation makes finished goods (a work order whose last operation is an in-house operation, on its last operation) keeps Infor Visual's location and on hand and names no operation. A work order whose last operation is the **outside service** operation is outside service at every sequence, so its part never reads as finished goods.
 3. Check **Dunnage & Scrap** — the assigned dunnage and the **Scrap type** (or **Not recorded**).
 4. Choose **Confirm** to save, or **Edit** to go back.
    > **Expected:** The result page opens.

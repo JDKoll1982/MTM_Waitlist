@@ -125,6 +125,7 @@
                                                         <Grid.ColumnDefinitions>
                                                             <ColumnDefinition Width="Auto" />
                                                             <ColumnDefinition Width="2*" />
+                                                            <ColumnDefinition Width="Auto" />
                                                             <ColumnDefinition Width="2*" />
                                                             <ColumnDefinition Width="*" />
                                                         </Grid.ColumnDefinitions>
@@ -156,12 +157,28 @@
                                                                     TextTrimming="CharacterEllipsis" />
                                                             </dev:AutoScrollView>
                                                         </StackPanel>
-                                                        <StackPanel Grid.Column="2">
+                                                        <!-- The operation a WIP row comes from; operation and sequence are the same thing.
+                                                             Every other row, and a finished-goods row, names none, so the column is not drawn. -->
+                                                        <StackPanel Grid.Column="2" Visibility="{x:Bind ShowsOperation, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                            <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Operation" />
+                                                            <TextBlock Text="{x:Bind Operation}" />
+                                                        </StackPanel>
+                                                        <StackPanel Grid.Column="3">
                                                             <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Location" />
-                                                            <TextBlock Text="{x:Bind LocationDisplay}" />
+                                                            <TextBlock Text="{x:Bind LocationDisplay}" Visibility="{x:Bind ShowsLocationText, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                                            <!-- More than one location in the database the row's stock derives from: "Multiple"
+                                                                 opens the locations window the waitlist cards use. -->
+                                                            <HyperlinkButton
+                                                                AutomationProperties.AutomationId="{x:Bind LocationLinkAutomationId}"
+                                                                AutomationProperties.Name="{x:Bind LocationDisplay}"
+                                                                Click="OnSubordinateLocationsClick"
+                                                                Content="{x:Bind LocationDisplay}"
+                                                                Padding="0"
+                                                                Tag="{x:Bind PartNumber}"
+                                                                Visibility="{x:Bind ShowsLocationLink, Converter={StaticResource BoolToVisibilityConverter}}" />
                                                         </StackPanel>
                                                         <!-- Hidden for dies: they are never inventoried, so a 0 here would read as a stock-out. -->
-                                                        <StackPanel Grid.Column="3" HorizontalAlignment="Right" Visibility="{x:Bind ShowsOnHand, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                        <StackPanel Grid.Column="4" HorizontalAlignment="Right" Visibility="{x:Bind ShowsOnHand, Converter={StaticResource BoolToVisibilityConverter}}">
                                                             <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="On Hand" />
                                                             <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{x:Bind OnHandDisplay}" HorizontalAlignment="Right" />
                                                         </StackPanel>

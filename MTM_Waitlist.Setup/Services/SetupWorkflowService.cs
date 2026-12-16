@@ -33,6 +33,7 @@ public sealed class SetupWorkflowService : ISetupWorkflowService
     private readonly ISubordinatePartService _subordinatePartService;
     private readonly IDunnageWorkflowService _dunnageWorkflowService;
     private readonly ISetupPersistenceService _persistenceService;
+    private readonly ISetupWorkOrderPartStockService _workOrderPartStockService;
 
     public SetupWorkflowState State { get; }
 
@@ -44,7 +45,8 @@ public sealed class SetupWorkflowService : ISetupWorkflowService
         ISubordinatePartService subordinatePartService,
         IDunnageWorkflowService dunnageWorkflowService,
         ISetupPersistenceService persistenceService,
-        SetupWorkflowState state)
+        SetupWorkflowState state,
+        ISetupWorkOrderPartStockService workOrderPartStockService)
     {
         _workOrderValidationService = workOrderValidationService;
         _lookupService = lookupService;
@@ -52,6 +54,7 @@ public sealed class SetupWorkflowService : ISetupWorkflowService
         _dunnageWorkflowService = dunnageWorkflowService;
         _persistenceService = persistenceService;
         State = state;
+        _workOrderPartStockService = workOrderPartStockService;
     }
 
     public Task ResetAsync(CancellationToken cancellationToken = default)
@@ -201,6 +204,18 @@ public sealed class SetupWorkflowService : ISetupWorkflowService
             cancellationToken);
 
         cancellationToken.ThrowIfCancellationRequested();
+
+        // The work order's own part (the WIP row) takes its operation and its stock from the database that owns it
+        // at this operation: the WIP floor for an in-process/outside-service (Yellow) part, Infor Visual for a
+        // finished-goods (Green) one.
+        await _workOrderPartStockService
+            .ApplyWorkOrderPartStockAsync(
+                State.NormalizedWorkOrder,
+                State.SelectedPartNumber,
+                sequenceNumber,
+                subordinateParts,
+                cancellationToken)
+            .ConfigureAwait(true);
         foreach (var subordinatePart in subordinateParts)
         {
             cancellationToken.ThrowIfCancellationRequested();

@@ -137,7 +137,16 @@ SELECT
     LTRIM(RTRIM(r.WorkOrderSplitId)) AS WorkOrderSplitId,
     LTRIM(RTRIM(r.WorkOrderSubId)) AS WorkOrderSubId,
     COALESCE(CAST(NEXT.NextSeq AS nvarchar(10)), '') AS NextSequence,
-    COALESCE(LTRIM(RTRIM(NEXT.NextResourceId)), '') AS NextResourceId
+
+    -- Same as GetPartSequences.sql: a work order whose last operation IS the OUTSIDE_SERVICE operation reports
+    -- that resource as the last operation's next resource, so the part reads outside service at every sequence
+    -- and never as finished goods.
+    COALESCE(
+        NULLIF(LTRIM(RTRIM(NEXT.NextResourceId)), ''),
+        CASE WHEN UPPER(LTRIM(RTRIM(r.ResourceId))) = 'OUTSIDE_SERVICE'
+            THEN LTRIM(RTRIM(r.ResourceId))
+            ELSE ''
+        END) AS NextResourceId
 FROM Ranked AS r
 LEFT JOIN SHOP_RESOURCE AS res
     ON res.ID = r.ResourceId

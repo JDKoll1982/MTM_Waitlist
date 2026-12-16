@@ -124,8 +124,18 @@ Ranked AS
 SELECT TOP (1)
     CAST(r.OperationStatus AS nvarchar(1)) AS OperationStatus,
     CAST(CASE WHEN NEXT.NextSeq IS NULL THEN 1 ELSE 0 END AS int) AS IsLastOperation,
-    COALESCE(LTRIM(RTRIM(NEXT.NextDescription)), '') AS NextResource
+    -- Same rule as GetPartSequences.sql (owner decision, 2026-12-16): a work order whose last operation IS the
+    -- OUTSIDE_SERVICE operation is outside service there too, so that operation names its own OUTSIDE_SERVICE
+    -- resource as the next resource rather than reporting none (which read as finished goods).
+    COALESCE(
+        NULLIF(LTRIM(RTRIM(NEXT.NextDescription)), ''),
+        CASE WHEN UPPER(LTRIM(RTRIM(r.ResourceId))) = 'OUTSIDE_SERVICE'
+            THEN COALESCE(LTRIM(RTRIM(res.DESCRIPTION)), '')
+            ELSE ''
+        END) AS NextResource
 FROM Ranked AS r
+LEFT JOIN SHOP_RESOURCE AS res
+    ON res.ID = LTRIM(RTRIM(r.ResourceId))
 OUTER APPLY
 (
     -- The next operation this work order still has to run, which is what its tag calls the next resource.

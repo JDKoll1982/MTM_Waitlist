@@ -110,8 +110,17 @@ SELECT
     CAST(r.SequenceNo AS nvarchar(20)) AS Sequence,
     CAST(r.OperationStatus AS nvarchar(1)) AS OperationStatus,
     CAST(CASE WHEN NEXT.NextSeq IS NULL THEN 1 ELSE 0 END AS int) AS IsLastOperation,
-    COALESCE(LTRIM(RTRIM(NEXT.NextDescription)), '') AS NextResource
+    -- Same rule as GetPartSequenceState.sql (owner decision, 2026-12-16): the last operation that IS the
+    -- OUTSIDE_SERVICE operation names its own OUTSIDE_SERVICE resource as the next resource.
+    COALESCE(
+        NULLIF(LTRIM(RTRIM(NEXT.NextDescription)), ''),
+        CASE WHEN UPPER(LTRIM(RTRIM(r.ResourceId))) = 'OUTSIDE_SERVICE'
+            THEN COALESCE(LTRIM(RTRIM(res.DESCRIPTION)), '')
+            ELSE ''
+        END) AS NextResource
 FROM Ranked AS r
+LEFT JOIN SHOP_RESOURCE AS res
+    ON res.ID = LTRIM(RTRIM(r.ResourceId))
 OUTER APPLY
 (
     -- The next operation this work order still has to run, which is what its tag calls the next resource.

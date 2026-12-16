@@ -30,6 +30,11 @@
 -- a type of its own, and the step then told the requester that a part the floor holds 573 units of was not
 -- inventoried.
 --
+-- Revised again (owner decision, 2026-12-16): a work order whose last operation IS the OUTSIDE_SERVICE
+-- operation is outside service at every sequence, its last operation included — its part never becomes
+-- finished goods, so it gets no FG label and no Infor Visual stock read. The last operation therefore reports
+-- its own OUTSIDE_SERVICE resource as NextResourceId (see the projection below).
+--
 -- IsLastOperation is 1 when nothing later in the same work order's routing is still to be run, counting a
 -- closed operation as already run. NextResource is the resource the part goes to after this operation, which
 -- is the value a WIP tag shows; it is empty for the last operation, because a finished good has nowhere
@@ -162,7 +167,19 @@ SELECT
     LTRIM(RTRIM(r.WorkOrderSplitId)) AS WorkOrderSplitId,
     LTRIM(RTRIM(r.WorkOrderSubId)) AS WorkOrderSubId,
     COALESCE(CAST(NEXT.NextSeq AS nvarchar(10)), '') AS NextSequence,
-    COALESCE(LTRIM(RTRIM(NEXT.NextResourceId)), '') AS NextResourceId
+
+    -- A work order whose last operation IS the OUTSIDE_SERVICE operation is outside service at that operation
+    -- too, never finished goods (owner decision, 2026-12-16): no finished-goods label and no Infor Visual stock
+    -- read for its part at any sequence. So the last operation reports its own OUTSIDE_SERVICE resource as the
+    -- next resource, and Classify(isLastOperation, OUTSIDE_SERVICE) reads OutsideService rather than
+    -- FinishedGoods. Every other last operation still reports nothing, because a finished good has nowhere
+    -- further to go.
+    COALESCE(
+        NULLIF(LTRIM(RTRIM(NEXT.NextResourceId)), ''),
+        CASE WHEN UPPER(LTRIM(RTRIM(r.ResourceId))) = 'OUTSIDE_SERVICE'
+            THEN LTRIM(RTRIM(r.ResourceId))
+            ELSE ''
+        END) AS NextResourceId
 FROM Ranked AS r
 LEFT JOIN SHOP_RESOURCE AS res
     ON res.ID = r.ResourceId
