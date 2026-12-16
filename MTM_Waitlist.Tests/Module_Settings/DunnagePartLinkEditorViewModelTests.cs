@@ -40,8 +40,9 @@ public sealed class DunnagePartLinkEditorViewModelTests
         Assert.IsFalse(viewModel.Candidates.Single(row => row.PartId == 120).IsLinked);
         Assert.AreEqual("40 x 48 Skids", viewModel.LinkedParts.Single().LinkedDisplayName);
         Assert.AreEqual("Pallets / Skids", viewModel.LinkedParts.Single().LinkedDunnageTypeName);
-        Assert.AreEqual("Short Gaylords (>36 Inches) — Gaylords / Bulk Bins", viewModel.SelectedSource?.Label);
-        Assert.AreEqual(viewModel.SelectedSource?.Label, viewModel.SourceSearchText);
+        Assert.AreEqual("Short Gaylords", viewModel.SelectedSource?.DisplayText, "The picker shows the part number, not the waitlist name.");
+        Assert.AreEqual("Short Gaylords", viewModel.SelectedSource?.ToString(), "A dropdown row renders the part number, not the record's fields.");
+        Assert.AreEqual("Short Gaylords", viewModel.SourceSearchText);
     }
 
     [TestMethod]
@@ -179,9 +180,14 @@ public sealed class DunnagePartLinkEditorViewModelTests
             viewModel.SourceSuggestions.Select(part => part.PartId).ToArray(),
             "The source picker narrows the waitlist dunnage parts by name, part number or category.");
 
+        CollectionAssert.AreEqual(
+            new[] { "40 x 48 Skids", "Corner Boards" },
+            viewModel.SourceSuggestions.Select(part => part.ToString()).ToArray(),
+            "Each suggestion reads as the part's part number.");
+
         viewModel.SubmitSourceQuery("Short Gaylords (>36 Inches)");
         Assert.AreEqual(19, viewModel.SelectedSource?.PartId);
-        Assert.AreEqual("Short Gaylords (>36 Inches) — Gaylords / Bulk Bins", viewModel.SourceSearchText);
+        Assert.AreEqual("Short Gaylords", viewModel.SourceSearchText, "The box shows the chosen part's part number.");
         Assert.AreEqual(0, viewModel.SourceSuggestions.Count, "Choosing a part closes the suggestions.");
 
         viewModel.SourceSearchText = "Short";

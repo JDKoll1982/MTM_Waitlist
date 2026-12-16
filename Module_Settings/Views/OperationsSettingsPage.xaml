@@ -635,6 +635,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
                 <TextBlock
@@ -714,7 +715,7 @@
                 </ItemsControl>
 
                 <TextBlock
-                    Grid.Row="3"
+                    Grid.Row="4"
                     Margin="0,8,0,0"
                     Style="{StaticResource SettingsDescriptionStyle}"
                     Text="{x:Bind ViewModel.DunnageAliases.StatusMessage, Mode=OneWay}" />
@@ -764,11 +765,11 @@
                     HorizontalAlignment="Stretch"
                     Header="Dunnage part"
                     ItemsSource="{x:Bind ViewModel.LinkedDunnageItems.SourceSuggestions, Mode=OneWay}"
-                    PlaceholderText="Type a dunnage part name or category"
+                    PlaceholderText="Type a part number, name or category"
                     QuerySubmitted="OnLinkedDunnageSourceQuerySubmitted"
                     SuggestionChosen="OnLinkedDunnageSourceSuggestionChosen"
                     Text="{x:Bind ViewModel.LinkedDunnageItems.SourceSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                    TextMemberPath="Label" />
+                    TextMemberPath="DisplayText" />
 
                 <Grid Grid.Row="2" Margin="0,4,0,0" ColumnSpacing="20">
                     <Grid.ColumnDefinitions>

@@ -17,8 +17,14 @@ namespace MTM_Waitlist.Module_Settings.ViewModels;
 /// <summary>One dunnage part the linked-items manager offers as a source, or as a part it can be linked to.</summary>
 public sealed record DunnageLinkPartOption(int PartId, string Name, string Category, string PartNumber)
 {
-    /// <summary>How the part reads in the picker: the waitlist name and the category it belongs to.</summary>
-    public string Label => string.IsNullOrWhiteSpace(Category) ? Name : $"{Name} — {Category}";
+    /// <summary>
+    /// What the source picker shows for the part: its part number, falling back to the waitlist name when the
+    /// part number is blank. The dropdown rows render this through <see cref="ToString"/> so the auto-complete
+    /// list reads as part numbers rather than as the record's fields.
+    /// </summary>
+    public string DisplayText => string.IsNullOrWhiteSpace(PartNumber) ? Name : PartNumber;
+
+    public override string ToString() => DisplayText;
 }
 
 /// <summary>One row of the link manager's part table: the part and whether it is linked to the chosen source.</summary>
@@ -177,7 +183,7 @@ public partial class DunnagePartLinkEditorViewModel : ObservableObject
         UpdateSourceSuggestions(value);
 
         if (SelectedSource is not null
-            && !string.Equals(value?.Trim(), SelectedSource.Label, StringComparison.Ordinal))
+            && !string.Equals(value?.Trim(), SelectedSource.DisplayText, StringComparison.Ordinal))
         {
             SelectedSource = null;
         }
@@ -248,7 +254,7 @@ public partial class DunnagePartLinkEditorViewModel : ObservableObject
         _suppressSourceTextChange = true;
         try
         {
-            SourceSearchText = SelectedSource.Label;
+            SourceSearchText = SelectedSource.DisplayText;
         }
         finally
         {
@@ -271,7 +277,7 @@ public partial class DunnagePartLinkEditorViewModel : ObservableObject
         }
 
         var exact = _allParts.FirstOrDefault(part =>
-            string.Equals(part.Label, text, StringComparison.OrdinalIgnoreCase)
+            string.Equals(part.DisplayText, text, StringComparison.OrdinalIgnoreCase)
             || string.Equals(part.Name, text, StringComparison.OrdinalIgnoreCase)
             || string.Equals(part.PartNumber, text, StringComparison.OrdinalIgnoreCase));
         if (exact is not null)
