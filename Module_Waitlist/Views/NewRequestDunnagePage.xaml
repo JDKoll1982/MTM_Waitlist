@@ -54,7 +54,12 @@
                     shared:CardGridSizing.MinimumCardWidth="280">
                     <GridView.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <ItemsWrapGrid HorizontalAlignment="Stretch" Orientation="Horizontal" />
+                            <!--
+                                The card height is fixed here, as it is on the work-centre cards: the picture behind
+                                each card keeps its own natural size (Stretch=None), and without a set height the
+                                card takes the picture's height and grows past the window.
+                            -->
+                            <ItemsWrapGrid HorizontalAlignment="Stretch" ItemHeight="190" Orientation="Horizontal" />
                         </ItemsPanelTemplate>
                     </GridView.ItemsPanel>
                     <GridView.ItemTemplate>
