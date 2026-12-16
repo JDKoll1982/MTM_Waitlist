@@ -183,10 +183,11 @@ The answer must be within the length the item allows, and one of the listed opti
 
 ## 5️⃣ Step 5 — Confirm request
 
-1. Read **Request summary**: **Work Center**, **Category**, **Item**, and **Details** — one line per request that will be raised.
-2. Read the part block and, for a coil request, the **Coil details** block.
-3. If more than one request will be raised, read the notice **`This will raise N requests — one for each die you chose.`**
-4. Choose **Submit**.
+1. Read **Print Production Label** (shown when the request picks up the job's part): **Label** names the label the part prints on, and the four tiles beside it show **Work Order**, **Operation (Sequence)**, and, when the job continues, **Next Operation** and **Next Resource ID**. **Print Label** (top-right of the card) opens the label prompt.
+2. Read **Request summary**: **Work Center**, **Category**, **Item**, the part, and **Details** — one line per request that will be raised.
+3. For a coil request, read the **Coil details** block.
+4. If more than one request will be raised, read the notice **`This will raise N requests — one for each die you chose.`**
+5. Choose **Submit**.
    > **Expected:** The request is written and the Complete step opens.
 
 > **Job changed mid-request?** If the job changed while you were filling the request in, the request is refused with **`The selected work center no longer has an active setup job. Please restart the request against the current job.`** Start again from the work center.
