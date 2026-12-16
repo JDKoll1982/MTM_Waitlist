@@ -340,8 +340,10 @@ public sealed class SetupWorkflowService : ISetupWorkflowService
         }
 
         // The linked non-inventoried parts are one hop only: a linked part's own links are not followed, and a
-        // link is one way, so adding the linked part on its own does not bring the source with it.
-        var linkedParts = await GetLinkedDunnagePartsAsync(part, cancellationToken).ConfigureAwait(false);
+        // link is one way, so adding the linked part on its own does not bring the source with it. The link read
+        // resumes on the caller's context on purpose: the pair list is bound to the screen, so adding a linked
+        // part to it from a worker thread ends the process.
+        var linkedParts = await GetLinkedDunnagePartsAsync(part, cancellationToken).ConfigureAwait(true);
         foreach (var linkedPart in linkedParts)
         {
             if (!State.SelectedDunnageParts.Any(existing => string.Equals(existing.Id, linkedPart.Id, StringComparison.OrdinalIgnoreCase)))
@@ -384,7 +386,7 @@ public sealed class SetupWorkflowService : ISetupWorkflowService
 
         try
         {
-            var links = await _dunnagePartLinkService.GetLinksAsync(cancellationToken).ConfigureAwait(false);
+            var links = await _dunnagePartLinkService.GetLinksAsync(cancellationToken).ConfigureAwait(true);
             var linkedIds = links
                 .Where(link => link.SourceDunnagePartId == sourceId)
                 .Select(link => link.LinkedDunnagePartId)
@@ -397,7 +399,7 @@ public sealed class SetupWorkflowService : ISetupWorkflowService
                 return Array.Empty<SetupDunnagePart>();
             }
 
-            var catalogue = await _dunnageWorkflowService.GetAllDunnagePartsAsync(cancellationToken).ConfigureAwait(false);
+            var catalogue = await _dunnageWorkflowService.GetAllDunnagePartsAsync(cancellationToken).ConfigureAwait(true);
             var linkedParts = new List<SetupDunnagePart>();
             foreach (var linkedId in linkedIds)
             {

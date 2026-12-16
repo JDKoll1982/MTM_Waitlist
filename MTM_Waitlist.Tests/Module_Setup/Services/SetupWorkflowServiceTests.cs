@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using MTM_Waitlist.Module_Core.Contracts.Services;
@@ -226,6 +228,65 @@ public sealed class SetupWorkflowServiceTests
         Assert.AreEqual("Dunnage part 'Short Gaylords (>36 Inches)' added to the job.", result.Message);
     }
 
+    /// <summary>
+    /// The pair list is bound to the screen, so the linked-part expansion must come back to the caller's context
+    /// before it adds a linked part. Resuming on a worker thread ended the running application (0xC000027B) as
+    /// soon as a dunnage part with a linked part was added.
+    /// </summary>
+    [TestMethod]
+    public void Service_SetupWorkflowServiceTests_AddDunnagePartToPairAsync_ResumesOnTheCallersContextBeforeAddingALinkedPart()
+    {
+        var source = Part("19", "Short Gaylords (>36 Inches)", "Short Gaylords", "Gaylords / Bulk Bins");
+        var linked = Part("109", "40 x 48 Skids", "40 x 48 Skids", "Pallets / Skids");
+        var gate = new TaskCompletionSource<IReadOnlyList<SetupDunnagePartLink>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var service = CreateService(
+            new GatedDunnagePartLinkService(gate.Task),
+            new FakeDunnageWorkflowService([source, linked]));
+
+        var callerThread = Environment.CurrentManagedThreadId;
+        int? linkedAddedThread = null;
+        service.State.SelectedDunnageParts.CollectionChanged += (_, args) =>
+        {
+            if (args.NewItems?.OfType<SetupDunnagePart>().Any(part => part.Id == "109") == true)
+            {
+                linkedAddedThread = Environment.CurrentManagedThreadId;
+            }
+        };
+
+        var previous = SynchronizationContext.Current;
+        var context = new QueueSynchronizationContext();
+        SynchronizationContext.SetSynchronizationContext(context);
+        try
+        {
+            var task = service.AddDunnagePartToPairAsync(source);
+
+            gate.SetResult([new SetupDunnagePartLink { Id = 1, SourceDunnagePartId = 19, LinkedDunnagePartId = 109 }]);
+
+            var deadline = DateTime.UtcNow.AddSeconds(10);
+            while (!task.IsCompleted && DateTime.UtcNow < deadline)
+            {
+                if (!context.TryRunOne())
+                {
+                    Thread.Sleep(5);
+                }
+            }
+
+            Assert.IsTrue(task.IsCompleted, "Adding the part completes once the caller's context is pumped.");
+            var result = task.GetAwaiter().GetResult();
+            Assert.IsTrue(result.Success);
+            Assert.IsTrue(context.PostedCount > 0, "The link read posts its continuation back to the caller's context.");
+            Assert.AreEqual(
+                callerThread,
+                linkedAddedThread,
+                "The linked part is added on the caller's context, not on a worker thread.");
+            CollectionAssert.AreEqual(new[] { "19", "109" }, service.State.SelectedDunnageParts.Select(part => part.Id).ToArray());
+        }
+        finally
+        {
+            SynchronizationContext.SetSynchronizationContext(previous);
+        }
+    }
+
     private static SetupDunnagePart Part(string id, string waitlistName, string partNumber, string typeName) => new()
     {
         Id = id,
@@ -321,6 +382,47 @@ public sealed class SetupWorkflowServiceTests
 
         public Task<SetupSelectionResult> RemoveLinkAsync(int linkId, CancellationToken cancellationToken = default) =>
             Task.FromResult(new SetupSelectionResult { Success = true });
+    }
+
+    /// <summary>A link read that completes only when the test lets it, so the continuation's thread can be watched.</summary>
+    private sealed class GatedDunnagePartLinkService : IDunnagePartLinkService
+    {
+        private readonly Task<IReadOnlyList<SetupDunnagePartLink>> _links;
+
+        public GatedDunnagePartLinkService(Task<IReadOnlyList<SetupDunnagePartLink>> links) => _links = links;
+
+        public Task<IReadOnlyList<SetupDunnagePartLink>> GetLinksAsync(CancellationToken cancellationToken = default) => _links;
+
+        public Task<SetupSelectionResult> AddLinkAsync(int sourceDunnagePartId, int linkedDunnagePartId, CancellationToken cancellationToken = default) =>
+            Task.FromResult(new SetupSelectionResult { Success = true });
+
+        public Task<SetupSelectionResult> RemoveLinkAsync(int linkId, CancellationToken cancellationToken = default) =>
+            Task.FromResult(new SetupSelectionResult { Success = true });
+    }
+
+    /// <summary>A single-threaded synchronization context a test pumps by hand, standing in for the UI thread.</summary>
+    private sealed class QueueSynchronizationContext : SynchronizationContext
+    {
+        private readonly ConcurrentQueue<(SendOrPostCallback Callback, object? State)> _queue = new();
+
+        public int PostedCount { get; private set; }
+
+        public override void Post(SendOrPostCallback d, object? state)
+        {
+            PostedCount++;
+            _queue.Enqueue((d, state));
+        }
+
+        public bool TryRunOne()
+        {
+            if (_queue.TryDequeue(out var item))
+            {
+                item.Callback(item.State);
+                return true;
+            }
+
+            return false;
+        }
     }
 
     /// <summary>A dunnage catalogue the test owns, so the linked-parts expansion is proved without a store read.</summary>
