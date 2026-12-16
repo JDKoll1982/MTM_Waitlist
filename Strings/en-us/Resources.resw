@@ -981,6 +981,15 @@
   <data name="NewRequest_Category_BackButton.Content" xml:space="preserve">
     <value>Back</value>
   </data>
+  <data name="NewRequest_Category_ContinueButton.Content" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="NewRequest_Category_Other_Prompt.Text" xml:space="preserve">
+    <value>Enter a short description</value>
+  </data>
+  <data name="NewRequest_Category_Other_AnswerIncomplete.Text" xml:space="preserve">
+    <value>Answer the question above to continue.</value>
+  </data>
   <data name="NewRequest_Item_Title.Text" xml:space="preserve">
     <value>New Request - Choose Item</value>
   </data>

@@ -26,6 +26,7 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
             <StackPanel
@@ -44,6 +45,12 @@
                     TextWrapping="WrapWholeWords" />
                 <TextBlock Style="{StaticResource SetupPageSubtitleStyle}" Text="{x:Bind ViewModel.WorkCenterText, Mode=OneWay}" />
                 <TextBlock Style="{StaticResource SetupPageSubtitleStyle}" Text="{x:Bind ViewModel.PromptText, Mode=OneWay}" />
+                <TextBlock
+                    Margin="0,4,0,0"
+                    Style="{StaticResource RequestDialogCaptionStyle}"
+                    Text="{x:Bind ViewModel.UnavailableMessage, Mode=OneWay}"
+                    TextWrapping="WrapWholeWords"
+                    Visibility="{x:Bind ViewModel.IsUnavailableVisible, Mode=OneWay}" />
             </StackPanel>
 
             <!--
@@ -170,8 +177,34 @@
                 </Grid>
             </Grid>
 
+            <!--
+                The question the Other category asks, in the words its stored row declares. Every other category
+                offers items instead, so this block is collapsed for them and the step leaves on the card's click.
+            -->
             <StackPanel
                 Grid.Row="2"
+                Spacing="8"
+                Visibility="{x:Bind ViewModel.QuestionVisibility, Mode=OneWay}">
+                <TextBlock
+                    Text="{x:Bind ViewModel.DescriptionPrompt, Mode=OneWay}"
+                    TextWrapping="Wrap"
+                    Style="{StaticResource BodyStrongTextBlockStyle}" />
+                <TextBox
+                    x:Name="DescriptionBox"
+                    AutomationProperties.Name="{x:Bind ViewModel.DescriptionPrompt, Mode=OneWay}"
+                    KeyDown="OnDescriptionKeyDown"
+                    MaxLength="{x:Bind ViewModel.DescriptionMaxLength, Mode=OneWay}"
+                    Text="{x:Bind ViewModel.Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock
+                    Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                    Text="{x:Bind ViewModel.AnswerIncompleteText, Mode=OneWay}"
+                    TextWrapping="Wrap"
+                    Visibility="{x:Bind ViewModel.IncompleteVisibility, Mode=OneWay}"
+                    Style="{StaticResource CaptionTextBlockStyle}" />
+            </StackPanel>
+
+            <StackPanel
+                Grid.Row="3"
                 HorizontalAlignment="Left"
                 Style="{StaticResource SetupActionBarStyle}">
                 <Button
@@ -180,6 +213,13 @@
                     Content="Back"
                     ContentTemplate="{StaticResource ActionBarBackTemplate}"
                     Command="{x:Bind ViewModel.BackCommand}" />
+                <Button
+                    AutomationProperties.AutomationId="NewRequestJobTypePage_ContinueButton"
+                    x:Uid="NewRequest_Category_ContinueButton"
+                    Content="Continue"
+                    ContentTemplate="{StaticResource ActionBarContinueTemplate}"
+                    Command="{x:Bind ViewModel.ContinueCommand}"
+                    Visibility="{x:Bind ViewModel.ShowsContinue, Mode=OneWay}" />
             </StackPanel>
         </Grid>
     </ScrollViewer>

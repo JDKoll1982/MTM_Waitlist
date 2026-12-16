@@ -24,7 +24,6 @@ public sealed class NewRequestWizardAdvanceMarkupTests
     private static readonly string[] s_choiceSteps =
     [
         "NewRequestWorkCenterPage.xaml",
-        "NewRequestJobTypePage.xaml",
         "NewRequestItemPage.xaml",
         "NewRequestDetailsPage.xaml",
         "NewRequestDunnagePage.xaml",
@@ -41,6 +40,29 @@ public sealed class NewRequestWizardAdvanceMarkupTests
                 Regex.IsMatch(markup, @"Command=""\{x:Bind ViewModel\.ContinueCommand\}"""),
                 $"{step} still offers a Continue button, so the step asks for an action its choice already performs.");
         }
+    }
+
+    /// <summary>
+    /// The category step's Continue exists only beside the description the Other category asks for, matching the
+    /// generic request's category step; every other category still advances on its card's click.
+    /// </summary>
+    [TestMethod]
+    public void UI_NewRequestWizardAdvanceMarkupTests_CategoryStep_ContinueAppearsOnlyForTheOtherDescription()
+    {
+        var markup = ReadMarkup("NewRequestJobTypePage.xaml");
+
+        Assert.IsTrue(
+            Regex.IsMatch(markup, @"Command=""\{x:Bind ViewModel\.ContinueCommand\}"""),
+            "The Other category needs a Continue button beside its description.");
+        Assert.IsTrue(
+            Regex.IsMatch(markup, @"Visibility=""\{x:Bind ViewModel\.ShowsContinue, Mode=OneWay\}"""),
+            "And the button is shown only when the chosen category asks a question here.");
+        Assert.IsTrue(
+            Regex.IsMatch(markup, @"Text=""\{x:Bind ViewModel\.Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged\}"""),
+            "The step collects the description the Other category asks for.");
+        Assert.IsTrue(
+            Regex.IsMatch(markup, @"KeyDown=""OnDescriptionKeyDown"""),
+            "Enter in the description leaves for the review step.");
     }
 
     [TestMethod]

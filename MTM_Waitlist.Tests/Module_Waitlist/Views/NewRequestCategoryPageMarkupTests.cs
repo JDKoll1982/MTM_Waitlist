@@ -101,6 +101,25 @@ public sealed class NewRequestCategoryPageMarkupTests
             "the choice itself is the view model's, so the page only hands the clicked card over");
     }
 
+    [TestMethod]
+    public void UI_NewRequestCategoryPageMarkupTests_TheContinueButton_AppearsOnlyBesideTheDescriptionTheOtherCategoryAsks()
+    {
+        var markup = ReadMarkup();
+
+        StringAssert.Contains(
+            markup,
+            @"Visibility=""{x:Bind ViewModel.ShowsContinue, Mode=OneWay}""",
+            "Continue appears only when the chosen category asks a question here");
+        StringAssert.Contains(
+            markup,
+            @"Text=""{x:Bind ViewModel.Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}""",
+            "the Other category collects its description on this step, as the generic flow does");
+        StringAssert.Contains(
+            markup,
+            @"KeyDown=""OnDescriptionKeyDown""",
+            "Enter in the description leaves for the review step");
+    }
+
     private static string ReadMarkup() =>
         File.ReadAllText(Path.Combine(RepositoryPatternScan.FindRepositoryRoot(), PagePath));
 

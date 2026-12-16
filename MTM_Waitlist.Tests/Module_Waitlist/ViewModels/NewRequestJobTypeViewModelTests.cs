@@ -1,3 +1,4 @@
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -8,6 +9,7 @@ using MTM_Waitlist.Module_Settings.Services;
 using MTM_Waitlist.Module_Waitlist.Models;
 using MTM_Waitlist.Module_Waitlist.Services;
 using MTM_Waitlist.Module_Waitlist.ViewModels;
+using MTM_Waitlist.Tests.Module_Settings;
 
 namespace MTM_Waitlist.Tests.Module_Waitlist.ViewModels;
 
@@ -168,6 +170,95 @@ public sealed class NewRequestJobTypeViewModelTests
     }
 
     [TestMethod]
+    public async Task ViewModel_NewRequestJobTypeViewModelTests_SelectCategory_OtherAsksForTheDescriptionBeforeLeaving()
+    {
+        var navigation = new RecordingNavigationService();
+        var viewModel = CreateViewModel(navigation: navigation, availability: RequestJobPartAvailability.All);
+        await viewModel.OnNavigatedToAsync(new NewRequestFlowState { WorkCenter = "100-03" });
+
+        await WaitUntilAsync(() => !viewModel.IsLoading && viewModel.Options.Count > 0);
+        var other = viewModel.Options.Single(item => item.Category == RequestCategory.Other);
+        viewModel.SelectOptionCommand.Execute(other);
+
+        Assert.AreEqual(0, navigation.Navigations.Count, "the Other category asks a question here, so its click cannot leave the step");
+        Assert.AreEqual(Visibility.Visible, viewModel.QuestionVisibility, "the description box is drawn");
+        Assert.IsTrue(viewModel.ShowsContinue, "and Continue is the way on beside it");
+        Assert.IsFalse(viewModel.ContinueCommand.CanExecute(null), "a request that is only a description cannot leave without one");
+
+        viewModel.Description = "    ";
+        Assert.IsFalse(viewModel.ContinueCommand.CanExecute(null), "spaces are not a description");
+
+        viewModel.Description = "the standing desk by the window";
+        Assert.IsTrue(viewModel.ContinueCommand.CanExecute(null), "the description is the answer");
+    }
+
+    [TestMethod]
+    public async Task ViewModel_NewRequestJobTypeViewModelTests_Continue_OtherRecordsTheDescriptionAndOpensTheConfirmation()
+    {
+        var navigation = new RecordingNavigationService();
+        var viewModel = CreateViewModel(navigation: navigation, availability: RequestJobPartAvailability.All);
+        var state = new NewRequestFlowState { WorkCenter = "100-03" };
+        await viewModel.OnNavigatedToAsync(state);
+
+        await WaitUntilAsync(() => !viewModel.IsLoading && viewModel.Options.Count > 0);
+        viewModel.SelectOptionCommand.Execute(viewModel.Options.Single(item => item.Category == RequestCategory.Other));
+        viewModel.Description = "  the standing desk by the window  ";
+        viewModel.ContinueCommand.Execute(null);
+
+        Assert.AreEqual(RequestCategory.Other, state.Category);
+        Assert.AreEqual("other", state.Item!.Id, "the description is the Other item, so it records that item's code");
+        Assert.IsNotNull(state.ItemConfiguration, "the item's stored behaviour travels with it to the confirmation");
+        Assert.AreEqual(
+            "the standing desk by the window",
+            state.InputValue,
+            "and the words the requester wrote, without the spaces around them");
+        Assert.AreEqual(NewRequestStepRoutes.Summary, navigation.Navigations.Single().PageKey);
+        Assert.AreSame(state, navigation.Navigations.Single().Parameter);
+    }
+
+    [TestMethod]
+    public async Task ViewModel_NewRequestJobTypeViewModelTests_Continue_OtherWithMissingConfigurationReportsItAndStays()
+    {
+        var navigation = new RecordingNavigationService();
+        var unconfigured = new FakeRequestItemConfigurationService();
+        var viewModel = CreateViewModel(navigation: navigation, availability: RequestJobPartAvailability.All, configurationService: unconfigured);
+        var state = new NewRequestFlowState { WorkCenter = "100-03" };
+        await viewModel.OnNavigatedToAsync(state);
+
+        await WaitUntilAsync(() => !viewModel.IsLoading && viewModel.Options.Count > 0);
+        viewModel.SelectOptionCommand.Execute(viewModel.Options.Single(item => item.Category == RequestCategory.Other));
+        viewModel.Description = "the standing desk by the window";
+        viewModel.ContinueCommand.Execute(null);
+
+        Assert.IsTrue(viewModel.IsUnavailableVisible);
+        Assert.IsFalse(string.IsNullOrWhiteSpace(viewModel.UnavailableMessage));
+        Assert.AreEqual(0, navigation.Navigations.Count);
+        Assert.IsNull(state.Item, "an unusable configuration must not be written onto the flow state");
+    }
+
+    [TestMethod]
+    public async Task ViewModel_NewRequestJobTypeViewModelTests_OnNavigatedTo_ReturningToReviewRestoresTheOtherDescription()
+    {
+        var navigation = new RecordingNavigationService();
+        var viewModel = CreateViewModel(navigation: navigation, availability: RequestJobPartAvailability.All);
+        var state = new NewRequestFlowState
+        {
+            WorkCenter = "100-03",
+            Category = RequestCategory.Other,
+            Item = RequestItemCatalog.FindById("other"),
+            InputValue = "the standing desk by the window",
+        };
+
+        await viewModel.OnNavigatedToAsync(state);
+
+        await WaitUntilAsync(() => !viewModel.IsLoading && viewModel.Options.Count > 0);
+        Assert.AreEqual("the standing desk by the window", viewModel.Description);
+        Assert.AreEqual(Visibility.Visible, viewModel.QuestionVisibility);
+        Assert.IsTrue(viewModel.Options.Single(item => item.Category == RequestCategory.Other).IsSelected);
+        Assert.IsTrue(viewModel.ContinueCommand.CanExecute(null));
+    }
+
+    [TestMethod]
     public async Task ViewModel_NewRequestJobTypeViewModelTests_Back_LeavesTheStep()
     {
         var navigation = new RecordingNavigationService();
@@ -183,11 +274,31 @@ public sealed class NewRequestJobTypeViewModelTests
     private static NewRequestJobTypeViewModel CreateViewModel(
         RecordingNavigationService? navigation = null,
         RequestJobPartAvailability? availability = null,
-        WaitlistCoilInfo? coil = null)
+        WaitlistCoilInfo? coil = null,
+        IRequestItemConfigurationService? configurationService = null)
         => new(
             navigation ?? new RecordingNavigationService(),
             new FakeNewRequestFlowService(availability ?? RequestJobPartAvailability.All),
-            new FakeCoilService(coil ?? new WaitlistCoilInfo { HasCoil = true, CoilNumber = "COIL-204" }));
+            new FakeCoilService(coil ?? new WaitlistCoilInfo { HasCoil = true, CoilNumber = "COIL-204" }),
+            configurationService ?? ConfiguredOther());
+
+    private static FakeRequestItemConfigurationService ConfiguredOther()
+    {
+        var configurations = new FakeRequestItemConfigurationService();
+        configurations.Configure(new RequestItemConfiguration
+        {
+            Item = "other",
+            Category = "Other",
+            ControlFlow = RequestItemConfiguration.CollectInputThenConfirm,
+            RequiresAnswer = true,
+            AnswerValueType = RequestItemValueType.Text,
+            PromptText = "Enter a short description",
+            MinLength = 5,
+            MaxLength = 200,
+            AllottedMinutes = 15,
+        });
+        return configurations;
+    }
 
     private static async Task WaitUntilAsync(Func<bool> condition, int timeoutMs = 3000)
     {

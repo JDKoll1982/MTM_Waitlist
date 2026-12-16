@@ -38,6 +38,8 @@ Each card shows the work center's picture, its name, and its current job, part n
 1. Read the current coil line above the categories if one appears.
 2. Choose the category you need.
    > **Expected:** The item step opens. The categories offered are the ones this job actually has items for.
+3. For **Other**, type a short description in the box on this step and choose **Continue** (or press `Enter`).
+   > **Expected:** The **Confirm** step opens. The request is recorded as **Other** with your description as its answer, and the item and Details steps are skipped. The caution **`Answer the question above to continue.`** means the description is still needed.
 
 Each card shows its glyph, its name, and how many options it holds.
 
@@ -79,6 +81,8 @@ a supervisor needs to check it:
    > * Otherwise the **Details** step opens, or **Confirm** directly when the item asks nothing.
 
 > **Note:** An item that cannot be used stops on this page and says why — for example that its question is not configured yet and a supervisor needs to check it.
+
+> **Note:** The **Other** category does not open this step: its description is asked on the Category step.
 
 ---
 
