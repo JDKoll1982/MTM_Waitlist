@@ -15,6 +15,25 @@ using MTM_Waitlist.Module_Shared.Dialogs;
 
 namespace MTM_Waitlist.Module_Setup.ViewModels;
 
+/// <summary>
+/// What a status line is saying, so the screen can colour it: a confirmation of something done, a notice that
+/// something was looked for and not found, a refusal or fault, or a plain note.
+/// </summary>
+public enum SetupStatusKind
+{
+    /// <summary>A plain note or an empty state: the normal secondary text colour.</summary>
+    Neutral,
+
+    /// <summary>A confirmation that something was done: green.</summary>
+    Success,
+
+    /// <summary>Something was looked for and not found: amber.</summary>
+    Warning,
+
+    /// <summary>A refusal or a fault: red.</summary>
+    Error,
+}
+
 public partial class SetupDunnageTypeViewModel : ObservableRecipient, INavigationAware
 {
     /// <summary>
@@ -77,6 +96,40 @@ public partial class SetupDunnageTypeViewModel : ObservableRecipient, INavigatio
     {
         get; set;
     } = string.Empty;
+
+    /// <summary>What the status line is saying, which is what decides its colour.</summary>
+    [ObservableProperty]
+    public partial SetupStatusKind StatusMessageKind
+    {
+        get; set;
+    } = SetupStatusKind.Neutral;
+
+    public bool IsStatusMessageSuccess => StatusMessageKind == SetupStatusKind.Success;
+
+    public bool IsStatusMessageWarning => StatusMessageKind == SetupStatusKind.Warning;
+
+    public bool IsStatusMessageError => StatusMessageKind == SetupStatusKind.Error;
+
+    public bool IsStatusMessageNeutral => StatusMessageKind == SetupStatusKind.Neutral;
+
+    partial void OnStatusMessageKindChanged(SetupStatusKind value)
+    {
+        OnPropertyChanged(nameof(IsStatusMessageSuccess));
+        OnPropertyChanged(nameof(IsStatusMessageWarning));
+        OnPropertyChanged(nameof(IsStatusMessageError));
+        OnPropertyChanged(nameof(IsStatusMessageNeutral));
+    }
+
+    /// <summary>Records the status line's text and what kind of status it is, so the screen colours it to match.</summary>
+    private void SetStatusMessage(string message, SetupStatusKind kind)
+    {
+        StatusMessage = message;
+        StatusMessageKind = kind;
+    }
+
+    /// <summary>Records a service outcome: a success is a confirmation, anything else is a refusal or fault.</summary>
+    private void SetStatusMessage(SetupSelectionResult result) =>
+        SetStatusMessage(result.Message, result.Success ? SetupStatusKind.Success : SetupStatusKind.Error);
 
     public SetupWorkflowState State => _workflowService.State;
 
@@ -185,12 +238,13 @@ public partial class SetupDunnageTypeViewModel : ObservableRecipient, INavigatio
             AppLog.Info("SetupDunnageTypeVm", $"OnNavigatedTo final scrap selection applied. SelectedScrapType='{State.SelectedScrapType}'.");
 
             StatusMessage = State.StatusMessage;
+            StatusMessageKind = SetupStatusKind.Neutral;
 
-            if (State.DunnageTypes.Count == 0)
+            if (State.DunnageTypes.Count == 0 && string.IsNullOrWhiteSpace(StatusMessage))
             {
-                StatusMessage = string.IsNullOrWhiteSpace(StatusMessage)
-                    ? "No receiving dunnage definitions are available for this part and sequence."
-                    : StatusMessage;
+                SetStatusMessage(
+                    "No receiving dunnage definitions are available for this part and sequence.",
+                    SetupStatusKind.Warning);
             }
 
             OnPropertyChanged(nameof(PageTitle));
@@ -233,7 +287,7 @@ public partial class SetupDunnageTypeViewModel : ObservableRecipient, INavigatio
         }
 
         var result = await _workflowService.AddDunnagePartToPairAsync(selectedPart).ConfigureAwait(true);
-        StatusMessage = result.Message;
+        SetStatusMessage(result);
         OnPropertyChanged(nameof(CurrentSelectionSummary));
         OnPropertyChanged(nameof(PairAssignments));
         OnPropertyChanged(nameof(State));
@@ -273,12 +327,14 @@ public partial class SetupDunnageTypeViewModel : ObservableRecipient, INavigatio
                 addedCount++;
             }
 
-            StatusMessage = result.Message;
+            SetStatusMessage(result);
         }
 
         if (selectedParts.Count > 1)
         {
-            StatusMessage = $"{addedCount} dunnage part(s) added from the work order notes.";
+            SetStatusMessage(
+                $"{addedCount} dunnage part(s) added from the work order notes.",
+                addedCount > 0 ? SetupStatusKind.Success : SetupStatusKind.Error);
         }
 
         OnPropertyChanged(nameof(CurrentSelectionSummary));
@@ -304,7 +360,9 @@ public partial class SetupDunnageTypeViewModel : ObservableRecipient, INavigatio
         var result = await _workflowService.CheckWorkOrderScrapAsync().ConfigureAwait(true);
         if (!result.HasMatches)
         {
-            StatusMessage = result.Message;
+            SetStatusMessage(
+                result.Message,
+                result.Status == SetupScrapCheckStatus.Failed ? SetupStatusKind.Error : SetupStatusKind.Warning);
             return;
         }
 
@@ -317,7 +375,7 @@ public partial class SetupDunnageTypeViewModel : ObservableRecipient, INavigatio
         SyncDisplayScrapTypes();
         SelectedScrapType = scrapType;
         State.RecordWorkOrderScrapChoice(result.Matches, scrapType);
-        StatusMessage = $"Scrap type set to {scrapType} from the work order.";
+        SetStatusMessage($"Scrap type set to {scrapType} from the work order.", SetupStatusKind.Success);
     }
 
     /// <summary>Shows the scrap names the subordinate parts state and returns the scrap type chosen, or null.</summary>
@@ -335,7 +393,7 @@ public partial class SetupDunnageTypeViewModel : ObservableRecipient, INavigatio
         }
 
         var result = await _workflowService.RemoveDunnagePartAsync(assignedPart.Id).ConfigureAwait(true);
-        StatusMessage = result.Message;
+        SetStatusMessage(result);
         OnPropertyChanged(nameof(CurrentSelectionSummary));
         OnPropertyChanged(nameof(PairAssignments));
     }
@@ -344,7 +402,7 @@ public partial class SetupDunnageTypeViewModel : ObservableRecipient, INavigatio
     private async Task ClearAllForPairAsync()
     {
         var result = await _workflowService.ClearAllDunnageForPairAsync().ConfigureAwait(true);
-        StatusMessage = result.Message;
+        SetStatusMessage(result);
         OnPropertyChanged(nameof(CurrentSelectionSummary));
         OnPropertyChanged(nameof(PairAssignments));
     }

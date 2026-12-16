@@ -2,11 +2,16 @@
     x:Class="MTM_Waitlist.Module_Setup.Views.SetupDunnageTypePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:converters="using:MTM_Waitlist.Module_Setup.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:models="using:MTM_Waitlist.Module_Setup.Models"
     x:Name="RootPage"
     mc:Ignorable="d">
+
+    <Page.Resources>
+        <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </Page.Resources>
 
     <!--
         The page scrolls as a whole: at a short window its header, its content and its action bar are taller than
@@ -124,7 +129,6 @@
                         </StackPanel>
                     </Border>
                 </Grid>
-                <TextBlock Foreground="{ThemeResource SystemFillColorCriticalBrush}" Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" TextWrapping="WrapWholeWords" />
             </StackPanel>
 
             <Grid Grid.Row="1">
@@ -183,6 +187,35 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
+
+                <!--
+                    The status line shares the action row as its left-hand cell, and its colour says what kind of
+                    status it is: green for a confirmation, amber for something looked for and not found, red for a
+                    refusal or fault, and the plain text colour for a note. One text block per colour keeps the
+                    colours as the theme's own brushes instead of a colour chosen in code.
+                -->
+                <Grid Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                        TextWrapping="WrapWholeWords"
+                        Visibility="{x:Bind ViewModel.IsStatusMessageNeutral, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    <TextBlock
+                        Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                        Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                        TextWrapping="WrapWholeWords"
+                        Visibility="{x:Bind ViewModel.IsStatusMessageSuccess, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    <TextBlock
+                        Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                        Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                        TextWrapping="WrapWholeWords"
+                        Visibility="{x:Bind ViewModel.IsStatusMessageWarning, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    <TextBlock
+                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                        Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                        TextWrapping="WrapWholeWords"
+                        Visibility="{x:Bind ViewModel.IsStatusMessageError, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                </Grid>
 
                 <Button AutomationProperties.AutomationId="SetupDunnageTypePage_ClearAllButton" Grid.Column="1" x:Uid="Setup_Action_ClearAllForPair" Content="Clear All" Click="OnClearAllForPairClick" />
                 <Button AutomationProperties.AutomationId="SetupDunnageTypePage_BackButton" Grid.Column="2" x:Uid="Setup_Action_Back" Content="Back" Command="{x:Bind ViewModel.BackCommand}" />

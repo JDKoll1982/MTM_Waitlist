@@ -192,6 +192,38 @@ public sealed class SetupDunnageTypeViewModelTests
         Assert.AreEqual(1, state.SelectedDunnageParts.Count);
         Assert.AreEqual("coil-a", state.SelectedDunnageParts[0].Id);
         Assert.IsFalse(string.IsNullOrWhiteSpace(viewModel.StatusMessage));
+        Assert.AreEqual(SetupStatusKind.Success, viewModel.StatusMessageKind, "Adding a part is a confirmation, not a fault.");
+        Assert.IsTrue(viewModel.IsStatusMessageSuccess);
+        Assert.IsFalse(viewModel.IsStatusMessageError);
+    }
+
+    [TestMethod]
+    public async Task ViewModel_SetupDunnageTypeViewModelTests_AddDunnageAsync_WhenTheServiceRefusesMarksTheStatusAsAnError()
+    {
+        var state = new SetupWorkflowState();
+        var workflow = new StubSetupWorkflowService(state)
+        {
+            AddDunnageResultOverride = new SetupSelectionResult
+            {
+                Success = false,
+                Message = "A dunnage part must be selected before adding it to the job.",
+            },
+        };
+        var part = new SetupDunnagePart { Id = "coil-a", DisplayName = "Dunnage Coil A" };
+        var viewModel = new TestableSetupDunnageTypeViewModel(
+            confirmNoDunnageResult: false,
+            imageSearchPart: part,
+            new RecordingNavigationService(),
+            workflow,
+            dunnageWorkflowService: null!,
+            dialogService: new NoOpSetupDialogService());
+
+        await viewModel.AddDunnageCommand.ExecuteAsync(null);
+
+        Assert.AreEqual("A dunnage part must be selected before adding it to the job.", viewModel.StatusMessage);
+        Assert.AreEqual(SetupStatusKind.Error, viewModel.StatusMessageKind);
+        Assert.IsTrue(viewModel.IsStatusMessageError);
+        Assert.IsFalse(viewModel.IsStatusMessageSuccess);
     }
 
     [TestMethod]
@@ -244,6 +276,7 @@ public sealed class SetupDunnageTypeViewModelTests
         Assert.AreEqual("20", ((TestableSetupDunnageTypeViewModel)viewModel).RequestedNotesSequence);
         Assert.AreEqual(1, state.SelectedDunnageParts.Count);
         Assert.AreEqual("19", state.SelectedDunnageParts[0].Id);
+        Assert.AreEqual(SetupStatusKind.Success, viewModel.StatusMessageKind);
     }
 
     [TestMethod]
@@ -484,6 +517,8 @@ public sealed class SetupDunnageTypeViewModelTests
         Assert.IsNull(viewModel.RequestedScrapMatches, "The results window is not opened when nothing matched.");
         Assert.AreEqual(string.Empty, viewModel.SelectedScrapType);
         Assert.AreEqual("No scrap name was found on the work order's subordinate parts.", viewModel.StatusMessage);
+        Assert.AreEqual(SetupStatusKind.Warning, viewModel.StatusMessageKind, "Nothing found is a notice, not a fault.");
+        Assert.IsTrue(viewModel.IsStatusMessageWarning);
     }
 
     private static (TestableSetupDunnageTypeViewModel ViewModel, RecordingNavigationService Navigation) CreateViewModel(SetupWorkflowState? state = null)
@@ -563,6 +598,9 @@ public sealed class SetupDunnageTypeViewModelTests
 
         public SetupScrapCheckResult ScrapCheckResult { get; set; } = new();
 
+        /// <summary>When set, the add-dunnage call answers with this result instead of adding the part.</summary>
+        public SetupSelectionResult? AddDunnageResultOverride { get; set; }
+
         public Task ResetAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 
         public Task<SetupLookupResult> SearchWorkOrderAsync(string workOrderInput, CancellationToken cancellationToken = default) =>
@@ -582,12 +620,17 @@ public sealed class SetupDunnageTypeViewModelTests
 
         public Task<SetupSelectionResult> AddDunnagePartToPairAsync(SetupDunnagePart part, CancellationToken cancellationToken = default)
         {
+            if (AddDunnageResultOverride is { } refused && !refused.Success)
+            {
+                return Task.FromResult(refused);
+            }
+
             if (part is not null && !State.SelectedDunnageParts.Any(existing => existing.Id == part.Id))
             {
                 State.SelectedDunnageParts.Add(part);
             }
 
-            return Task.FromResult(new SetupSelectionResult { Success = true, Message = $"Dunnage part '{part?.DisplayName}' added to the job." });
+            return Task.FromResult(AddDunnageResultOverride ?? new SetupSelectionResult { Success = true, Message = $"Dunnage part '{part?.DisplayName}' added to the job." });
         }
 
         public Task<SetupSelectionResult> RemoveDunnagePartAsync(string dunnagePartId, CancellationToken cancellationToken = default) =>
