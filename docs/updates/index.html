@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>MTM Waitlist Application — version 1.2.1</title>
+<title>MTM Waitlist Application — version 1.2.2</title>
 <style>
   :root {
     color-scheme: light dark;
@@ -157,8 +157,8 @@
     <img src="../../Assets/Brand/mtm-logo.jpg" alt="MTM" width="72" height="72" />
     <div>
       <h1>MTM Waitlist Application</h1>
-      <p class="release-line">Released December 15, 2026</p>
-      <p>Version 1.2.1</p>
+      <p class="release-line">Released December 16, 2026</p>
+      <p>Version 1.2.2</p>
     </div>
   </header>
 
@@ -166,89 +166,39 @@
     <article aria-labelledby="summary-heading">
       <h2 id="summary-heading">Highlights</h2>
       <ul>
-        <li>Waitlist dunnage choices now show only dunnage marked as waitlist items in the receiving application and display their waitlist names.</li>
-        <li>Pickup requests can print AIGA finished or in-process production labels from the review page of both the generic and work-order flows.</li>
-        <li>Part production state is determined from the part's operation sequences: the last sequence is finished goods, an outside-service next resource is outside service, and everything else is WIP.</li>
-        <li>Generic requests refresh the part stock and review surfaces through the shared sequence rule, including WIP master parts that have no stock quantity, and both request flows now go back one deterministic step at a time.</li>
-        <li>This is a patch release. It includes database changes, so the database must be deployed before the first workstation runs 1.2.1.</li>
+        <li>Non-inventoried dunnage can now be linked to other dunnage parts in Settings. When a setup technician selects a linked parent part, its linked parts are added to the setup automatically.</li>
+        <li>Work order checks now read work order notes for dunnage mentions, check the work order for a scrap name, and show the WIP a production operation consumes.</li>
+        <li>The review page for a new request has a clearer single-column layout, and its choice cards keep a consistent size. The Print Production Label card appears only when the request picks up the finished product selected for the work center.</li>
+        <li>AIGA in-process labels centre and fit the Next Operation Step and Next Resource ID values, and the waitlist shows an outside-service pickup as WIP.</li>
+        <li>This is a patch release. It includes database changes, so the database must be deployed before the first workstation runs 1.2.2.</li>
       </ul>
 
       <div class="note">
-        <p><strong>One action is needed first.</strong> Deploy the database update to <code>mtm_waitlist</code> (and the <code>mtm_mock</code> mirror, if you run it) with <code>Database\DeployDatabase.cmd</code> before the first workstation takes version 1.2.1. After that, take the update when the MTM Loader offers it. Requests you have already raised are untouched.</p>
+        <p><strong>One action is needed first.</strong> Deploy the database update to <code>mtm_waitlist</code> (and the <code>mtm_mock</code> mirror, if you run it) with <code>Database\DeployDatabase.cmd</code> before the first workstation takes version 1.2.2. After that, take the update when the MTM Loader offers it. Requests you have already raised are untouched.</p>
       </div>
 
       <h2>What changed</h2>
 
-      <h3>Changes in 1.2.1</h3>
+      <h3>Changes in 1.2.2</h3>
       <ul>
-        <li>Waitlist dunnage cards, filters and tooltips use the waitlist name maintained in the receiving application, and non-waitlist dunnage is hidden from waitlist surfaces.</li>
-        <li>The waitlist's old dunnage type visibility setting and its database scripts were removed now that the receiving application owns the waitlist selection.</li>
-        <li>Generic and work-order Pickup review pages gained a Print Production Label card. The in-process and finished-goods label layouts match the Visual label, including the logo, description fit and centered quantity bar.</li>
-        <li>The work-order review page, AIGA label prompt and part stock dialog were restyled for readability.</li>
-        <li>Generic request part quantities now classify finished goods, WIP and outside service from the part's sequences, include WIP master parts at zero quantity, and no longer let NCM change the production state.</li>
-        <li>The generic review page's Print Label button now has its label and heading on screen.</li>
-        <li>Back navigation returns to the previous step instead of bouncing between two pages.</li>
-      </ul>
-
-      <h3>Generic requests are live end to end</h3>
-      <ul>
-        <li>A work center can be marked as generic inside its Add / Edit form in Settings. A generic work center opens the generic request flow instead of the work-order wizard, and its cards say no job is assigned instead of showing empty job rows.</li>
-        <li>The flow covers the work center, category, item, part, dunnage, scrap type, die, details, review and result steps. A click on a category, item, part, dunnage or scrap card now selects it and moves on in one action.</li>
-        <li>Categories for a generic request are Pickup, Deliver and Other; the Other category asks for its description on its own step.</li>
-        <li>The item step shows one card per kind of request instead of a list of similar catalogue entries, and dunnage is named Non-Inventoried with its own step.</li>
-        <li>The part search asks both Infor Visual and the WIP floor at once, with each system in its own column. Every card states the operation, the description and the on-hand quantity, and a zero-stock filter hides parts with nothing on hand. Picking a card is the whole answer; the separate sequence question was removed. Coil and flatstock requests read as one part, and a pickup asks what kind of stock it is while a delivery records the same statement.</li>
-        <li>The die step searches by die number or part number, offers matching parts first and loads the dies only for the exact part chosen, shows where each die lives, and raises one request per selected die. A die request card now reads as the part the die makes followed by the die in brackets.</li>
-        <li>The dunnage step is the real plant catalogue with its pictures, the same one used elsewhere in the application. The scrap step draws the six scrap types as picture cards.</li>
-        <li>The details step asks only what nothing else supplies: the wrong-material reason where one is required, and the number of skids where that applies. The review page is one summary card with a copy action; the result page matches the work-order result page, with Retry asking again rather than repeating the same message.</li>
-        <li>A generic request at a work center that is running a job can offer to be filled from that job. Accepted details are recorded as provenance on the request detail page.</li>
-        <li>A duplicate submit is now checked against the store, so the same request cannot arrive twice from two workstations.</li>
-        <li>Part, sequence, operation, quantity and die reads on the generic flow use the same fallback as the rest of the application: when Infor Visual is unreachable, the answers come from the local mirror instead of failing.</li>
-      </ul>
-
-      <h3>Waitlist board and request details</h3>
-      <ul>
-        <li>Completed requests stay in My Requests for the configured retention window (90 days by default) instead of disappearing on the next refresh. The active board still shows only open work.</li>
-        <li>Card headings name the item, for example Pickup Finished Goods followed by the part number. Generic cards state which system supplied the part, and a proved part's card opens its stock window.</li>
-        <li>Work center cards show one Generic badge and one bold name.</li>
-        <li>The window title and the application's display name now use its full name.</li>
-        <li>Fixed: card pictures stayed blank after starting a New Request; the Cancel and Accept buttons on a request card did nothing; a card or flyout picture swallowed the card's click; the part stock window denied stock the card reported; a deliver component card showed the no-image placeholder.</li>
-      </ul>
-
-      <h3>Work-order requests</h3>
-      <ul>
-        <li>The category step is drawn as cards, with the coil readout in a panel above them.</li>
-        <li>The four New Request screens that still had English text now use the same localized strings as the rest of the application.</li>
-        <li>The summary page scrolls properly on smaller windows.</li>
-        <li>Submitting a review is refused when the work center has started a different job since it was chosen.</li>
-        <li>Work center pictures are read once per screen, and the two part reads run together.</li>
-        <li>Searching in the work center setup screen opens matching work centers and clearing the search closes them, matching New Request.</li>
-      </ul>
-
-      <h3>Starting the application and signing in</h3>
-      <ul>
-        <li>A first-run connection page was added for a computer with no store connection yet, and the Infor Visual reachability verdict is checked again after saving it. Connection details containing punctuation such as a semicolon or equals sign in a password now save and connect correctly.</li>
-        <li>The application no longer ships with any stored credential. If the connection is missing, the launch says which setting supplies it instead of continuing to an empty store.</li>
-        <li>Sign-in now offers the accounts that last signed in, so a returning operator can pick a name instead of retyping it.</li>
-        <li>The splash surface opens as a 640 by 640 square, shows overall progress and the step the launch is actually waiting on, and shows picture-cache progress while pictures are copied.</li>
-        <li>The old picture notice no longer holds up the hand-over. Machine setup and sign-in appear on their own after a setup save or a failed picture refresh, and a failed picture refresh never stands in front of a machine that still needs setting up. After sign-in, the launch surface returns only when launch work remains.</li>
-        <li>Startup reads the picture settings after the store answers and in fewer round trips, which removes the long pause on the picture step.</li>
-        <li>Failures that a retry cannot fix, such as a missing stored procedure, a missing database or a refused login, fail once with the real cause instead of repeating three times. The development-only local server fallback is compiled out of published builds, so a published client cannot silently read a different server.</li>
-      </ul>
-
-      <h3>Appearance and shared pictures</h3>
-      <ul>
-        <li>Spacing and text sizes across the waitlist card, its detail templates, flyouts, New Request and generic request pages now follow the application's design system, and the navigation pane follows the window width instead of being pinned open.</li>
-        <li>The shared dunnage and waitlist picture sets are bundled with the application so a machine has the expected pictures from the start.</li>
-        <li>Message dialogs draw their content on the dialog surface like every other modal window.</li>
+        <li>Settings &gt; Operations has a new Linked Non-Inventoried Items panel for leads and above. Pick a dunnage part, select the parts to link to it, and each linked part is included automatically whenever the parent is selected during setup. Linking works one way only.</li>
+        <li>Dunnage part aliases can be managed from Settings, and the work order notes scan lists each dunnage part once and shows its notes on demand.</li>
+        <li>The Scrap Type card checks the work order for a scrap name and saves the scrap for every operation.</li>
+        <li>The WIP row shows the operation and takes its stock from the WIP floor, and subordinate parts carry USER_10.</li>
+        <li>The New Request review page is a single column with a Print Label action in the card header, bordered field tiles and clearer labels. Choice cards on the component, die, dunnage and details steps use a fixed height and fill the row, so they no longer grow or shrink around the picture.</li>
+        <li>The Print Production Label card on both review pages appears only for a pickup of the finished product selected for the work center. Coil, flatstock, component, die and dunnage pickups no longer show it.</li>
+        <li>A work-order category of Other asks for a description, clicking a dunnage card selects it and closes its dialog, and the dunnage setup step's status message sits beside the action buttons and is coloured by outcome.</li>
+        <li>In-process AIGA labels centre the Next Operation Step label and fit both the Next Operation Step and Next Resource ID values to their pink boxes.</li>
+        <li>The waitlist shows an outside-service pickup as WIP, and a last operation whose next resource is OUTSIDE_SERVICE is classified as outside service.</li>
       </ul>
 
       <h2>Why it matters</h2>
-      <p>Work centers without a work order no longer need a workaround to raise a request. The generic flow now reaches the same queue, duplicate check, fallback mirror and result handling as a work-order request, and its searches show both plant systems on one screen with the stock figures the requester needs. The board and startup work are smaller but visible every day: requests stay reachable after they are handled, cards say what they are about, and the launch explains what it is waiting on.</p>
+      <p>Setup technicians spend less time adding the same dunnage combinations by hand, because linked non-inventoried parts come in with the parent part they belong to. Work-order checks gather the scrap and dunnage information from the notes themselves, and the review pages make the label and the request easier to read before anything is submitted.</p>
 
       <h2>Action you need to take</h2>
       <ol>
-        <li>Deploy the database update with <code>Database\DeployDatabase.cmd</code> before the first workstation runs version 1.2.1. The tool shows every difference first, takes a backup copy of the affected tables before writing, and covers both <code>mtm_waitlist</code> and the <code>mtm_mock</code> mirror.</li>
-        <li>Take the update when the MTM Loader offers version 1.2.1. The application keeps its settings, saved requests and pictures.</li>
+        <li>Deploy the database update with <code>Database\DeployDatabase.cmd</code> before the first workstation runs version 1.2.2. The tool shows every difference first, takes a backup copy of the affected tables before writing, and covers both <code>mtm_waitlist</code> and the <code>mtm_mock</code> mirror.</li>
+        <li>Take the update when the MTM Loader offers version 1.2.2. The application keeps its settings, saved requests and pictures.</li>
       </ol>
 
       <h2>Release details</h2>
@@ -257,11 +207,11 @@
         <tbody>
           <tr>
             <th scope="row">Version</th>
-            <td>1.2.1</td>
+            <td>1.2.2</td>
           </tr>
           <tr>
             <th scope="row">Released</th>
-            <td>December 15, 2026</td>
+            <td>December 16, 2026</td>
           </tr>
           <tr>
             <th scope="row">Delivered by</th>
@@ -269,15 +219,15 @@
           </tr>
           <tr>
             <th scope="row">Change type</th>
-            <td>Patch: waitlist dunnage names, AIGA label printing, sequence-based part state and navigation fixes</td>
+            <td>Patch: linked non-inventoried dunnage, work order checks and review page fixes</td>
           </tr>
           <tr>
             <th scope="row">Work covered</th>
-            <td>Follow-up changes since version 1.2.0 (December 15, 2026)</td>
+            <td>Follow-up changes since version 1.2.1 (December 15, 2026)</td>
           </tr>
           <tr>
             <th scope="row">Database</th>
-            <td>Requires the deployed database update: new and changed stored procedures, columns and seed data</td>
+            <td>Requires the deployed database update: new and changed stored procedures, columns, read shapes and seed data</td>
           </tr>
           <tr>
             <th scope="row">Known issues</th>
@@ -289,7 +239,7 @@
   </main>
 
   <footer>
-    <p>Released December 15, 2026. If something does not look right after the update, tell the person who supports the waitlist application and name version 1.2.1.</p>
+    <p>Released December 16, 2026. If something does not look right after the update, tell the person who supports the waitlist application and name version 1.2.2.</p>
   </footer>
 
 </div>
