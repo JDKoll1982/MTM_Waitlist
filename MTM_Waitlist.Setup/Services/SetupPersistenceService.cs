@@ -270,31 +270,27 @@ public sealed class SetupPersistenceService : ISetupPersistenceService
 
         // The scrap type belongs to the part: whenever a real scrap decision is saved, write it against every
         // operation sequence of the part as well (owner decision, 2026-12-16), so selecting another sequence
-        // rehydrates the same scrap type.
+        // rehydrates the same scrap type. A sequence whose own subordinate part declares a scrap keeps that
+        // scrap instead of the pick (owner decision, 2026-12-17: the sequence using the MMF part stays Skeleton
+        // while the other sequences take the picked type).
         if (ScrapDecisionRules.HasScrapDecision(request.SelectedScrapType) && request.SequenceNumbers.Count > 0)
         {
-            var sequenceList = string.Join(
-                ",",
-                request.SequenceNumbers
-                    .Select(sequence => sequence?.Trim() ?? string.Empty)
-                    .Where(sequence => sequence.Length > 0)
-                    .Distinct(StringComparer.OrdinalIgnoreCase));
-
-            if (sequenceList.Length > 0)
+            foreach (var group in GroupSequencesByScrapType(request))
             {
+                var sequenceList = string.Join(",", group.Sequences);
                 var scrapRows = await _mySqlHelperServer.ExecuteStoredProcedureNonQueryAsync(
                     "sp_setup_part_sequence_scrap_type_set",
                     new Dictionary<string, object?>
                     {
                         ["p_part_number"] = request.PartNumber,
                         ["p_sequence_numbers"] = sequenceList,
-                        ["p_selected_scrap_type"] = request.SelectedScrapType,
+                        ["p_selected_scrap_type"] = group.ScrapType,
                         ["p_updated_by_user_id"] = null,
                     },
                     MySqlDatabaseTarget.MtmWaitlist,
                     cancellationToken).ConfigureAwait(false);
 
-                AppLog.Info("SetupPersistence", $"sp_setup_part_sequence_scrap_type_set completed. SequenceCount={sequenceList.Split(',').Length}, AffectedRows={scrapRows}.");
+                AppLog.Info("SetupPersistence", $"sp_setup_part_sequence_scrap_type_set completed. ScrapType='{group.ScrapType}', Sequences='{sequenceList}', AffectedRows={scrapRows}.");
             }
         }
 
@@ -342,6 +338,39 @@ public sealed class SetupPersistenceService : ISetupPersistenceService
             Success = affectedRows > 0,
             Message = LocalizeOrDefault("Setup_Review_Status.Saved", "Setup was saved successfully.")
         };
+    }
+
+    /// <summary>
+    /// Groups the part's operation sequences by the scrap type each one is saved with: the saved pick for every
+    /// sequence, except a sequence listed in <see cref="SetupSaveRequest.ScrapTypeOverridesBySequence"/> (one whose
+    /// own subordinate part declares a scrap in USER_8), which keeps its declared scrap.
+    /// </summary>
+    internal static IReadOnlyList<(string ScrapType, List<string> Sequences)> GroupSequencesByScrapType(SetupSaveRequest request)
+    {
+        var pick = request.SelectedScrapType?.Trim() ?? string.Empty;
+        var overrides = request.ScrapTypeOverridesBySequence;
+        var groups = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var sequence in request.SequenceNumbers
+            .Select(value => value?.Trim() ?? string.Empty)
+            .Where(value => value.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            var scrapType = overrides.TryGetValue(sequence, out var declared) && !string.IsNullOrWhiteSpace(declared)
+                ? declared.Trim()
+                : pick;
+            if (!groups.TryGetValue(scrapType, out var sequences))
+            {
+                sequences = new List<string>();
+                groups[scrapType] = sequences;
+            }
+
+            sequences.Add(sequence);
+        }
+
+        return groups
+            .OrderBy(group => string.Equals(group.Key, pick, StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+            .Select(group => (group.Key, group.Value))
+            .ToArray();
     }
 
     private sealed class PersistedDunnagePart

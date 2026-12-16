@@ -441,7 +441,8 @@ public sealed class SetupWorkflowService : ISetupWorkflowService
                 .Select(result => result.SequenceNumber?.Trim() ?? string.Empty)
                 .Where(sequence => sequence.Length > 0)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
-                .ToArray()
+                .ToArray(),
+            ScrapTypeOverridesBySequence = new Dictionary<string, string>(State.ScrapTypeOverridesBySequence, StringComparer.OrdinalIgnoreCase),
         };
 
         State.SelectedWorkCenter = request.WorkCenter;

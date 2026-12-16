@@ -51,6 +51,45 @@ public sealed class SetupWorkflowState : ObservableObject
 
     public ObservableCollection<string> ScrapTypes { get; } = new();
 
+    /// <summary>
+    /// Scrap types that differ from <see cref="SelectedScrapType"/> for one operation sequence, keyed by sequence
+    /// number. Filled by <see cref="RecordWorkOrderScrapChoice"/>: the sequence that consumes a subordinate part
+    /// declaring its own scrap (<c>USER_8 Scrap = ...</c>) keeps that scrap while the other sequences take the pick.
+    /// </summary>
+    public Dictionary<string, string> ScrapTypeOverridesBySequence { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Records the scrap type the reader picked from the work order check. The pick applies to every sequence
+    /// except the ones whose subordinate part names its own scrap in USER_8, which keep that scrap.
+    /// </summary>
+    public void RecordWorkOrderScrapChoice(IReadOnlyList<SetupScrapNameMatch> matches, string chosenScrapType)
+    {
+        ScrapTypeOverridesBySequence.Clear();
+        var pick = chosenScrapType?.Trim() ?? string.Empty;
+        if (matches is null || pick.Length == 0)
+        {
+            return;
+        }
+
+        foreach (var match in matches)
+        {
+            if (match.Source != SetupScrapNameSource.User8)
+            {
+                continue;
+            }
+
+            var sequence = match.SequenceNumber?.Trim() ?? string.Empty;
+            var scrapType = match.ScrapType?.Trim() ?? string.Empty;
+            if (sequence.Length == 0 || scrapType.Length == 0
+                || string.Equals(scrapType, pick, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            ScrapTypeOverridesBySequence.TryAdd(sequence, scrapType);
+        }
+    }
+
     public string WorkOrderInput
     {
         get => _workOrderInput;
@@ -162,6 +201,7 @@ public sealed class SetupWorkflowState : ObservableObject
         DunnageParts.Clear();
         SelectedDunnageParts.Clear();
         ScrapTypes.Clear();
+        ScrapTypeOverridesBySequence.Clear();
         OnPropertyChanged(nameof(SelectedDunnageSummary));
     }
 }
@@ -584,6 +624,12 @@ public sealed class SetupSaveRequest
     /// them, because the scrap type belongs to the part, not to one operation.
     /// </summary>
     public IReadOnlyList<string> SequenceNumbers { get; set; } = Array.Empty<string>();
+
+    /// <summary>
+    /// Per-sequence scrap types that override <see cref="SelectedScrapType"/>: a sequence that consumes a
+    /// subordinate part naming its own scrap keeps that scrap while the other sequences take the saved pick.
+    /// </summary>
+    public IReadOnlyDictionary<string, string> ScrapTypeOverridesBySequence { get; set; } = new Dictionary<string, string>();
 }
 
 public sealed class SetupSaveResult

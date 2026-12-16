@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -26,6 +28,43 @@ public partial class SetupDunnageTypeViewModel : ObservableRecipient, INavigatio
     private readonly INavigationService _navigationService;
     private readonly ISetupWorkflowService _workflowService;
     private readonly ISetupDialogService _dialogService;
+    private readonly ObservableCollection<string> _displayScrapTypes = [];
+
+    /// <summary>
+    /// Brings the picker's collection in line with <see cref="SetupWorkflowState.ScrapTypes"/> without replacing
+    /// the collection instance, so the picker keeps its selection while the items change under it.
+    /// </summary>
+    private void SyncDisplayScrapTypes()
+    {
+        var displayed = new List<string>();
+        foreach (var scrapType in State.ScrapTypes)
+        {
+            if (!string.Equals(scrapType, RequiredScrapPlaceholder, StringComparison.OrdinalIgnoreCase))
+            {
+                displayed.Add(scrapType);
+            }
+        }
+
+        for (var index = 0; index < displayed.Count; index++)
+        {
+            if (index < _displayScrapTypes.Count)
+            {
+                if (!string.Equals(_displayScrapTypes[index], displayed[index], StringComparison.Ordinal))
+                {
+                    _displayScrapTypes[index] = displayed[index];
+                }
+            }
+            else
+            {
+                _displayScrapTypes.Add(displayed[index]);
+            }
+        }
+
+        while (_displayScrapTypes.Count > displayed.Count)
+        {
+            _displayScrapTypes.RemoveAt(_displayScrapTypes.Count - 1);
+        }
+    }
 
     private static string LocalizeOrDefault(string key, string fallback)
     {
@@ -52,22 +91,12 @@ public partial class SetupDunnageTypeViewModel : ObservableRecipient, INavigatio
     /// the "No Scrap" option), excluding the "Scrap Type Required" placeholder so the
     /// Continue gate still requires an explicit scrap decision.
     /// </summary>
-    public IEnumerable<string> DisplayScrapTypes
-    {
-        get
-        {
-            var displayed = new List<string>();
-            foreach (var scrapType in State.ScrapTypes)
-            {
-                if (!string.Equals(scrapType, RequiredScrapPlaceholder, StringComparison.OrdinalIgnoreCase))
-                {
-                    displayed.Add(scrapType);
-                }
-            }
-
-            return displayed;
-        }
-    }
+    /// <remarks>
+    /// This is one stable collection that is updated in place. Returning a fresh list on every read made the
+    /// picker rebuild its items whenever the property was announced, which cleared the ComboBox selection and
+    /// wrote that null back into <see cref="SelectedScrapType"/> — undoing the scrap type a command had just set.
+    /// </remarks>
+    public IReadOnlyList<string> DisplayScrapTypes => _displayScrapTypes;
 
     /// <summary>
     /// Whether the user has made an explicit scrap decision (picked a real scrap
@@ -142,6 +171,10 @@ public partial class SetupDunnageTypeViewModel : ObservableRecipient, INavigatio
                 : State.SelectedScrapType;
             AppLog.Info("SetupDunnageTypeVm", $"OnNavigatedTo scrap bootstrap. Placeholder='{requiredPlaceholder}', CurrentSetting='{currentSetting}', ScrapTypeCount={State.ScrapTypes.Count}, ScrapTypes='{string.Join(" | ", State.ScrapTypes)}'.");
 
+            // The picker items are refreshed before the selection is applied, so the selection lands on an
+            // existing item rather than being cleared by an item-list change.
+            SyncDisplayScrapTypes();
+
             // Preserve whatever the workflow already selected (a saved value or an
             // explicit choice). The "Scrap Type Required" placeholder is excluded
             // from the picker and is represented as an empty selection so the
@@ -166,7 +199,6 @@ public partial class SetupDunnageTypeViewModel : ObservableRecipient, INavigatio
             OnPropertyChanged(nameof(DunnageTypes));
             OnPropertyChanged(nameof(PairAssignments));
             OnPropertyChanged(nameof(ScrapTypes));
-            OnPropertyChanged(nameof(DisplayScrapTypes));
             OnPropertyChanged(nameof(HasScrapDecision));
             OnPropertyChanged(nameof(IsScrapSelectionMissing));
             OnPropertyChanged(nameof(ScrapSelectionNotificationVisibility));
@@ -282,10 +314,10 @@ public partial class SetupDunnageTypeViewModel : ObservableRecipient, INavigatio
             return;
         }
 
+        SyncDisplayScrapTypes();
         SelectedScrapType = scrapType;
+        State.RecordWorkOrderScrapChoice(result.Matches, scrapType);
         StatusMessage = $"Scrap type set to {scrapType} from the work order.";
-        OnPropertyChanged(nameof(ScrapTypes));
-        OnPropertyChanged(nameof(DisplayScrapTypes));
     }
 
     /// <summary>Shows the scrap names the subordinate parts state and returns the scrap type chosen, or null.</summary>
@@ -392,10 +424,10 @@ public partial class SetupDunnageTypeViewModel : ObservableRecipient, INavigatio
             AppLog.Info("SetupDunnageTypeVm", $"AddScrapType found existing value and did not append. Value='{normalized}'.");
         }
 
+        SyncDisplayScrapTypes();
         SelectedScrapType = normalized;
         State.HasUnsavedChanges = true;
         AppLog.Info("SetupDunnageTypeVm", $"AddScrapType completed. AddedNewValue={!existed}, FinalSelectedScrapType='{SelectedScrapType}', ScrapTypeCount={State.ScrapTypes.Count}, ScrapTypes='{string.Join(" | ", State.ScrapTypes)}'.");
         OnPropertyChanged(nameof(ScrapTypes));
-        OnPropertyChanged(nameof(DisplayScrapTypes));
     }
 }

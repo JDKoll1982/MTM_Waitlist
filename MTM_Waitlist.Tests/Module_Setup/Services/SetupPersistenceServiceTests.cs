@@ -1,4 +1,6 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+﻿using System.Linq;
+
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using MTM_Waitlist.Module_Core.Contracts.Services;
 using MTM_Waitlist.Module_Core.Services;
@@ -50,6 +52,30 @@ public sealed class SetupPersistenceServiceTests
         Assert.AreEqual(0, mySqlHelperServer.NonQueryProcedures.Count);
     }
 
+    [TestMethod]
+    public async Task Service_SetupPersistenceServiceTests_SaveAsync_WritesTheDeclaredScrapForItsOwnSequenceAndThePickForTheRestAsync()
+    {
+        var activeJobCoordinator = new FakeActiveJobCoordinatorService(hasActiveJob: false);
+        var mySqlHelperServer = new StubMySqlHelperServer(affectedRows: 1);
+        var service = new SetupPersistenceService(activeJobCoordinator, mySqlHelperServer);
+        var request = CreateRequest();
+        request.SelectedScrapType = "Steel";
+        request.SequenceNumbers = ["5", "10", "20", "900"];
+        request.ScrapTypeOverridesBySequence = new Dictionary<string, string> { ["10"] = "Skeleton" };
+
+        await service.SaveAsync(request, forceReplace: true);
+
+        var scrapWrites = mySqlHelperServer.NonQueryCalls
+            .Where(call => call.Procedure == "sp_setup_part_sequence_scrap_type_set")
+            .Select(call => (ScrapType: Convert.ToString(call.Parameters["p_selected_scrap_type"]), Sequences: Convert.ToString(call.Parameters["p_sequence_numbers"])))
+            .ToArray();
+        Assert.AreEqual(2, scrapWrites.Length);
+        Assert.AreEqual("Steel", scrapWrites[0].ScrapType);
+        Assert.AreEqual("5,20,900", scrapWrites[0].Sequences);
+        Assert.AreEqual("Skeleton", scrapWrites[1].ScrapType);
+        Assert.AreEqual("10", scrapWrites[1].Sequences);
+    }
+
     private static SetupSaveRequest CreateRequest()
     {
         return new SetupSaveRequest
@@ -98,6 +124,8 @@ public sealed class SetupPersistenceServiceTests
 
         public List<string> NonQueryProcedures { get; } = new();
 
+        public List<(string Procedure, Dictionary<string, object?> Parameters)> NonQueryCalls { get; } = new();
+
         public Task<IReadOnlyList<Dictionary<string, object?>>> ExecuteStoredProcedureQueryAsync(
             string storedProcedureName,
             IReadOnlyDictionary<string, object?> parameters,
@@ -112,6 +140,7 @@ public sealed class SetupPersistenceServiceTests
             CancellationToken cancellationToken = default)
         {
             NonQueryProcedures.Add(storedProcedureName);
+            NonQueryCalls.Add((storedProcedureName, parameters.ToDictionary(pair => pair.Key, pair => pair.Value)));
             return Task.FromResult(_affectedRows);
         }
 
