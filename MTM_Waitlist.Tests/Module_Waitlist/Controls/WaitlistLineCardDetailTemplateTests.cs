@@ -1539,6 +1539,24 @@ public sealed class WaitlistLineCardDetailTemplateTests
     }
 
     /// <summary>
+    /// A work-order pickup for a part at outside service is work in progress at the subcontracted operation, so
+    /// its card names the WIP system rather than Infor Visual's finished-goods stock.
+    /// </summary>
+    [TestMethod]
+    public void Unit_WaitlistLineCardDetailTemplateTests_AWorkOrderOutsideServicePickup_IsWip()
+    {
+        var order = WaitlistSessionOrderFactory.CreateSessionOrder(
+            Shape("pickup-outside-service"),
+            Job(),
+            SeedDeclarations()["pickup-outside-service"]);
+
+        StringAssert.EndsWith(
+            order.Subtitle,
+            "(WIP)",
+            "`pickup-outside-service` asks for the job's part at outside service, which is work in progress, so its card must name the WIP system");
+    }
+
+    /// <summary>
     /// A generic card states the system the requester picked the part from, whatever system answered the quantity:
     /// the two can differ, and the part's source is the one the handler needs.
     /// </summary>

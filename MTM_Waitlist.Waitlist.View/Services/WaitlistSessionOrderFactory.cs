@@ -242,8 +242,9 @@ public static class WaitlistSessionOrderFactory
     /// <para>
     /// A generic request records the system the requester picked the part from, which is named even when the other
     /// system answered the quantity; older requests fall back to the quantity answer and the floor sequence. A
-    /// work-order request's part is the one its job carries, so it is Infor Visual's except for the WIP pickup item,
-    /// whose material is work in process on the floor.
+    /// work-order request's part is the one its job carries, so it is Infor Visual's except for the WIP and
+    /// outside-service pickups, whose material is work in process on the floor: a job routed to outside service is
+    /// still work in progress at the subcontracted operation.
     /// </para>
     /// </remarks>
     private static string AppendPartSource(string identifier, WaitlistRequest request)
@@ -271,7 +272,8 @@ public static class WaitlistSessionOrderFactory
 
         var fromTheFloor = request.IsGeneric
             ? IsFromTheFloor(part)
-            : string.Equals(request.Item, "pickup-wip", StringComparison.OrdinalIgnoreCase);
+            : string.Equals(request.Item, "pickup-wip", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(request.Item, "pickup-outside-service", StringComparison.OrdinalIgnoreCase);
 
         if (!fromTheFloor)
         {
