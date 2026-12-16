@@ -12,6 +12,7 @@ using Microsoft.UI.Xaml.Shapes;
 using MTM_Waitlist.Module_Core.Helpers;
 using MTM_Waitlist.Module_Core.Models;
 
+using Windows.Foundation;
 using Windows.Graphics.Printing;
 using Windows.Storage.Streams;
 
@@ -40,6 +41,9 @@ public sealed class AigaLabelPrintService
     private const double ArialBaselineFactor = 0.921630859375;
     private const double TimesBaselineFactor = 0.912353515625;
     private const double Code39BaselineFactor = 0.845;
+
+    // Shrink-to-fit stops here: a printed label smaller than this is worse than one that merely fills its box.
+    private const double MinimumFittedFontSize = 8;
 
     private static readonly SolidColorBrush s_black = new(Colors.Black);
     private static readonly SolidColorBrush s_white = new(Colors.White);
@@ -316,7 +320,10 @@ public sealed class AigaLabelPrintService
         AddBox(canvas, 80.47, 352.18, 119.52, 55.77, s_pink, null, 0);
         AddBox(canvas, 311.54, 352.18, 435.84, 55.77, s_pink, null, 0);
         AddText(canvas, resolution.NextOperation, 114.74, 398.39, 49.0, FontArial);
-        AddText(canvas, resolution.NextResourceId, 436.64, 398.39, 44.5, FontArial);
+
+        // Centered across its pink highlight and shrunk to fit, so a long resource id such as OUTSIDE_SERVICE
+        // stays inside the highlight instead of running past its right edge.
+        AddCenteredFittedText(canvas, resolution.NextResourceId, 311.54, 435.84, 398.39, 44.5, FontArial);
 
         AddText(canvas, resolution.WorkOrderBarcodeText, 36.0, 475.68, 58.4, FontCode39, width: 721.8, alignment: TextAlignment.Center);
         AddText(canvas, resolution.WorkOrderDisplay, 36.0, 499.58, 24.5, FontArial, width: 721.8, alignment: TextAlignment.Center);
@@ -391,6 +398,98 @@ public sealed class AigaLabelPrintService
         FontCode39 => Code39BaselineFactor,
         _ => ArialBaselineFactor,
     };
+
+    /// <summary>
+    /// Draws a single line of text centered across a highlight of <paramref name="width"/> starting at
+    /// <paramref name="left"/>, at <paramref name="baseline"/> when it fits there at <paramref name="fontSize"/>
+    /// and at the largest smaller size that fits when it does not.
+    /// </summary>
+    private static void AddCenteredFittedText(
+        Canvas canvas,
+        string text,
+        double left,
+        double width,
+        double baseline,
+        double fontSize,
+        string fontFamily)
+    {
+        var block = new TextBlock
+        {
+            Text = text ?? string.Empty,
+            FontSize = fontSize,
+            FontFamily = new FontFamily(fontFamily),
+            Foreground = s_black,
+            TextWrapping = TextWrapping.NoWrap,
+        };
+
+        var fittedSize = FitFontSize(block, width, fontSize);
+
+        // Width and alignment are set only after measuring: an explicit Width makes DesiredSize report that
+        // width instead of the natural text width, which would hide the overflow the fit is there to find.
+        block.FontSize = fittedSize;
+        block.Width = width;
+        block.TextAlignment = TextAlignment.Center;
+
+        Canvas.SetLeft(block, left);
+        Canvas.SetTop(block, baseline - BaselineFactor(fontFamily) * fittedSize);
+        canvas.Children.Add(block);
+    }
+
+    /// <summary>
+    /// Measures a single-line block with unbounded width (offering it the box width would hide the overflow)
+    /// and steps its font size down until the line fits <paramref name="availableWidth"/>, then returns the size
+    /// it settled on.
+    /// </summary>
+    private static double FitFontSize(TextBlock block, double availableWidth, double fontSize)
+    {
+        const int maxPasses = 8;
+        var fitted = fontSize;
+        for (var pass = 0; pass < maxPasses; pass++)
+        {
+            block.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            var next = NextFittedFontSize(block.DesiredSize.Width, availableWidth, fitted);
+            if (next >= fitted)
+            {
+                break;
+            }
+
+            fitted = next;
+            block.FontSize = fitted;
+        }
+
+        return fitted;
+    }
+
+    /// <summary>
+    /// The font size to try next for a line measured at <paramref name="currentFontSize"/>: the same size when
+    /// it already fits the available width or is already at the floor, otherwise a proportionally smaller size
+    /// rounded down to half a point and at least half a point smaller, so a caller's measure loop always ends.
+    /// </summary>
+    internal static double NextFittedFontSize(
+        double measuredWidth,
+        double availableWidth,
+        double currentFontSize,
+        double minFontSize = MinimumFittedFontSize)
+    {
+        if (!double.IsFinite(measuredWidth) || !double.IsFinite(availableWidth) || !double.IsFinite(currentFontSize))
+        {
+            return currentFontSize;
+        }
+
+        if (!double.IsFinite(minFontSize) || minFontSize < 0)
+        {
+            minFontSize = 0;
+        }
+
+        if (availableWidth <= 0 || currentFontSize <= minFontSize || measuredWidth <= availableWidth)
+        {
+            return currentFontSize;
+        }
+
+        var exact = currentFontSize * (availableWidth / measuredWidth);
+        var stepped = Math.Floor(exact * 2) / 2;
+        return Math.Max(minFontSize, Math.Min(currentFontSize - 0.5, stepped));
+    }
 
     private static void AddLine(Canvas canvas, double left, double top, double width, double height = 2.4)
     {
