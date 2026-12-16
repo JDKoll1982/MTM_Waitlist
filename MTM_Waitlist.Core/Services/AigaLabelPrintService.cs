@@ -315,15 +315,20 @@ public sealed class AigaLabelPrintService
         AddText(canvas, "Employee ID:", 616.71, 294.81, 10.5, FontArial);
         AddText(canvas, _currentEmployeeId, 687.62, 294.81, 16.0, FontArial);
 
-        AddText(canvas, "Next Operation Step:", 47.01, 346.6, 18.5, FontArial);
-        AddText(canvas, "Next Resource ID:", 432.65, 346.6, 18.5, FontArial);
-        AddBox(canvas, 80.47, 352.18, 119.52, 55.77, s_pink, null, 0);
-        AddBox(canvas, 311.54, 352.18, 435.84, 55.77, s_pink, null, 0);
-        AddText(canvas, resolution.NextOperation, 114.74, 398.39, 49.0, FontArial);
+        const double nextOperationBoxLeft = 80.47;
+        const double nextOperationBoxWidth = 119.52;
+        const double nextResourceBoxLeft = 311.54;
+        const double nextResourceBoxWidth = 435.84;
 
-        // Centered across its pink highlight and shrunk to fit, so a long resource id such as OUTSIDE_SERVICE
-        // stays inside the highlight instead of running past its right edge.
-        AddCenteredFittedText(canvas, resolution.NextResourceId, 311.54, 435.84, 398.39, 44.5, FontArial);
+        AddCenteredLabel(canvas, "Next Operation Step:", nextOperationBoxLeft + (nextOperationBoxWidth / 2), 346.6, 18.5, FontArial);
+        AddText(canvas, "Next Resource ID:", 432.65, 346.6, 18.5, FontArial);
+        AddBox(canvas, nextOperationBoxLeft, 352.18, nextOperationBoxWidth, 55.77, s_pink, null, 0);
+        AddBox(canvas, nextResourceBoxLeft, 352.18, nextResourceBoxWidth, 55.77, s_pink, null, 0);
+
+        // Both values are centered across their pink highlight and shrunk to fit, so a long value stays inside
+        // its highlight instead of running past its right edge.
+        AddCenteredFittedText(canvas, resolution.NextOperation, nextOperationBoxLeft, nextOperationBoxWidth, 398.39, 49.0, FontArial);
+        AddCenteredFittedText(canvas, resolution.NextResourceId, nextResourceBoxLeft, nextResourceBoxWidth, 398.39, 44.5, FontArial);
 
         AddText(canvas, resolution.WorkOrderBarcodeText, 36.0, 475.68, 58.4, FontCode39, width: 721.8, alignment: TextAlignment.Center);
         AddText(canvas, resolution.WorkOrderDisplay, 36.0, 499.58, 24.5, FontArial, width: 721.8, alignment: TextAlignment.Center);
@@ -432,6 +437,33 @@ public sealed class AigaLabelPrintService
 
         Canvas.SetLeft(block, left);
         Canvas.SetTop(block, baseline - BaselineFactor(fontFamily) * fittedSize);
+        canvas.Children.Add(block);
+    }
+
+    /// <summary>
+    /// Draws a single line of text centered horizontally on <paramref name="centerX"/> at the given baseline,
+    /// at its own width so the whole label stays visible either side of the point it is centered on.
+    /// </summary>
+    private static void AddCenteredLabel(
+        Canvas canvas,
+        string text,
+        double centerX,
+        double baseline,
+        double fontSize,
+        string fontFamily)
+    {
+        var block = new TextBlock
+        {
+            Text = text ?? string.Empty,
+            FontSize = fontSize,
+            FontFamily = new FontFamily(fontFamily),
+            Foreground = s_black,
+            TextWrapping = TextWrapping.NoWrap,
+        };
+
+        block.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        Canvas.SetLeft(block, centerX - (block.DesiredSize.Width / 2));
+        Canvas.SetTop(block, baseline - BaselineFactor(fontFamily) * fontSize);
         canvas.Children.Add(block);
     }
 
