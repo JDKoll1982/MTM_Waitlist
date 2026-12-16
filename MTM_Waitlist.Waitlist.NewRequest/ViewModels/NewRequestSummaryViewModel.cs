@@ -290,8 +290,7 @@ public partial class NewRequestSummaryViewModel : ObservableRecipient, INavigati
         }
 
         ResetLabel();
-        if (string.Equals((state.Category ?? state.Item.Category).ToString(), RequestCategory.Pickup.ToString(), StringComparison.OrdinalIgnoreCase)
-            && HasPart)
+        if (IsFinishedProductPickup(state) && HasPart)
         {
             IsLabelCardVisible = true;
             LabelStatusText = AigaLabelPresentation.CheckingMessage;
@@ -300,6 +299,17 @@ public partial class NewRequestSummaryViewModel : ObservableRecipient, INavigati
             _ = ResolveLabelAsync(state, PartNumber);
         }
     }
+
+    /// <summary>
+    /// Whether the request is a pickup of the work center's finished product — the product pickups the Item step
+    /// draws as one Finished Product choice (finished goods, WIP, outside service and non-conforming stock). Only
+    /// those carry a production label: a coil, flatstock, component, die or dunnage pickup moves material and has no
+    /// label to print.
+    /// </summary>
+    private static bool IsFinishedProductPickup(NewRequestFlowState state) =>
+        string.Equals((state.Category ?? state.Item!.Category).ToString(), RequestCategory.Pickup.ToString(), StringComparison.OrdinalIgnoreCase)
+        && state.Item is not null
+        && RequestItemCatalog.IsFinishedProductPickup(state.Item.Id);
 
     [RelayCommand]
     private async Task PrintLabelAsync()

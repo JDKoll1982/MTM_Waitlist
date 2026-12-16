@@ -183,8 +183,12 @@ public sealed partial class GenericRequestSummaryViewModel : GenericRequestStepV
     {
         ResetLabel();
 
-        var isPickup = string.Equals(Draft.Category, RequestCategory.Pickup.ToString(), StringComparison.OrdinalIgnoreCase);
-        if (!isPickup || string.IsNullOrWhiteSpace(Draft.PartNumber))
+        // Only a pickup of the work center's finished product carries a production label; a coil, flatstock,
+        // component, die or dunnage pickup moves material and has no label to print.
+        var isFinishedProductPickup =
+            string.Equals(Draft.Category, RequestCategory.Pickup.ToString(), StringComparison.OrdinalIgnoreCase)
+            && RequestItemCatalog.IsFinishedProductPickup(Draft.ItemCode);
+        if (!isFinishedProductPickup || string.IsNullOrWhiteSpace(Draft.PartNumber))
         {
             return;
         }

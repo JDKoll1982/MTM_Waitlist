@@ -44,7 +44,7 @@ public sealed class GenericRequestSummaryLabelTests
         var viewModel = Create(viewModelDraft =>
         {
             viewModelDraft.Category = "Pickup";
-            viewModelDraft.ItemCode = "pickup-component";
+            viewModelDraft.ItemCode = "pickup-fg";
             viewModelDraft.PartNumber = "PART-100";
             viewModelDraft.PartDescription = "Description";
             viewModelDraft.Sequence = "99";
@@ -89,6 +89,24 @@ public sealed class GenericRequestSummaryLabelTests
     }
 
     [TestMethod]
+    [DataRow("pickup-coil", DisplayName = "a coil or flatstock pickup")]
+    [DataRow("pickup-component", DisplayName = "a component pickup")]
+    [DataRow("pickup-die", DisplayName = "a die pickup")]
+    public async Task LoadAsync_NonProductPickupWithPart_HidesLabelCard(string itemCode)
+    {
+        var viewModel = Create(viewModelDraft =>
+        {
+            viewModelDraft.Category = "Pickup";
+            viewModelDraft.ItemCode = itemCode;
+            viewModelDraft.PartNumber = "PART-100";
+        }, new StubLabelService { Resolution = Finished() });
+
+        await viewModel.LoadAsync();
+
+        Assert.IsFalse(viewModel.IsLabelCardVisible, $"`{itemCode}` moves material, not the finished product, so it carries no label card.");
+    }
+
+    [TestMethod]
     public async Task LoadAsync_UnavailableLabel_KeepsCardVisibleAndDisablesPrint()
     {
         var labelService = new StubLabelService
@@ -103,6 +121,7 @@ public sealed class GenericRequestSummaryLabelTests
         var viewModel = Create(viewModelDraft =>
         {
             viewModelDraft.Category = "Pickup";
+            viewModelDraft.ItemCode = "pickup-fg";
             viewModelDraft.PartNumber = "PART-100";
         }, labelService);
 

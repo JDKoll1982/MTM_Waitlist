@@ -18,9 +18,9 @@ public sealed class NewRequestSummaryLabelTests
         var labelService = new StubLabelService { Resolution = Finished() };
         var viewModel = CreateViewModel(labelService);
         var state = PickupState(
-            RequestItemCatalog.FindById("pickup-component"),
+            RequestItemCatalog.FindById("pickup-fg"),
             "PART-100",
-            RequestJobPartAvailability.None with { WorkOrder = "WO-032516", SequenceNumber = "99" });
+            RequestJobPartAvailability.None with { WorkOrder = "WO-032516", SequenceNumber = "99", JobPartNumber = "PART-100" });
 
         viewModel.OnNavigatedTo(state);
 
@@ -41,9 +41,56 @@ public sealed class NewRequestSummaryLabelTests
         var labelService = new StubLabelService { Resolution = Finished() };
         var viewModel = CreateViewModel(labelService);
 
-        viewModel.OnNavigatedTo(PickupState(RequestItemCatalog.FindById("pickup-die"), "NO-PART"));
+        viewModel.OnNavigatedTo(PickupState(RequestItemCatalog.FindById("pickup-fg"), "NO-PART"));
 
         Assert.IsFalse(viewModel.IsLabelCardVisible);
+        Assert.AreEqual(0, labelService.ResolveCount);
+    }
+
+    /// <summary>
+    /// The production label is for the work center's finished product only: every pickup of that product shows the
+    /// label card, and every pickup that moves material instead of the product does not.
+    /// </summary>
+    [TestMethod]
+    [DataRow("pickup-fg", DisplayName = "finished goods")]
+    [DataRow("pickup-ncm", DisplayName = "non-conforming stock")]
+    [DataRow("pickup-wip", DisplayName = "work in process")]
+    [DataRow("pickup-outside-service", DisplayName = "outside service")]
+    public void OnNavigatedTo_FinishedProductPickupWithPart_ShowsLabelCard(string itemCode)
+    {
+        var labelService = new StubLabelService { Resolution = Finished() };
+        var viewModel = CreateViewModel(labelService);
+
+        viewModel.OnNavigatedTo(PickupState(
+            RequestItemCatalog.FindById(itemCode),
+            "PART-100",
+            RequestJobPartAvailability.None with { JobPartNumber = "PART-100" }));
+
+        Assert.IsTrue(viewModel.IsLabelCardVisible, $"`{itemCode}` picks up the finished product, so it carries the label card.");
+        Assert.AreEqual(1, labelService.ResolveCount);
+    }
+
+    [TestMethod]
+    [DataRow("pickup-coil", DisplayName = "a coil or flatstock pickup")]
+    [DataRow("pickup-component", DisplayName = "a component pickup")]
+    [DataRow("pickup-die", DisplayName = "a die pickup")]
+    [DataRow("pickup-dunnage", DisplayName = "a dunnage pickup")]
+    public void OnNavigatedTo_NonProductPickupWithPart_HidesLabelCard(string itemCode)
+    {
+        var labelService = new StubLabelService { Resolution = Finished() };
+        var viewModel = CreateViewModel(labelService);
+
+        viewModel.OnNavigatedTo(PickupState(
+            RequestItemCatalog.FindById(itemCode),
+            "PART-100",
+            RequestJobPartAvailability.None with
+            {
+                JobPartNumber = "PART-100",
+                CoilPartNumber = "PART-100",
+                FlatstockPartNumber = "PART-100",
+            }));
+
+        Assert.IsFalse(viewModel.IsLabelCardVisible, $"`{itemCode}` moves material, not the finished product, so it carries no label card.");
         Assert.AreEqual(0, labelService.ResolveCount);
     }
 
@@ -61,7 +108,10 @@ public sealed class NewRequestSummaryLabelTests
         };
         var viewModel = CreateViewModel(labelService);
 
-        viewModel.OnNavigatedTo(PickupState(RequestItemCatalog.FindById("pickup-component"), "PART-100"));
+        viewModel.OnNavigatedTo(PickupState(
+            RequestItemCatalog.FindById("pickup-fg"),
+            "PART-100",
+            RequestJobPartAvailability.None with { JobPartNumber = "PART-100" }));
 
         Assert.IsTrue(viewModel.IsLabelCardVisible);
         Assert.IsFalse(viewModel.CanPrintLabel);
@@ -78,9 +128,9 @@ public sealed class NewRequestSummaryLabelTests
         var viewModel = CreateViewModel(labelService);
 
         viewModel.OnNavigatedTo(PickupState(
-            RequestItemCatalog.FindById("pickup-component"),
+            RequestItemCatalog.FindById("pickup-fg"),
             "PART-100",
-            RequestJobPartAvailability.None with { WorkOrder = "WO-055298", SequenceNumber = "10" }));
+            RequestJobPartAvailability.None with { WorkOrder = "WO-055298", SequenceNumber = "10", JobPartNumber = "PART-100" }));
 
         Assert.AreEqual("WO-055298/1-0", viewModel.LabelWorkOrderText);
         Assert.AreEqual("10", viewModel.LabelOperationText);
@@ -102,9 +152,9 @@ public sealed class NewRequestSummaryLabelTests
         var viewModel = CreateViewModel(labelService);
 
         viewModel.OnNavigatedTo(PickupState(
-            RequestItemCatalog.FindById("pickup-component"),
+            RequestItemCatalog.FindById("pickup-fg"),
             "PART-100",
-            RequestJobPartAvailability.None with { WorkOrder = "WO-055298", SequenceNumber = "29" }));
+            RequestJobPartAvailability.None with { WorkOrder = "WO-055298", SequenceNumber = "29", JobPartNumber = "PART-100" }));
 
         Assert.AreEqual("29", viewModel.LabelOperationText);
         Assert.IsFalse(viewModel.HasLabelNextOperation);
@@ -116,7 +166,10 @@ public sealed class NewRequestSummaryLabelTests
     {
         var labelService = new StubLabelService { Resolution = Finished() };
         var viewModel = CreateViewModel(labelService);
-        viewModel.OnNavigatedTo(PickupState(RequestItemCatalog.FindById("pickup-component"), "PART-100"));
+        viewModel.OnNavigatedTo(PickupState(
+            RequestItemCatalog.FindById("pickup-fg"),
+            "PART-100",
+            RequestJobPartAvailability.None with { JobPartNumber = "PART-100" }));
 
         await viewModel.PrintLabelCommand.ExecuteAsync(null);
 
