@@ -262,6 +262,38 @@ public partial class SetupDunnageTypeViewModel : ObservableRecipient, INavigatio
         return _dialogService.ShowWorkOrderNotesDialogAsync(normalizedWorkOrder, sequenceNumber);
     }
 
+    /// <summary>
+    /// Reads every operation's subordinate parts for the whole work order, names the scrap type each one states, and
+    /// when the reader picks one in the results window sets the Scrap Type picker to it.
+    /// </summary>
+    [RelayCommand]
+    private async Task CheckWorkOrderScrapAsync()
+    {
+        var result = await _workflowService.CheckWorkOrderScrapAsync().ConfigureAwait(true);
+        if (!result.HasMatches)
+        {
+            StatusMessage = result.Message;
+            return;
+        }
+
+        var scrapType = await ShowScrapCheckDialogAsync(result.Matches).ConfigureAwait(true);
+        if (string.IsNullOrWhiteSpace(scrapType))
+        {
+            return;
+        }
+
+        SelectedScrapType = scrapType;
+        StatusMessage = $"Scrap type set to {scrapType} from the work order.";
+        OnPropertyChanged(nameof(ScrapTypes));
+        OnPropertyChanged(nameof(DisplayScrapTypes));
+    }
+
+    /// <summary>Shows the scrap names the subordinate parts state and returns the scrap type chosen, or null.</summary>
+    protected virtual Task<string?> ShowScrapCheckDialogAsync(IReadOnlyList<SetupScrapNameMatch> matches)
+    {
+        return _dialogService.ShowScrapCheckDialogAsync(State.NormalizedWorkOrder, State.SelectedSequence, matches);
+    }
+
     [RelayCommand]
     private async Task RemoveAssignedAsync(SetupDunnagePart? assignedPart)
     {

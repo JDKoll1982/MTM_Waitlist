@@ -30,6 +30,15 @@ public interface ISetupDialogService
     Task<IReadOnlyList<SetupDunnagePart>?> ShowWorkOrderNotesDialogAsync(string normalizedWorkOrder, string sequenceNumber);
 
     /// <summary>
+    /// Shows the scrap names the work order's subordinate parts state and returns the scrap type the reader picked,
+    /// or <c>null</c> when the window was dismissed.
+    /// </summary>
+    Task<string?> ShowScrapCheckDialogAsync(
+        string normalizedWorkOrder,
+        string sequenceNumber,
+        IReadOnlyList<SetupScrapNameMatch> matches);
+
+    /// <summary>
     /// Asks the user whether to continue without selecting dunnage.
     /// Returns <c>true</c> to continue, <c>false</c> to cancel. Returns <c>true</c>
     /// when no XAML root is available (for example a headless test host).

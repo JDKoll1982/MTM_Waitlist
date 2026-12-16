@@ -129,6 +129,12 @@ public interface ISetupWorkflowService
     Task<SetupSelectionResult> ClearAllDunnageForPairAsync(CancellationToken cancellationToken = default);
 
     Task<SetupSaveResult> SaveAsync(bool forceReplace = false, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Reads every operation's subordinate parts for the work order and names the picker scrap type each one's
+    /// scrap field (USER_8) or material description (USER_10) states, so the Scrap Type card can offer them.
+    /// </summary>
+    Task<SetupScrapCheckResult> CheckWorkOrderScrapAsync(CancellationToken cancellationToken = default);
 }
 
 /// <summary>

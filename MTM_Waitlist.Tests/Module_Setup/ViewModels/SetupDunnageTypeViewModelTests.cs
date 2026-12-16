@@ -217,6 +217,80 @@ public sealed class SetupDunnageTypeViewModelTests
         Assert.AreEqual("19", state.SelectedDunnageParts[0].Id);
     }
 
+    [TestMethod]
+    public async Task ViewModel_SetupDunnageTypeViewModelTests_CheckWorkOrderScrap_SetsTheScrapTypeTheReaderPicked()
+    {
+        var state = new SetupWorkflowState
+        {
+            NormalizedWorkOrder = "WO-076574",
+            SelectedSequence = "30",
+        };
+        state.ScrapTypes.Add("Scrap Type Required");
+        state.ScrapTypes.Add("No Scrap");
+        state.ScrapTypes.Add("Skeleton");
+        state.ScrapTypes.Add("Galvanized Steel");
+        var workflow = new StubSetupWorkflowService(state)
+        {
+            ScrapCheckResult = new SetupScrapCheckResult
+            {
+                Status = SetupScrapCheckStatus.Matched,
+                Matches =
+                [
+                    new SetupScrapNameMatch
+                    {
+                        ScrapType = "Skeleton",
+                        PartNumber = "MMF0006003",
+                        SequenceNumber = "10",
+                        Source = SetupScrapNameSource.User8,
+                        SourceText = "Scrap = Skeleton",
+                    },
+                ],
+            },
+        };
+        var viewModel = new TestableSetupDunnageTypeViewModel(
+            confirmNoDunnageResult: false,
+            imageSearchPart: null,
+            new RecordingNavigationService(),
+            workflow,
+            dunnageWorkflowService: null!,
+            dialogService: new NoOpSetupDialogService(),
+            scrapDialogResult: "Skeleton");
+
+        await viewModel.CheckWorkOrderScrapCommand.ExecuteAsync(null);
+
+        Assert.AreEqual(1, viewModel.RequestedScrapMatches?.Count);
+        Assert.AreEqual("Skeleton", viewModel.SelectedScrapType);
+        Assert.AreEqual("Skeleton", state.SelectedScrapType);
+    }
+
+    [TestMethod]
+    public async Task ViewModel_SetupDunnageTypeViewModelTests_CheckWorkOrderScrap_WhenNothingMatchedKeepsTheScrapTypeAndShowsTheMessage()
+    {
+        var state = new SetupWorkflowState { NormalizedWorkOrder = "WO-076574", SelectedSequence = "30" };
+        var workflow = new StubSetupWorkflowService(state)
+        {
+            ScrapCheckResult = new SetupScrapCheckResult
+            {
+                Status = SetupScrapCheckStatus.NoMatches,
+                Message = "No scrap name was found on the work order's subordinate parts.",
+            },
+        };
+        var viewModel = new TestableSetupDunnageTypeViewModel(
+            confirmNoDunnageResult: false,
+            imageSearchPart: null,
+            new RecordingNavigationService(),
+            workflow,
+            dunnageWorkflowService: null!,
+            dialogService: new NoOpSetupDialogService(),
+            scrapDialogResult: "Skeleton");
+
+        await viewModel.CheckWorkOrderScrapCommand.ExecuteAsync(null);
+
+        Assert.IsNull(viewModel.RequestedScrapMatches, "The results window is not opened when nothing matched.");
+        Assert.AreEqual(string.Empty, viewModel.SelectedScrapType);
+        Assert.AreEqual("No scrap name was found on the work order's subordinate parts.", viewModel.StatusMessage);
+    }
+
     private static (TestableSetupDunnageTypeViewModel ViewModel, RecordingNavigationService Navigation) CreateViewModel(SetupWorkflowState? state = null)
     {
         var setupState = state ?? new SetupWorkflowState();
@@ -236,6 +310,7 @@ public sealed class SetupDunnageTypeViewModelTests
         private readonly bool _confirmNoDunnageResult;
         private readonly SetupDunnagePart? _imageSearchPart;
         private readonly IReadOnlyList<SetupDunnagePart>? _notesParts;
+        private readonly string? _scrapDialogResult;
 
         public TestableSetupDunnageTypeViewModel(
             bool confirmNoDunnageResult,
@@ -244,17 +319,21 @@ public sealed class SetupDunnageTypeViewModelTests
             ISetupWorkflowService workflowService,
             IDunnageWorkflowService dunnageWorkflowService,
             ISetupDialogService dialogService,
-            IReadOnlyList<SetupDunnagePart>? notesParts = null)
+            IReadOnlyList<SetupDunnagePart>? notesParts = null,
+            string? scrapDialogResult = null)
             : base(navigationService, workflowService, dunnageWorkflowService, dialogService)
         {
             _confirmNoDunnageResult = confirmNoDunnageResult;
             _imageSearchPart = imageSearchPart;
             _notesParts = notesParts;
+            _scrapDialogResult = scrapDialogResult;
         }
 
         public string? RequestedNotesWorkOrder { get; private set; }
 
         public string? RequestedNotesSequence { get; private set; }
+
+        public IReadOnlyList<SetupScrapNameMatch>? RequestedScrapMatches { get; private set; }
 
         protected override Task<bool> ConfirmNoDunnageAsync() => Task.FromResult(_confirmNoDunnageResult);
 
@@ -268,6 +347,12 @@ public sealed class SetupDunnageTypeViewModelTests
             RequestedNotesSequence = sequenceNumber;
             return Task.FromResult(_notesParts);
         }
+
+        protected override Task<string?> ShowScrapCheckDialogAsync(IReadOnlyList<SetupScrapNameMatch> matches)
+        {
+            RequestedScrapMatches = matches;
+            return Task.FromResult(_scrapDialogResult);
+        }
     }
 
     private sealed class StubSetupWorkflowService : ISetupWorkflowService
@@ -280,6 +365,8 @@ public sealed class SetupDunnageTypeViewModelTests
         public SetupWorkflowState State { get; }
 
         public bool HasUnsavedChanges => State.HasUnsavedChanges;
+
+        public SetupScrapCheckResult ScrapCheckResult { get; set; } = new();
 
         public Task ResetAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 
@@ -319,6 +406,9 @@ public sealed class SetupDunnageTypeViewModelTests
 
         public Task<SetupSaveResult> SaveAsync(bool forceReplace = false, CancellationToken cancellationToken = default) =>
             Task.FromResult(new SetupSaveResult { Success = true });
+
+        public Task<SetupScrapCheckResult> CheckWorkOrderScrapAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(ScrapCheckResult);
     }
 
     private sealed class RecordingNavigationService : INavigationService

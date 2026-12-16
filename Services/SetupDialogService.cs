@@ -66,6 +66,22 @@ public sealed class SetupDialogService : ISetupDialogService
     }
 
     /// <inheritdoc />
+    public Task<string?> ShowScrapCheckDialogAsync(
+        string normalizedWorkOrder,
+        string sequenceNumber,
+        IReadOnlyList<SetupScrapNameMatch> matches)
+    {
+        if (TryGetOwnerWindow() is not { } owner)
+        {
+            // No window to own the dialog (for example a headless test host); no dialog can be shown.
+            return Task.FromResult<string?>(null);
+        }
+
+        var dialog = App.GetService<SetupScrapCheckDialog>();
+        return dialog.ShowWindowedAsync(owner, normalizedWorkOrder, sequenceNumber, matches);
+    }
+
+    /// <inheritdoc />
     public async Task<bool> ConfirmNoDunnageAsync()
     {
         if (TryGetOwnerWindow() is not { } owner)

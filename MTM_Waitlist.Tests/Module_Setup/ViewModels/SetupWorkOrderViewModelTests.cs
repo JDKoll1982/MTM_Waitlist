@@ -209,6 +209,9 @@ public sealed class SetupWorkOrderViewModelTests
 
         public Task<SetupSaveResult> SaveAsync(bool forceReplace = false, CancellationToken cancellationToken = default) =>
             Task.FromResult(new SetupSaveResult { Success = true });
+
+        public Task<SetupScrapCheckResult> CheckWorkOrderScrapAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(new SetupScrapCheckResult());
     }
 
     /// <summary>Hands back a work order as if the search window had been used, or nothing if it was dismissed.</summary>
@@ -222,6 +225,11 @@ public sealed class SetupWorkOrderViewModelTests
 
         public Task<IReadOnlyList<SetupDunnagePart>?> ShowWorkOrderNotesDialogAsync(string normalizedWorkOrder, string sequenceNumber) =>
             Task.FromResult<IReadOnlyList<SetupDunnagePart>?>(null);
+
+        public Task<string?> ShowScrapCheckDialogAsync(
+            string normalizedWorkOrder,
+            string sequenceNumber,
+            IReadOnlyList<SetupScrapNameMatch> matches) => Task.FromResult<string?>(null);
 
         public Task<bool> ConfirmNoDunnageAsync() => Task.FromResult(true);
     }

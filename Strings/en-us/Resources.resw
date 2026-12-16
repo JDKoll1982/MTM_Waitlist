@@ -454,6 +454,42 @@
   <data name="Setup_Action_CheckWorkOrderNotes.Content" xml:space="preserve">
     <value>Check Work Order Notes</value>
   </data>
+  <data name="Setup_Action_CheckScrapWorkOrder.Content" xml:space="preserve">
+    <value>Check Work Order</value>
+  </data>
+  <data name="Setup_ScrapCheck.Title" xml:space="preserve">
+    <value>Scrap names on this work order</value>
+  </data>
+  <data name="Setup_ScrapCheck.Accept" xml:space="preserve">
+    <value>Use Scrap Type</value>
+  </data>
+  <data name="Setup_ScrapCheck.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Setup_ScrapCheck.Instruction" xml:space="preserve">
+    <value>These are the scrap names the work order's subordinate parts state. Pick the right one and choose Use Scrap Type.</value>
+  </data>
+  <data name="Setup_NotesViewer.Title" xml:space="preserve">
+    <value>Work order notes</value>
+  </data>
+  <data name="Setup_NotesViewer.Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Setup_NotesViewer.WorkOrderHeader" xml:space="preserve">
+    <value>Work order notes</value>
+  </data>
+  <data name="Setup_NotesViewer.OperationHeader" xml:space="preserve">
+    <value>Operation notes</value>
+  </data>
+  <data name="Setup_NotesViewer.None" xml:space="preserve">
+    <value>No note of this kind was found.</value>
+  </data>
+  <data name="Setup_NotesViewer.HighlightNote" xml:space="preserve">
+    <value>The highlighted text is where the dunnage suggestion was derived from.</value>
+  </data>
+  <data name="Setup_NotesDialog.ViewNotes.Content" xml:space="preserve">
+    <value>View notes</value>
+  </data>
   <data name="Setup_Action_Refresh.Content" xml:space="preserve">
     <value>Refresh Types</value>
   </data>

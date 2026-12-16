@@ -268,6 +268,36 @@ public sealed class SetupPersistenceService : ISetupPersistenceService
 
         AppLog.Info("SetupPersistence", $"sp_setup_part_sequence_custom_data_upsert completed. AffectedRows={customDataRows}.");
 
+        // The scrap type belongs to the part: whenever a real scrap decision is saved, write it against every
+        // operation sequence of the part as well (owner decision, 2026-12-16), so selecting another sequence
+        // rehydrates the same scrap type.
+        if (ScrapDecisionRules.HasScrapDecision(request.SelectedScrapType) && request.SequenceNumbers.Count > 0)
+        {
+            var sequenceList = string.Join(
+                ",",
+                request.SequenceNumbers
+                    .Select(sequence => sequence?.Trim() ?? string.Empty)
+                    .Where(sequence => sequence.Length > 0)
+                    .Distinct(StringComparer.OrdinalIgnoreCase));
+
+            if (sequenceList.Length > 0)
+            {
+                var scrapRows = await _mySqlHelperServer.ExecuteStoredProcedureNonQueryAsync(
+                    "sp_setup_part_sequence_scrap_type_set",
+                    new Dictionary<string, object?>
+                    {
+                        ["p_part_number"] = request.PartNumber,
+                        ["p_sequence_numbers"] = sequenceList,
+                        ["p_selected_scrap_type"] = request.SelectedScrapType,
+                        ["p_updated_by_user_id"] = null,
+                    },
+                    MySqlDatabaseTarget.MtmWaitlist,
+                    cancellationToken).ConfigureAwait(false);
+
+                AppLog.Info("SetupPersistence", $"sp_setup_part_sequence_scrap_type_set completed. SequenceCount={sequenceList.Split(',').Length}, AffectedRows={scrapRows}.");
+            }
+        }
+
         var historyRows = await _mySqlHelperServer.ExecuteStoredProcedureNonQueryAsync(
             "sp_setup_job_history_insert_for_pair",
             new Dictionary<string, object?>

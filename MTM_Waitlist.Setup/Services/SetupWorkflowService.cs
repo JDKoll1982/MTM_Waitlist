@@ -431,10 +431,17 @@ public sealed class SetupWorkflowService : ISetupWorkflowService
                     OnHandQuantity = part.OnHandQuantity,
                     IsLowStock = part.IsLowStock,
                     User8 = part.User8,
+                    User10 = part.User10,
+                    SequenceNumber = part.SequenceNumber,
                     SelectedScrapType = State.SelectedScrapType,
                 })
                 .ToArray(),
-            SelectedDunnageParts = State.SelectedDunnageParts.ToArray()
+            SelectedDunnageParts = State.SelectedDunnageParts.ToArray(),
+            SequenceNumbers = State.SequenceResults
+                .Select(result => result.SequenceNumber?.Trim() ?? string.Empty)
+                .Where(sequence => sequence.Length > 0)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray()
         };
 
         State.SelectedWorkCenter = request.WorkCenter;
@@ -449,6 +456,86 @@ public sealed class SetupWorkflowService : ISetupWorkflowService
         AppLog.Info("SetupWorkflow", $"SaveAsync result received. Success={result.Success}, RequiresReplacementConfirmation={result.RequiresReplacementConfirmation}, Message='{result.Message}'.");
         State.HasUnsavedChanges = !(result.Success && !result.RequiresReplacementConfirmation);
         return result;
+    }
+
+    public async Task<SetupScrapCheckResult> CheckWorkOrderScrapAsync(CancellationToken cancellationToken = default)
+    {
+        AppLog.Info("SetupWorkflow", $"CheckWorkOrderScrapAsync started. WO='{State.NormalizedWorkOrder}', Part='{State.SelectedPartNumber}'.");
+        if (string.IsNullOrWhiteSpace(State.NormalizedWorkOrder) || string.IsNullOrWhiteSpace(State.SelectedPartNumber))
+        {
+            return new SetupScrapCheckResult
+            {
+                Status = SetupScrapCheckStatus.Failed,
+                Message = "Open a work order and part before checking the work order for a scrap name.",
+            };
+        }
+
+        var sequences = State.SequenceResults
+            .Select(result => result.SequenceNumber?.Trim() ?? string.Empty)
+            .Where(sequence => sequence.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        if (sequences.Length == 0)
+        {
+            var loaded = await _lookupService
+                .GetSequencesAsync(State.NormalizedWorkOrder, State.SelectedPartNumber, cancellationToken)
+                .ConfigureAwait(true);
+            sequences = loaded
+                .Select(result => result.SequenceNumber?.Trim() ?? string.Empty)
+                .Where(sequence => sequence.Length > 0)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+        }
+
+        if (sequences.Length == 0)
+        {
+            return new SetupScrapCheckResult
+            {
+                Status = SetupScrapCheckStatus.Failed,
+                Message = "No operations were found for this part, so there are no subordinate parts to check.",
+            };
+        }
+
+        // The whole work order: every operation's own subordinate parts (and the WIP each one consumes).
+        var parts = new List<SetupSubordinatePart>();
+        foreach (var sequence in sequences)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var rows = await _subordinatePartService
+                .GetSubordinatePartsAsync(State.NormalizedWorkOrder, State.SelectedPartNumber, sequence, cancellationToken)
+                .ConfigureAwait(true);
+            parts.AddRange(rows);
+        }
+
+        AppLog.Info("SetupWorkflow", $"CheckWorkOrderScrapAsync read subordinate parts. SequenceCount={sequences.Length}, PartRowCount={parts.Count}.");
+
+        if (parts.Count == 0)
+        {
+            return new SetupScrapCheckResult
+            {
+                Status = SetupScrapCheckStatus.NoSubordinateParts,
+                Message = "No subordinate parts were found on this work order.",
+            };
+        }
+
+        var matches = ScrapNameMatcher.Match(parts, State.ScrapTypes);
+        if (matches.Count == 0)
+        {
+            return new SetupScrapCheckResult
+            {
+                Status = SetupScrapCheckStatus.NoMatches,
+                Matches = matches,
+                Message = "No scrap name was found on the work order's subordinate parts.",
+            };
+        }
+
+        return new SetupScrapCheckResult
+        {
+            Status = SetupScrapCheckStatus.Matched,
+            Matches = matches,
+            Message = $"Found {matches.Count} scrap name match(es) on the work order's subordinate parts. Pick the scrap type to use.",
+        };
     }
 
     private void EnsureDefaultScrapTypes()

@@ -77,6 +77,7 @@
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
 
@@ -87,15 +88,6 @@
                                     PlaceholderText="Select scrap type"
                                     ItemsSource="{x:Bind ViewModel.DisplayScrapTypes, Mode=OneWay}"
                                     SelectedItem="{x:Bind ViewModel.SelectedScrapType, Mode=TwoWay}" />
-
-                                <TextBlock
-                                    Grid.Column="2"
-                                    HorizontalAlignment="Left"
-                                    VerticalAlignment="Center"
-                                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
-                                    Text="{x:Bind ViewModel.ScrapSelectionMessage, Mode=OneWay}"
-                                    TextWrapping="NoWrap"
-                                    Visibility="{x:Bind ViewModel.ScrapSelectionNotificationVisibility, Mode=OneWay}" />
 
                                 <Button
                                     AutomationProperties.AutomationId="SetupDunnageTypePage_AddScrapTypeButton"
@@ -112,6 +104,22 @@
                                     Click="OnAddScrapTypeClick">
                                     <FontIcon Glyph="&#xE710;" FontSize="{StaticResource MediumFontSize}" />
                                 </Button>
+
+                                <Button
+                                    AutomationProperties.AutomationId="SetupDunnageTypePage_CheckScrapButton"
+                                    Grid.Column="2"
+                                    x:Uid="Setup_Action_CheckScrapWorkOrder"
+                                    Content="Check Work Order"
+                                    Command="{x:Bind ViewModel.CheckWorkOrderScrapCommand}" />
+
+                                <TextBlock
+                                    Grid.Column="3"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Center"
+                                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                    Text="{x:Bind ViewModel.ScrapSelectionMessage, Mode=OneWay}"
+                                    TextWrapping="NoWrap"
+                                    Visibility="{x:Bind ViewModel.ScrapSelectionNotificationVisibility, Mode=OneWay}" />
                             </Grid>
                         </StackPanel>
                     </Border>

@@ -143,6 +143,9 @@ public sealed class SetupWorkCenterViewModelTests
 
         public Task<SetupSaveResult> SaveAsync(bool forceReplace = false, CancellationToken cancellationToken = default) =>
             Task.FromResult(new SetupSaveResult { Success = true });
+
+        public Task<SetupScrapCheckResult> CheckWorkOrderScrapAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(new SetupScrapCheckResult());
     }
 
     private sealed class StubWorkCenterImageService : IWorkCenterImageService
