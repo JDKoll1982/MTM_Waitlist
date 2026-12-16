@@ -36,6 +36,7 @@ SELECT
     description       AS Description,
     location          AS Location,
     user8             AS User8,
+    user10            AS User10,
     on_hand_quantity  AS OnHandQuantity
 FROM visual_subordinate_parts_result
 WHERE normalized_work_order = p_normalized_work_order

@@ -398,6 +398,12 @@ public sealed class SetupSubordinatePart
 
     public string User8 { get; set; } = string.Empty;
 
+    /// <summary>The subordinate part's Visual <c>USER_10</c> material description, where the plant keeps it.</summary>
+    public string User10 { get; set; } = string.Empty;
+
+    /// <summary>The operation sequence this row was read for.</summary>
+    public string SequenceNumber { get; set; } = string.Empty;
+
     public string SelectedScrapType { get; set; } = string.Empty;
 
     public bool IsLowStock { get; set; }
@@ -412,6 +418,7 @@ public sealed class SetupSubordinatePart
         "Die" => "\uE7B8",
         "Component" => "\uE8FD",
         "Flatstock" => "\uEECA",
+        "WIP" => "\uE895",
         _ => "\uE9CE"
     };
 
@@ -421,6 +428,7 @@ public sealed class SetupSubordinatePart
         "Die" => "Die",
         "Component" => "Component",
         "Flatstock" => "Flatstock",
+        "WIP" => "WIP",
         _ => "Other"
     };
 
@@ -570,6 +578,12 @@ public sealed class SetupSaveRequest
     public IReadOnlyList<SetupSubordinatePart> SubordinateParts { get; set; } = Array.Empty<SetupSubordinatePart>();
 
     public IReadOnlyList<SetupDunnagePart> SelectedDunnageParts { get; set; } = Array.Empty<SetupDunnagePart>();
+
+    /// <summary>
+    /// Every operation sequence of the work order's part. A save writes the chosen scrap type against each of
+    /// them, because the scrap type belongs to the part, not to one operation.
+    /// </summary>
+    public IReadOnlyList<string> SequenceNumbers { get; set; } = Array.Empty<string>();
 }
 
 public sealed class SetupSaveResult

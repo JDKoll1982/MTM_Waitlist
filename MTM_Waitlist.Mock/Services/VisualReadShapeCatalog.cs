@@ -80,6 +80,7 @@ public static class VisualReadShapeCatalog
                 new VisualShapeColumn("Description", "nvarchar(255)"),
                 new VisualShapeColumn("Location", "nvarchar(64)"),
                 new VisualShapeColumn("User8", "nvarchar(64)"),
+                new VisualShapeColumn("User10", "nvarchar(255)"),
                 new VisualShapeColumn("OnHandQuantity", "decimal(18,4)")
             ]
         },

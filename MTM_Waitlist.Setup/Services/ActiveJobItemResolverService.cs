@@ -124,7 +124,10 @@ public sealed class ActiveJobItemResolverService : IActiveJobItemResolverService
         => string.Equals(category, "Coil", StringComparison.OrdinalIgnoreCase)
             || string.Equals(category, "Flatstock", StringComparison.OrdinalIgnoreCase)
             || string.Equals(category, "Die", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(category, "Component", StringComparison.OrdinalIgnoreCase);
+            || string.Equals(category, "Component", StringComparison.OrdinalIgnoreCase)
+            // WIP is the work order's own part coming from the previous operation: it is kept as its own
+            // group, never folded into Component, so it cannot be mistaken for a component to request.
+            || string.Equals(category, "WIP", StringComparison.OrdinalIgnoreCase);
 
     private static string ReadString(IReadOnlyDictionary<string, object?> row, string key)
     {

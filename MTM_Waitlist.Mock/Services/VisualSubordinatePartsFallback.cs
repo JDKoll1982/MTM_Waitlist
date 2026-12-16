@@ -66,6 +66,7 @@ public sealed class VisualSubordinatePartsFallback
         Description = VisualRowReader.GetString(row, "Description"),
         Location = VisualRowReader.GetString(row, "Location"),
         User8 = VisualRowReader.GetString(row, "User8"),
+        User10 = VisualRowReader.GetString(row, "User10"),
         OnHandQuantity = VisualRowReader.GetDecimal(row, "OnHandQuantity"),
     };
 

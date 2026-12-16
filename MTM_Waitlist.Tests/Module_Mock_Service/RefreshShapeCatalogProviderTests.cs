@@ -29,7 +29,7 @@ public sealed class RefreshShapeCatalogProviderTests
             "id,normalized_work_order,part_number,sequence_number,description,refreshed_utc,is_seed_content",
         "subordinate_parts" =>
             "id,normalized_work_order,parent_part_number,sequence_number,category,part_number,description," +
-            "location,user8,on_hand_quantity,refreshed_utc,is_seed_content",
+            "location,user8,user10,on_hand_quantity,refreshed_utc,is_seed_content",
         "inventory_locations" =>
             "id,part_number,location,on_hand_quantity,refreshed_utc,is_seed_content",
         "disposition_input" =>

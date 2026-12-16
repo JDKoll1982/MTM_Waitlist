@@ -22,6 +22,9 @@ public sealed record VisualSubordinatePartRow
     /// <summary>The Visual <c>USER_8</c> classification value.</summary>
     public string User8 { get; init; } = string.Empty;
 
+    /// <summary>The Visual <c>USER_10</c> material description, where the plant keeps it.</summary>
+    public string User10 { get; init; } = string.Empty;
+
     /// <summary>The quantity on hand for this part at this location.</summary>
     public decimal OnHandQuantity { get; init; }
 }

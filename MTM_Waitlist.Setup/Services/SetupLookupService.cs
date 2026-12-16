@@ -179,6 +179,8 @@ public sealed class SetupLookupService : IInforVisualLookupService, ISubordinate
                         Description = row.Description,
                         Location = row.Location,
                         User8 = row.User8,
+                        User10 = row.User10,
+                        SequenceNumber = sequenceNumber,
                         OnHandQuantity = onHandQuantity,
                         IsLowStock = onHandQuantity > 0 && onHandQuantity < LowStockThreshold,
                     };

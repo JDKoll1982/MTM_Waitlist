@@ -56,6 +56,7 @@ SELECT DISTINCT
         ELSE ''
     END AS Location,
     COALESCE(NULLIF(part.USER_8, ''), '') AS User8,
+    COALESCE(NULLIF(part.USER_10, ''), '') AS User10,
     CAST(COALESCE(pl.QTY, part.QTY_ON_HAND, 0) AS decimal(20, 8)) AS OnHandQuantity
 FROM WORK_ORDER AS wo
 INNER JOIN REQUIREMENT AS req
@@ -112,6 +113,75 @@ WHERE
     AND LTRIM(RTRIM(wo.BASE_ID)) LIKE 'WO-%'
     AND SUBSTRING(LTRIM(RTRIM(wo.BASE_ID)), 4, 6) NOT LIKE '%[^0-9]%'
     AND req.PART_ID IS NOT NULL
+
+UNION ALL
+
+-- WIP row: the work order's own part, consumed by every production operation that has a previous
+-- production operation (the next lower sequence, never sequence 5 -- Die Maintenance). Identical to the
+-- WIP branch of GetSubordinateParts.sql so a cached answer and a live answer cannot disagree.
+SELECT DISTINCT
+    LTRIM(RTRIM(wo.BASE_ID)) AS NormalizedWorkOrder,
+    wo.PART_ID AS ParentPartNumber,
+    op.SEQUENCE_NO AS SequenceNumber,
+    'WIP' AS Category,
+    wo.PART_ID AS PartNumber,
+    COALESCE(ownPart.DESCRIPTION, '') AS Description,
+    COALESCE(NULLIF(ownSite.PRIMARY_LOC_ID, ''), '') AS Location,
+    COALESCE(NULLIF(ownPart.USER_8, ''), '') AS User8,
+    COALESCE(NULLIF(ownPart.USER_10, ''), '') AS User10,
+    CAST(COALESCE(ownStock.QTY, ownPart.QTY_ON_HAND, 0) AS decimal(20, 8)) AS OnHandQuantity
+FROM WORK_ORDER AS wo
+INNER JOIN OPERATION AS op
+    ON op.WORKORDER_TYPE = wo.TYPE
+    AND op.WORKORDER_BASE_ID = wo.BASE_ID
+    AND op.WORKORDER_LOT_ID = wo.LOT_ID
+    AND op.WORKORDER_SPLIT_ID = wo.SPLIT_ID
+    AND op.WORKORDER_SUB_ID = wo.SUB_ID
+LEFT JOIN PART AS ownPart
+    ON ownPart.ID = wo.PART_ID
+OUTER APPLY (
+    SELECT TOP 1 ps.PRIMARY_LOC_ID
+    FROM PART_SITE AS ps
+    WHERE ps.PART_ID = wo.PART_ID
+        AND NULLIF(ps.PRIMARY_LOC_ID, '') IS NOT NULL
+    ORDER BY ps.SITE_ID
+) AS ownSite
+OUTER APPLY (
+    SELECT TOP 1 pl2.QTY
+    FROM PART_LOCATION AS pl2
+    WHERE pl2.PART_ID = wo.PART_ID
+    ORDER BY pl2.QTY DESC, pl2.LOCATION_ID ASC
+) AS ownStock
+WHERE
+    wo.STATUS IN ('R', 'U', 'F')
+    AND wo.BASE_ID IS NOT NULL
+    AND wo.PART_ID IS NOT NULL
+    AND LEN(LTRIM(RTRIM(wo.BASE_ID))) = 9
+    AND LTRIM(RTRIM(wo.BASE_ID)) LIKE 'WO-%'
+    AND SUBSTRING(LTRIM(RTRIM(wo.BASE_ID)), 4, 6) NOT LIKE '%[^0-9]%'
+    AND op.SEQUENCE_NO <> 5
+    AND NOT EXISTS (
+        SELECT 1
+        FROM REQUIREMENT AS dup
+        WHERE dup.WORKORDER_TYPE = wo.TYPE
+            AND dup.WORKORDER_BASE_ID = wo.BASE_ID
+            AND dup.WORKORDER_LOT_ID = wo.LOT_ID
+            AND dup.WORKORDER_SPLIT_ID = wo.SPLIT_ID
+            AND dup.WORKORDER_SUB_ID = wo.SUB_ID
+            AND dup.OPERATION_SEQ_NO = op.SEQUENCE_NO
+            AND dup.PART_ID = wo.PART_ID
+    )
+    AND EXISTS (
+        SELECT 1
+        FROM OPERATION AS prevOp
+        WHERE prevOp.WORKORDER_TYPE = wo.TYPE
+            AND prevOp.WORKORDER_BASE_ID = wo.BASE_ID
+            AND prevOp.WORKORDER_LOT_ID = wo.LOT_ID
+            AND prevOp.WORKORDER_SPLIT_ID = wo.SPLIT_ID
+            AND prevOp.WORKORDER_SUB_ID = wo.SUB_ID
+            AND prevOp.SEQUENCE_NO < op.SEQUENCE_NO
+            AND prevOp.SEQUENCE_NO <> 5
+    )
 ORDER BY
     NormalizedWorkOrder,
     ParentPartNumber,

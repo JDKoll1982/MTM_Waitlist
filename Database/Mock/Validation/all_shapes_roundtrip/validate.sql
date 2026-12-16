@@ -35,9 +35,9 @@ CALL sp_visual_operation_sequences_get('VAL-WO', 'VAL-P1');
 -- ------------------------------------------------------------
 CALL sp_visual_subordinate_parts_refresh(
     '[{"NormalizedWorkOrder":"VAL-WO","ParentPartNumber":"VAL-P1","SequenceNumber":10,"Category":"Coil",
-       "PartNumber":"MMC-VAL-1","Description":"Validation coil","Location":"V-A0-01","User8":"U8","OnHandQuantity":123.4567},
+       "PartNumber":"MMC-VAL-1","Description":"Validation coil","Location":"V-A0-01","User8":"U8","User10":"U10","OnHandQuantity":123.4567},
       {"NormalizedWorkOrder":"VAL-WO","ParentPartNumber":"VAL-P1","SequenceNumber":10,"Category":"Die",
-       "PartNumber":"FGT-VAL-1","Description":"Die still needs location","Location":"V-B0-02","User8":"","OnHandQuantity":0}]');
+       "PartNumber":"FGT-VAL-1","Description":"Die still needs location","Location":"V-B0-02","User8":"","User10":"","OnHandQuantity":0}]');
 SELECT '3. subordinate_parts' AS shape;
 CALL sp_visual_subordinate_parts_get('VAL-WO', 'VAL-P1', 10);
 

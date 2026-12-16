@@ -18,6 +18,7 @@ public sealed class CategoryAccentBrushConverter : IValueConverter
             "Die" => CreateBrush(0xC2, 0x39, 0x2B),
             "Component" => CreateBrush(0x10, 0x7C, 0x10),
             "Flatstock" => CreateBrush(0x86, 0x5E, 0x00),
+            "WIP" => CreateBrush(0x7A, 0x3E, 0x9D),
             _ => CreateBrush(0x5C, 0x5C, 0x5C)
         };
     }

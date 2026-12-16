@@ -12,7 +12,7 @@
 --
 --   p_rows : JSON array of result objects. Keys:
 --              "NormalizedWorkOrder", "ParentPartNumber", "SequenceNumber"  (the read's inputs)
---              "Category", "PartNumber", "Description", "Location", "User8",
+--              "Category", "PartNumber", "Description", "Location", "User8", "User10",
 --              "OnHandQuantity"                                            (the read's outputs)
 --
 -- KEY NAMING: the live read's input part number and its returned subordinate part number are both
@@ -47,6 +47,7 @@ BEGIN
         description,
         location,
         user8,
+        user10,
         on_hand_quantity,
         refreshed_utc,
         is_seed_content
@@ -60,6 +61,7 @@ BEGIN
         JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].Description'))),
         JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].Location'))),
         JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].User8'))),
+        JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].User10'))),
         CAST(JSON_UNQUOTE(JSON_EXTRACT(p_rows, CONCAT('$[', n.i, '].OnHandQuantity'))) AS DECIMAL(18,4)),
         UTC_TIMESTAMP(),
         0
