@@ -167,6 +167,39 @@ public sealed class DunnagePartLinkEditorViewModelTests
     }
 
     [TestMethod]
+    public async Task ViewModel_DunnagePartLinkEditorViewModelTests_Counters_StateTheChosenPartItsLinkedCountAndTheRelationship()
+    {
+        var links = new FakeLinkService(s_catalogue, [Link(1, 19, 109)]);
+        var viewModel = new DunnagePartLinkEditorViewModel(links, new FakeCatalogueReader(s_catalogue));
+
+        await viewModel.LoadAsync();
+        Assert.AreEqual("Choose a dunnage part above to see the parts it can link to.", viewModel.CandidatesSummary);
+        Assert.AreEqual("Linked parts", viewModel.LinkedPartsHeader);
+        Assert.AreEqual("No dunnage part chosen yet. Choose one above to see and edit its linked parts.", viewModel.RelationshipSummary);
+
+        viewModel.SelectSource(Option(19));
+        Assert.AreEqual("1 of 3 shown parts linked", viewModel.CandidatesSummary);
+        Assert.AreEqual("Linked to Short Gaylords (1)", viewModel.LinkedPartsHeader);
+        Assert.AreEqual(
+            "When Short Gaylords is added in Setup, these parts are added with it: 40 x 48 Skids.",
+            viewModel.RelationshipSummary);
+
+        viewModel.FilterText = "skids";
+        Assert.AreEqual("1 of 2 shown parts linked", viewModel.CandidatesSummary, "The counter follows the search filter.");
+
+        var emptyViewModel = new DunnagePartLinkEditorViewModel(
+            new FakeLinkService(s_catalogue),
+            new FakeCatalogueReader(s_catalogue));
+        await emptyViewModel.LoadAsync();
+        emptyViewModel.SelectSource(Option(19));
+        Assert.AreEqual("3 shown parts — nothing linked yet", emptyViewModel.CandidatesSummary);
+        Assert.AreEqual("Linked to Short Gaylords (0)", emptyViewModel.LinkedPartsHeader);
+        Assert.AreEqual(
+            "Short Gaylords has no linked parts yet. Tick a part on the left to add one.",
+            emptyViewModel.RelationshipSummary);
+    }
+
+    [TestMethod]
     public async Task ViewModel_DunnagePartLinkEditorViewModelTests_SourcePicker_OffersMatchingPartsAndSelectingFillsTheBox()
     {
         var viewModel = new DunnagePartLinkEditorViewModel(

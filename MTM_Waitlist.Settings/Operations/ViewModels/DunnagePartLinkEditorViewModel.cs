@@ -151,6 +151,61 @@ public partial class DunnagePartLinkEditorViewModel : ObservableObject
 
     public bool HasLinkedParts => LinkedParts.Count > 0;
 
+    /// <summary>
+    /// The counter under the available-parts search: how many of the parts shown on the left are linked to the
+    /// chosen part.
+    /// </summary>
+    public string CandidatesSummary
+    {
+        get
+        {
+            if (SelectedSource is null)
+            {
+                return "Choose a dunnage part above to see the parts it can link to.";
+            }
+
+            if (Candidates.Count == 0)
+            {
+                return "No other dunnage parts match the search.";
+            }
+
+            var linked = Candidates.Count(row => row.IsLinked);
+            var shown = Candidates.Count == 1 ? "1 shown part" : $"{Candidates.Count} shown parts";
+            return linked == 0
+                ? $"{shown} — nothing linked yet"
+                : $"{linked} of {shown} linked";
+        }
+    }
+
+    /// <summary>The right-hand list's heading: the chosen part's part number and how many parts are linked to it.</summary>
+    public string LinkedPartsHeader => SelectedSource is null
+        ? "Linked parts"
+        : $"Linked to {SelectedSource.DisplayText} ({LinkedParts.Count})";
+
+    /// <summary>
+    /// The footer sentence that states the relationship the reader is looking at: what Setup adds when the
+    /// chosen part is added.
+    /// </summary>
+    public string RelationshipSummary
+    {
+        get
+        {
+            var source = SelectedSource;
+            if (source is null)
+            {
+                return "No dunnage part chosen yet. Choose one above to see and edit its linked parts.";
+            }
+
+            if (LinkedParts.Count == 0)
+            {
+                return $"{source.DisplayText} has no linked parts yet. Tick a part on the left to add one.";
+            }
+
+            var linkedNames = string.Join(", ", LinkedParts.Select(link => link.LinkedDisplayName));
+            return $"When {source.DisplayText} is added in Setup, these parts are added with it: {linkedNames}.";
+        }
+    }
+
     public bool CanRemove => CanManageLinks && !IsBusy;
 
     /// <summary>
@@ -459,6 +514,9 @@ public partial class DunnagePartLinkEditorViewModel : ObservableObject
         }
 
         OnPropertyChanged(nameof(HasLinkedParts));
+        OnPropertyChanged(nameof(CandidatesSummary));
+        OnPropertyChanged(nameof(LinkedPartsHeader));
+        OnPropertyChanged(nameof(RelationshipSummary));
     }
 
     private SetupDunnagePartLink? FindLink(int sourceDunnagePartId, int linkedDunnagePartId) =>

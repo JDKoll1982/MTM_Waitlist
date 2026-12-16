@@ -82,12 +82,13 @@ setup tech adds the chosen part, every part linked to it is added to the job as 
 only one hop: adding a linked part on its own does not add the part that links to it, and a part linked to a
 linked part is not followed.
 
-1. In **Dunnage part**, type a dunnage part's name or category (for example `Short Gaylords` or `skids`) and choose it from the list.
-   > **Expected:** The part becomes the source; its name fills the box, the table of parts appears below on the left, and the parts already linked to it appear on the right.
-2. **Left — the parts that can be linked.** Type in the search box above the table to narrow it; the search reads the part's name, its part number and its category (typing `skids` lists every part in the skids category). Each row has a box, the part's waitlist name and its category.
+1. Under **1. Choose the dunnage part**, type a part's number, name or category (for example `Short Gaylords` or `skids`) in **Dunnage part** and choose it from the list.
+   > **Expected:** The part becomes the source; its part number fills the box, the parts that can be linked appear on the left with a counter of how many are linked, and the parts already linked to it appear as cards on the right.
+2. Under **2. Tick the parts that come with it**, type in the search box above the table to narrow it; the search reads the part's name, its part number and its category (typing `skids` lists every part in the skids category). Each row has a box, the part's waitlist name and its category; a linked row is highlighted in blue.
    * Tick a box to link that part to the source: the link is saved at once and the part's card appears on the right.
    * Clear a box to remove that link.
-3. **Right — the linked parts.** Each linked part has a card with its name and category and a trash-can button that removes the link.
+3. **Linked to …** — each linked part has a card with its name and category and a trash-can button that removes the link.
+4. The footer at the bottom states the relationship in a sentence: which parts are added with the chosen part when it is added in Setup.
 
 > **Permissions:** Leads and above can change links — Setup Lead, Production Lead, Material Handler Lead, Plant Manager, the IT team and Developer. Everyone else does not see the panel.
 
