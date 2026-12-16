@@ -52,6 +52,7 @@ public sealed class RoleRestrictionInventoryTests
         new("How long a sign-in lasts", "SettingsViewModel", PermissionKeys.SettingsSessionLength),
         new("Lugger arrangement", "SettingsViewModel", PermissionKeys.SettingsLuggerArrangement),
         new("Dunnage note aliases", "DunnageAliasEditorViewModel", PermissionKeys.SettingsDunnageAliases),
+        new("Linked non-inventoried items", "DunnagePartLinkEditorViewModel", PermissionKeys.SettingsLinkedItems),
         new("The developer log panel", "DeveloperLogPanelViewModel", PermissionKeys.SettingsLogPanel),
         new("Machine setup and its configuration", "MachineSetupGate", PermissionKeys.SettingsMachineConfiguration),
         new("Minutes allowed per item", "UrgencyAllotmentEditorViewModel", PermissionKeys.SettingsUrgencyMinutes),

@@ -1,11 +1,12 @@
 namespace MTM_Waitlist.Module_Core.Permissions;
 
 /// <summary>
-/// The twenty-two permission keys, one per gated action. The fifteen originals are spelled exactly as the
+/// The twenty-three permission keys, one per gated action. The fifteen originals are spelled exactly as the
 /// specification's Verbatim Constraints section pins them (FR-045, FR-046); the four added by 010-startup-rebuild
 /// are pinned by the machine-configuration contract's section 5 and plan D11; the one added by
 /// 011-lugger-location-config is pinned by that feature's persistence-and-permission contract, section 4; the one
-/// added with the buildings catalog gates the Operations screen's building list.
+/// added with the buildings catalog gates the Operations screen's building list; the ones added with the dunnage
+/// alias manager and the linked non-inventoried items manager gate those two Operations panels.
 /// </summary>
 /// <remarks>
 /// This is the one canonical source for those spellings. Nothing else in the application restates the literals:
@@ -80,6 +81,9 @@ public static class PermissionKeys
     /// <summary>Adding or removing the phrases a dunnage part is known by in work-order notes.</summary>
     public const string SettingsDunnageAliases = "permission.settings.dunnage_aliases";
 
+    /// <summary>Linking a non-inventoried dunnage part to the dunnage parts Setup adds with it.</summary>
+    public const string SettingsLinkedItems = "permission.settings.linked_items";
+
     /// <summary>Quick Add dunnage definitions.</summary>
     public const string SetupDunnageQuickAdd = "permission.setup.dunnage_quick_add";
 
@@ -117,6 +121,7 @@ public static class PermissionKeys
         SettingsSessionLength,
         SettingsLuggerArrangement,
         SettingsDunnageAliases,
+        SettingsLinkedItems,
         SetupDunnageQuickAdd,
         SetupWorkCenters,
         AdminUsers,

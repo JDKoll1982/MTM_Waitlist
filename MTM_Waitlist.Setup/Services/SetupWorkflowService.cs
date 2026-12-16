@@ -34,6 +34,7 @@ public sealed class SetupWorkflowService : ISetupWorkflowService
     private readonly IDunnageWorkflowService _dunnageWorkflowService;
     private readonly ISetupPersistenceService _persistenceService;
     private readonly ISetupWorkOrderPartStockService _workOrderPartStockService;
+    private readonly IDunnagePartLinkService _dunnagePartLinkService;
 
     public SetupWorkflowState State { get; }
 
@@ -46,7 +47,8 @@ public sealed class SetupWorkflowService : ISetupWorkflowService
         IDunnageWorkflowService dunnageWorkflowService,
         ISetupPersistenceService persistenceService,
         SetupWorkflowState state,
-        ISetupWorkOrderPartStockService workOrderPartStockService)
+        ISetupWorkOrderPartStockService workOrderPartStockService,
+        IDunnagePartLinkService dunnagePartLinkService)
     {
         _workOrderValidationService = workOrderValidationService;
         _lookupService = lookupService;
@@ -55,6 +57,7 @@ public sealed class SetupWorkflowService : ISetupWorkflowService
         _persistenceService = persistenceService;
         State = state;
         _workOrderPartStockService = workOrderPartStockService;
+        _dunnagePartLinkService = dunnagePartLinkService;
     }
 
     public Task ResetAsync(CancellationToken cancellationToken = default)
@@ -317,16 +320,16 @@ public sealed class SetupWorkflowService : ISetupWorkflowService
         return Task.FromResult(new SetupSelectionResult { Success = true });
     }
 
-    public Task<SetupSelectionResult> AddDunnagePartToPairAsync(SetupDunnagePart part, CancellationToken cancellationToken = default)
+    public async Task<SetupSelectionResult> AddDunnagePartToPairAsync(SetupDunnagePart part, CancellationToken cancellationToken = default)
     {
         if (part is null || string.IsNullOrWhiteSpace(part.Id))
         {
             AppLog.Info("SetupWorkflow", "AddDunnagePartToPairAsync rejected a null/empty part.");
-            return Task.FromResult(new SetupSelectionResult
+            return new SetupSelectionResult
             {
                 Success = false,
                 Message = "A dunnage part must be selected before adding it to the job."
-            });
+            };
         }
 
         AppLog.Info("SetupWorkflow", $"AddDunnagePartToPairAsync started. DunnagePartId='{part.Id}'.");
@@ -336,17 +339,88 @@ public sealed class SetupWorkflowService : ISetupWorkflowService
             State.SelectedDunnageParts.Add(part);
         }
 
+        // The linked non-inventoried parts are one hop only: a linked part's own links are not followed, and a
+        // link is one way, so adding the linked part on its own does not bring the source with it.
+        var linkedParts = await GetLinkedDunnagePartsAsync(part, cancellationToken).ConfigureAwait(false);
+        foreach (var linkedPart in linkedParts)
+        {
+            if (!State.SelectedDunnageParts.Any(existing => string.Equals(existing.Id, linkedPart.Id, StringComparison.OrdinalIgnoreCase)))
+            {
+                State.SelectedDunnageParts.Add(linkedPart);
+            }
+        }
+
         State.SelectedDunnagePartId = part.Id;
         State.UpdateSelectedDunnageSummary();
         State.CurrentStep = SetupWorkflowStep.DunnageTypeSelection;
         State.HasUnsavedChanges = true;
-        AppLog.Info("SetupWorkflow", $"AddDunnagePartToPairAsync completed. Part='{part.Id}', PairCount={State.SelectedDunnageParts.Count}, Summary='{State.SelectedDunnageSummary}'.");
+        AppLog.Info("SetupWorkflow", $"AddDunnagePartToPairAsync completed. Part='{part.Id}', LinkedAdded={linkedParts.Count}, PairCount={State.SelectedDunnageParts.Count}, Summary='{State.SelectedDunnageSummary}'.");
 
-        return Task.FromResult(new SetupSelectionResult
+        var message = linkedParts.Count == 0
+            ? $"Dunnage part '{part.WaitlistDisplayName}' added to the job."
+            : $"Dunnage part '{part.WaitlistDisplayName}' added to the job, with linked dunnage: {string.Join(", ", linkedParts.Select(linked => linked.WaitlistDisplayName))}.";
+
+        return new SetupSelectionResult
         {
             Success = true,
-            Message = $"Dunnage part '{part.WaitlistDisplayName}' added to the job."
-        });
+            Message = message
+        };
+    }
+
+    /// <summary>
+    /// Reads the dunnage parts linked to the given source part, one hop, mapped to the pair's part shape. A link
+    /// read that fails does not stop the selected part being added: the error is recorded and no linked parts are
+    /// added with it.
+    /// </summary>
+    private async Task<IReadOnlyList<SetupDunnagePart>> GetLinkedDunnagePartsAsync(
+        SetupDunnagePart source,
+        CancellationToken cancellationToken)
+    {
+        if (!int.TryParse(source.Id, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var sourceId)
+            || sourceId <= 0)
+        {
+            return Array.Empty<SetupDunnagePart>();
+        }
+
+        try
+        {
+            var links = await _dunnagePartLinkService.GetLinksAsync(cancellationToken).ConfigureAwait(false);
+            var linkedIds = links
+                .Where(link => link.SourceDunnagePartId == sourceId)
+                .Select(link => link.LinkedDunnagePartId)
+                .Where(linkedId => linkedId > 0 && linkedId != sourceId)
+                .Distinct()
+                .ToArray();
+
+            if (linkedIds.Length == 0)
+            {
+                return Array.Empty<SetupDunnagePart>();
+            }
+
+            var catalogue = await _dunnageWorkflowService.GetAllDunnagePartsAsync(cancellationToken).ConfigureAwait(false);
+            var linkedParts = new List<SetupDunnagePart>();
+            foreach (var linkedId in linkedIds)
+            {
+                var linkedPart = catalogue.FirstOrDefault(item =>
+                    int.TryParse(item.Id, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var itemId)
+                    && itemId == linkedId);
+                if (linkedPart is not null)
+                {
+                    linkedParts.Add(linkedPart);
+                }
+            }
+
+            return linkedParts;
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("SetupWorkflow", ex, $"Reading the dunnage parts linked to '{source.Id}' failed; the selected part is added without its linked parts.");
+            return Array.Empty<SetupDunnagePart>();
+        }
     }
 
     public Task<SetupSelectionResult> RemoveDunnagePartAsync(string dunnagePartId, CancellationToken cancellationToken = default)

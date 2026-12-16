@@ -75,6 +75,28 @@ save names the item and the reason.
 
 ---
 
+## 🔗 Linked Non-Inventoried Items
+
+Links one non-inventoried dunnage part to the parts that should come with it in **Work Center Setup**. When a
+setup tech adds the chosen part, every part linked to it is added to the job as well. The link is one way and
+only one hop: adding a linked part on its own does not add the part that links to it, and a part linked to a
+linked part is not followed.
+
+1. In **Dunnage part**, type a dunnage part's name or category (for example `Short Gaylords` or `skids`) and choose it from the list.
+   > **Expected:** The part becomes the source; its name fills the box, the table of parts appears below on the left, and the parts already linked to it appear on the right.
+2. **Left — the parts that can be linked.** Type in the search box above the table to narrow it; the search reads the part's name, its part number and its category (typing `skids` lists every part in the skids category). Each row has a box, the part's waitlist name and its category.
+   * Tick a box to link that part to the source: the link is saved at once and the part's card appears on the right.
+   * Clear a box to remove that link.
+3. **Right — the linked parts.** Each linked part has a card with its name and category and a trash-can button that removes the link.
+
+> **Permissions:** Leads and above can change links — Setup Lead, Production Lead, Material Handler Lead, Plant Manager, the IT team and Developer. Everyone else does not see the panel.
+
+> **Notes:** Only dunnage parts marked as waitlist items (the ones with a waitlist name) are listed. The linked
+> part is pulled in as an ordinary dunnage item for the pair: it stays when the source is removed and is
+> removed by hand.
+
+---
+
 ## 🔗 What each setting changes elsewhere
 
 | Setting | Where you see its effect |
@@ -84,6 +106,7 @@ save names the item and the reason.
 | **Ignored Infor Visual Locations** | The inventory lists and totals on a request's page, which leave those locations out. |
 | **How long a sign-in lasts** | When a person is asked to sign in again. |
 | **Max Allotted Time** | The time ring and the **Overdue** status on every request for that item; new requests use the new figure. |
+| **Linked Non-Inventoried Items** | **Current Dunnage** in **Work Center Setup**: picking the source part, or the notes scan adding it, also adds the parts linked to it. |
 
 ## ⚠️ Messages you may see
 

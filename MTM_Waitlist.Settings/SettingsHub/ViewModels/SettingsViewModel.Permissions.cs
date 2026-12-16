@@ -80,12 +80,19 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
             CanOpenPermissions = answers[PermissionKeys.AdminPermissions];
             CanOpenLuggerArrangement = answers[PermissionKeys.SettingsLuggerArrangement];
             CanManageDunnageAliases = answers[PermissionKeys.SettingsDunnageAliases];
+            CanManageLinkedDunnageItems = answers[PermissionKeys.SettingsLinkedItems];
 
             UrgencyAllotments.ApplyPermission(answers[PermissionKeys.SettingsUrgencyMinutes]);
             DunnageAliases.ApplyPermission(CanManageDunnageAliases);
             if (CanManageDunnageAliases)
             {
                 _ = DunnageAliases.LoadAsync();
+            }
+
+            LinkedDunnageItems.ApplyPermission(CanManageLinkedDunnageItems);
+            if (CanManageLinkedDunnageItems)
+            {
+                _ = LinkedDunnageItems.LoadAsync();
             }
             ComputerManagement.ApplyPermission(answers[PermissionKeys.SettingsComputers]);
 

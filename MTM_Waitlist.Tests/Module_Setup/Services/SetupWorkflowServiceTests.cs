@@ -5,6 +5,7 @@ using MTM_Waitlist.Module_Core.Services;
 using MTM_Waitlist.Module_Waitlist.Services;
 using MTM_Waitlist.Module_Core.Contracts.ViewModels;
 using MTM_Waitlist.Module_Settings.Services;
+using MTM_Waitlist.Module_Setup.Contracts.Services;
 using MTM_Waitlist.Module_Setup.Models;
 using MTM_Waitlist.Module_Setup.Services;
 using MTM_Waitlist.Module_Setup.ViewModels;
@@ -160,7 +161,84 @@ public sealed class SetupWorkflowServiceTests
     private static DunnageWorkflowService CreateDunnageWorkflowService() =>
         new(new MySqlHelperServer(), permissionService: new AlwaysPermittingPermissionService());
 
-    private static SetupWorkflowService CreateService()
+    /// <summary>
+    /// A part linked to the selected part comes into the pair with it, and only one hop: a part linked to the
+    /// linked part is not followed, and adding the same selected part again adds nothing twice.
+    /// </summary>
+    [TestMethod]
+    public async Task Service_SetupWorkflowServiceTests_AddDunnagePartToPairAsync_AddsTheLinkedPartOneHopAndLeavesADuplicateAlone()
+    {
+        var source = Part("19", "Short Gaylords (>36 Inches)", "Short Gaylords", "Gaylords / Bulk Bins");
+        var linked = Part("109", "40 x 48 Skids", "40 x 48 Skids", "Pallets / Skids");
+        var secondHop = Part("200", "Corner Boards", "Corner Boards", "Pallets / Skids");
+        var service = CreateService(
+            new FakeDunnagePartLinkService(
+            [
+                new SetupDunnagePartLink { Id = 1, SourceDunnagePartId = 19, LinkedDunnagePartId = 109 },
+                new SetupDunnagePartLink { Id = 2, SourceDunnagePartId = 109, LinkedDunnagePartId = 200 },
+            ]),
+            new FakeDunnageWorkflowService([source, linked, secondHop]));
+
+        var result = await service.AddDunnagePartToPairAsync(source);
+        var again = await service.AddDunnagePartToPairAsync(source);
+
+        Assert.IsTrue(result.Success);
+        Assert.IsTrue(again.Success);
+        CollectionAssert.AreEqual(
+            new[] { "19", "109" },
+            service.State.SelectedDunnageParts.Select(part => part.Id).ToArray(),
+            "The linked part joins the pair once, and the part linked to it is not followed.");
+        StringAssert.Contains(result.Message, "40 x 48 Skids", "The message names the part added with the selected one.");
+    }
+
+    /// <summary>
+    /// The link is one way: adding the linked part on its own does not bring the part that links to it with it.
+    /// </summary>
+    [TestMethod]
+    public async Task Service_SetupWorkflowServiceTests_AddDunnagePartToPairAsync_DoesNotFollowTheLinkBackwards()
+    {
+        var source = Part("19", "Short Gaylords (>36 Inches)", "Short Gaylords", "Gaylords / Bulk Bins");
+        var linked = Part("109", "40 x 48 Skids", "40 x 48 Skids", "Pallets / Skids");
+        var service = CreateService(
+            new FakeDunnagePartLinkService([new SetupDunnagePartLink { Id = 1, SourceDunnagePartId = 19, LinkedDunnagePartId = 109 }]),
+            new FakeDunnageWorkflowService([source, linked]));
+
+        var result = await service.AddDunnagePartToPairAsync(linked);
+
+        Assert.IsTrue(result.Success);
+        CollectionAssert.AreEqual(new[] { "109" }, service.State.SelectedDunnageParts.Select(part => part.Id).ToArray());
+        Assert.AreEqual("Dunnage part '40 x 48 Skids' added to the job.", result.Message);
+    }
+
+    /// <summary>A linked-part read that fails must not stop the part the reader picked being added.</summary>
+    [TestMethod]
+    public async Task Service_SetupWorkflowServiceTests_AddDunnagePartToPairAsync_WhenTheLinkReadFailsStillAddsTheSelectedPart()
+    {
+        var source = Part("19", "Short Gaylords (>36 Inches)", "Short Gaylords", "Gaylords / Bulk Bins");
+        var service = CreateService(
+            new FakeDunnagePartLinkService(Array.Empty<SetupDunnagePartLink>(), new InvalidOperationException("store down")),
+            new FakeDunnageWorkflowService([source]));
+
+        var result = await service.AddDunnagePartToPairAsync(source);
+
+        Assert.IsTrue(result.Success);
+        CollectionAssert.AreEqual(new[] { "19" }, service.State.SelectedDunnageParts.Select(part => part.Id).ToArray());
+        Assert.AreEqual("Dunnage part 'Short Gaylords (>36 Inches)' added to the job.", result.Message);
+    }
+
+    private static SetupDunnagePart Part(string id, string waitlistName, string partNumber, string typeName) => new()
+    {
+        Id = id,
+        PartNumber = partNumber,
+        DisplayName = partNumber,
+        WaitlistItem = true,
+        WaitlistName = waitlistName,
+        DunnageTypeName = typeName,
+    };
+
+    private static SetupWorkflowService CreateService(
+        IDunnagePartLinkService? dunnagePartLinkService = null,
+        IDunnageWorkflowService? dunnageWorkflowService = null)
     {
         var state = new SetupWorkflowState();
 
@@ -182,7 +260,8 @@ public sealed class SetupWorkflowServiceTests
                 request => SetupLookupFixtureData.GetSubordinateParts(request.NormalizedWorkOrder, request.PartNumber, request.SequenceNumber)),
             new FakeVisualReadFallback<VisualWorkOrderSearchRequest, VisualWorkOrderSearchRow>(
                 _ => Array.Empty<VisualWorkOrderSearchRow>()));
-        var dunnageWorkflowService = new DunnageWorkflowService(mySqlHelperServer, permissionService: new AlwaysPermittingPermissionService());
+        var dunnageWorkflow = dunnageWorkflowService
+            ?? new DunnageWorkflowService(mySqlHelperServer, permissionService: new AlwaysPermittingPermissionService());
         var activeJobCoordinatorService = new SetupActiveJobCoordinatorService();
         var persistenceService = new SetupPersistenceService(activeJobCoordinatorService, mySqlHelperServer);
 
@@ -190,10 +269,11 @@ public sealed class SetupWorkflowServiceTests
             workOrderValidationService,
             lookupService,
             lookupService,
-            dunnageWorkflowService,
+            dunnageWorkflow,
             persistenceService,
             state,
-            new NoOpWorkOrderPartStockService());
+            new NoOpWorkOrderPartStockService(),
+            dunnagePartLinkService ?? new NoOpDunnagePartLinkService());
     }
 
     /// <summary>The WIP-row stock read has its own test; these workflow tests need it to do nothing.</summary>
@@ -205,6 +285,65 @@ public sealed class SetupWorkflowServiceTests
             string sequenceNumber,
             IReadOnlyList<SetupSubordinatePart> subordinateParts,
             CancellationToken cancellationToken = default) => Task.CompletedTask;
+    }
+
+    /// <summary>No configured links by default: the linked-parts tests hand in their own link list.</summary>
+    private sealed class NoOpDunnagePartLinkService : IDunnagePartLinkService
+    {
+        public Task<IReadOnlyList<SetupDunnagePartLink>> GetLinksAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<SetupDunnagePartLink>>(Array.Empty<SetupDunnagePartLink>());
+
+        public Task<SetupSelectionResult> AddLinkAsync(int sourceDunnagePartId, int linkedDunnagePartId, CancellationToken cancellationToken = default) =>
+            Task.FromResult(new SetupSelectionResult { Success = true });
+
+        public Task<SetupSelectionResult> RemoveLinkAsync(int linkId, CancellationToken cancellationToken = default) =>
+            Task.FromResult(new SetupSelectionResult { Success = true });
+    }
+
+    private sealed class FakeDunnagePartLinkService : IDunnagePartLinkService
+    {
+        private readonly IReadOnlyList<SetupDunnagePartLink> _links;
+        private readonly Exception? _failure;
+
+        public FakeDunnagePartLinkService(IReadOnlyList<SetupDunnagePartLink> links, Exception? failure = null)
+        {
+            _links = links;
+            _failure = failure;
+        }
+
+        public Task<IReadOnlyList<SetupDunnagePartLink>> GetLinksAsync(CancellationToken cancellationToken = default) =>
+            _failure is null
+                ? Task.FromResult(_links)
+                : Task.FromException<IReadOnlyList<SetupDunnagePartLink>>(_failure);
+
+        public Task<SetupSelectionResult> AddLinkAsync(int sourceDunnagePartId, int linkedDunnagePartId, CancellationToken cancellationToken = default) =>
+            Task.FromResult(new SetupSelectionResult { Success = true });
+
+        public Task<SetupSelectionResult> RemoveLinkAsync(int linkId, CancellationToken cancellationToken = default) =>
+            Task.FromResult(new SetupSelectionResult { Success = true });
+    }
+
+    /// <summary>A dunnage catalogue the test owns, so the linked-parts expansion is proved without a store read.</summary>
+    private sealed class FakeDunnageWorkflowService : IDunnageWorkflowService
+    {
+        private readonly IReadOnlyList<SetupDunnagePart> _parts;
+
+        public FakeDunnageWorkflowService(IReadOnlyList<SetupDunnagePart> parts) => _parts = parts;
+
+        public Task<IReadOnlyList<SetupDunnageType>> GetDunnageTypesAsync(string partNumber, string sequenceNumber, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<SetupDunnageType>>(Array.Empty<SetupDunnageType>());
+
+        public Task<IReadOnlyList<SetupDunnagePart>> GetDunnagePartsAsync(string dunnageTypeId, string partNumber, string sequenceNumber, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<SetupDunnagePart>>(Array.Empty<SetupDunnagePart>());
+
+        public Task<IReadOnlyList<SetupDunnagePart>> GetAllDunnagePartsAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(_parts);
+
+        public Task<SetupSelectionResult> AddDunnageTypeAsync(string typeName, CancellationToken cancellationToken = default) =>
+            Task.FromResult(new SetupSelectionResult { Success = true });
+
+        public Task<SetupSelectionResult> AddDunnagePartAsync(string dunnageTypeId, string partName, CancellationToken cancellationToken = default) =>
+            Task.FromResult(new SetupSelectionResult { Success = true });
     }
 
     /// <summary>

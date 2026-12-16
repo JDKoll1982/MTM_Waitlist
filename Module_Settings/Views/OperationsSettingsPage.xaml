@@ -6,6 +6,8 @@
     xmlns:helpers="using:MTM_Waitlist.Module_Core.Helpers"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
+    xmlns:setupModels="using:MTM_Waitlist.Module_Setup.Models"
+    xmlns:viewModels="using:MTM_Waitlist.Module_Settings.ViewModels"
     xmlns:views="using:MTM_Waitlist.Module_Settings.Views"
     xmlns:wct="using:CommunityToolkit.WinUI.Controls"
     xmlns:xaml="using:Microsoft.UI.Xaml"
@@ -716,6 +718,172 @@
                     Margin="0,8,0,0"
                     Style="{StaticResource SettingsDescriptionStyle}"
                     Text="{x:Bind ViewModel.DunnageAliases.StatusMessage, Mode=OneWay}" />
+            </Grid>
+        </wct:SettingsCard>
+    </wct:SettingsExpander.Items>
+</wct:SettingsExpander>
+
+<wct:SettingsExpander
+    AutomationProperties.AutomationId="SettingsPage_LinkedDunnageItemsExpander"
+    x:Name="LinkedDunnageItemsExpander"
+    x:Load="{x:Bind ViewModel.IsLinkedDunnageItemsPanelVisible, Mode=OneWay}"
+    Description="Pick a dunnage part, then tick the parts Setup should add to the job with it. A linked part is added once when the chosen part is added, in the dunnage picker and in the work order notes check. Leads and above can edit."
+    Header="Linked Non-Inventoried Items"
+    HorizontalAlignment="Stretch"
+    IsExpanded="False">
+    <wct:SettingsExpander.HeaderIcon>
+        <FontIcon Glyph="&#xE71B;" />
+    </wct:SettingsExpander.HeaderIcon>
+
+    <ProgressRing
+        Width="20"
+        Height="20"
+        VerticalAlignment="Center"
+        IsActive="{x:Bind ViewModel.LinkedDunnageItems.IsBusy, Mode=OneWay}" />
+
+    <wct:SettingsExpander.Items>
+        <wct:SettingsCard
+            ContentAlignment="Vertical"
+            HorizontalContentAlignment="Stretch">
+            <Grid RowSpacing="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock
+                    Grid.Row="0"
+                    Style="{StaticResource SettingsDescriptionStyle}"
+                    Text="Choose the dunnage part whose links you want to manage (for example Short Gaylords). Ticking a part links it to that part in one direction: adding the chosen part adds the ticked parts with it." />
+
+                <AutoSuggestBox
+                    AutomationProperties.AutomationId="SettingsPage_LinkedDunnageItems_SourceBox"
+                    Grid.Row="1"
+                    HorizontalAlignment="Stretch"
+                    Header="Dunnage part"
+                    ItemsSource="{x:Bind ViewModel.LinkedDunnageItems.SourceSuggestions, Mode=OneWay}"
+                    PlaceholderText="Type a dunnage part name or category"
+                    QuerySubmitted="OnLinkedDunnageSourceQuerySubmitted"
+                    SuggestionChosen="OnLinkedDunnageSourceSuggestionChosen"
+                    Text="{x:Bind ViewModel.LinkedDunnageItems.SourceSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    TextMemberPath="Label" />
+
+                <Grid Grid.Row="2" Margin="0,4,0,0" ColumnSpacing="20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="340" />
+                    </Grid.ColumnDefinitions>
+
+                    <Grid Grid.Column="0" RowSpacing="6">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBox
+                            AutomationProperties.AutomationId="SettingsPage_LinkedDunnageItems_SearchBox"
+                            Grid.Row="0"
+                            PlaceholderText="Search by part name, part number or category"
+                            Text="{x:Bind ViewModel.LinkedDunnageItems.FilterText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <Grid Grid.Row="1" ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="40" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="150" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Style="{ThemeResource CaptionTextBlockStyle}" Text="" />
+                            <TextBlock Grid.Column="1" Style="{ThemeResource CaptionTextBlockStyle}" Text="Dunnage part" />
+                            <TextBlock Grid.Column="2" Style="{ThemeResource CaptionTextBlockStyle}" Text="Category" />
+                        </Grid>
+
+                        <ItemsControl
+                            AutomationProperties.AutomationId="SettingsPage_LinkedDunnageItems_Table"
+                            Grid.Row="2"
+                            HorizontalContentAlignment="Stretch"
+                            ItemsSource="{x:Bind ViewModel.LinkedDunnageItems.Candidates, Mode=OneWay}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="viewModels:DunnageLinkCandidateRow">
+                                    <Grid Margin="0,2" ColumnSpacing="8" HorizontalAlignment="Stretch">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="40" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="150" />
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox
+                                            Grid.Column="0"
+                                            VerticalAlignment="Center"
+                                            AutomationProperties.Name="{x:Bind Name}"
+                                            IsChecked="{x:Bind IsLinked, Mode=TwoWay}" />
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Text="{x:Bind Name}"
+                                            TextWrapping="Wrap" />
+                                        <TextBlock
+                                            Grid.Column="2"
+                                            VerticalAlignment="Center"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Text="{x:Bind Category}"
+                                            TextWrapping="Wrap" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+
+                    <StackPanel Grid.Column="1" Spacing="6">
+                        <TextBlock Style="{ThemeResource CaptionTextBlockStyle}" Text="Linked parts" />
+                        <ItemsControl
+                            AutomationProperties.AutomationId="SettingsPage_LinkedDunnageItems_LinkedList"
+                            HorizontalContentAlignment="Stretch"
+                            ItemsSource="{x:Bind ViewModel.LinkedDunnageItems.LinkedParts, Mode=OneWay}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="setupModels:SetupDunnagePartLink">
+                                    <Border
+                                        Margin="0,0,0,6"
+                                        Padding="10,8"
+                                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="8">
+                                        <Grid ColumnSpacing="8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Spacing="2">
+                                                <TextBlock Text="{x:Bind LinkedDisplayName}" TextWrapping="Wrap" />
+                                                <TextBlock
+                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                    Style="{ThemeResource CaptionTextBlockStyle}"
+                                                    Text="{x:Bind LinkedDunnageTypeName}"
+                                                    TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <Button
+                                                Grid.Column="1"
+                                                VerticalAlignment="Center"
+                                                AutomationProperties.Name="{x:Bind RemoveAutomationName}"
+                                                Command="{Binding ElementName=RootPage, Path=ViewModel.LinkedDunnageItems.RemoveLinkCommand}"
+                                                CommandParameter="{Binding}">
+                                                <FontIcon FontSize="14" Glyph="&#xE74D;" />
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock
+                    Grid.Row="3"
+                    Margin="0,8,0,0"
+                    Style="{StaticResource SettingsDescriptionStyle}"
+                    Text="{x:Bind ViewModel.LinkedDunnageItems.StatusMessage, Mode=OneWay}" />
             </Grid>
         </wct:SettingsCard>
     </wct:SettingsExpander.Items>

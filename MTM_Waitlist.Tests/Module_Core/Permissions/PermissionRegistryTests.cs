@@ -49,6 +49,7 @@ public sealed class PermissionRegistryTests
         "permission.admin.permissions",
         "permission.settings.lugger_arrangement",
         "permission.settings.dunnage_aliases",
+        "permission.settings.linked_items",
     };
 
     /// <summary>

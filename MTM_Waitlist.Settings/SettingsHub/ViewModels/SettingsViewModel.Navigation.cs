@@ -636,7 +636,19 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
         "tote",
         "bag");
 
-    public bool IsOperationsCategoryVisible => IsHotWorkCentersPanelVisible || IsBuildingsPanelVisible || IsImagesPanelVisible || IsComputersPanelVisible || IsIgnoredLocationsPanelVisible || IsSessionLengthPanelVisible || IsDeveloperLogPanelVisible || IsLogStoreLevelPanelVisible || IsNewRequestAlertsPanelVisible || IsUrgencyAllotmentsPanelVisible || IsDunnageAliasesPanelVisible;
+    public bool IsLinkedDunnageItemsPanelVisible => CanManageLinkedDunnageItems && MatchesSearch(
+        "linked",
+        "link",
+        "links",
+        "non-inventoried",
+        "non inventoried",
+        "dunnage",
+        "gaylord",
+        "skid",
+        "skids",
+        "pallet");
+
+    public bool IsOperationsCategoryVisible => IsHotWorkCentersPanelVisible || IsBuildingsPanelVisible || IsImagesPanelVisible || IsComputersPanelVisible || IsIgnoredLocationsPanelVisible || IsSessionLengthPanelVisible || IsDeveloperLogPanelVisible || IsLogStoreLevelPanelVisible || IsNewRequestAlertsPanelVisible || IsUrgencyAllotmentsPanelVisible || IsDunnageAliasesPanelVisible || IsLinkedDunnageItemsPanelVisible;
 
     public bool IsAboutCategoryVisible => IsAboutPanelVisible;
 
@@ -660,6 +672,7 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
         ComputerManagementViewModel computerManagement,
         UrgencyAllotmentEditorViewModel urgencyAllotments,
         DunnageAliasEditorViewModel dunnageAliases,
+        DunnagePartLinkEditorViewModel linkedDunnageItems,
         IMockServiceRefreshClient mockServiceRefreshClient,
         IImageStorageConfigurationResolver? imageStorageConfigurationResolver = null,
         IConfigSettingsValueService? configSettingsValueService = null,
@@ -700,6 +713,7 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
         ComputerManagement = computerManagement;
         UrgencyAllotments = urgencyAllotments;
         DunnageAliases = dunnageAliases;
+        LinkedDunnageItems = linkedDunnageItems;
 
         ElementTheme = _themeSelectorService.Theme;
         VersionDescription = GetVersionDescription();

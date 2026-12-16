@@ -188,6 +188,18 @@ public sealed class PermissionBaselineParityTests
         };
 
     /// <summary>
+    /// The key added with the linked non-inventoried items manager. A link changes what Setup adds to the job
+    /// when a dunnage part is picked, so it ships to Leads and above: Setup Lead, Production Lead, Material
+    /// Handler Lead, Plant Manager, IT Department and Developer.
+    /// </summary>
+    private static readonly Dictionary<string, string[]> StatedSetsIntroducedWithTheLinkedItemsEditor =
+        new(StringComparer.Ordinal)
+        {
+            [PermissionKeys.SettingsLinkedItems] =
+                ["setup_lead", "production_lead", "material_handler_lead", "plant_manager", "it_department", "developer"],
+        };
+
+    /// <summary>
     /// The keys <c>material_handler_lead</c> holds, which is its whole row: no retired list can describe it
     /// because the role was added by Phase 3, so the specification's Assumptions state it instead. Two of the
     /// four come from the eleven lists it is absent from (handling requests, and the service cache API, which
@@ -201,6 +213,7 @@ public sealed class PermissionBaselineParityTests
         PermissionKeys.AdminUsers,
         PermissionKeys.AdminResetPassword,
         PermissionKeys.SettingsLuggerArrangement,
+        PermissionKeys.SettingsLinkedItems,
     ];
 
     /// <summary>The role whose whole row is stated rather than compared against a retired list.</summary>
@@ -293,7 +306,8 @@ public sealed class PermissionBaselineParityTests
         foreach (var (key, statedRoles) in StatedSetsWithNoPredecessor
                      .Concat(StatedSetsIntroducedByThisFeature)
                      .Concat(StatedSetsIntroducedWithTheBuildingsCatalog)
-                     .Concat(StatedSetsIntroducedWithTheDunnageAliasEditor))
+                     .Concat(StatedSetsIntroducedWithTheDunnageAliasEditor)
+                     .Concat(StatedSetsIntroducedWithTheLinkedItemsEditor))
         {
             var expectedTrue = new HashSet<string>(statedRoles, StringComparer.Ordinal);
 
@@ -494,7 +508,8 @@ public sealed class PermissionBaselineParityTests
             foreach (var (key, statedRoles) in StatedSetsWithNoPredecessor
                          .Concat(StatedSetsIntroducedByThisFeature)
                          .Concat(StatedSetsIntroducedWithTheBuildingsCatalog)
-                         .Concat(StatedSetsIntroducedWithTheDunnageAliasEditor))
+                         .Concat(StatedSetsIntroducedWithTheDunnageAliasEditor)
+                         .Concat(StatedSetsIntroducedWithTheLinkedItemsEditor))
             {
                 Assert.AreEqual(
                     statedRoles.Contains(roleCode, StringComparer.Ordinal),

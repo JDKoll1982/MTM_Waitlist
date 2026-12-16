@@ -85,6 +85,7 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
         PermissionKeys.AdminPermissions,
         PermissionKeys.SettingsLuggerArrangement,
         PermissionKeys.SettingsDunnageAliases,
+        PermissionKeys.SettingsLinkedItems,
     ];
 
     /// <summary>
@@ -119,6 +120,7 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
         nameof(IsPartPicturesEntryVisible),
         nameof(IsLuggerArrangementEntryVisible),
         nameof(IsDunnageAliasesPanelVisible),
+        nameof(IsLinkedDunnageItemsPanelVisible),
     ];
 
     private readonly IThemeSelectorService _themeSelectorService;
@@ -171,6 +173,8 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
     public UrgencyAllotmentEditorViewModel UrgencyAllotments { get; }
 
     public DunnageAliasEditorViewModel DunnageAliases { get; }
+
+    public DunnagePartLinkEditorViewModel LinkedDunnageItems { get; }
 
     [ObservableProperty]
     public partial ElementTheme ElementTheme
@@ -656,6 +660,16 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
     }
 
     /// <summary>
+    /// Whether the signed-in person may manage which dunnage parts come with a non-inventoried dunnage part in
+    /// Setup, from <c>permission.settings.linked_items</c> (Leads and above).
+    /// </summary>
+    [ObservableProperty]
+    public partial bool CanManageLinkedDunnageItems
+    {
+        get; set;
+    }
+
+    /// <summary>
     /// Whether the signed-in person may open the developer log panel, from <c>permission.settings.log_panel</c>.
     /// This only keeps the panel out of the tree; the panel's own view model is what enforces the read and the
     /// copy (US5).
@@ -722,7 +736,8 @@ public partial class SettingsViewModel : ObservableRecipient, INavigationAware
         || CanReadIgnoredLocations
         || CanManageSessionLength
         || UrgencyAllotments.CanManageUrgencySettings
-        || CanManageDunnageAliases;
+        || CanManageDunnageAliases
+        || CanManageLinkedDunnageItems;
 
     /// <summary>Whether the Pictures page is offered: either picture entitlement opens it.</summary>
     public bool IsPicturesSettingsPageAvailable => CanManageImageLocationSettings || CanManageStoragePaths;

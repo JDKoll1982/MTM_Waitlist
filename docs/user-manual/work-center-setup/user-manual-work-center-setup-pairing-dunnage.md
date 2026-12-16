@@ -98,7 +98,7 @@ The top of the page repeats what you are setting up: **WORK CENTER**, **WORK ORD
 2. Add dunnage with **Add Dunnage**.
    > **Expected:** **Search Dunnage Parts by Image** opens.
 3. In that window, find the part by picture or with the filter, then click the part's card.
-   > **Expected:** The card selects that part, the window closes, and the part is added to **Current Dunnage** under its name and part number.
+   > **Expected:** The card selects that part, the window closes, and the part is added to **Current Dunnage** under its name and part number. Any dunnage parts linked to it are added with it, and the status line names them.
 4. Repeat for every dunnage part this operation uses. **Remove** takes one off the list.
 5. Choose **Continue**.
    > **Expected:** The review step opens.
@@ -106,6 +106,10 @@ The top of the page repeats what you are setting up: **WORK CENTER**, **WORK ORD
 > **Notes:**
 > * **Clear All** removes every dunnage assignment for this part and operation, after asking you to confirm.
 > * If you continue with no dunnage, the application asks **`Continue without dunnage?`** — choose **Yes** to carry on or **No** to go back.
+> * **Linked parts** (for example **40 x 48 Skids** linked to **Short Gaylords (>36 Inches)**) come in automatically
+>   whenever their source part is added, here or from the work order notes check. The link is one way; a linked
+>   part stays in **Current Dunnage** if the source is removed, and is removed with its own **Remove**.
+>   **Leads and above** set the links in **Settings → Operations → Linked Non-Inventoried Items**.
 
 ### Check the work order notes for dunnage
 
@@ -128,6 +132,7 @@ the parts' own part numbers, waitlist names and dunnage types, plus any aliases 
 > * **Aliases** are managed in **Settings → Operations → Dunnage Note Aliases** by Admin and Developer roles.
 >   The aliases the plant's recent work orders use (HALF gaylord, 24x15x7 tote, 12x12x6 double wall, Generac Crate,
 >   VB00006, Cardboard Divider, Steel Band, Nylon Band, and more) ship with the receiving store.
+> * A ticked part also brings in any dunnage parts linked to it (**Settings → Operations → Linked Non-Inventoried Items**).
 
 ### Check the work order for a scrap name
 

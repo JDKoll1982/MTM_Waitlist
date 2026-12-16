@@ -1942,6 +1942,12 @@
   <data name="Permission_settings_dunnage_aliases.Gates" xml:space="preserve">
     <value>Add and remove the phrases a dunnage part is known by in work-order notes.</value>
   </data>
+  <data name="Permission_settings_linked_items.Label" xml:space="preserve">
+    <value>Linked non-inventoried items</value>
+  </data>
+  <data name="Permission_settings_linked_items.Gates" xml:space="preserve">
+    <value>Link a non-inventoried dunnage part to the dunnage parts Setup adds to the job with it.</value>
+  </data>
   <data name="Permission_setup_dunnage_quick_add.Label" xml:space="preserve">
     <value>Quick Add dunnage</value>
   </data>

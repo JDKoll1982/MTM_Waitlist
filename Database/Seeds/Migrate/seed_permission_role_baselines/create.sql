@@ -487,6 +487,40 @@ ON DUPLICATE KEY UPDATE
     value_type = VALUES(value_type),
     updated_utc = VALUES(updated_utc);
 
+-- ---------------------------------------------------------------------------
+-- Linked non-inventoried items — permission.settings.linked_items
+--
+--   The link manager lives on the Operations settings page. A link changes what the Setup dunnage
+--   selection adds to the job, so it ships to the Leads and above: Setup Lead, Production Lead,
+--   Material Handler Lead, Plant Manager, IT Department and Developer. Every one of the nine roles
+--   has a row here, so a role with no row is not inferred from an absence.
+-- ---------------------------------------------------------------------------
+INSERT INTO
+    config_settings_values (
+        public_id,
+        setting_key,
+        scope_type,
+        scope_key,
+        setting_value_bool,
+        value_type,
+        updated_by_user_id,
+        updated_utc
+    )
+VALUES
+    (UUID(), 'permission.settings.linked_items', 'role', 'role:developer', 1, 'bool', NULL, UTC_TIMESTAMP()),
+    (UUID(), 'permission.settings.linked_items', 'role', 'role:it_department', 1, 'bool', NULL, UTC_TIMESTAMP()),
+    (UUID(), 'permission.settings.linked_items', 'role', 'role:plant_manager', 1, 'bool', NULL, UTC_TIMESTAMP()),
+    (UUID(), 'permission.settings.linked_items', 'role', 'role:production_lead', 1, 'bool', NULL, UTC_TIMESTAMP()),
+    (UUID(), 'permission.settings.linked_items', 'role', 'role:setup_lead', 1, 'bool', NULL, UTC_TIMESTAMP()),
+    (UUID(), 'permission.settings.linked_items', 'role', 'role:material_handler_lead', 1, 'bool', NULL, UTC_TIMESTAMP()),
+    (UUID(), 'permission.settings.linked_items', 'role', 'role:material_handler', 0, 'bool', NULL, UTC_TIMESTAMP()),
+    (UUID(), 'permission.settings.linked_items', 'role', 'role:production', 0, 'bool', NULL, UTC_TIMESTAMP()),
+    (UUID(), 'permission.settings.linked_items', 'role', 'role:setup', 0, 'bool', NULL, UTC_TIMESTAMP())
+ON DUPLICATE KEY UPDATE
+    setting_value_bool = VALUES(setting_value_bool),
+    value_type = VALUES(value_type),
+    updated_utc = VALUES(updated_utc);
+
 -- The plant's list of locations to hide (FR-024). The value is the normalized, uppercase, comma-separated form
 -- `IgnoredLocationsService` returns, so the store holds the same shape the code compares against rather than a
 -- second shape that has to be parsed back. `value_type` is `text`, which is the vocabulary this table already

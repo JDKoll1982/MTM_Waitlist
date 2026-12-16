@@ -1175,6 +1175,9 @@ public sealed class SettingsViewModelTests
         var dunnageAliases = new DunnageAliasEditorViewModel(
             new EmptyDunnageAliasService(),
             new EmptyDunnageCatalogueReader());
+        var linkedDunnageItems = new DunnagePartLinkEditorViewModel(
+            new EmptyDunnagePartLinkService(),
+            new EmptyDunnageCatalogueReader());
 
         // One permission service for both the screen and the ignored-locations service, so a test that opens the
         // write gate opens it on both sides and the refusal the service enforces is the same answer the screen read.
@@ -1192,6 +1195,7 @@ public sealed class SettingsViewModelTests
             computerManagement,
             urgencyAllotments,
             dunnageAliases,
+            linkedDunnageItems,
             refreshClient ?? new FakeMockServiceRefreshClient(),
             imageStorageConfigurationResolver,
             configSettingsValueService,
@@ -1334,6 +1338,18 @@ public sealed class SettingsViewModelTests
             => Task.FromResult(new SetupSelectionResult { Success = true });
 
         public Task<SetupSelectionResult> RemoveAliasAsync(int aliasId, CancellationToken cancellationToken = default)
+            => Task.FromResult(new SetupSelectionResult { Success = true });
+    }
+
+    private sealed class EmptyDunnagePartLinkService : IDunnagePartLinkService
+    {
+        public Task<IReadOnlyList<SetupDunnagePartLink>> GetLinksAsync(CancellationToken cancellationToken = default)
+            => Task.FromResult<IReadOnlyList<SetupDunnagePartLink>>(Array.Empty<SetupDunnagePartLink>());
+
+        public Task<SetupSelectionResult> AddLinkAsync(int sourceDunnagePartId, int linkedDunnagePartId, CancellationToken cancellationToken = default)
+            => Task.FromResult(new SetupSelectionResult { Success = true });
+
+        public Task<SetupSelectionResult> RemoveLinkAsync(int linkId, CancellationToken cancellationToken = default)
             => Task.FromResult(new SetupSelectionResult { Success = true });
     }
 

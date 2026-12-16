@@ -61,10 +61,11 @@ public sealed class PermissionsViewModelTests
 
         var settings = viewModel.Cards.Single(card => card.Columns.Any(column => column.Key == PermissionKeys.SettingsHotWorkCenters));
 
-        // Fifteen since the dunnage note alias manager added its permission to the Settings area alongside the
-        // fourteen 010-startup-rebuild, 013-lugger-location-config and buildings-catalog keys added. Settings is
-        // still the largest card, which is the shape this assertion exists to notice.
-        Assert.AreEqual(15, settings.Columns.Count, "The largest card carries fifteen permissions.");
+        // Sixteen since the dunnage note alias manager and the linked non-inventoried items manager added their
+        // permissions to the Settings area alongside the fourteen 010-startup-rebuild,
+        // 013-lugger-location-config and buildings-catalog keys added. Settings is still the largest card, which
+        // is the shape this assertion exists to notice.
+        Assert.AreEqual(16, settings.Columns.Count, "The largest card carries sixteen permissions.");
     }
 
     [TestMethod]

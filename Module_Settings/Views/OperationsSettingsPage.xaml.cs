@@ -26,4 +26,20 @@ public sealed partial class OperationsSettingsPage : Page
         base.OnNavigatedTo(e);
         SettingsSectionNavigator.BringIntoView(this, e.Parameter);
     }
+
+    private void OnLinkedDunnageSourceSuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
+    {
+        ViewModel.LinkedDunnageItems.SelectSource(args.SelectedItem as DunnageLinkPartOption);
+    }
+
+    private void OnLinkedDunnageSourceQuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+    {
+        if (args.ChosenSuggestion is DunnageLinkPartOption chosen)
+        {
+            ViewModel.LinkedDunnageItems.SelectSource(chosen);
+            return;
+        }
+
+        ViewModel.LinkedDunnageItems.SubmitSourceQuery(args.QueryText);
+    }
 }
