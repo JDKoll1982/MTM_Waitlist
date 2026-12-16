@@ -30,24 +30,20 @@ public sealed class SetupDunnageAlias
     public string Summary => $"{PartDisplayName} — {Alias}";
 }
 
+/// <summary>One place in the notes a dunnage part was named: the phrase, the kind of name it was and the line it was on.</summary>
+public sealed record SetupDunnageNoteMatch(string MatchedText, string MatchKind, string NoteSourceLabel, string NoteLine);
+
 /// <summary>
-/// One possible match the notes scan found, which the reader validates in the results window before it is added.
+/// One dunnage part the notes scan found, listed once however many lines name it, which the reader validates in the
+/// results window before it is added. The View notes button opens the notes with the phrases that named this part
+/// highlighted.
 /// </summary>
 public sealed partial class SetupDunnageNoteCandidate : ObservableObject
 {
     public SetupDunnagePart Part { get; init; } = new();
 
-    /// <summary>The phrase that matched (a configured alias, a part name, or a type name).</summary>
-    public string MatchedText { get; init; } = string.Empty;
-
-    /// <summary>Where the phrase came from: <c>Alias</c>, <c>Part number</c>, <c>Waitlist name</c> or <c>Dunnage type</c>.</summary>
-    public string MatchKind { get; init; } = string.Empty;
-
-    /// <summary>The note the phrase matched, for example <c>Operation 20 note</c> or <c>Work order note</c>.</summary>
-    public string NoteSourceLabel { get; init; } = string.Empty;
-
-    /// <summary>The single line of the note that contains the phrase.</summary>
-    public string NoteLine { get; init; } = string.Empty;
+    /// <summary>Every place in the notes that named this part (a configured alias, a part name, or a type name).</summary>
+    public IReadOnlyList<SetupDunnageNoteMatch> Matches { get; init; } = Array.Empty<SetupDunnageNoteMatch>();
 
     [ObservableProperty]
     public partial bool IsSelected
@@ -61,7 +57,17 @@ public sealed partial class SetupDunnageNoteCandidate : ObservableObject
 
     public string DunnageTypeName => Part.DunnageTypeName;
 
-    public string MatchLabel => $"{MatchKind}: {MatchedText}";
+    /// <summary>The distinct phrases that named this part, which the notes window highlights.</summary>
+    public IReadOnlyList<string> HighlightPhrases => Matches
+        .Select(match => match.MatchedText)
+        .Where(text => !string.IsNullOrWhiteSpace(text))
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .ToArray();
+
+    /// <summary>How many places in the notes name this part, for the View notes button's tooltip.</summary>
+    public string NotesSummary => Matches.Count == 1
+        ? "1 place in the notes names this part"
+        : $"{Matches.Count} places in the notes name this part";
 }
 
 public enum SetupWorkOrderNotesScanStatus
@@ -77,6 +83,9 @@ public sealed class SetupWorkOrderNotesScanResult
     public SetupWorkOrderNotesScanStatus Status { get; init; }
 
     public IReadOnlyList<SetupDunnageNoteCandidate> Candidates { get; init; } = Array.Empty<SetupDunnageNoteCandidate>();
+
+    /// <summary>The notes the scan read, so the View notes window can show them beside the candidates.</summary>
+    public IReadOnlyList<SetupWorkOrderNote> Notes { get; init; } = Array.Empty<SetupWorkOrderNote>();
 
     public string Message { get; init; } = string.Empty;
 

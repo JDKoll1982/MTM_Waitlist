@@ -93,7 +93,7 @@ When the work order has only one part, it is chosen for you.
 
 The top of the page repeats what you are setting up: **WORK CENTER**, **WORK ORDER**, **PART NUMBER**, **SEQUENCE**.
 
-1. Choose the scrap type in **SCRAP TYPE** — the plant's scrap types plus **No Scrap**. If the one you need is missing, use the **+** button (**Add scrap type**) to add it.
+1. Choose the scrap type in **SCRAP TYPE** — the plant's scrap types plus **No Scrap**. If the one you need is missing, use the **+** button (**Add scrap type**) to add it. The **Check Work Order** button reads the scrap name off the work order's subordinate parts and offers the type (see below).
    > **Expected:** **Continue** becomes available once a scrap decision is made.
 2. Add dunnage with **Add Dunnage**.
    > **Expected:** **Search Dunnage Parts by Image** opens.
@@ -110,13 +110,15 @@ The top of the page repeats what you are setting up: **WORK CENTER**, **WORK ORD
 ### Check the work order notes for dunnage
 
 **Check Work Order Notes** on the **Current Dunnage** card reads the selected operation's note and the work
-order-level note and lists every dunnage part the notes might be asking for. The scan matches the parts'
-own part numbers, waitlist names and dunnage types, plus any aliases configured for them.
+order-level note and lists every dunnage part the notes might be asking for, one row per part. The scan matches
+the parts' own part numbers, waitlist names and dunnage types, plus any aliases configured for them.
 
 1. Choose **Check Work Order Notes**.
-   > **Expected:** **Work Order Notes** opens with the possible matches, the phrase that matched, and the note line it came from.
-2. Tick the lines that really name the dunnage for this job.
-3. Choose **Add Selected**.
+   > **Expected:** **Work Order Notes** opens with one row per possible part: its name and part number, its type, and a **View notes** button.
+2. Choose **View notes** on a row.
+   > **Expected:** The notes open with the work order notes in the top card and the operation note in the card below, with the text the suggestion was derived from highlighted.
+3. Tick the parts that really name the dunnage for this job.
+4. Choose **Add Selected**.
    > **Expected:** The ticked parts are added to **Current Dunnage** (each part once). **Cancel** adds nothing.
 
 > **Notes:**
@@ -124,6 +126,25 @@ own part numbers, waitlist names and dunnage types, plus any aliases configured 
 >   catalogue does not use (for example, **HALF gaylord** for **Short Gaylords**) needs an alias before the scan
 >   can find it.
 > * **Aliases** are managed in **Settings → Operations → Dunnage Note Aliases** by Admin and Developer roles.
+>   The aliases the plant's recent work orders use (HALF gaylord, 24x15x7 tote, 12x12x6 double wall, Generac Crate,
+>   VB00006, Cardboard Divider, Steel Band, Nylon Band, and more) ship with the receiving store.
+
+### Check the work order for a scrap name
+
+**Check Work Order** on the **SCRAP TYPE** card reads the subordinate parts of every operation of the work order
+and names the scrap type each one states: the part's scrap type field (USER 8, for example `Scrap = Skeleton`) and
+its material description (USER 10, for example `Aluminum 5052-H32`).
+
+1. Choose **Check Work Order**.
+   > **Expected:** **Scrap names on this work order** opens with one row per subordinate part that names a scrap type: the scrap type, the part, its sequence and the field the name was read from.
+2. Pick the line for the right scrap type, then choose **Use Scrap Type**.
+   > **Expected:** The **SCRAP TYPE** picker is set to that type.
+
+> **Notes:**
+> * When the setup is saved (**Confirm**), the chosen scrap type is written against every operation of the part,
+>   so opening another sequence of the same part loads the same scrap type.
+> * A scrap type added with **+** (Add scrap type) is searched too. If the subordinate parts name no scrap type,
+>   the page says **`No scrap name was found on the work order's subordinate parts.`**
 
 ### Inside the dunnage search window
 
@@ -140,7 +161,7 @@ recognised on the floor.
 ## 👀 Step — Review Setup
 
 1. Check **Job context**: **Work Order**, **Part**, **Sequence**.
-2. Check **Subordinate Parts** — the components, packaging, and tooling this operation consumes, grouped by category with each part's **Location** and **On Hand** (dies do not show a quantity).
+2. Check **Subordinate Parts** — the components, packaging, and tooling this operation consumes, grouped by category with each part's **Location** and **On Hand** (dies do not show a quantity). A **WIP** group names the work order's own part coming from the previous operation, because the part flows from operation to operation; the first production operation and the die shop (sequence 5) show no WIP.
 3. Check **Dunnage & Scrap** — the assigned dunnage and the **Scrap type** (or **Not recorded**).
 4. Choose **Confirm** to save, or **Edit** to go back.
    > **Expected:** The result page opens.

@@ -67,6 +67,8 @@ Paths are relative to the repository root. *Modal* says whether the surface open
 | Dialog | Module_Setup | SetupDunnageImageSearchDialog.xaml | `Module_Setup/Views/SetupDunnageImageSearchDialog.xaml` | yes |
 | Dialog | Module_Setup | SetupWorkOrderSearchDialog.xaml | `Module_Setup/Views/SetupWorkOrderSearchDialog.xaml` | yes |
 | Dialog | Module_Setup | SetupWorkOrderNotesDialog.xaml | `Module_Setup/Views/SetupWorkOrderNotesDialog.xaml` | yes |
+| Dialog | Module_Setup | SetupScrapCheckDialog.xaml | `Module_Setup/Views/SetupScrapCheckDialog.xaml` | yes |
+| Dialog | Module_Setup | SetupWorkOrderNoteViewerDialog.xaml | `Module_Setup/Views/SetupWorkOrderNoteViewerDialog.xaml` | yes |
 | Dialog | Module_Waitlist | AigaLabelPrintDialog.xaml | `Module_Waitlist/Views/AigaLabelPrintDialog.xaml` | yes |
 | Dialog | Module_Waitlist | PartStockDialog.xaml | `Module_Waitlist/Views/PartStockDialog.xaml` | yes |
 | Page | MTM_Waitlist.Mock.Service | ServiceSettingsPage.xaml | `MTM_Waitlist.Mock.Service/Views/ServiceSettingsPage.xaml` | no |

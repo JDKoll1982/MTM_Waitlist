@@ -6,6 +6,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:models="using:MTM_Waitlist.Module_Setup.Models"
+    xmlns:shared="using:MTM_Waitlist.Module_Shared.Services"
     mc:Ignorable="d">
 
     <Grid RowSpacing="12">
@@ -37,7 +38,7 @@
                 <TextBlock
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                     Style="{ThemeResource CaptionTextBlockStyle}"
-                    Text="Select the dunnage parts that match the notes. Only the checked lines are added to the current part and sequence."
+                    Text="Select the dunnage parts that match the notes. View notes shows the work order notes and the operation note with the matched text highlighted. Only the checked parts are added to the current part and sequence."
                     TextWrapping="Wrap" />
             </StackPanel>
         </Border>
@@ -64,16 +65,14 @@
             <Grid Grid.Row="0" Padding="16,0" ColumnSpacing="12">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="44" />
-                    <ColumnDefinition Width="220" />
-                    <ColumnDefinition Width="140" />
-                    <ColumnDefinition Width="170" />
+                    <ColumnDefinition Width="260" />
+                    <ColumnDefinition Width="180" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Style="{ThemeResource CaptionTextBlockStyle}" Text="" />
                 <TextBlock Grid.Column="1" Style="{ThemeResource CaptionTextBlockStyle}" Text="Dunnage part" />
                 <TextBlock Grid.Column="2" Style="{ThemeResource CaptionTextBlockStyle}" Text="Type" />
-                <TextBlock Grid.Column="3" Style="{ThemeResource CaptionTextBlockStyle}" Text="Matched text" />
-                <TextBlock Grid.Column="4" Style="{ThemeResource CaptionTextBlockStyle}" Text="Note line" />
+                <TextBlock Grid.Column="3" Style="{ThemeResource CaptionTextBlockStyle}" Text="Notes" />
             </Grid>
 
             <ListView
@@ -95,9 +94,8 @@
                         <Grid ColumnSpacing="12" Padding="8,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="44" />
-                                <ColumnDefinition Width="220" />
-                                <ColumnDefinition Width="140" />
-                                <ColumnDefinition Width="170" />
+                                <ColumnDefinition Width="260" />
+                                <ColumnDefinition Width="180" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
 
@@ -125,20 +123,14 @@
                                 Text="{x:Bind DunnageTypeName}"
                                 TextWrapping="Wrap" />
 
-                            <TextBlock
+                            <Button
                                 Grid.Column="3"
+                                HorizontalAlignment="Left"
                                 VerticalAlignment="Top"
-                                Text="{x:Bind MatchLabel}"
-                                TextWrapping="Wrap" />
-
-                            <StackPanel Grid.Column="4" Spacing="2">
-                                <TextBlock Text="{x:Bind NoteLine}" TextWrapping="Wrap" />
-                                <TextBlock
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{ThemeResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind NoteSourceLabel}"
-                                    TextWrapping="Wrap" />
-                            </StackPanel>
+                                AutomationProperties.Name="{x:Bind PartName}"
+                                Click="OnViewNotesClick"
+                                Content="View notes"
+                                shared:TooltipBehavior.FallbackText="{x:Bind NotesSummary}" />
                         </Grid>
                     </DataTemplate>
                 </ListView.ItemTemplate>

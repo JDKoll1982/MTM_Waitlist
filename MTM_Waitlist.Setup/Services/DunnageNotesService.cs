@@ -116,7 +116,8 @@ public sealed class DunnageNotesService : ISetupDunnageNotesService
         {
             Status = SetupWorkOrderNotesScanStatus.Matched,
             Candidates = candidates,
-            Message = $"Found {candidates.Count} possible dunnage match(es). Select the lines that match, then add them.",
+            Notes = notes,
+            Message = $"Found {candidates.Count} possible dunnage part match(es). Select the parts that match, then add them; View notes shows where each one came from.",
         };
     }
 

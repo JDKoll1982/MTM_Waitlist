@@ -43,7 +43,6 @@ public static class DunnageNotesMatcher
                 group => group.Select(alias => alias.Alias.Trim()).Where(value => value.Length > 0).ToArray());
 
         var candidates = new List<SetupDunnageNoteCandidate>();
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var part in parts)
         {
@@ -58,6 +57,9 @@ public static class DunnageNotesMatcher
                 continue;
             }
 
+            var matches = new List<SetupDunnageNoteMatch>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
             foreach (var line in noteLines)
             {
                 var best = FindBestMatch(line.Tokens, phrases);
@@ -66,27 +68,33 @@ public static class DunnageNotesMatcher
                     continue;
                 }
 
-                var candidateKey = $"{part.Id}|{line.SourceLabel}|{line.Text}";
-                if (!seen.Add(candidateKey))
+                // One part is listed once; the same line naming it twice (through two phrases) is one match.
+                if (!seen.Add($"{line.SourceLabel}|{line.Text}|{best.Original}"))
                 {
                     continue;
                 }
 
-                candidates.Add(new SetupDunnageNoteCandidate
-                {
-                    Part = part,
-                    MatchedText = best.Original,
-                    MatchKind = best.Kind,
-                    NoteSourceLabel = line.SourceLabel,
-                    NoteLine = line.Text,
-                });
+                matches.Add(new SetupDunnageNoteMatch(best.Original, best.Kind, line.SourceLabel, line.Text));
             }
+
+            if (matches.Count == 0)
+            {
+                continue;
+            }
+
+            candidates.Add(new SetupDunnageNoteCandidate
+            {
+                Part = part,
+                Matches = matches
+                    .OrderBy(match => match.NoteSourceLabel, StringComparer.OrdinalIgnoreCase)
+                    .ThenBy(match => match.NoteLine, StringComparer.OrdinalIgnoreCase)
+                    .ToArray(),
+            });
         }
 
         return candidates
             .OrderBy(candidate => candidate.PartName, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(candidate => candidate.NoteSourceLabel, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(candidate => candidate.NoteLine, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(candidate => candidate.PartNumber, StringComparer.OrdinalIgnoreCase)
             .ToArray();
     }
 

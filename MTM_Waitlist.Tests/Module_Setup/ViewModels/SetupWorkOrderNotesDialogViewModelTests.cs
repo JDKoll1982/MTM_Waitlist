@@ -20,8 +20,8 @@ public sealed class SetupWorkOrderNotesDialogViewModelTests
             Message = "Found 2 possible dunnage match(es).",
             Candidates =
             [
-                new SetupDunnageNoteCandidate { Part = partA, MatchedText = "HALF gaylord", MatchKind = "Alias", NoteLine = "Packing Plan", NoteSourceLabel = "Operation 20 note" },
-                new SetupDunnageNoteCandidate { Part = partB, MatchedText = "Gaylords", MatchKind = "Dunnage type", NoteLine = "Packing Plan", NoteSourceLabel = "Operation 20 note" },
+                new SetupDunnageNoteCandidate { Part = partA, Matches = [new SetupDunnageNoteMatch("HALF gaylord", "Alias", "Operation 20 note", "Packing Plan")] },
+                new SetupDunnageNoteCandidate { Part = partB, Matches = [new SetupDunnageNoteMatch("Gaylords", "Dunnage type", "Operation 20 note", "Packing Plan")] },
             ],
         }));
 

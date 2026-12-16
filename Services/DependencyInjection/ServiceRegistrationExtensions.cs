@@ -218,6 +218,10 @@ public static partial class ServiceRegistrationExtensions
         services.AddTransient<SetupWorkOrderSearchDialog>();
         services.AddTransient<SetupWorkOrderNotesDialogViewModel>();
         services.AddTransient<SetupWorkOrderNotesDialog>();
+        services.AddTransient<SetupScrapCheckDialogViewModel>();
+        services.AddTransient<SetupScrapCheckDialog>();
+        services.AddTransient<SetupWorkOrderNoteViewerDialogViewModel>();
+        services.AddTransient<SetupWorkOrderNoteViewerDialog>();
         services.AddTransient<SetupWorkOrderPage>();
         services.AddTransient<SetupWorkCenterPage>();
         services.AddTransient<SetupWorkCenterHistoryPage>();

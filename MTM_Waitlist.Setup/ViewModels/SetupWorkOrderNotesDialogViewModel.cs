@@ -48,6 +48,13 @@ public partial class SetupWorkOrderNotesDialogViewModel : ObservableRecipient
         get; set;
     } = string.Empty;
 
+    /// <summary>The notes the scan read, so a candidate's View notes button can show them with its phrases highlighted.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<SetupWorkOrderNote> Notes
+    {
+        get; set;
+    } = Array.Empty<SetupWorkOrderNote>();
+
     public bool HasSelection => !IsBusy && Candidates.Any(candidate => candidate.IsSelected);
 
     public bool HasCandidates => Candidates.Count > 0;
@@ -88,6 +95,7 @@ public partial class SetupWorkOrderNotesDialogViewModel : ObservableRecipient
             }
 
             ReplaceCandidates(result.Candidates);
+            Notes = result.Notes;
             Message = result.Message;
 
             if (!result.HasCandidates)

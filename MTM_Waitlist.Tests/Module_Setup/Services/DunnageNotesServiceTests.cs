@@ -33,7 +33,7 @@ public sealed class DunnageNotesServiceTests
         Assert.AreEqual(SetupWorkOrderNotesScanStatus.Matched, result.Status);
         Assert.AreEqual("WO-076573", fallback.LastRequest?.NormalizedWorkOrder);
         Assert.AreEqual("20", fallback.LastRequest?.SequenceNumber);
-        Assert.IsTrue(result.Candidates.Any(candidate => candidate.Part.Id == "19" && candidate.NoteSourceLabel == "Operation 20 note"));
+        Assert.IsTrue(result.Candidates.Any(candidate => candidate.Part.Id == "19" && candidate.Matches.Any(match => match.NoteSourceLabel == "Operation 20 note")));
     }
 
     [TestMethod]

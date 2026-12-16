@@ -24,12 +24,12 @@ public sealed class DunnageNotesMatcherTests
             [new SetupWorkOrderNote("Operation 20 note", "Packing Plan: 300 pcs per HALF gaylord (Per customer)")]);
 
         Assert.AreEqual(2, matches.Count, "The aliased part and the other part of the same dunnage type are both candidates.");
-        var shortMatch = matches.Single(match => match.Part.Id == "19");
+        var shortMatch = matches.Single(match => match.Part.Id == "19").Matches.Single();
         Assert.AreEqual("Alias", shortMatch.MatchKind);
         Assert.AreEqual("HALF gaylord", shortMatch.MatchedText);
         Assert.AreEqual("Operation 20 note", shortMatch.NoteSourceLabel);
 
-        var tallMatch = matches.Single(match => match.Part.Id == "21");
+        var tallMatch = matches.Single(match => match.Part.Id == "21").Matches.Single();
         Assert.AreEqual("Dunnage type", tallMatch.MatchKind);
     }
 
@@ -43,7 +43,7 @@ public sealed class DunnageNotesMatcherTests
 
         Assert.AreEqual(1, matches.Count);
         Assert.AreEqual("109", matches[0].Part.Id);
-        Assert.AreEqual("Part number", matches[0].MatchKind);
+        Assert.AreEqual("Part number", matches[0].Matches.Single().MatchKind);
     }
 
     [TestMethod]
@@ -79,9 +79,11 @@ public sealed class DunnageNotesMatcherTests
                 new SetupWorkOrderNote("Operation 20 note", "Use 40 x 48 Skids"),
             ]);
 
+        // One row per part: the aliased part is listed once with the line that named it, and the skid part once
+        // with the operation note it came from.
         var shortGaylordMatches = matches.Where(match => match.Part.Id == "19").ToArray();
         Assert.AreEqual(1, shortGaylordMatches.Length);
-        Assert.AreEqual("Work order note", shortGaylordMatches[0].NoteSourceLabel);
-        Assert.AreEqual(1, matches.Count(match => match.Part.Id == "109" && match.NoteSourceLabel == "Operation 20 note"));
+        Assert.AreEqual("Work order note", shortGaylordMatches[0].Matches.Single().NoteSourceLabel);
+        Assert.AreEqual(1, matches.Count(match => match.Part.Id == "109" && match.Matches.Any(m => m.NoteSourceLabel == "Operation 20 note")));
     }
 }
