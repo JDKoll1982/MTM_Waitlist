@@ -97,8 +97,8 @@ The top of the page repeats what you are setting up: **WORK CENTER**, **WORK ORD
    > **Expected:** **Continue** becomes available once a scrap decision is made.
 2. Add dunnage with **Add Dunnage**.
    > **Expected:** **Search Dunnage Parts by Image** opens.
-3. In that window, find the part by picture or with the filter, choose the card, and choose **Use this part**.
-   > **Expected:** The part is added to **Current Dunnage** under its name and part number.
+3. In that window, find the part by picture or with the filter, then click the part's card.
+   > **Expected:** The card selects that part, the window closes, and the part is added to **Current Dunnage** under its name and part number.
 4. Repeat for every dunnage part this operation uses. **Remove** takes one off the list.
 5. Choose **Continue**.
    > **Expected:** The review step opens.
@@ -114,8 +114,8 @@ recognised on the floor.
 
 * The filter reads **`Search by part number, name, or details`**, and only the pictures matching it are shown.
 * A part with no picture says **`Image preview unavailable`** rather than showing an empty frame.
-* Choose the part, then **Use this part**; **Cancel** adds nothing. **Use this part** stays unavailable until
-  a card is chosen.
+* Click the part's card to choose it: the click selects the part and closes the window. **Cancel** adds
+  nothing.
 
 ---
 

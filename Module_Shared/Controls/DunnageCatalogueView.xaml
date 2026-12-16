@@ -130,13 +130,17 @@
                                     </Grid>
                                 </Border>
 
-                                <TextBlock
+                                <dev:AutoScrollView
                                     Grid.Row="1"
                                     HorizontalAlignment="Center"
-                                    MaxLines="1"
-                                    Style="{StaticResource BodyStrongTextBlockStyle}"
-                                    Text="{x:Bind WaitlistDisplayName}"
-                                    shared:TooltipBehavior.FallbackText="{x:Bind WaitlistDisplayName}" />
+                                    IsPlaying="True"
+                                    shared:TooltipBehavior.FallbackText="{x:Bind WaitlistDisplayName}">
+                                    <TextBlock
+                                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                                        Text="{x:Bind WaitlistDisplayName}"
+                                        TextAlignment="Center"
+                                        TextTrimming="CharacterEllipsis" />
+                                </dev:AutoScrollView>
                                 <dev:AutoScrollView
                                     Grid.Row="2"
                                     Margin="0,4,0,0"

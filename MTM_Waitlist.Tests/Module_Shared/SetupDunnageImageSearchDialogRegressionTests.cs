@@ -65,6 +65,21 @@ public sealed class SetupDunnageImageSearchDialogRegressionTests
     }
 
     [TestMethod]
+    public void Markup_SetupDunnageImageSearchDialogRegressionTests_ClickingACard_AcceptsItAndClosesTheDialog()
+    {
+        var codeBehind = Read("Module_Setup/Views/SetupDunnageImageSearchDialog.xaml.cs");
+
+        StringAssert.Contains(
+            codeBehind,
+            "PartCardClicked += OnPartCardClicked",
+            "A card's click must accept the chosen part and close the dialog, as the generic request's dunnage page does.");
+        StringAssert.Contains(
+            codeBehind,
+            "new ButtonAutomationPeer(primaryButton).Invoke()",
+            "The dialog leaves with the host's own primary (accept) result so the part is handed back.");
+    }
+
+    [TestMethod]
     public async Task Service_SetupDunnageImageSearchDialogRegressionTests_TheCatalogueSortsAndFiltersAsItAlwaysHas()
     {
         var reader = new FakeDunnageCatalogueReader

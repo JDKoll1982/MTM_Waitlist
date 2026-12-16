@@ -109,7 +109,7 @@ a supervisor needs to check it:
 
 1. Choose a dunnage card.
    > **Expected:** The choice is recorded and the flow moves on.
-2. If the job has no dunnage saved, or you need something else, choose **Use substitute…** and pick a part from the catalogue; it is added as the first card and can be chosen.
+2. If the job has no dunnage saved, or you need something else, choose **Use substitute…** and click the part's card in the catalogue; the picker closes on that click and the part is added as the first card and can be chosen.
 
 ### Choose Die
 

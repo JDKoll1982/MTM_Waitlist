@@ -1,5 +1,7 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 
 using MTM_Waitlist.Module_Core.Helpers;
 using MTM_Waitlist.Module_Setup.Models;
@@ -24,14 +26,17 @@ namespace MTM_Waitlist.Module_Setup.Views;
 /// the window, its size, and the rule that nothing is accepted until a card is chosen.
 /// </para>
 /// <para>
-/// The host reports a button press after it has already closed, and offers no way to cancel one, so the accept button
-/// is disabled until a card is chosen rather than the window refusing to close. The window sizes itself from the shared
-/// dialog scale instead of the height and width it used to declare (FR-004).
+/// A card's click is the choice and the way out: clicking a part selects it and accepts it, closing the dialog, the
+/// way the generic request's dunnage page moves on from the card that was clicked. The host reports a button press
+/// after it has already closed, and offers no way to cancel one, so the accept button is disabled until a card is
+/// chosen rather than the window refusing to close. The window sizes itself from the shared dialog scale instead of
+/// the height and width it used to declare (FR-004).
 /// </para>
 /// </remarks>
 public sealed partial class SetupDunnageImageSearchDialog : UserControl
 {
     private DevWinUI.WindowedContentDialog? _host;
+    private bool _acceptingSelection;
 
     public SetupDunnageImageSearchDialog(SetupDunnageImageSearchDialogViewModel viewModel)
     {
@@ -67,19 +72,93 @@ public sealed partial class SetupDunnageImageSearchDialog : UserControl
         // Nothing to accept until a card is chosen, and the host cannot refuse to close, so the button carries the rule.
         _host.IsPrimaryButtonEnabled = ViewModel.SelectedPart is not null;
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
+        ViewModel.Catalogue.PartCardClicked += OnPartCardClicked;
 
-        await ViewModel.InitializeAsync();
+        try
+        {
+            await ViewModel.InitializeAsync();
 
-        var result = await _host.ShowAsync();
+            var result = await _host.ShowAsync();
 
-        ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
-
-        return result == ContentDialogResult.Primary ? SelectedPart : null;
+            return result == ContentDialogResult.Primary ? SelectedPart : null;
+        }
+        finally
+        {
+            ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
+            ViewModel.Catalogue.PartCardClicked -= OnPartCardClicked;
+            _host = null;
+            _acceptingSelection = false;
+        }
     }
 
     /// <summary>The accept button follows the chosen card, whenever the view model's own state changes.</summary>
     private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) =>
         _host?.IsPrimaryButtonEnabled = ViewModel.SelectedPart is not null;
+
+    /// <summary>
+    /// A card's click has already chosen the part, so the dialog accepts that choice and closes. The click is
+    /// handed to the host's own accept button on the next dispatcher turn, once the card's click event has
+    /// finished, so the way out is the same primary result the accept button produces.
+    /// </summary>
+    private void OnPartCardClicked(object? sender, EventArgs e)
+    {
+        if (_acceptingSelection || _host is null)
+        {
+            return;
+        }
+
+        _acceptingSelection = true;
+        if (!DispatcherQueue.TryEnqueue(AcceptChosenPartAndClose))
+        {
+            _acceptingSelection = false;
+        }
+    }
+
+    private void AcceptChosenPartAndClose()
+    {
+        if (_host is null || ViewModel.SelectedPart is null)
+        {
+            _acceptingSelection = false;
+            return;
+        }
+
+        _host.IsPrimaryButtonEnabled = true;
+
+        var primaryButton = FindNamedButton(XamlRoot?.Content as DependencyObject, "PrimaryButton");
+        if (primaryButton is null)
+        {
+            _acceptingSelection = false;
+            return;
+        }
+
+        new ButtonAutomationPeer(primaryButton).Invoke();
+    }
+
+    private static Button? FindNamedButton(DependencyObject? root, string name)
+    {
+        if (root is null)
+        {
+            return null;
+        }
+
+        var count = VisualTreeHelper.GetChildrenCount(root);
+        for (var index = 0; index < count; index++)
+        {
+            var child = VisualTreeHelper.GetChild(root, index);
+
+            if (child is Button button && string.Equals(button.Name, name, StringComparison.Ordinal))
+            {
+                return button;
+            }
+
+            if (FindNamedButton(child, name) is { } nested)
+            {
+                return nested;
+            }
+        }
+
+        return null;
+    }
 
     private static string LocalizeOrDefault(string key, string fallback)
     {
